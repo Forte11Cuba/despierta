@@ -1,52 +1,50 @@
-# Bitcoin Fácil
+# *Despierta*: learn Bitcoin by playing
 
-Curso de Bitcoin para principiantes, creado y organizado por la comunidad **Cuba Bitcoin**.
+[Español](README.es.md) · **English**
 
-No necesitas conocimientos previos, solo ganas de aprender.
+*Despierta* ("Wake up") is a Bitcoin course turned into a story game, played on your phone. Something is wrong with the system: the ATM has no cash, the bank app is down, and your salary melts away month after month. Little by little you wake up and discover Bitcoin.
 
-## *Despierta*: aprender Bitcoin jugando
+The game is in Spanish and set in a fictional Cuban neighborhood.
 
-El curso es un juego con historia que se juega desde el teléfono. Algo falla en el sistema: el cajero no tiene dinero, la app del banco está caída y tu salario se derrite cada mes. Poco a poco despiertas y descubres Bitcoin.
+- **Works offline.** It installs as an app (APK) that can be shared via Zapya, Telegram or USB, and the whole course can be completed without a connection.
+- **Fake money, real flows.** You practice with wallets, Lightning, Cashu and Mostro inside the game, following the same steps as the real apps. With a connection or at a workshop, you can use the Simulator (a regtest network) and real apps such as LNbits, LaChispa or Mostro. Nobody risks real money.
+- **Minigames and challenges** of increasing difficulty, such as finding payment routes on Lightning or resolving a dispute in a P2P market.
+- **Built with Flutter** (APK and web version). A Rust backend for the real Simulator Mode will come later; today the whole game works without it.
 
-- **Funciona sin internet.** Se instala como app (APK) que se puede pasar por Zapya, Telegram o USB, y todo el curso se completa sin conexión.
-- **Dinero de mentira, flujos de verdad.** Practicas con wallets, Lightning, Cashu y Mostro dentro del juego, con los mismos pasos que las apps reales. Con conexión o en un taller, puedes usar el Simulador (red regtest) y apps reales como LNbits, LaChispa o Mostro. Nadie arriesga dinero real.
-- **Minijuegos y retos** de dificultad creciente, como encontrar rutas de pago en Lightning o resolver una disputa en un mercado P2P.
-- **Hecho en Flutter** (APK y versión web) con un backend en Rust.
+## Documents (in Spanish)
 
-## Documentos
+- **Curriculum:** [docs/curriculum.md](docs/curriculum.md). What you learn in each chapter.
+- **Game design notes:** [docs/game-design.md](docs/game-design.md). Story, style and mechanics.
+- **Architecture and technology:** [docs/architecture.md](docs/architecture.md). Technical decisions, infrastructure, costs and risks.
 
-- **Plan de estudio:** [docs/curriculum.md](docs/curriculum.md). Qué se aprende en cada capítulo.
-- **Notas del juego:** [docs/game-design.md](docs/game-design.md). La historia, el estilo y las mecánicas.
-- **Arquitectura y tecnología:** [docs/architecture.md](docs/architecture.md). Decisiones técnicas, infraestructura, costes y riesgos.
+## Repository structure
 
-## Estructura del repositorio
-
-| Carpeta | Contenido |
+| Folder | Contents |
 |---|---|
-| `docs/` | Documentación del producto |
-| `specs/` | Especificaciones de capítulos y funcionalidades |
-| `content/` | Contenido del juego: guiones en YAML, preguntas y manuales. Las reglas de tono están en `content/canon/tone.md` y el formato de los guiones en `content/schema/script.md` |
-| `app/` | El juego: app Flutter (Android, Linux y web) |
-| `tools/` | Validadores y compiladores de contenido |
+| `docs/` | Product documentation |
+| `specs/` | Chapter and feature specifications |
+| `content/` | Game content: YAML scripts, questions and manuals. Tone rules are in `content/canon/tone.md` and the script format in `content/schema/script.md` |
+| `app/` | The game: Flutter app (Android, Linux and web) |
+| `tools/` | Content validators and compilers |
 
-## Contribuir con contenido
+## Contributing content
 
-Antes de proponer cambios en `content/`, pasa el validador (necesita Python 3 y PyYAML):
+Before proposing changes to `content/`, run the validator (requires Python 3 and PyYAML):
 
 ```bash
 pip install pyyaml
 tools/lint-content
 ```
 
-## Licencia
+## License
 
-- **Código** (`app/`, `tools/`): [MIT](LICENSE).
-- **Contenido** (`content/`, `docs/`, `specs/` e imágenes): [CC BY-SA 4.0](content/LICENSE). Puedes traducirlo y adaptarlo si citas la fuente y compartes con la misma licencia.
-- El nombre y el logo de **Cuba Bitcoin** no están incluidos en estas licencias: una versión modificada no puede presentarse como la oficial.
+- **Code** (`app/`, `tools/`): [MIT](LICENSE).
+- **Content** (`content/`, `docs/`, `specs/` and images): [CC BY-SA 4.0](content/LICENSE). You may translate and adapt it if you credit the source and share under the same license.
+- The **Cuba Bitcoin** name and logo are not covered by these licenses: a modified version may not present itself as the official one.
 
-## Comunidad
+## Community
 
-- **Web:** https://cubabitcoin.org
+- **Website:** https://cubabitcoin.org
 - **Telegram:** https://t.me/Cuba_Bitcoin
 
-> Borrador. El temario se está preparando a partir de la 3ra edición (enero 2027).
+> Draft. The curriculum is being prepared from the 3rd edition (January 2027).
