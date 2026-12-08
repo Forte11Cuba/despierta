@@ -1,4 +1,3 @@
-import 'comic_view.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -8,53 +7,181 @@ import '../engine/game_state.dart';
 import '../engine/loader.dart';
 import '../engine/model.dart';
 import '../engine/storage/save_store.dart';
+import '../bitcoin_apps/naranjita/wallet/naranjita_wallet.dart';
 import '../engine/story_engine.dart';
+import 'ui_strings.dart';
 
 const _contentRoot = 'assets/content';
 const _saveName = 'save';
 const _answersName = 'answers';
 
-/// Une el motor con la interfaz: reparte los eventos de animación y guarda la partida.
+/// Capítulos que conoce la app si el manifiesto de assets no se puede leer (tests).
+const knownChapterFolders = ['00-prologue', '01-melting-money'];
+
+/// Une el motor con la interfaz: reparte los eventos de animación, guarda la partida y pasa de
+/// un capítulo al siguiente (script.md §13).
 class GameController extends ChangeNotifier {
-  GameController(this.engine, this.store) {
-    hud = HudController(engine.chapter.salary, engine.state.momentId);
-    engine.onChange = _onEngine;
+  GameController(this.chapters, StoryEngine engine, this.store, {this.characters = const {}}) {
+    _attach(engine);
   }
 
-  final StoryEngine engine;
+  /// Todos los capítulos, en orden (carpetas `00-…`, `01-…`).
+  final List<Chapter> chapters;
   final SaveStore store;
-  late final HudController hud;
+  final Map<String, String> characters;
+
+  late StoryEngine engine;
+  late HudController hud;
   final glitch = GlitchController();
 
   /// El globo de ayuda está a la vista (script.md §6.1). Lo publica la capa de pistas.
   final hintShown = ValueNotifier<bool>(false);
 
-  /// Carga el Prólogo desde los assets y retoma la partida guardada, si la hay.
-  static Future<GameController> load({AssetBundle? bundle, SaveStore? store}) async {
+  /// Carga los capítulos desde los assets y retoma la partida guardada, si la hay.
+  static Future<GameController> load({AssetBundle? bundle, SaveStore? store, List<String>? folders}) async {
     final b = bundle ?? rootBundle;
     final s = store ?? await SaveStore.platform();
     final characters = parseCharacters(await b.loadString('$_contentRoot/canon/characters.yaml'));
-    const dir = '$_contentRoot/chapters/00-prologue';
-    SceneImage.chapterFolder = '00-prologue'; // las imágenes viven en assets/images/<capítulo>/
-    final chapter = parseChapter(
-      await b.loadString('$dir/script.yaml'),
-      questionsYaml: await b.loadString('$dir/questions.yaml'),
-      speakers: characters.keys.toSet(),
-    );
+    final chapters = <Chapter>[];
+    final assets = await _assetList(b);
+    for (final f in folders ?? chapterFolders(assets)) {
+      final dir = '$_contentRoot/chapters/$f';
+      // No todos los capítulos tienen preguntas. Sin manifiesto, se prueba a leerlas.
+      String? questions;
+      if (assets == null || assets.contains('$dir/questions.yaml')) {
+        try {
+          questions = await b.loadString('$dir/questions.yaml');
+        } catch (_) {
+          questions = null;
+        }
+      }
+      chapters.add(
+        parseChapter(
+          await b.loadString('$dir/script.yaml'),
+          questionsYaml: questions,
+          speakers: characters.keys.toSet(),
+          folder: f,
+        ),
+      );
+    }
     final savedJson = await s.read(_saveName);
-    final saved = savedJson == null ? null : GameState.fromJson(savedJson, chapter);
+    var chapter = chapters.first;
+    GameState? saved;
+    if (savedJson != null) {
+      for (final ch in chapters) {
+        final st = GameState.fromJson(savedJson, ch);
+        if (st != null) {
+          chapter = ch;
+          saved = st;
+          break;
+        }
+      }
+    }
     final answers = await s.read(_answersName);
-    final engine = StoryEngine(
-      chapter: chapter,
-      state: saved,
-      quizRecords: answers == null ? null : QuizRecords.fromJson(answers),
-      characterNames: characters,
-      onSave: (st) => s.write(_saveName, st.toJson()),
-      onQuizSave: (q) => s.write(_answersName, q.toJson()),
-    );
-    final c = GameController(engine, s);
-    engine.start();
+    final records = answers == null ? QuizRecords() : QuizRecords.fromJson(answers);
+    final c = GameController(chapters, _newEngine(chapter, saved, records, characters, s), s, characters: characters);
+    c.engine.start();
     return c;
+  }
+
+  static Future<Set<String>?> _assetList(AssetBundle b) async {
+    try {
+      return (await AssetManifest.loadFromAssetBundle(b)).listAssets().toSet();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Carpetas de `content/chapters/` que empaqueta la app, en orden. Sin manifiesto, la lista conocida.
+  static List<String> chapterFolders(Set<String>? assets) {
+    final re = RegExp(r'^assets/content/chapters/([^/]+)/script\.yaml$');
+    final out = [
+      for (final a in assets ?? const <String>{})
+        if (re.firstMatch(a) case final m?) m[1]!,
+    ]..sort();
+    return out.isEmpty ? knownChapterFolders : out;
+  }
+
+  static StoryEngine _newEngine(
+    Chapter chapter,
+    GameState? state,
+    QuizRecords records,
+    Map<String, String> characters,
+    SaveStore s,
+  ) => StoryEngine(
+    chapter: chapter,
+    state: state,
+    quizRecords: records,
+    characterNames: characters,
+    onSave: (st) => s.write(_saveName, st.toJson()),
+    onQuizSave: (q) => s.write(_answersName, q.toJson()),
+    onWalletCreated: _deriveLater,
+  );
+
+  static GameController? _current;
+
+  /// Deriva la dirección fuera del hilo de la interfaz (PBKDF2 tarda en un teléfono barato).
+  static void _deriveLater(String mnemonic) {
+    compute(deriveRegtestAddress, mnemonic).then((address) {
+      _current?.engine.setNaranjitaAddress(mnemonic, address);
+    });
+  }
+
+  void _attach(StoryEngine e) {
+    _current = this;
+    engine = e;
+    hud = HudController(e.chapter.salary, e.state.momentId);
+    e.onChange = _onEngine;
+  }
+
+  int get chapterIndex => chapters.indexWhere((c) => c.id == engine.chapter.id);
+
+  /// Capítulos jugados hasta el actual (incluido): la libreta y Ajustes los hojean.
+  List<Chapter> get playedChapters => chapters.sublist(0, chapterIndex + 1);
+
+  /// El diagnóstico que se dejó para luego (T-024): el primero de los capítulos jugados cuya
+  /// escena `quiz` ya se propuso y que no se terminó. Se retoma desde Ajustes, desde "Mis notas"
+  /// y desde la libreta (que se abre también en las viñetas).
+  QuizSet? get pendingDiagnostic {
+    final e = engine;
+    final ch = playedChapters.where((ch) => ch.scenes.any((s) => s.kind == 'quiz')).firstOrNull;
+    if (ch == null) return null;
+    final scene = ch.scenes.firstWhere((s) => s.kind == 'quiz');
+    final set = ch.quizzes[scene.quiz];
+    if (set == null) return null;
+    final proposed = ch != e.chapter || e.state.seen.contains(scene.id);
+    return proposed && e.quizRecords.sets[set.id]?.complete != true ? set : null;
+  }
+
+  Chapter? get nextChapter {
+    final i = chapterIndex;
+    return i >= 0 && i + 1 < chapters.length ? chapters[i + 1] : null;
+  }
+
+  /// Al terminar un capítulo con otro detrás, el toque en la pantalla final pasa al siguiente.
+  bool get canContinue => engine.phase == Phase.ended && nextChapter != null;
+
+  /// Empieza el capítulo siguiente heredando lo que dice script.md §13.
+  void continueToNext() {
+    final next = nextChapter;
+    if (!canContinue || next == null) return;
+    final prev = engine;
+    final state = GameState.continueFrom(prev.state, prev.chapter, next);
+    final old = hud;
+    _attach(_newEngine(next, state, prev.quizRecords, characters, store));
+    old.dispose();
+    engine.start();
+    notifyListeners();
+  }
+
+  /// Solo en depuración: borra la partida y vuelve al primer capítulo.
+  void newGame() {
+    final first = chapters.first;
+    final old = hud;
+    _attach(_newEngine(first, null, engine.quizRecords, characters, store));
+    old.dispose();
+    engine.newGame();
+    notifyListeners();
   }
 
   /// Guarda las respuestas de un diagnóstico hecho desde Ajustes.
@@ -74,12 +201,14 @@ class GameController extends ChangeNotifier {
       }
     }
     _watchLoading();
+    _watchInstall();
     notifyListeners();
   }
 
   Timer? _loadingTimer;
+  Timer? _installTimer;
 
-  /// La ruedita de TuZona se para sola a los 5 s (script.md §2.3): única cosa que avanza por tiempo.
+  /// La ruedita de TuZona se para sola a los 5 s (script.md §2.3).
   void _watchLoading() {
     if (!engine.loading) {
       _loadingTimer?.cancel();
@@ -92,12 +221,27 @@ class GameController extends ChangeNotifier {
     });
   }
 
+  /// Descargar e instalar tarda unos 3 s (script.md §2.1). Respuesta de la interfaz, como la ruedita.
+  void _watchInstall() {
+    if (engine.installing == null) {
+      _installTimer?.cancel();
+      _installTimer = null;
+      return;
+    }
+    _installTimer ??= Timer(StoryEngine.installTime, () {
+      _installTimer = null;
+      engine.installDone();
+    });
+  }
+
   @override
   void dispose() {
     _loadingTimer?.cancel();
+    _installTimer?.cancel();
     hud.dispose();
     glitch.dispose();
     hintShown.dispose();
+    if (_current == this) _current = null;
     super.dispose();
   }
 }
@@ -172,5 +316,28 @@ class GlitchController extends ChangeNotifier {
     salto = s;
     serial++;
     notifyListeners();
+  }
+}
+
+/// Una página de la libreta (o una sección de "Mis notas"): el capítulo y sus objetivos.
+class NotebookSheet {
+  const NotebookSheet(this.title, this.items);
+
+  final String title;
+  final List<({String text, bool done})> items;
+}
+
+extension NotebookPages on GameController {
+  /// Páginas de la libreta: las de los capítulos anteriores (todo cumplido) y la del actual.
+  List<NotebookSheet> get notebookPages {
+    final e = engine;
+    final g = e.gender.name;
+    return [
+      for (final p in e.state.notebook)
+        NotebookSheet(UiStrings.chapterTitle(p.number, p.title), [
+          for (final i in p.items) (text: e.fill(i[g] ?? i['n'] ?? ''), done: true),
+        ]),
+      NotebookSheet(UiStrings.chapterTitle(e.chapter.number, e.chapter.title), e.notebookPage),
+    ];
   }
 }

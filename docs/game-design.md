@@ -11,6 +11,7 @@
 - **El juego funciona sin conexión.** La historia, los minijuegos y las prácticas se completan sin internet, con **apps simuladas** dentro del teléfono del juego que siguen los flujos de las reales (wallet, hardware wallet, Cashu, Mostro).
 - **"Modo Simulador real", opcional.** Cuando hay conexión (datos o Wi-Fi de taller), las apps del juego se conectan a un regtest real. En los talleres también se practica con apps reales que funcionan en regtest: LNbits, LaChispa, Cashu y Mostro.
 - **No hay sats reales.** No hay presupuesto para financiarlos, así que todo el juego, graduación incluida, ocurre en el Simulador (regtest).
+- **Inmersión** (9 de diciembre de 2026): la historia nunca menciona el juego, el Simulador ni la práctica. Que los sats no tienen valor real lo avisan la banda discreta de la wallet y el manual, no los personajes. Las cifras del indicador son aproximadas y así lo dice su línea de fuente.
 - **Plataforma:** frontend en **Flutter**, con un **APK** como formato principal (se reparte por Zapya, Telegram o USB) y una versión web secundaria. Backend en **Rust**.
 - **El capítulo de P2P con Mostro es prioritario.** Pesa más que el de estafas.
 - **Dentro del juego no se usa IA en vivo**: los retos se verifican con código y los NPCs siguen diálogos con guion.
@@ -30,7 +31,7 @@ Los detalles técnicos están en [architecture.md](architecture.md).
 |---|---|---|---|
 | 0 | **Despierta** | Prólogo y prueba inicial | Cajero sin dinero, TuZona caída, el dinero se derrite (ver abajo) |
 | 1 | **El dinero que se derrite** | Dinero e inflación | Trueque y "la imprenta" |
-| 2 | **La pastilla naranja** | Cadena de bloques, minería, 21M | "El libro de todos", minar con dados |
+| 2 | **El libro de todos** | Cadena de bloques, minería, 21M | "El libro de todos", minar con dados |
 | 3 | **Las 12 palabras** | Claves, semillas, autocustodia | Recuperar la wallet tras "perder el móvil" |
 | 4 | **El rayo** | Lightning | Serie de minijuegos "La ruta" (ver abajo) |
 | 5 | **El apagón** | Cashu y ElCaju sin internet | Giro: la mint desaparece |
@@ -54,7 +55,7 @@ Los detalles técnicos están en [architecture.md](architecture.md).
 
 **Escena 5. La elección.** Al salir del mercado, el barrio está en apagón y al fondo de la calle una sola ventana tiene luz naranja. Faro: *"¿Ves esa luz? Ve hacia ella."* (Decidido el 8 de diciembre de 2026: la luz naranja sustituye al "rayo naranja", que en Cuba se leía como electricidad o peligro; el rayo queda para el capítulo 4.)
 - **Ignorar:** pasan unos tres meses (marzo → junio → septiembre de 2026) y el indicador hace correr los meses con la tasa real. El salario sube un poco, el dólar mucho más. Al tercer salto llega diciembre de 2026: el salario medio valía unos 7,5 dólares, se pierde el capítulo y se vuelve a empezar.
-- **Seguir la luz:** Faro hace el diagnóstico y después empieza el capítulo 1, donde Faro te presenta a la primera guía local.
+- **Seguir la luz:** Faro hace el diagnóstico y después empieza el capítulo 1, donde te guía Faro, sin guía local.
 
 **La prueba inicial** se disfraza de "diagnóstico" del fallo: unas preguntas que Faro hace después de seguir la luz.
 
@@ -75,6 +76,17 @@ Decidido el 7 de diciembre de 2026.
 - **TeVeoTodus** (parodia de toDus, la mensajería estatal): puede verlo todo, lo que dices y con quién. Es la app que el protagonista usa a diario y por la que Faro escribe primero en el Prólogo (decidido el 8 de diciembre de 2026).
 - Ninguna copia nombre, logo ni diseño de la app real.
 - Distintas guías te escriben en distintos momentos, cada una por la app que prefiere. Enseña privacidad igual que Bitcoin enseña custodia: ¿quién tiene tus datos?
+
+## Capítulo 1 y la wallet Naranjita
+
+Decidido el 8 de diciembre de 2026.
+
+- **Te guía Faro** (sin guía local en este capítulo). Responde a la pregunta que dejó el Prólogo: ¿quién decide cuánto vale tu dinero?
+- **Empieza a la mañana siguiente** del día en que seguiste la luz, en ese mismo mes (marzo, junio o septiembre de 2026), con su precio del dólar.
+- **Minijuegos:** el trueque y la imprenta. **Duración:** 10–15 minutos. Aparece por primera vez la palabra "Bitcoin".
+- **Naranjita** es la wallet propia del juego (logo: una naranja; es el único icono naranja del teléfono). Se instala desde Apklisto y **gana funciones con cada actualización**, capítulo a capítulo: recibir los primeros sats (cap. 1), las 12 palabras (cap. 3), Lightning (cap. 4)… Las apps reales (LaChispa, ElCaju, Mostro) se nombran y se comparan, y se usan en el Modo Simulador real.
+- **La semilla se genera en cada teléfono** al instalar Naranjita, como en una wallet real; la dirección sale de ella (regtest, `bcrt1q…`). En el capítulo 1 no se muestra ni se nombra. La primera versión es solo local: la app simula el envío y la confirmación; el Modo Simulador real usará las mismas direcciones.
+- **Gancho del capítulo 3:** el jugador recibe sats antes de tener copia de seguridad (decidido). En el capítulo 3 **pierde su dinero** (pierde el móvil, se lo roban o se le rompe) y entonces aprende a hacer la copia de seguridad con las 12 palabras y a recuperar la wallet.
 
 ## Lightning: serie de minijuegos "La ruta"
 

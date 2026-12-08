@@ -1,7 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../bitcoin_apps/naranjita/naranjita_app.dart';
+import '../engine/model.dart';
 import '../engine/story_engine.dart';
+import '../minigames/barter/barter_game.dart';
+import '../minigames/barter/barter_view.dart';
+import '../minigames/auction/auction_game.dart';
+import '../minigames/auction/auction_view.dart';
+import 'apps/copy_app.dart';
+import 'apps/notes.dart';
+import 'notebook.dart';
 import 'app_icons.dart';
 import 'apps/apklisto.dart';
 import 'apps/chat.dart';
@@ -25,7 +35,7 @@ import 'ui_strings.dart';
 const highlightBackWhenAwaitingApp = true;
 
 /// Pantallas que muestran la narración (`system`) en un recuadro encima.
-const _captionScreens = {'home', 'apklisto', 'settings'};
+const _captionScreens = {'home', 'apklisto', 'settings', 'naranjita', 'notes'};
 
 /// El teléfono del juego. En pantallas anchas (Linux) se dibuja con forma de teléfono.
 class PhoneFrame extends StatelessWidget {
@@ -92,11 +102,11 @@ class PhoneShell extends StatelessWidget {
                         clock: e.scene.kind == 'phone' && e.phase == Phase.story ? e.clock : null,
                         battery: e.battery,
                       ),
-                      ObjectivePanel(text: objective),
+                      ObjectivePanel(text: objective, onTap: () => openNotebook(context, c)),
                       Expanded(
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
-                          onTap: e.waitsForTap ? e.advance : null,
+                          onTap: e.waitsForTap ? e.advance : (c.canContinue ? c.continueToNext : null),
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
@@ -220,23 +230,60 @@ class PhoneShell extends StatelessWidget {
         return Stack(
           fit: StackFit.expand,
           children: [
-            EndView(scene: e.scene, text: e.endText),
+            EndView(scene: e.scene, text: e.endText, folder: e.chapter.folder, tapHint: c.canContinue),
             if (kDebugMode)
               // Solo en depuración: no es texto del juego.
               Positioned(
                 top: 8,
                 left: 8,
-                child: TextButton(onPressed: e.newGame, child: const Text('debug: nueva partida')),
+                child: TextButton(onPressed: c.newGame, child: const Text('debug: nueva partida')),
               ),
           ],
         );
       case Phase.story:
         if (e.scene.kind == 'comic') return ComicView(key: ValueKey('comic-${e.scene.id}'), c: c);
+        final mg = e.minigame;
+        if (mg is BarterSpec) {
+          return BarterView(
+            key: ValueKey('barter-${e.scene.id}'),
+            spec: mg,
+            text: e.text,
+            background: e.scene.image,
+            folder: e.chapter.folder,
+            onComplete: e.completeMinigame,
+          );
+        }
+        if (mg is AuctionSpec) {
+          return AuctionView(
+            key: ValueKey('auction-${e.scene.id}'),
+            spec: mg,
+            text: e.text,
+            onComplete: e.completeMinigame,
+          );
+        }
+        final copy = e.screenApp == null ? null : e.chapter.phone.copy(e.screenApp!);
+        if (copy != null) return CopyAppScreen(copy: copy);
+        final wallet = e.naranjita;
+        if (e.screenApp == 'naranjita' && wallet != null) {
+          return NaranjitaApp(
+            key: const ValueKey('naranjita-app'),
+            wallet: wallet,
+            version: e.chapter.naranjitaVersion ?? '1.0',
+            onStart: e.naranjitaStart,
+            onCopy: (a) {
+              e.copyAddress();
+              Clipboard.setData(ClipboardData(text: a));
+            },
+            guideReceive: e.awaits(AwaitKind.copyAddress),
+            guideCopy: e.awaits(AwaitKind.copyAddress),
+          );
+        }
         return switch (e.screenApp) {
           'lockscreen' => LockscreenApp(engine: e),
           'home' => HomeScreen(engine: e),
           'apklisto' => ApklistoApp(key: const ValueKey('apklisto'), engine: e),
           'settings' => SettingsApp(c: c),
+          'notes' => NotesApp(c: c),
           'tuzona' => TuZonaApp(engine: e, hintShown: c.hintShown),
           final app? when chatApps.contains(app) => ChatApp(key: ValueKey(app), engine: e, app: app),
           // App sin pantalla todavía: vacía, nunca un id interno.
@@ -408,11 +455,14 @@ class _Choices extends StatelessWidget {
 /// icono discreto. Al cambiar, el anterior se tacha un instante y entra el nuevo. No es naranja
 /// (el naranja es de Faro y de las guías) ni es una pista. Con [text] null, se oculta.
 class ObjectivePanel extends StatefulWidget {
-  const ObjectivePanel({super.key, required this.text});
+  const ObjectivePanel({super.key, required this.text, this.onTap});
 
   static const height = 30.0;
 
   final String? text;
+
+  /// Tocar el panel abre la libreta de objetivos.
+  final VoidCallback? onTap;
 
   @override
   State<ObjectivePanel> createState() => _ObjectivePanelState();
@@ -453,32 +503,35 @@ class _ObjectivePanelState extends State<ObjectivePanel> with SingleTickerProvid
     if (t == null) return const SizedBox.shrink();
     final striking = _old != null;
     final shown = striking ? _old! : t;
-    return Container(
-      key: const ValueKey('objective-panel'),
-      height: ObjectivePanel.height,
-      color: const Color(0xFF1E2226),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Row(
-        children: [
-          const Icon(Icons.flag_outlined, size: 15, color: Color(0xFF9AA3AB)),
-          const SizedBox(width: 8),
-          Expanded(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
-              child: Text(
-                shown,
-                key: ValueKey('objective-$shown-$striking'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: striking ? const Color(0xFF7D848B) : const Color(0xFFE2E5E8),
-                  fontSize: 13,
-                  decoration: striking ? TextDecoration.lineThrough : null,
+    return GestureDetector(
+      onTap: widget.onTap,
+      child: Container(
+        key: const ValueKey('objective-panel'),
+        height: ObjectivePanel.height,
+        color: const Color(0xFF1E2226),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          children: [
+            const Icon(Icons.flag_outlined, size: 15, color: Color(0xFF9AA3AB)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                child: Text(
+                  shown,
+                  key: ValueKey('objective-$shown-$striking'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: striking ? const Color(0xFF7D848B) : const Color(0xFFE2E5E8),
+                    fontSize: 13,
+                    decoration: striking ? TextDecoration.lineThrough : null,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

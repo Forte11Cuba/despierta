@@ -6,7 +6,9 @@ Hay un ejemplo mínimo en [example.yaml](example.yaml), que también valida `lin
 
 Las preguntas (diagnóstico y prueba final) tienen su propio formato: [questions.md](questions.md).
 
-> **El esquema crece con la historia.** Los capítulos se escriben paso a paso, y el esquema se amplía cuando una escena real lo necesite, no antes. Ampliaciones previstas: entradas y salidas de minijuegos (`on_complete`, `on_fail`), alias para las contrapartes de Mostro.
+> **El esquema crece con la historia.** Los capítulos se escriben paso a paso, y el esquema se amplía cuando una escena real lo necesite, no antes. Ampliaciones previstas: salidas de minijuegos que se pueden perder (`on_fail`), alias para las contrapartes de Mostro.
+>
+> **Capítulo 1 (8 de diciembre de 2026):** herencia entre capítulos (§13), imágenes de otro capítulo (§8), la app `naranjita` con `receive` y `confirm` (§2.5), `version` y copias en Apklisto que se instalan, se abren (escena de desvío, `detour`) y se desinstalan (§2.1), la animación de instalar (§2.1), las acciones `uninstall`, `copy_address`, `paste` y `send` (§6) y los minijuegos con datos en el guion (§12). Lo comprueba `lint-content`: ver "Capítulo 1" en las reglas.
 
 ## 1. Estructura básica
 
@@ -52,7 +54,7 @@ scenes:
 - Las líneas se ejecutan en orden. **Nada avanza solo por tiempo.**
 - Una línea con `text` espera a que el jugador toque para seguir (o a la acción de su `await`, ver §6).
 - Una línea **sin** `text`, `choices` ni `await` no espera: aplica sus campos (`set`, `salary`, `effect`, `objective`, `goto`) y pasa a la siguiente cuando termina su animación, si tiene.
-- Orden dentro de una línea: `if` (si es falso, la línea se salta entera) → `salary`, `effect` y `objective` → `text` / `notify` → `await` → `set` → `goto`.
+- Orden dentro de una línea: `if` (si es falso, la línea se salta entera) → `salary`, `effect`, `objective`, `receive` y `confirm` → `text` / `notify` → `await` → `set` → `goto`.
 - Al acabar la última línea, la escena sigue por `next`.
 
 ### Decisiones (`choices`)
@@ -93,11 +95,13 @@ El motor muestra un botón **Saltar** desde el primer segundo en toda escena que
 
 Para que saltar no rompa el estado, los `set:` van en escenas con `skippable: false`.
 
-**Saltar una escena aplica el último `salary:` y el último `objective:` de la escena** (sin animación), y su `clock` y `battery` si los tiene. Así el indicador, el panel de objetivos y la barra de estado quedan como si se hubiera jugado.
+**Saltar una escena aplica el último `salary:` y el último `objective:` de la escena** (sin animación), y su `clock` y `battery` si los tiene. Así el indicador, el panel de objetivos y la barra de estado quedan como si se hubiera jugado. Si esas líneas llevan `if`, cuenta **la última cuyo `if` se cumple** (en el capítulo 1, el momento del indicador depende de `salto`).
 
 ## 2. Apps (`app`)
 
-Valores: `lockscreen` · `home` · `apklisto` · `settings` · `messages` · `teveotodus` · `quehay` · `susurro` · `tuzona` · `map` · `notes` · `camera` · `wallet` · `mostro` · `cashu` · `jade`.
+Valores: `lockscreen` · `home` · `apklisto` · `settings` · `messages` · `teveotodus` · `quehay` · `susurro` · `tuzona` · `map` · `notes` · `camera` · `naranjita` · `mostro` · `cashu` · `jade`.
+
+(`naranjita` sustituye a `wallet` desde el capítulo 1; ningún guion usaba `wallet`.)
 
 El teléfono funciona como un Android: una **pantalla de inicio** con los iconos de las apps instaladas y un botón **Atrás** que retrocede una pantalla (§2.2). No hay barra inferior de apps.
 
@@ -107,6 +111,7 @@ El teléfono funciona como un Android: una **pantalla de inicio** con los iconos
 - `apklisto`: la tienda de apps del teléfono (parodia de la tienda cubana real). Desde ella se instalan las apps nuevas (`await: {install: …}`, §6).
 - `settings`: Ajustes del teléfono (por ejemplo, el diagnóstico que se dejó para luego).
 - `teveotodus`: mensajería de todos los días, estatal (pide número, sin cifrado de punta a punta verificable). `quehay`: mensajería común (pide número, cifra los mensajes, pero sabe con quién hablas). `susurro`: mensajería privada (alias, sin número). Ninguna copia una app real.
+- `naranjita`: la wallet propia del juego. Se instala desde Apklisto y gana funciones con cada versión (§2.5).
 
 Algunas apps tienen **propiedades** que el motor aplica siempre:
 
@@ -133,11 +138,74 @@ phone:
       - { name: Familia, preview: Avísame cuando tengas corriente. }
 ```
 
-- `installed`: apps instaladas al empezar el capítulo. Cada capítulo declara las suyas (el capítulo 1 ya incluirá `susurro`). `lockscreen` y `home` no son apps instaladas: siempre existen.
+- `installed`: apps instaladas al empezar el capítulo. Cada capítulo declara las suyas (el capítulo 1 ya incluye `susurro`). `lockscreen` y `home` no son apps instaladas: siempre existen. **Desde el capítulo 1, `installed` es el mínimo:** el teléfono llega como lo dejó el capítulo anterior y el motor une las dos listas (§13). Sirve también para jugar el capítulo suelto.
 - `store`: lo que se ve en Apklisto. `text` es la descripción corta de la app en la tienda (texto simple, sin variantes de género). `publisher` (opcional, texto simple) es quien publica la app; la ficha lo muestra como "Desarrollador". Solo se pueden instalar las apps de esta lista.
+- `version` (opcional, texto simple entre comillas, por ejemplo `"1.0"`): la ficha lo muestra como "Versión 1.0".
+- `copies` (opcional): **copias** de esa app que salen en la búsqueda junto a ella. Ver "Copias en Apklisto", más abajo.
+
 - `chats`: conversaciones de ambiente por mensajería. `name` y `preview` (último mensaje) son texto simple. Se ven en la lista de chats para que la app parezca usada; no hacen avanzar la historia.
 - `sender` (opcional, texto simple): en un chat de **grupo**, quién escribió el `preview` (un nombre de barrio: Mayra, Yoandri, Mercy…). La lista lo muestra como "Mayra: ¿A alguien le llegó…?" y, dentro del chat, encima del mensaje. En chats de una persona (Familia) o canales (Canal oficial) no se pone.
 - **Las apps instaladas y los contactos añadidos por alias se conservan tras `lose`**, igual que el nombre y el género (Faro sigue en Susurro, ya con su nombre). Así, tras una derrota, la versión corta de una escena no tiene que repetir la instalación ni el alias.
+
+**Instalar tarda un poco** (nota para el motor, 8 de diciembre de 2026; vale para toda app, también Susurro en el Prólogo): al tocar **Instalar**, la ficha muestra "Descargando…", una pausa, y después "Instalando…", **unos 3 segundos en total**; luego aparece **Abrir** y el icono en la pantalla de inicio. Excepción consciente a "nada avanza por tiempo", como la ruedita de TuZona: es respuesta de la interfaz. No cambia el guion.
+
+#### Copias en Apklisto (`copies`) — capítulo 1
+
+Una app de `store` puede tener **copias**: apps falsas que se parecen a la buena. **Se pueden instalar y abrir**, y el jugador tiene que darse cuenta y **desinstalarlas**.
+
+```yaml
+phone:
+  installed: [teveotodus, tuzona, apklisto, settings, susurro]
+  store:
+    - app: naranjita
+      publisher: Equipo Naranjita
+      version: "1.0"
+      text: Wallet de Bitcoin.
+      copies:
+        - id: naranjita-max                   # Id de la copia: `await: {uninstall: …}` y el icono
+          name: Naranjita Max                 # Nombre en la búsqueda, la ficha y el inicio
+          icon: naranjita-max                 # app/assets/icons/<icon>.webp
+          publisher: Super Apps Gratis 2026
+          version: "6.6"                      # Opcional
+          text: ¡Duplica tus sats en 24 horas! Bono de bienvenida.
+          screen:                             # Lo que se ve al abrirla
+            text: Envía tus sats a esta dirección y te los duplicamos.
+            button: ¡Duplica tus sats!
+            address: true                     # Opcional: muestra la dirección del estafador (ver abajo)
+          on_install: { copia: 1 }            # Opcional: `set` al instalarla
+          on_uninstall: { copia: 2 }          # Opcional: `set` al desinstalarla
+          on_open: s6-copia                   # Opcional: escena de desvío al abrirla (ver abajo)
+```
+
+- **En la búsqueda** salen la app y sus copias, cada una con icono, nombre y desarrollador. **Las copias salen arriba, como un anuncio** (con una etiqueta discreta "Anuncio" del motor), y después la app buena. Cada copia tiene ficha propia con su `text`, `version` y **Instalar**.
+- **Instalar** una copia la instala de verdad en el teléfono del juego (con la misma animación), pone su icono en la pantalla de inicio y aplica `on_install`. **No cumple** `await: {install: <app>}` de la app buena.
+- **Abrirla** (icono o **Abrir**) muestra una pantalla del motor, chillona, con `screen.text` y un botón grande `screen.button`. El botón no hace nada útil (como mucho, un aviso breve de carga) y **no copia nada** al portapapeles. Si hay `on_open`, al abrirla **la primera vez** empieza esa escena de desvío.
+- **`screen.address: true`** (opcional, booleano; 8 de diciembre de 2026): la pantalla muestra, debajo de `screen.text`, una **dirección del estafador** en grupos de 4 caracteres, como en Recibir. La genera el motor, no va en el guion: formato `bcrt1q…` (regtest, P2WPKH, bech32 válido) y **distinta de la del jugador**. No sale de la semilla del jugador: el motor la deriva de una clave propia de la copia (por ejemplo, una semilla fija del motor que no se muestra nunca), así es la misma en cada partida y se puede comprobar en los tests. Se guarda por si la copia vuelve (capítulo 7). Como no tiene botón Copiar, no interfiere con `copy_address` ni con `paste`.
+- **Desinstalar:** solo las copias se pueden desinstalar. Dos caminos: **mantener pulsado** su icono en la pantalla de inicio → **Desinstalar** → confirmación ("¿Desinstalar Naranjita Max?" · Cancelar / Desinstalar), o el botón **Desinstalar** de su ficha en Apklisto (con la misma confirmación). El icono desaparece y se aplica `on_uninstall`.
+- `on_install` y `on_uninstall` son mapas como `set` (§3): variables de `state`, valores enteros. Como no están en una escena, no necesitan `skippable: false`.
+- `id` usa minúsculas y guiones, y no coincide con ninguna app de §2. `name`, `publisher`, `version`, `text` y `screen.*` son texto simple. `icon` es el nombre de un archivo de `app/assets/icons/` sin extensión.
+- Una copia instalada **se hereda** al capítulo siguiente como cualquier app (§13).
+- **Reglas del motor** (8 de diciembre de 2026, tras la revisión del guion del capítulo 1):
+  - **Cuándo aparece en la tienda:** las apps de `phone.store` (y sus copias) solo aparecen en Apklisto desde la primera línea que espera `await: {app: apklisto}` o `await: {install: …}` de esa app (en el capítulo 1, `s6-naranjita/l4`). Antes, buscarlas no da resultados.
+  - **Cuándo deja de aparecer la copia:** al instalar la app buena, Apklisto deja de ofrecer sus copias (ya no salen en la búsqueda).
+  - **Cuándo lanza el desvío:** `on_open` solo lanza la escena de desvío mientras el guion espera la instalación de la app buena (la línea con `await: {install: <app>}`; en el capítulo 1, `s6-naranjita/l5`) y solo la primera vez. Fuera de esa espera, abrir la copia solo muestra su `screen`.
+
+**Escena de desvío (`detour: true`).** Una escena con `detour: true` no está en el hilo normal: solo se llega a ella desde `on_open`. Interrumpe la línea que estaba esperando (por ejemplo, `await: {install: naranjita}`), se juega entera y, **al terminar, el motor vuelve a esa línea**, que sigue esperando. Por eso no lleva `next` ni `goto` a otras escenas. Puede omitir `app`: empieza sobre la pantalla que haya (la de la copia). No se puede saltar.
+
+```yaml
+  - id: s6-copia
+    kind: phone
+    detour: true
+    lines:
+      - id: l1
+        speaker: player
+        thought: true
+        text: ¿Duplicar los sats? Se lo cuento a Faro.
+      # … el jugador escribe a Faro, Faro le llama la atención …
+      - id: l9
+        await: { uninstall: naranjita-max }
+        hint: Mantén pulsado el icono de Naranjita Max en el inicio y toca Desinstalar.
+```
 
 ### 2.2 Notas para el motor: pantalla de inicio, Atrás y chats
 
@@ -231,6 +299,52 @@ Campos de escena, solo en `kind: phone`. Dicen qué hora y qué batería muestra
 - La hora **no corre sola**: cambia solo cuando una escena trae otro `clock`.
 - Tras `lose`, vuelven a los de la primera escena que los declare. Saltar una escena los aplica igual (§1).
 - No son texto de pantalla con género ni pasan por la comprobación de términos.
+
+### 2.5 Naranjita (`naranjita`, `receive`, `confirm`)
+
+La wallet propia del juego. Como en TuZona, **las pantallas y sus textos son del motor**; el guion pone la versión, los movimientos y lo que dicen los personajes.
+
+```yaml
+naranjita:
+  version: "1.0"      # Versión instalada en este capítulo (texto entre comillas)
+```
+
+- Bloque arriba del guion. Obligatorio si alguna escena usa `naranjita`. Por ahora solo `version`; cada versión nueva añadirá lo suyo. Si `phone.store` ofrece `naranjita` con `version`, es la misma.
+- **Pantallas de la versión 1.0** (motor):
+  1. **Bienvenida** (solo la primera vez): icono, "Naranjita 1.0" y el botón **Empezar**.
+  2. **Inicio:** saldo en sats en grande ("0 sats"), botón **Recibir** y lista de movimientos. **Sin equivalente en dólares ni en CUP**, y sin botón Enviar.
+  3. **Recibir:** código QR de la dirección, la dirección completa debajo en grupos de 4 caracteres y el botón **Copiar** (aviso breve "Copiado").
+  4. **Ajustes de la app:** "Versión 1.0 · Recibir. Llegarán más funciones con cada versión."
+  - En **todas** las pantallas, una banda fija, **pequeña y discreta, abajo**: "Simulador: estos sats no tienen valor real." (Decidido el 8 de diciembre de 2026: la banda se queda, pero ningún personaje la nombra ni habla del Simulador; lo cuentan la banda y el manual.)
+  - Las cifras de sats llevan espacio de miles: "21 000 sats".
+- **Abrirla la primera vez:** `await: {app: naranjita}` se cumple cuando el jugador toca **Empezar** en la bienvenida y llega al inicio de la app.
+- **La semilla y la dirección no van en el guion.** Al instalar Naranjita (`await: {install: naranjita}`), el motor genera **en el teléfono** una semilla BIP-39 nueva (12 palabras, lista inglesa, sin passphrase) y deriva la primera dirección de recibir: BIP84, ruta `m/84'/1'/0'/0/0`, red regtest, formato `bcrt1q…` (P2WPKH, bech32). Se guarda solo en el teléfono. En el capítulo 1 la semilla **no se muestra ni se nombra**. El formato se comprueba en los tests del motor (prefijo `bcrt1q`, checksum bech32 válido, derivación correcta con un vector de prueba conocido), no en `lint-content`.
+- **Comprobar el principio y el final:** en Recibir y en la caja de texto tras `paste` (§6), el motor destaca los mismos caracteres del principio y del final de la dirección (recomendado: los tres primeros grupos de 4 y los dos últimos), para que el jugador pueda compararlos.
+- En la versión 1.0 todo es **local**: sin red. El motor simula el envío y la confirmación con `receive` y `confirm`.
+
+**Movimientos (`receive`, `confirm`, en una línea):**
+
+```yaml
+      - id: l20
+        receive: 21000                    # Crea un movimiento entrante Pendiente de 21 000 sats
+        speaker: system
+        notify: naranjita                 # El banner lo pone el guion, con su texto
+        text: Recibiendo 21 000 sats · Pendiente
+        await: notification
+        hint: Toca el aviso de Naranjita, arriba.
+
+      - id: l22
+        confirm: true                     # El último pendiente pasa a Confirmado y suma al saldo
+        speaker: guide
+        notify: susurro
+        text: "Confirmado: ya está apuntado."
+```
+
+- `receive: <entero positivo>`: crea un movimiento entrante "Recibido · 21 000 sats" en estado **Pendiente**. No suma al saldo. **No muestra banner por sí solo**: si hace falta, la misma línea lleva `notify: naranjita` y su `text` (así el texto queda en el guion). Tocar ese banner abre Naranjita con el movimiento a la vista.
+- `confirm: true`: el último movimiento pendiente pasa a **Confirmado** con una animación breve, y el saldo sube. Sin espera por tiempo: se aplica al llegar a la línea (normalmente, tras el toque que cierra la línea anterior).
+- Se aplican como `salary` (antes del `text`, sin esperar toque). Una línea con solo `receive` o `confirm` es válida.
+- El saldo y los movimientos de Naranjita se heredan entre capítulos (§13). **El indicador "Tu dinero" no los cuenta**: solo muestra pesos.
+- **Saltar no instala ni recibe:** saltar una escena solo aplica `salary`, `objective`, `clock` y `battery` (§1). Por eso una escena con `await: {install: …}`, `receive` o `confirm` lleva `skippable: false`.
 
 ## 3. Estado (`state`, `set`, `if`)
 
@@ -355,11 +469,40 @@ Solo tres:
 | `pay` | En `tuzona`, vaya a **Transferir**, elija **A un amigo** (y al amigo) o **A una tarjeta** (y escriba la de `transfer.card`) y toque **ACEPTAR** en el formulario (§2.3) |
 | `retry` | Toque **Reintentar** (solo en `tuzona`) |
 | `card` | Toque una tarjeta de precio (`overlays`, §8.2) |
+| `{ uninstall: <copia> }` | Desinstale esa copia (`phone.store[].copies[].id`): mantener pulsado su icono en el inicio → **Desinstalar** → confirmar, o **Desinstalar** en su ficha de Apklisto (§2.1). Solo las copias se pueden desinstalar. |
+| `copy_address` | En `naranjita`, toque **Recibir** y después **Copiar** (§2.5). La dirección queda en el portapapeles del juego. |
+| `paste` | En una mensajería, en la conversación del último personaje que escribió en esa app (en el capítulo 1, Faro), toque **Pegar**. Lo copiado pasa a la caja de texto, con el principio y el final destacados (§2.5). **No envía.** |
+| `send` | Toque **Enviar** con lo pegado en la caja. El motor lo muestra como globo del jugador en esa conversación. La línea no lleva `text`: el texto es la dirección. |
 
 ```yaml
       - id: l10
         await: { app: susurro }
 ```
+
+**`install` y `uninstall` ya cumplidos pasan solos:** si al llegar a una línea `await: {install: X}` la app X ya está instalada, o a `await: {uninstall: X}` la copia X ya no está, la línea se cumple sin esperar (regla de motor, 8 de diciembre de 2026).
+
+**Copiar, pegar y enviar** van en ese orden y en líneas separadas, para que entre `paste` y `send` el guion pueda pedir que se compruebe lo pegado:
+
+```yaml
+      - id: l12
+        await: copy_address
+        hint: Toca Recibir y después Copiar.
+      - id: l13
+        await: { app: susurro }
+        hint: Vuelve al inicio con Atrás y abre Susurro.
+      - id: l14
+        await: paste
+        hint: Abre el chat de Faro y toca Pegar.
+      - id: l15
+        speaker: guide
+        text: "¿Empieza y termina igual?"
+      - id: l16
+        await: send
+        hint: Mira el principio y el final, y toca Enviar.
+```
+
+- Mientras una línea espera `paste`, en la lista de chats el motor resalta la conversación que toca, y en ella, el botón **Pegar**. Mientras espera `send`, resalta **Enviar**.
+- Entre `paste` y `send`, el jugador no puede borrar ni editar lo pegado (la caja es de solo lectura) ni enviar otra cosa.
 
 ### 6.1 Pistas (`hint`)
 
@@ -429,6 +572,19 @@ Una línea con `await` puede llevar `hint:`: un **globo de ayuda** para que el j
 ```
 
 ## 8. Viñetas (`kind: comic`)
+
+### 8.0 Imágenes de otro capítulo
+
+`image: IMG-005` es una imagen del propio capítulo: `app/assets/images/<carpeta-del-capítulo>/IMG-005.webp`. Para **reutilizar** una imagen de otro capítulo sin duplicar el archivo en el APK, se pone delante la carpeta de ese capítulo:
+
+```yaml
+  - id: s4-imprenta
+    kind: comic
+    image: 00-prologue/IMG-010     # app/assets/images/00-prologue/IMG-010.webp
+```
+
+- Formato: `IMG-NNN` o `<carpeta>/IMG-NNN`, donde `<carpeta>` es una carpeta de `content/chapters/` (por ejemplo, `00-prologue`).
+- Vale igual en escenas `comic` y en el fondo de un minijuego (§12).
 
 ### 8.1 Notas para el motor: cómo se lee una viñeta
 
@@ -564,12 +720,207 @@ Una línea de `speaker: player` con `thought: true` es un **pensamiento** del pr
 - Solo con `speaker: player` y con `text`. No lleva `from`, `sender` ni `notify`.
 - Si el texto tiene género, lleva `m`/`f`/`n` como cualquier otro.
 
+## 12. Minijuegos (`minigames`, `kind: minigame`)
+
+Las cifras y los textos de los minijuegos **viven en el guion**, no en el código: así se revisan en Git y pasan por las comprobaciones de género, términos prohibidos y placeholders. El motor pone la mecánica, los dibujos y las animaciones.
+
+### 12.1 La escena
+
+```yaml
+  - id: s2-trueque
+    kind: minigame
+    minigame: barter          # Id de un minijuego del bloque `minigames`
+    image: IMG-002            # Opcional: fondo (el motor lo oscurece). Admite <carpeta>/IMG-NNN (§8.0)
+    next: s2-cazuela
+```
+
+- No lleva `lines`, `app`, `clock`, `battery`, `hud` ni `overlays`. No se ve el panel de objetivos.
+- **Al completarse, sigue por `next`.** Los minijuegos de este tipo no se pierden: no hay `on_fail`.
+- Si se cierra la app a mitad, se retoma al principio del minijuego (o en su estado, si el motor lo guarda).
+- Como cualquier escena ya vista, se puede saltar (§1): lleva a `next`.
+
+### 12.2 El bloque `minigames`
+
+Arriba del guion, un mapa `id → minijuego`. Cada minijuego tiene `type` (`barter` | `auction`; `press` se retiró el 8 de diciembre de 2026) y los campos de su tipo. Todos los textos son texto de pantalla (simple o con `m`/`f`/`n`, porque dependen del género del jugador).
+
+### 12.3 `type: barter` (el trueque)
+
+Una cuadrícula de vecinos; cada uno **tiene** algo y **quiere** algo. El jugador pregunta y ofrece hasta tener el objeto `goal`.
+
+```yaml
+minigames:
+  barter:
+    type: barter
+    intro: Tu jaba tiene una lámpara. El pollo lo tiene Yunior.   # Opcional, recuadro al empezar
+    labels:                         # Textos de la interfaz
+      counter: Cambios              # "Cambios: 3"
+      bag: Tu jaba
+      wants: Quiere                 # "Quiere: ?" hasta preguntar; luego "Quiere: café"
+      ask: Preguntar
+      offer: Ofrecer
+      close: Cerrar
+    items:                          # Objetos del minijuego. Iconos planos del motor, por id
+      - { id: lampara, label: lámpara recargable, divisible: false }
+      - { id: huevos, label: huevos, divisible: true }
+    start: { lampara: 1 }           # Jaba al empezar: id → cantidad
+    goal: pollo                     # Se gana al tener este objeto en la jaba
+    neighbors:
+      - id: rolando
+        name: Rolando
+        has: { item: huevos, qty: 30 }      # Lo que da, entero
+        wants: { item: lampara, qty: 1 }    # Lo que pide a cambio
+        ask: "—Con estos apagones, lo que quiero es una lámpara."      # Al tocar Preguntar
+        refuse: "—Eso no. ¿No tendrás una lámpara?"                    # Si le ofreces otra cosa
+        accept: "—¡Una lámpara! Toma, el cartón entero."               # Al aceptar
+        too_few: "—…"               # Opcional (objeto divisible): ofreces menos de `qty`
+        too_many: "—…"              # Opcional (objeto divisible): ofreces más; toma `qty` y el resto se queda en la jaba
+        offer:                      # Opcional: trato que hay que confirmar antes de cerrarlo
+          text: "—…"                # Lo que dice el vecino
+          thought: "…"              # Pensamiento del jugador antes de decidir
+          accept: Aceptar el trato  # Botón
+          decline: Mejor no         # Botón
+          declined: "—…"            # Opcional: lo que dice si no aceptas
+    dead_end:                       # Callejón sin salida
+      text: "…"
+      button: Empezar el trueque otra vez
+    hints:                          # Pistas por niveles, en orden
+      - Toca a un vecino y pregúntale qué quiere.
+```
+
+- **Un cambio:** el jugador ofrece un objeto de su jaba (con un selector −/+ si es `divisible`). Si es el `wants.item` del vecino y la cantidad llega a `wants.qty`, el vecino dice `accept`, se lleva `wants.qty` y da todo su `has`; el contador sube. Si no, dice `refuse` (o `too_few`). Cada vecino cambia **una sola vez**; después, su tarjeta queda marcada como hecha.
+- **`offer`:** si el vecino lo tiene, al ofrecerle lo que quiere el motor muestra primero `offer.text` y `offer.thought`, con los botones `accept` y `decline`. Solo con `accept` se hace el cambio.
+- **Callejón sin salida:** si el `goal` no está en la jaba y **ningún vecino que queda quiere nada de lo que hay en ella**, el motor muestra `dead_end.text` y el botón `dead_end.button`, que devuelve todo (jaba, vecinos y contador) al estado inicial.
+- **Pistas:** globo tras unos 15 s sin un cambio nuevo, o al tocar "?". Cada vez la siguiente de la lista; al llegar a la última, se repite esa.
+- Los objetos no divisibles se ofrecen enteros (cantidad 1 de una vez).
+
+### 12.4 `type: auction` (la imprenta y la subasta)
+
+> 8 de diciembre de 2026, tras jugar el capítulo 1. Sustituye a `type: press`, que se retiró: `lint-content` da error si un minijuego lo usa.
+
+En la placita hay **pocos pollos** y **más vecinos que pollos**. Cada vecino puja con sus pesos; se llevan los pollos las pujas más altas. Una imprenta cambia cuántos pesos tiene cada uno. El minijuego avanza por **pasos**, cada uno con sus cifras **escritas** (como `salary.moments`). **Nada se calcula en el motor:** el lint comprueba que las cifras cuadran.
+
+**Regla de la subasta** (la misma en todo el minijuego): cada vecino que puja ofrece **todo lo que tiene para el pollo** (`pocket`). Se llevan un pollo las **N pujas más altas**, con N = pollos en la placita. **Todos pagan lo mismo:** la puja más baja de las que se llevan pollo. Esa cifra es el precio.
+
+```yaml
+minigames:
+  press:                            # Id del minijuego (la imprenta)
+    type: auction
+    labels:                         # Textos de la interfaz
+      goods: Pollos en la placita   # "Pollos en la placita: 3", con iconos
+      price: Precio del pollo       # "Precio del pollo: 100 pesos"
+      pocket: Para el pollo         # En cada tarjeta: "Para el pollo: 150 pesos"
+      money: pesos                  # Unidad. Nunca "CUP": no son las cifras del indicador
+      you: Tú                       # Nombre de la tarjeta del jugador
+      won: Se lleva uno             # Marca en la tarjeta tras una subasta
+      lost: Sin pollo
+      bag: Tu jaba                  # "Tu jaba: 1 pollo" (solo si `bag` > 0)
+      print: Imprimir               # Botones
+      bid: Pujar
+      watch: Mirar la subasta
+      buy: Ir a la placita
+      finish: Terminar
+    item: { one: pollo, many: pollos }
+    bidders:                        # Tarjetas de bolsillo, en orden. Exactamente una con player: true
+      - { id: tu, player: true }
+      - { id: rolando, name: Rolando }
+      - { id: mayra, name: Mayra }
+    hints:                          # Una pista por cada botón que se espera
+      predict: Elige lo que crees que va a pasar.
+      print: Toca Imprimir.
+      bid: Toca Pujar.
+      watch: Toca Mirar la subasta.
+      buy: Toca Ir a la placita.
+      finish: Toca Terminar.
+    phases:
+      - id: f1
+        title: Pesos para todos     # Opcional, cabecera pequeña
+        start:                      # Estado al empezar la fase (reinicia todo; jaba a 0)
+          goods: 3
+          price: 100
+          pocket: { tu: 120, rolando: 150, mayra: 100 }
+        steps:
+          - say: "…"                # Globo de Faro. Avanza con un toque
+          - predict:                # Pregunta con botones (una por minijuego)
+              text: "¿Qué pasa con el precio?"
+              options:
+                - { text: Sube., correct: true }
+                - { text: Se queda igual. }
+          - print:                  # Espera "Imprimir". Cambian los bolsillos escritos
+              pocket: { tu: 240, rolando: 300, mayra: 200 }
+          - auction:                # Espera "Pujar" (o "Mirar la subasta" si el jugador no puja)
+              text: "Al día siguiente, en la placita…"
+              bidders: [rolando, mayra] # Opcional: quién puja. Por defecto, todos
+              price: 200            # Con 3 pollos y 2 pujas, las dos se llevan uno; la más baja, 200
+              winners: [rolando, mayra]
+          - verdict:                # Respuesta a la predicción
+              right: "Eso. …"
+              wrong: "Mira la placita. …"
+          - news:                   # Narración, recuadro. Avanza con un toque
+              text: "Esta semana llegaron menos pollos."
+              goods: 2              # Opcional: cambia los pollos
+              pocket: { mayra: 90 } # Opcional: cambia bolsillos
+          - buy:                    # Espera "Ir a la placita": el jugador compra sin subasta
+              text: "…"
+              price: 100            # Lo que paga por cada pollo
+              goods: 2              # Pollos que quedan
+              pocket: { tu: 320 }   # Lo que le queda
+              bag: 1                # Pollos en su jaba
+          - finish: true            # Espera "Terminar": fin del minijuego
+```
+
+**Pantalla (vertical):**
+- **Arriba, la placita:** "Pollos en la placita: N" con N iconos de pollo, y la tarjeta **Precio del pollo**, que cambia como los precios del Prólogo (precio viejo tachado, nuevo destacado con flecha, goteo).
+- **Centro, la imprenta:** dibujada por el motor, en la línea de `00-prologue/IMG-010`, con el botón grande **Imprimir** (la palanca). Encima, el globo de Faro con los `say`.
+- **Abajo, las tarjetas de bolsillo** (`bidders`): nombre y "Para el pollo: 150 pesos". Al cambiar un bolsillo, el número viejo se tacha. En una `auction`, cada tarjeta que puja muestra su puja (igual a su bolsillo); después, las ganadoras se marcan con `won` y las demás con `lost`. Las que no pujan, atenuadas. La del jugador, destacada, con su jaba si tiene pollos.
+
+**Pasos:** cada paso es un mapa con **una** de estas claves: `say`, `predict`, `print`, `auction`, `verdict`, `news`, `buy` o `finish`. Esperan un botón (y muestran su pista de `hints`): `predict`, `print` (Imprimir), `auction` (Pujar si el jugador está en `bidders`; si no, Mirar la subasta), `buy` (Ir a la placita) y `finish` (Terminar). `say`, `verdict` y `news` avanzan con un toque.
+
+**Cifras:** solo cambian los campos que se escriben; el resto sigue como estaba. Una `auction` **no descuenta** pesos ni pollos: muestra quién se lo llevaría ese día al precio que sale. La única compra que descuenta es `buy`, que escribe lo que queda.
+
+**Reglas que comprueba `lint-content`:**
+- `type: auction` admitido; `type: press` es error ("press se retiró: usa auction").
+- `labels` con todas las claves del ejemplo; `item` con `one` y `many`; `bidders` lista no vacía con ids únicos (minúsculas), `name` en todos menos en el jugador, y **exactamente uno** con `player: true`; `hints` con `predict`, `print`, `bid`, `watch`, `buy` y `finish`.
+- `phases`: lista no vacía; cada fase con `id` único, `start` (`goods`, `price` y `pocket` de **todos** los `bidders`) y `steps`. Cada paso con exactamente una clave permitida. Hay un `finish` en la última fase.
+- Cifras: `goods` y `price`, enteros positivos; `pocket` y `bag`, enteros desde 0, con ids de `bidders`.
+- `auction`: `price` y `winners` obligatorios; `bidders` opcional, ids de `bidders`. Con los bolsillos vigentes en ese paso: **error** si `winners` no son exactamente las N pujas más altas (N = `goods` vigente; si pujan N o menos, todos), si `price` no es la puja más baja de `winners`, o si hay **empate en el corte** (la N-ésima puja igual a la siguiente).
+- `buy`: `price`, `goods`, `pocket` y `bag` obligatorios. **Aviso** si `goods` no es el anterior menos lo comprado, o si el bolsillo del jugador no baja en `price` × pollos comprados (aviso, no error: en el capítulo 1 es exacto).
+- `predict`: una sola por minijuego, con una sola opción `correct: true`, y un `verdict` después.
+- Textos que pasan por género, términos prohibidos y placeholders: `labels`, `item.*`, `bidders[].name`, `hints`, `title`, `say`, `predict.text`, `options[].text`, `auction.text`, `verdict.*`, `news.text` y `buy.text`.
+
+**Accesibilidad:** el goteo del precio dura lo mismo que en la placita (§8.2); con animaciones reducidas, el precio cambia sin goteo y con la flecha. Las pujas aparecen a la vez, sin subasta animada.
+
+## 13. Entre capítulos (`inherit`)
+
+Desde el capítulo 1, cada capítulo **continúa** el anterior: el teléfono, la wallet y algunas variables llegan como quedaron.
+
+```yaml
+chapter: 1
+id: el-dinero-que-se-derrite
+title: El dinero que se derrite
+inherit: [salto]        # Variables que toman el valor final del capítulo anterior
+state:
+  salto: 0              # Valor si no hay capítulo anterior (capítulo jugado suelto, pruebas)
+  copia: 0             # Naranjita Max: 0 = no instalada, 1 = instalada, 2 = desinstalada
+```
+
+- **`inherit`** (arriba del guion, opcional): lista de variables. Cada una toma el valor que tenía **al terminar el capítulo anterior** (el de `chapter` − 1). Si no hay valor, usa el de `state`. Las variables que no están en `inherit` empiezan con su valor de `state`.
+- Tras `lose` en un capítulo con `inherit`, esas variables vuelven al valor **heredado**, no al de `state`.
+- **Se hereda siempre, sin campo:**
+  - el nombre y el género;
+  - las **apps instaladas**: el motor une las que ya había con `phone.installed` del capítulo (primero las heredadas, en su orden; después las nuevas de `installed`);
+  - los **contactos** añadidos por alias y los **mensajes** de todas las conversaciones. Si `phone.chats` declara un chat que ya existe (mismo `name`), se conservan sus mensajes y su `preview` no lo cambia: `phone.chats` solo rellena los chats que faltan;
+  - **Naranjita**: versión instalada, semilla, dirección, saldo y movimientos;
+  - el diagnóstico aplazado en Ajustes, si quedó pendiente.
+- **Capítulo jugado suelto** (sin el anterior): las apps son las de `phone.installed`, Naranjita no está instalada, y la conversación de cada personaje (por ejemplo, Faro en Susurro, con su nombre) se crea al llegar su primer mensaje.
+- **No se hereda:** el objetivo (empieza oculto), el momento del indicador (cada capítulo lo pone con `salary:`), `clock` y `battery` (los de la primera escena `phone`) y las variables que no estén en `inherit` (por ejemplo, `derrotas`).
+
 ## Reglas que comprueba `lint-content`
 
 **Errores (el lint falla):**
 - Faltan campos obligatorios (`chapter`, `id`, `title`, `scenes`; `id` y `kind` en cada escena; `id` en cada línea).
 - Ids repetidos (escenas en el capítulo, líneas en la escena).
 - `kind` o `app` con un valor no permitido.
+- (Ver también "Capítulo 1", más abajo: herencia, Naranjita y minijuegos.)
 - `speaker` que no existe en `characters.yaml`.
 - `choices` vacío.
 - Escena `comic` con `image` que no sigue el formato `IMG-NNN`; escena `minigame` sin `minigame`.
@@ -623,6 +974,22 @@ Una línea de `speaker: player` con `thought: true` es un **pensamiento** del pr
 - **`thought`** (línea): booleano; si es `true`, la línea tiene `speaker: player` y `text`, y no lleva `from`, `sender` ni `notify`.
 - **`title_card`** (escena): booleano; solo en `kind: comic`; con `title_card: true` no se avisa de "escena de cómic sin 'image'", y es error si lleva `image`, `hud` u `overlays`.
 - **`salary.usd_label`** y **`salary.buys_label`**: texto de pantalla opcional; pasan por las comprobaciones de términos y placeholders, como `title` y `rate_label`.
+
+**Capítulo 1** (8 de diciembre de 2026). Lo comprueba `lint-content`:
+- **`inherit`:** lista de nombres; cada variable está en el `state` del capítulo y en el del capítulo anterior (`chapter` − 1). Error si el capítulo 0 lleva `inherit`.
+- **`image`:** admite `IMG-NNN` o `<carpeta>/IMG-NNN`; la carpeta existe en `content/chapters/`. Aviso si la carpeta es la del propio capítulo. Vale en escenas `comic` y `minigame`.
+- **`app`:** `naranjita` sustituye a `wallet` en `APPS`. Vale en `app`, `await: {app: …}`, `await: {install: …}`, `notify` y `phone.store`.
+- **Bloque `naranjita`:** mapa con solo `version` (texto). Obligatorio si alguna escena o `await` usa `naranjita`. Si `phone.store` ofrece `naranjita` con `version`, coinciden.
+- **`phone.store[]`:** admite `version` (texto simple) y `copies` (lista). Cada copia: `id`, `name`, `publisher`, `text` y `screen` (`text` y `button`; `address` opcional, booleano) obligatorios; `icon`, `version`, `on_install`, `on_uninstall` y `on_open` opcionales; sin otros campos. `id`: minúsculas y guiones, único, distinto de las apps de `APPS`. Textos simples; pasan por términos prohibidos y placeholders. `icon`: existe `app/assets/icons/<icon>.webp`. `on_install` y `on_uninstall`: variables de `state`, valores enteros. `on_open`: una escena del capítulo con `detour: true`.
+- **`detour`** (escena): booleano. Una escena con `detour: true` es `phone`, no lleva `next` ni `goto` a otras escenas, puede omitir `app`, no se puede saltar y solo se llega a ella por `on_open` (aviso si ninguna copia la usa). Error si un `next` o `goto` apunta a ella.
+- **`await: {uninstall: <id>}`:** el id es el de una copia de `phone.store[].copies`. Aviso si no hay antes en el capítulo un modo de instalarla (es decir, si la copia no está en el `store`).
+- **`await`:** admite `copy_address`, `paste` y `send`. `copy_address` solo donde la app en pantalla puede ser `naranjita`; `paste` solo donde puede ser una mensajería (`teveotodus`, `quehay`, `susurro`) y después de un `copy_address` en el capítulo; `send` solo después de un `paste` en la misma escena. Ninguna de las tres lleva `text`.
+- **`receive`** (línea): entero positivo. **`confirm`** (línea): `true`; error si no hay un `receive` antes en el capítulo. Las dos se añaden a `LINE_ACTIONS`. Error si el capítulo usa cualquiera y no tiene bloque `naranjita`.
+- **Escenas que no se pueden saltar:** aviso si una escena con `await: {install: …}`, `receive` o `confirm` no lleva `skippable: false` (saltarla no instala ni recibe, §2.5).
+- **`minigames`:** mapa `id → minijuego` con `type` `barter` o `auction` (§12.4; `press` se retiró y es error). El `minigame` de cada escena existe en el bloque. Aviso si un minijuego no lo usa ninguna escena. Una escena `minigame` no lleva `lines`, `app`, `clock`, `battery`, `hud` ni `overlays`.
+  - `barter`: `labels`, `items` (ids únicos; `label` y `divisible` booleano), `start` (ids de `items`, enteros positivos), `goal` (id de `items`), `neighbors` (ids únicos; `name`, `has`, `wants` con `item` de `items` y `qty` entero positivo; `ask`, `refuse` y `accept` obligatorios; `too_few` y `too_many` solo si `wants.item` es divisible; `offer` con `text`, `thought`, `accept` y `decline`), `dead_end` (`text` y `button`) y `hints` (lista no vacía). **El `goal` se puede alcanzar:** desde `start`, una cadena de cambios lleva a él (búsqueda simple, cada vecino una vez).
+  - `auction`: las reglas de §12.4 ("Reglas que comprueba `lint-content`").
+  - Todos los textos (`intro`, `labels`, `label`, `one`, `many`, `name`, `ask`, `refuse`, `accept`, `too_few`, `too_many`, `offer.*`, `dead_end.*`, `hints`, `title`, `say`, `predict.text`, `options[].text`, `prices.text`, `verdict.*`, `market.text`) pasan por las comprobaciones de género, términos prohibidos y placeholders.
 
 **Propuestas pendientes en lint-content** (no implementadas):
 - **Campos desconocidos** en escenas y líneas: hoy se ignoran. Propuesta: error con la lista de campos válidos, como ya se hace en `phone` y `transfer`.

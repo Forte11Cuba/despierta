@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../engine/model.dart';
 import '../../engine/story_engine.dart';
 
+import '../../bitcoin_apps/naranjita/address_view.dart';
 import '../app_icons.dart';
 import '../guide_ring.dart';
 import '../theme.dart';
@@ -133,9 +134,15 @@ class _ChatList extends StatelessWidget {
               separatorBuilder: (_, _) => Divider(height: 1, indent: 72, color: style.listMuted.withValues(alpha: 0.2)),
               itemBuilder: (context, i) {
                 final c = chats[i];
+                // Mientras el guion espera `paste`, se resalta la conversación donde se pega.
+                final target = engine.awaits(AwaitKind.paste) && engine.pasteChat == c.key;
                 return ListTile(
                   key: ValueKey('chat-${c.key}'),
-                  leading: _Avatar(conv: c, style: style, size: 44),
+                  leading: GuideRing(
+                    active: target,
+                    padding: const EdgeInsets.all(3),
+                    child: _Avatar(conv: c, style: style, size: 40),
+                  ),
                   title: Text(
                     engine.conversationTitle(c),
                     maxLines: 1,
@@ -215,7 +222,9 @@ class _ConversationView extends StatelessWidget {
       ...conv.messages,
     ];
     final reversed = msgs.reversed.toList();
-    final showInput = style.inputBar && engine.choices == null;
+    final here = conv.key == engine.openChatKey;
+    final pasting = here && (engine.canPaste || (engine.composer != null && conv.key == engine.storyChat));
+    final showInput = style.inputBar && engine.choices == null && !pasting;
 
     Widget list = ListView.builder(
       reverse: true,
@@ -255,7 +264,74 @@ class _ConversationView extends StatelessWidget {
             ),
           ),
           Expanded(child: RepaintBoundary(child: list)),
+          if (pasting) _Composer(engine: engine, style: style),
           if (showInput) const _InputBar(),
+        ],
+      ),
+    );
+  }
+}
+
+/// Caja de texto para pegar la dirección (script.md §6): **Pegar** pone lo copiado sin enviarlo,
+/// con el principio y el final destacados; la caja es de solo lectura y **Enviar** lo manda.
+class _Composer extends StatelessWidget {
+  const _Composer({required this.engine, required this.style});
+
+  final StoryEngine engine;
+  final ChatStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = engine.composer;
+    final dark = style.pattern == null;
+    return Container(
+      key: const ValueKey('chat-composer'),
+      color: style.bar,
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 44),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: dark ? DColors.susBubble : Colors.white,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              alignment: Alignment.centerLeft,
+              child: text == null
+                  ? GuideRing(
+                      active: engine.canPaste,
+                      shape: BoxShape.rectangle,
+                      radius: 16,
+                      child: TextButton.icon(
+                        key: const ValueKey('chat-paste'),
+                        onPressed: engine.canPaste ? engine.paste : null,
+                        icon: const Icon(Icons.content_paste),
+                        label: const Text(UiStrings.tzPaste),
+                        style: TextButton.styleFrom(foregroundColor: dark ? DColors.susText : DColors.tvtText),
+                      ),
+                    )
+                  : AddressText(
+                      text,
+                      color: dark ? DColors.susMuted : DColors.tvtMuted,
+                      highlight: dark ? Colors.white : Colors.black,
+                      fontSize: 14,
+                      textAlign: TextAlign.left,
+                    ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          GuideRing(
+            active: engine.canSend,
+            padding: const EdgeInsets.all(2),
+            child: IconButton(
+              key: const ValueKey('chat-send'),
+              tooltip: UiStrings.send,
+              onPressed: engine.canSend ? engine.send : null,
+              icon: Icon(Icons.send, color: engine.canSend ? DColors.orange : style.systemText),
+            ),
+          ),
         ],
       ),
     );

@@ -125,7 +125,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('apklisto-install')));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
-    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Descargando…'), findsOneWidget);
+    expect(find.byKey(const ValueKey('apklisto-open')), findsNothing);
+    await tester.pump(const Duration(milliseconds: 2000));
+    expect(find.text('Instalando…'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1000));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('apklisto-open')));
     await tester.pump();
     expect(c.engine.screenApp, 'susurro');

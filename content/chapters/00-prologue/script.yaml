@@ -42,9 +42,9 @@ phone:
 salary:
   title: Tu dinero
   rate_label: Tasa informal en elTope       # Ampliado: pie de la línea del dólar
-  usd_label: En dólares                     # Ampliado: "En dólares: ≈ 13,73 USD". Pendiente en lint-content.
-  buys_label: Alcanza para                  # "Alcanza para: 55 huevos · 22 lb de arroz". Pendiente en lint-content.
-  source_note: "Fuente: tasa informal publicada. Saldo y precios: estimación del juego."   # Sin marcas: los nombres reales van en el manual.
+  usd_label: En dólares                     # Ampliado: "En dólares: ≈ 13,73 USD".
+  buys_label: Alcanza para                  # "Alcanza para: 55 huevos · 22 lb de arroz".
+  source_note: "Cifras aproximadas, basadas en la tasa informal publicada y en la ONEI."   # Sin marcas (elTOQUE es error en pantalla): los nombres reales van en el manual. Tasas y precios son estimaciones (9 dic 2026).
   cup: 7074                            # Tu dinero (saldo en TuZona). Fijo en todo el Prólogo. {salario} lo muestra.
   products:
     - { id: huevo, label: huevos }
@@ -196,12 +196,11 @@ salary:
       prices: { huevo: 330, arroz: 840 }
       units: { huevo: 21, arroz: 8 }
 
-# --- Campos nuevos (8 de diciembre de 2026, tras jugar el Prólogo). Pendientes en lint-content:
+# --- Campos nuevos (8 de diciembre de 2026, tras jugar el Prólogo). Los comprueba lint-content:
 #   clock / battery (escena): hora y batería de la barra de estado y de la pantalla de bloqueo (esquema §2.4).
 #   objective (línea): objetivo visible en un panel pequeño; `null` lo oculta (esquema §10).
 #   thought: true (línea de `player`): nube de pensamiento, no es un mensaje (esquema §11).
 #   title_card: true (escena comic sin imagen): pantalla de título (esquema §8.3).
-# Mientras el lint no los conozca, `objective` va siempre en líneas que ya hacen algo (text o await).
 
 scenes:
 
@@ -220,7 +219,7 @@ scenes:
         input: gender
         text: "¿Cómo quieres que te hablemos?"
         options: { m: Chico, f: Chica, n: Prefiero no decirlo }
-        hint: Solo cambia cómo te habla el juego. Puedes cambiarlo después en Ajustes.
+        hint: Solo cambia cómo te hablan. Puedes cambiarlo después en Ajustes.
     next: s1-amanecer
 
   # === E1. Amanece sin corriente (spec §4.1) ======================================
@@ -823,20 +822,20 @@ scenes:
     app: susurro
     hud: salary
     lines:
-      # Nota de honestidad si se siguió la luz tras uno o dos saltos.
-      # Solo el precio del dólar: el saldo y los precios de productos son estimaciones del juego.
-      # Hay meses interpolados entre datos reales: por eso "sale de", no "es".
+      # Nota de honestidad si se siguió la luz tras uno o dos saltos. Inmersión (9 dic 2026): Faro
+      # no nombra el juego. Las tasas son estimaciones que siempre suben (515 → 590 → 730 → 975),
+      # basadas en elTOQUE: Faro habla de la tendencia, no de cifras exactas.
       - id: l1
         if: "salto >= 1"
         speaker: guide
-        text: El precio del dólar de esos meses no te lo inventó el juego.
+        text: Ese dólar que viste subir mes a mes no es un cuento.
       - id: l2
         if: "salto >= 1"
         speaker: guide
-        text: "Sale de datos reales de 2026. No me creas: compruébalo."
+        text: "Míralo en elTope. No me creas: compruébalo."
       - id: l3
         speaker: guide
-        text: Mañana te presento a alguien del barrio.
+        text: Mañana seguimos.   # Antes: "Mañana te presento a alguien del barrio." (8 dic 2026: el cap. 1 no tiene guía local)
       - id: l4
         speaker: guide
         text: Trae tus preguntas. Yo traigo las mías.
@@ -862,7 +861,6 @@ scenes:
     next: s7-fin
 
   # Pantalla de título (esquema §8.3): fondo oscuro, texto centrado, sin imagen ni recuadro.
-  # Pendiente en lint-content: hoy avisa de "escena de cómic sin 'image'".
   - id: s7-fin
     kind: comic
     title_card: true
@@ -1159,9 +1157,10 @@ scenes:
     hud: salary
     skippable: false
     lines:
-      # Datos reales: tasa informal de elTOQUE (515 en marzo, interpolado; 975 el 7 dic) y
+      # Cifras aproximadas, basadas en elTOQUE (515 en marzo, estimado; 975 el 7 dic) y en el
       # salario medio de la ONEI (7354 CUP, agosto). 7354 / 975 = 7,54 USD.
-      # "Esas cifras" son la tasa y el salario, no el saldo ni los precios de productos.
+      # "No me lo invento" habla de la tasa y el salario, no del saldo ni de los precios.
+      # Inmersión (9 dic 2026): Faro no nombra el juego.
       # REVISAR: 975 es el dato del 7 dic (rango del mes: 905–985).
       - id: l1
         speaker: guide
@@ -1171,7 +1170,7 @@ scenes:
         text: Un salario medio valía unos siete dólares y medio.
       - id: l3
         speaker: guide
-        text: Esas cifras no te las inventó el juego. No me creas, compruébalo.
+        text: No me lo invento. No me creas, compruébalo.
       # 13,73 USD en marzo → 7,25 USD en diciembre (53 %).
       - id: l4
         speaker: guide

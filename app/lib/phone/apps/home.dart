@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../engine/model.dart';
 import '../../engine/story_engine.dart';
 import '../app_icons.dart';
 import '../guide_ring.dart';
@@ -31,43 +32,101 @@ class HomeScreen extends StatelessWidget {
         childAspectRatio: 0.78,
         children: [
           for (final app in engine.installedApps)
-            _HomeIcon(app: app, highlighted: awaited == app, onTap: () => engine.openApp(app)),
+            _HomeIcon(
+              app: app,
+              name: appLabel(engine, app),
+              icon: engine.appIcon(app),
+              highlighted: awaited == app || (engine.awaits(AwaitKind.uninstall) && engine.pendingAwait!.value == app),
+              onTap: () => engine.openApp(app),
+              onLongPress: (pos) => _menu(context, pos, app),
+            ),
         ],
       ),
     );
   }
+
+  /// Menú al mantener pulsado un icono, como en Android: solo **Desinstalar**, que solo está
+  /// activo en las copias (script.md §2.1). Mantener pulsado nunca abre la app.
+  Future<void> _menu(BuildContext context, Offset pos, String app) async {
+    final choice = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromLTRB(pos.dx, pos.dy, pos.dx, pos.dy),
+      items: [
+        PopupMenuItem(
+          key: const ValueKey('home-menu-uninstall'),
+          value: 'uninstall',
+          enabled: engine.canUninstall(app),
+          child: const Text(UiStrings.uninstall),
+        ),
+      ],
+    );
+    if (choice == 'uninstall' && context.mounted) {
+      await confirmUninstall(context, engine, app);
+    }
+  }
+}
+
+/// Confirmación de **Desinstalar** (inicio y ficha de Apklisto, script.md §2.1).
+Future<void> confirmUninstall(BuildContext context, StoryEngine engine, String app) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      content: Text(UiStrings.uninstallQuestion(appLabel(engine, app))),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text(UiStrings.cancel)),
+        TextButton(
+          key: const ValueKey('uninstall-confirm'),
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text(UiStrings.uninstall),
+        ),
+      ],
+    ),
+  );
+  if (ok == true) engine.uninstall(app);
 }
 
 class _HomeIcon extends StatelessWidget {
-  const _HomeIcon({required this.app, required this.highlighted, required this.onTap});
+  const _HomeIcon({
+    required this.app,
+    required this.name,
+    required this.icon,
+    required this.highlighted,
+    required this.onTap,
+    this.onLongPress,
+  });
 
   final String app;
+  final String name;
+  final String icon;
   final bool highlighted;
   final VoidCallback onTap;
+  final void Function(Offset globalPosition)? onLongPress;
 
   @override
   Widget build(BuildContext context) {
-    final name = UiStrings.appNames[app] ?? '';
     return Semantics(
       button: true,
       label: name,
       excludeSemantics: true,
-      child: InkResponse(
-        key: ValueKey('home-$app'),
-        onTap: onTap,
-        radius: 36,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            GuideRing(active: highlighted, padding: const EdgeInsets.all(5), child: AppIcon(app, size: 52)),
-            const SizedBox(height: 6),
-            Text(
-              name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 12),
-            ),
-          ],
+      child: GestureDetector(
+        onLongPressStart: onLongPress == null ? null : (d) => onLongPress!(d.globalPosition),
+        child: InkResponse(
+          key: ValueKey('home-$app'),
+          onTap: onTap,
+          radius: 36,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GuideRing(active: highlighted, padding: const EdgeInsets.all(5), child: AppIcon(icon, size: 52)),
+              const SizedBox(height: 6),
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 12),
+              ),
+            ],
+          ),
         ),
       ),
     );

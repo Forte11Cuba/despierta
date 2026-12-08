@@ -1,0 +1,1212 @@
+# Capítulo 1: "El dinero que se derrite".
+# Fuente: specs/01-melting-money.md. Esquema: content/schema/script.md.
+# Reglas del capítulo:
+#   - La palabra "Bitcoin" aparece por primera vez en E5 (s5-bitcoin/l7), no antes.
+#   - No se nombran la semilla, las 12 palabras ni las claves (llegan en el capítulo 3).
+#   - Ningún precio de bitcoin. Ninguna promesa de ganancias.
+#   - Ninguna dirección escrita: la genera el motor al instalar Naranjita (esquema §2.5).
+#
+#   - Inmersión (8 dic 2026, tras jugarlo): ni Faro ni la historia nombran el Simulador ni la
+#     práctica. Que los sats no tienen valor real lo dicen la banda discreta de Naranjita (motor) y
+#     el manual, no el diálogo.
+#   - Faro solo sabe lo que el jugador le cuenta (el pollo, la lámpara, los huevos, la copia).
+#
+# Campos nuevos de este capítulo (esquema, 8 de diciembre de 2026). Los comprueba lint-content:
+#   inherit (§13) · image con carpeta, "00-prologue/IMG-010" (§8.0) · app naranjita y bloque
+#   `naranjita` (§2.5) · phone.store[].version y .copies (§2.1) · await copy_address, paste y
+#   send (§6) · receive y confirm (§2.5) · bloque `minigames` (§12) · `type: auction` (§12.4,
+#   sustituye a `press`) y `screen.address` en las copias (§2.1), del 8 dic 2026.
+
+chapter: 1
+id: dinero-que-se-derrite
+title: El dinero que se derrite
+status: draft
+
+# El mes viene del Prólogo: 0 = marzo, 1 = junio, 2 = septiembre (esquema §13).
+inherit: [salto]
+
+state:
+  salto: 0          # Heredado. 0 = marzo, 1 = junio, 2 = septiembre. Aquí no cambia.
+  # Naranjita Max: 0 = no instalada, 1 = instalada, 2 = desinstalada (phone.store[].copies),
+  # 3 = contada a Faro (9 dic 2026): la pone el guion con `set` al final de s6-copia y en
+  # s6-naranjita/k8, siempre después de desinstalarla (on_uninstall la pondría a 2). Con ella
+  # Faro no supone lo que no le han contado ni repite lo que ya dijo.
+  copia: 0
+
+# --- Teléfono (esquema §2.1 y §13) -------------------------------------------------
+# Llega como lo dejó el Prólogo: el motor une estas apps con las que ya había.
+# `installed` es el mínimo, también para jugar el capítulo suelto.
+phone:
+  installed: [teveotodus, tuzona, apklisto, settings, susurro]
+  store:
+    - app: naranjita
+      publisher: Equipo Naranjita
+      version: "1.0"
+      text: Wallet de Bitcoin.
+      # La copia (spec §7.2, cambio del 8 dic 2026): SE PUEDE INSTALAR. Si se abre, empieza el
+      # desvío s6-copia: el jugador se lo cuenta a Faro y tiene que desinstalarla.
+      # Vuelve en el capítulo 7, por un enlace en un grupo (spec §15).
+      copies:
+        - id: naranjita-max
+          name: Naranjita Max
+          icon: naranjita-max
+          publisher: Super Apps Gratis 2026
+          version: "6.6"
+          text: ¡Duplica tus sats en 24 horas! Bono de bienvenida.
+          # La pantalla de las estafas reales: "envía y te lo duplico", con la dirección del
+          # estafador a la vista. `address: true`: la genera el motor (bcrt1q, distinta de la del
+          # jugador; esquema §2.1).
+          screen:
+            text: Envía tus sats a esta dirección y te los duplicamos.
+            button: ¡Duplica tus sats!
+            address: true
+          on_install: { copia: 1 }
+          on_uninstall: { copia: 2 }
+          on_open: s6-copia
+  # Chats de ambiente: los mismos del Prólogo. Si ya existen (heredados), no cambian (esquema §13).
+  # La oferta de Mercy no es vista previa: llega como banner en E1 (s1-telefono/l17).
+  chats:
+    teveotodus:
+      - { name: Grupo del barrio, preview: "¿A alguien le llegó la corriente?", sender: Mayra }
+      - { name: Compra y venta del barrio, preview: Vendo ventilador recargable. Poco uso., sender: Mercy }
+      - { name: Familia, preview: Avísame cuando tengas corriente. }
+      - { name: Canal oficial, preview: "📢 ¡Ya puedes pagar la electricidad desde tu teléfono! 💡 Más cómodo, sin colas. Leer más" }
+
+# --- Naranjita (esquema §2.5) -------------------------------------------------------
+# Versión 1.0: solo recibir. Pantallas y textos del motor. Semilla y dirección las genera
+# el motor al instalar (BIP-39, 12 palabras; BIP84 m/84'/1'/0'/0/0, regtest, bcrt1q).
+naranjita:
+  version: "1.0"
+
+# --- Indicador "Tu dinero" (spec §10) ----------------------------------------------
+# COPIA del bloque del Prólogo (content/chapters/00-prologue/script.yaml). Si cambia un dato
+# allí, hay que cambiarlo aquí también.
+# Tres momentos, uno por mes, con los valores de la placita AL FINAL DEL DÍA en el Prólogo:
+#   marzo = fila 2026-03-sube2 del Prólogo (huevo 140, arroz 355), junio = 2026-06, septiembre = 2026-09.
+# El indicador no corre en este capítulo: es un solo día.
+# Regla de redondeo: USD = 7074 / tasa, hacia abajo al céntimo. Unidades = 7074 / precio, hacia abajo.
+#   Marzo:      7074 / 515 = 13,735… → 13,73 · 7074 / 140 = 50,5 → 50 · 7074 / 355 = 19,9 → 19
+#   Junio:      7074 / 590 = 11,989… → 11,98 · 7074 / 180 = 39,3 → 39 · 7074 / 460 = 15,3 → 15
+#   Septiembre: 7074 / 730 = 9,690…  → 9,69  · 7074 / 240 = 29,4 → 29 · 7074 / 620 = 11,4 → 11
+salary:
+  title: Tu dinero
+  rate_label: Tasa informal en elTope
+  usd_label: En dólares
+  buys_label: Alcanza para
+  source_note: "Cifras aproximadas, basadas en la tasa informal publicada y en la ONEI."
+  cup: 7074                            # Fijo, como en el Prólogo. TuZona muestra el mismo.
+  products:
+    - { id: huevo, label: huevos }
+    - { id: arroz, label: lb de arroz }
+  sources:
+    cup:
+      value: 7074
+      unit: CUP (saldo del protagonista en TuZona)
+      source: "Estimación del juego: igual al salario medio mensual de abril de 2026 (ONEI). Igual que en el Prólogo"   # REVISAR: nombre exacto de la publicación de la ONEI
+      date: "abril de 2026"
+    rate:
+      value: 515
+      unit: CUP por 1 USD
+      source: elTOQUE, TRMI (en el juego, elTope). Interpolado entre 500 (10 feb 2026) y 545 (13 may 2026)
+      date: "marzo de 2026 (interpolado)"   # REVISAR: dato exacto de elTOQUE
+    huevo:
+      value: 127
+      unit: CUP la unidad
+      source: "Estimación del juego. Punto de partida: cartón de 30 huevos a unos 3800 CUP (fuente de 2026), dividido entre 30. En este capítulo, marzo usa el precio del final del día (140). Los meses siguientes, inventados"   # REVISAR: fuente concreta del punto de partida
+      date: "2026, sin fecha exacta; se toma como precio de marzo"   # REVISAR: fecha exacta
+    arroz:
+      value: 319
+      unit: CUP la libra
+      source: "Estimación del juego, sin dato fiable: 0,62 USD la libra a la tasa de marzo. En este capítulo, marzo usa el precio del final del día (355). Los meses siguientes, inventados"   # REVISAR: buscar dato real del punto de partida
+      date: "sin dato"   # REVISAR
+    # Precios del pollo de Yunior que salen en el chat de E1 (junio y septiembre). Del Prólogo.
+    pollo:
+      unit: CUP el paquete
+      cash: { 2026-03: 3000, 2026-06: 4250, 2026-09: 5650 }
+    # Datos reales de partida de la tasa (sin interpolar). Los mismos del Prólogo.
+    points:
+      - { what: tasa, value: 500, date: "10 feb 2026", source: elTOQUE TRMI }
+      - { what: tasa, value: 545, date: "13 may 2026", source: elTOQUE TRMI }
+      - { what: tasa, value: "> 750", date: "finales de sep 2026 (promedios)", source: elTOQUE TRMI }
+      - { what: salario medio, value: 7074, date: "abril de 2026", source: ONEI }
+    # Los tres meses son interpolados: por eso Faro dice "unos 515", "unos 590", "unos 730".
+    months:
+      2026-03: { rate: interpolado }
+      2026-06: { rate: interpolado }
+      2026-09: { rate: "interpolado (entre 13 may y finales de sep)" }
+  moments:
+    - id: 2026-03
+      label: Marzo de 2026
+      rate: 515
+      usd: 13.73
+      prices: { huevo: 140, arroz: 355 }
+      units: { huevo: 50, arroz: 19 }
+    - id: 2026-06
+      label: Junio de 2026
+      rate: 590
+      usd: 11.98
+      prices: { huevo: 180, arroz: 460 }
+      units: { huevo: 39, arroz: 15 }
+    - id: 2026-09
+      label: Septiembre de 2026
+      rate: 730
+      usd: 9.69
+      prices: { huevo: 240, arroz: 620 }
+      units: { huevo: 29, arroz: 11 }
+
+# --- Minijuegos (esquema §12) ------------------------------------------------------
+minigames:
+
+  # Minijuego 1: el trueque (spec §5). Doble coincidencia y divisibilidad.
+  # Camino bueno, 3 cambios: lámpara → Rolando (10 huevos) · 6 huevos → Mayra (café) ·
+  # café → Yunior (pollo). Sobran 4 huevos, como en IMG-003.
+  # Trampa de Mercy: lámpara → jabón. Nadie quiere el jabón: callejón sin salida.
+  # Versión mínima viable (spec §5.5): sin Mercy; pistas 1, 2 y 4.
+  barter:
+    type: barter
+    intro: Tu jaba tiene una lámpara recargable. El pollo lo tiene Yunior.
+    labels:
+      counter: Cambios
+      bag: Tu jaba
+      wants: Quiere
+      ask: Preguntar
+      offer: Ofrecer
+      close: Cerrar
+    items:
+      - { id: lampara, label: lámpara recargable, divisible: false }
+      - { id: huevos, label: huevos, divisible: true }
+      - { id: cafe, label: café, divisible: false }
+      - { id: jabon, label: jabón, divisible: false }
+      - { id: pollo, label: pollo, divisible: false }
+    start: { lampara: 1 }
+    goal: pollo
+    neighbors:
+      - id: yunior
+        name: Yunior
+        has: { item: pollo, qty: 1 }
+        wants: { item: cafe, qty: 1 }
+        ask: "—Lo que me hace falta es café."
+        refuse: "—No, gracias. Lo que me falta es café."
+        accept: "—Trato hecho. Está fresquito."
+      - id: mayra
+        name: Mayra
+        has: { item: cafe, qty: 1 }
+        wants: { item: huevos, qty: 6 }
+        ask: "—Huevos. Con seis me arreglo."
+        refuse: "—Eso no me hace falta. Huevos sí."
+        accept: "—Seis huevos. Aquí tienes el café."
+        too_few: "—Por menos de seis, no."
+        too_many: "—Con seis me basta."
+      - id: rolando
+        name: Rolando
+        has: { item: huevos, qty: 10 }
+        wants: { item: lampara, qty: 1 }
+        ask: "—Con estos apagones, lo que quiero es una lámpara."
+        refuse: "—Eso no. ¿No tendrás una lámpara? Con estos apagones…"
+        accept: "—¡Una lámpara! Toma, el cartón entero."
+      - id: mercy
+        name: Mercy
+        has: { item: jabon, qty: 1 }
+        wants: { item: lampara, qty: 1 }
+        ask: "—Una lámpara recargable me vendría bien."
+        refuse: "—Eso no me sirve."
+        accept: "—Trato hecho."
+        offer:
+          text: "—Por la lámpara te doy un jabón. Más no tengo."
+          thought: ¿Una lámpara entera por un jabón? Salgo perdiendo. Y no la puedo partir.
+          accept: Aceptar el trato
+          decline: Mejor no
+          declined: "—Tú verás."
+    dead_end:
+      text: "Diste la lámpara entera por un jabón: no se podía partir. Y el jabón no lo quiere nadie."
+      button: Empezar el trueque otra vez
+    hints:
+      - Toca a un vecino y pregúntale qué quiere.
+      - Yunior quiere café. ¿Quién tiene café?
+      - A lo mejor necesitas otra cosa antes de llegar al café.
+      - Rolando quiere tu lámpara.
+
+  # Minijuego 2: la imprenta y la subasta (spec §6, rediseño del 8 dic 2026, tras jugarlo).
+  # En la placita hay pocos pollos y más vecinos que pollos: pujan con sus pesos.
+  # "Pesos del barrio": nunca "CUP"; no son las cifras del indicador.
+  # Regla (esquema §12.4): cada vecino que puja ofrece todo lo que tiene para el pollo. Se llevan
+  # los pollos las N pujas más altas (N = pollos que quedan). Todos pagan lo mismo: la puja más
+  # baja de las que se llevan pollo. Nunca hay empate en el corte.
+  # Comprobación de las cifras (pujas ordenadas; precio = la N-ésima):
+  #   f1 subasta 1, 3 pollos: Rolando 150, Tú 120, Mayra 100 | Mercy 80   → precio 100
+  #   f1 imprimir (× 2 para todos): 300, 240, 200 | 160                    → precio 200
+  #   f1 escasez, 2 pollos: Rolando 300, Tú 240 | Mayra 200, Mercy 160     → precio 240
+  #   f2 imprimes 300 para ti: 120 + 300 = 420. Compras 1 pollo al precio de ayer (100): 320.
+  #      Pagas 150 a Rolando y 80 a Mercy: Tú 90, Rolando 300, Mercy 160, Mayra 100.
+  #   f2 subasta, 2 pollos (tú ya tienes el tuyo y no pujas): Rolando 300, Mercy 160 | Mayra 100
+  #      → precio 160. Sin la imprenta habría sido Rolando 150, Mayra 100 | Mercy 80 → 100, y Mayra
+  #      se llevaba uno.
+  # Versión mínima viable (spec §6.5): todos los pasos; dibujo estático y sin animación de pujas.
+  press:
+    type: auction
+    labels:
+      goods: Pollos en la placita     # "Pollos en la placita: 3" (con iconos)
+      price: Precio del pollo         # "Precio del pollo: 100 pesos"
+      pocket: Para el pollo           # En cada tarjeta: "Para el pollo: 150 pesos"
+      money: pesos
+      you: Tú
+      won: Se lleva uno
+      lost: Sin pollo
+      bag: Tu jaba
+      print: Imprimir
+      bid: Pujar
+      watch: Mirar la subasta
+      buy: Ir a la placita
+      finish: Terminar
+    item: { one: pollo, many: pollos }
+    bidders:
+      - { id: tu, player: true }      # Su nombre es labels.you
+      - { id: rolando, name: Rolando }
+      - { id: mayra, name: Mayra }
+      - { id: mercy, name: Mercy }
+    hints:
+      predict: Elige lo que crees que va a pasar.
+      print: Toca Imprimir.
+      bid: Toca Pujar.
+      watch: Toca Mirar la subasta.
+      buy: Toca Ir a la placita.
+      finish: Toca Terminar.
+    phases:
+      # Fase 1: pesos para todos (y después, menos pollos).
+      - id: f1
+        title: Pesos para todos
+        start:
+          goods: 3
+          price: 100
+          pocket: { tu: 120, rolando: 150, mayra: 100, mercy: 80 }
+        steps:
+          - say: En la placita hay tres pollos. Y cuatro vecinos que los quieren.
+          - say: Cada uno puja lo que tiene. Se los llevan las pujas más altas.
+          - auction:
+              text: "Las tres pujas más altas se llevan un pollo. Todos pagan lo mismo: la más baja de esas tres."
+              price: 100
+              winners: [rolando, tu, mayra]
+          - say: Cada semana, cada uno trae lo mismo para el pollo.
+          - say: "Los vecinos quieren comer más pollo. Con la imprenta, fácil: imprime pesos y repártelos."
+          - predict:
+              text: "Todos van a tener el doble de pesos. Los pollos siguen siendo tres. ¿Qué pasa con el precio?"
+              options:
+                - { text: Baja. }
+                - { text: Se queda igual. }
+                - { text: Sube., correct: true }
+          - print:
+              pocket: { tu: 240, rolando: 300, mayra: 200, mercy: 160 }
+          - auction:
+              text: Al día siguiente, en la placita…
+              price: 200
+              winners: [rolando, tu, mayra]
+          - verdict:
+              right: "Eso. Más pesos pujando por los mismos pollos: el precio sube."
+              wrong: "Mira la placita. Más pesos pujando por los mismos pollos: el precio sube."
+          - say: Tienes el doble de pesos. Y el mismo pollo.
+          # Escasez: los mismos pesos, menos pollos.
+          - news:
+              text: Esta semana llegaron menos pollos a la placita. Quedan dos.
+              goods: 2
+          - auction:
+              text: Los mismos pesos, menos pollos.
+              price: 240
+              winners: [rolando, tu]
+          - say: Te lo llevas con todo lo que tienes. Mayra y Mercy, sin pollo.
+          - say: Más pesos para los mismos pollos, o para menos, y el precio sube.
+
+      # Fase 2: la imprenta tiene dueño. Quien imprime compra primero, al precio viejo.
+      - id: f2
+        title: La imprenta tiene dueño
+        start:
+          goods: 3
+          price: 100
+          pocket: { tu: 120, rolando: 150, mayra: 100, mercy: 80 }
+        steps:
+          - say: Volvemos al principio. Tres pollos, el pollo a 100.
+          - say:
+              m: Ahora eres el dueño de la imprenta.
+              f: Ahora eres la dueña de la imprenta.
+              n: Ahora la imprenta es solo tuya.
+          - say: Imprime para ti. Nadie más se entera todavía.
+          - print:
+              pocket: { tu: 420 }
+          - buy:
+              text: Llegas antes que nadie. El vendedor todavía cobra el precio de ayer.
+              price: 100
+              goods: 2
+              pocket: { tu: 320 }
+              bag: 1
+          - news:
+              text: "Con tus pesos nuevos le pagas un arreglo a Rolando y unos jabones a Mercy. A Mayra no le llega nada."
+              pocket: { tu: 90, rolando: 300, mercy: 160 }
+          - auction:
+              text: Al día siguiente, los vecinos pujan con los pesos nuevos.
+              bidders: [rolando, mayra, mercy]
+              price: 160
+              winners: [rolando, mercy]
+          - say: Quien imprime compra primero, al precio viejo.
+          - say: Quien cobra después, o nunca, paga el precio nuevo.
+          - say: A Mayra nadie le quitó un peso. Y se quedó sin pollo.
+          - finish: true
+
+scenes:
+
+  # === E1. La mañana siguiente (spec §4.1) ==========================================
+  - id: s1-manana
+    kind: comic
+    image: IMG-001
+    lines:
+      - id: l1
+        speaker: system
+        text: La corriente volvió de madrugada.
+      - id: l2
+        speaker: system
+        text: El ventilador gira. El teléfono cargó un poco.
+    next: s1-telefono
+
+  - id: s1-telefono
+    kind: phone
+    app: lockscreen
+    hud: salary
+    clock: "7:30"
+    battery: 64
+    lines:
+      # El indicador, según el mes en que se siguió la luz (spec §8 y §10). Sin `melt`.
+      # Al saltar la escena cuenta el último `salary` cuyo `if` se cumple (esquema §1).
+      - id: m1
+        if: "salto == 0"
+        salary: 2026-03
+      - id: m2
+        if: "salto == 1"
+        salary: 2026-06
+      - id: m3
+        if: "salto == 2"
+        salary: 2026-09
+
+      # --- Faro retoma la pregunta del Prólogo
+      - id: l1
+        speaker: guide
+        notify: susurro
+        text: "Buenos días, {nombre}."
+        await: notification
+        hint: Toca el aviso de arriba para leer el mensaje.
+      # Solo si se tardó en seguir la luz. Faro no culpa: el dato lo da el indicador.
+      - id: l2
+        if: "salto >= 1"
+        speaker: guide
+        text: "Tardaste en venir. No pasa nada: viniste."
+      - id: l3
+        if: "salto == 2"
+        speaker: guide
+        text: Seis meses. Tu dinero lo cuenta mejor que yo.
+      # "Te dejé", sin "ayer": en junio y septiembre la pregunta es de marzo.
+      - id: l4
+        speaker: guide
+        text: "Te dejé una pregunta: ¿quién decide cuánto vale tu dinero?"
+      - id: l5
+        speaker: guide
+        text: Hoy la respondemos. Pero primero, otra.
+      - id: l6
+        speaker: guide
+        text: "¿Para qué sirve el dinero?"
+      # Decisión sin consecuencias: abre el tema.
+      - id: c1
+        choices:
+          - text: Para comprar cosas.
+            goto: l7
+          - text: Para ahorrar.
+            goto: l8
+          - text: No sé. Para que se derrita.
+            goto: l9
+      - id: l7
+        speaker: player
+        text: Para comprar cosas.
+        goto: l10
+      - id: l8
+        speaker: player
+        text: Para ahorrar.
+        goto: l10
+      - id: l9
+        speaker: player
+        text: No sé. Para que se derrita.
+      - id: l10
+        speaker: guide
+        text: Puede ser. Vamos a verlo sin dinero.
+
+      # --- Yunior y el pollo (precios de junio y septiembre: salary.sources.pollo.cash)
+      - id: y1
+        if: "salto == 0"
+        speaker: system
+        notify: teveotodus
+        from: Yunior
+        text: "¿Al final qué con el pollo?"
+        await: notification
+        hint: Toca el aviso de arriba para leer el mensaje.
+      - id: y2
+        if: "salto == 1"
+        speaker: system
+        notify: teveotodus
+        from: Yunior
+        text: "¿Te guardo pollo o no? Sigue a 4250 en efectivo."
+        await: notification
+        hint: Toca el aviso de arriba para leer el mensaje.
+      - id: y3
+        if: "salto == 2"
+        speaker: system
+        notify: teveotodus
+        from: Yunior
+        text: "¿Te guardo pollo o no? Sigue a 5650 en efectivo."
+        await: notification
+        hint: Toca el aviso de arriba para leer el mensaje.
+      - id: l12
+        speaker: system
+        from: Yunior
+        text: Efectivo no tienes y TuZona no sirve. ¿Qué me das a cambio?
+      - id: l13
+        speaker: system
+        from: Yunior
+        text: Si tienes café, te lo cambio ahora mismo.
+      - id: l14
+        speaker: player
+        from: Yunior
+        text: Café no tengo. Déjame ver qué consigo.
+      - id: l15
+        speaker: player
+        thought: true
+        text: Lo que tengo es la lámpara recargable.
+      - id: l16
+        speaker: player
+        thought: true
+        text: Total, la corriente ya volvió. Por ahora.
+        objective: Consigue el pollo de Yunior sin pesos
+      # Banner que se puede ignorar: el trueque también se hace hoy en el barrio.
+      - id: l17
+        speaker: system
+        notify: teveotodus
+        from: Compra y venta del barrio
+        sender: Mercy
+        text: Cambio ventilador recargable por un pomo de aceite.
+    next: s2-trueque
+
+  # === E2. El trueque (spec §4.2 y §5) ==============================================
+  # Datos y textos: minigames.barter. Fondo: IMG-002 (la cuadra), oscurecido por el motor.
+  # Yunior cierra el trato dentro del minijuego ("Trato hecho. Está fresquito.").
+  - id: s2-trueque
+    kind: minigame
+    minigame: barter
+    image: IMG-002
+    next: s2-cazuela
+
+  # IMG-003: la cocina. En el cartón quedan los 4 huevos que sobraron del trueque.
+  - id: s2-cazuela
+    kind: comic
+    image: IMG-003
+    lines:
+      - id: l1
+        speaker: system
+        text: Hay corriente. A cocinar antes de que se vaya.
+      - id: l2
+        speaker: player
+        thought: true
+        text: Tres cambios para un pollo. Y me sobraron unos huevos.
+      # Desde aquí la batería baja: a la una se va la corriente.
+      - id: l3
+        speaker: player
+        thought: true
+        text: A la una se va la corriente.
+        objective: Averigua quién manda en tu dinero
+    next: s3-faro
+
+  # === E3. Para qué sirve el dinero (spec §4.3) =====================================
+  - id: s3-faro
+    kind: phone
+    app: susurro
+    clock: "1:10"
+    battery: 81
+    lines:
+      # Faro no sabe nada del pollo: se lo cuenta el jugador (8 dic 2026).
+      - id: l1
+        speaker: guide
+        text: "¿Ya almorzaste?"
+      - id: l2
+        speaker: player
+        text: Conseguí un pollo. Me hicieron falta tres cambios.
+      - id: l2b
+        speaker: guide
+        text: "¿Tres cambios? ¿Qué tenías tú?"
+      - id: l2c
+        speaker: player
+        text: Una lámpara. La cambié por huevos, los huevos por café y el café por el pollo de Yunior.
+      # P1 (spec §9): doble coincidencia. La correcta va en segundo lugar.
+      - id: l3
+        speaker: guide
+        text: "¿Y por qué no le diste la lámpara a Yunior y ya?"
+      - id: c1
+        choices:
+          - text: Porque la lámpara valía poco.
+            goto: p1b
+          - text: Porque él no quería una lámpara.
+            goto: p1a
+          - text: Porque Yunior no quería cambiar.
+            goto: p1c
+      - id: p1a
+        speaker: player
+        text: Porque él no quería una lámpara.
+      - id: p1a2
+        speaker: guide
+        text: Eso. Hasta que alguien quiera justo lo que tienes, das vueltas.
+        goto: l10
+      - id: p1b
+        speaker: player
+        text: Porque la lámpara valía poco.
+        goto: p1x
+      - id: p1c
+        speaker: player
+        text: Porque Yunior no quería cambiar.
+      - id: p1x
+        speaker: guide
+        text: Si hubiera querido tu lámpara, era un cambio y ya. Hasta que alguien quiera justo lo que tienes, das vueltas.
+
+      # Medio de cambio
+      - id: l10
+        speaker: guide
+        text: Con dinero habría sido un cambio. Le das algo que todo el mundo acepta y ya.
+      # Unidad de cuenta
+      - id: l11
+        speaker: guide
+        text: "Otra pregunta: ¿cuánto vale el pollo?"
+      - id: l12
+        speaker: guide
+        text: "¿En huevos? ¿En café? ¿En lámparas?"
+      - id: l13
+        speaker: guide
+        text: Sin dinero, cada cosa tiene veinte precios. Con dinero, uno.
+      # Reserva de valor. La nevera existe y está vacía; con los apagones no enfría (spec §16.9).
+      - id: l14
+        speaker: guide
+        text: "¿Te sobró algo de los cambios?"
+      - id: l14b
+        speaker: player
+        text: Unos huevos.
+      - id: l15
+        speaker: guide
+        text: Con estos apagones, las neveras casi no enfrían. ¿Cuánto te duran?
+      - id: l16
+        speaker: guide
+        text: "El dinero también sirve para eso: guardar lo que vale tu trabajo para usarlo después."
+    next: s3-historia
+
+  # IMG-004: del trueque al billete. No dice que el dinero "naciera del trueque" (spec §4.3).
+  # REVISAR (manual): "al principio se podía cambiar por oro" simplifica; muchos billetes fueron
+  # convertibles en oro o plata hasta el siglo XX. El manual lo cuenta con fechas.
+  - id: s3-historia
+    kind: comic
+    image: IMG-004
+    lines:
+      - id: l1
+        speaker: system
+        text: Por eso se usaron cosas que todo el mundo aceptaba.
+      - id: l2
+        speaker: system
+        text: Conchas. Sal. Metales. Después, monedas de oro y plata.
+      - id: l3
+        speaker: system
+        text: "El oro duró mucho: escaso, no se pudre y se puede partir."
+      - id: l4
+        speaker: system
+        text: Luego llegó el papel. Al principio se podía cambiar por oro.
+      - id: l5
+        speaker: system
+        text: Después, ya no. Desde entonces, basta con imprimir.
+    next: s3-tuyo
+
+  - id: s3-tuyo
+    kind: phone
+    app: susurro
+    lines:
+      - id: l1
+        speaker: guide
+        text: Cambiar, medir, guardar. Eso hace el dinero.
+      - id: l2
+        speaker: guide
+        text: Ahora mira el tuyo.
+      # P2 (spec §9). La correcta, "Guardar", va en tercer lugar. "Cambiar" se acepta con matiz.
+      - id: l3
+        speaker: guide
+        text: De las tres cosas (cambiar, medir, guardar), ¿cuál le falla más a tus pesos?
+      - id: c1
+        choices:
+          - text: Cambiar
+            goto: p2b
+          - text: Medir
+            goto: p2c
+          - text: Guardar
+            goto: p2a
+      - id: p2a
+        speaker: player
+        text: Guardar.
+      - id: p2a2
+        speaker: guide
+        text: Exacto. Cada mes, tus pesos guardan menos.
+        goto: s4-imprenta
+      - id: p2b
+        speaker: player
+        text: Cambiar.
+      - id: p2b2
+        speaker: guide
+        text: "También: el efectivo no aparece y TuZona falla. Pero lo que peor hacen tus pesos es guardar: cada mes valen menos."
+        goto: s4-imprenta
+      - id: p2c
+        speaker: player
+        text: Medir.
+      - id: p2c2
+        speaker: guide
+        text: "Todavía miden, aunque los precios cambian cada semana. Lo que peor hacen es guardar: cada mes valen menos."
+    next: s4-imprenta
+
+  # === E4. La imprenta (spec §4.4 y §6) =============================================
+  # Viñeta reutilizada del Prólogo (esquema §8.0): la portada del capítulo 1.
+  - id: s4-imprenta
+    kind: comic
+    image: 00-prologue/IMG-010
+    lines:
+      - id: l1
+        speaker: system
+        text: La imprenta no para.
+    next: s4-faro
+
+  - id: s4-faro
+    kind: phone
+    app: susurro
+    clock: "1:25"
+    battery: 80
+    lines:
+      - id: l1
+        speaker: guide
+        text: "¿Quieres saber quién decide? Siéntate a la imprenta."
+    next: s4-press
+
+  # Datos y textos: minigames.press.
+  - id: s4-press
+    kind: minigame
+    minigame: press
+    next: s4-respuesta
+
+  # La respuesta a la pregunta del Prólogo. Vuelve el indicador.
+  - id: s4-respuesta
+    kind: phone
+    app: susurro
+    hud: salary
+    clock: "1:40"
+    battery: 78
+    lines:
+      - id: l1
+        speaker: guide
+        text: Ahí tienes la respuesta.
+      - id: l2
+        speaker: guide
+        text: "¿Quién decide cuánto vale tu dinero? Sobre todo, quien decide cuántos pesos hay."
+      - id: l3
+        speaker: guide
+        text: Y no eres tú. Ni te preguntan.
+      # Decidido: sin nombre propio. El manual concreta que en Cuba es el Banco Central de Cuba.
+      - id: l4
+        speaker: guide
+        text: "Los pesos los emite el banco central de tu país: los crea y los pone a circular."
+      # REVISAR (manual): simplificación. El dinero nuevo se crea sobre todo como anotaciones en
+      # cuentas (crédito y depósitos), no como billetes. El manual lo explica con fuentes.
+      - id: l5
+        speaker: guide
+        text: "Y hoy casi ni hace falta papel: el dinero nuevo son números en cuentas. Como tu saldo en TuZona."
+      # REVISAR (manual): la inflación del peso cubano tiene más causas (déficit cubierto emitiendo
+      # dinero, caída de la producción, dolarización). Aquí solo se dice lo que es cierto en general.
+      - id: l6
+        speaker: guide
+        text: Cuando se imprimen pesos y en la placita no hay más comida, pasa lo que acabas de ver.
+      - id: l6b
+        speaker: guide
+        text: Y si encima llega menos comida, el precio salta más.
+      # El dólar según el mes (spec §8). Meses interpolados: "unos".
+      - id: l7
+        if: "salto == 0"
+        speaker: guide
+        text: "Mira la tasa: 1 USD = 515 CUP. Apúntalo."
+      - id: l8
+        if: "salto == 1"
+        speaker: guide
+        text: "Tú ya lo viste: de marzo a junio, el dólar pasó de unos 515 a unos 590."
+      - id: l9
+        if: "salto == 2"
+        speaker: guide
+        text: "Tú ya lo viste: de marzo a septiembre, el dólar pasó de unos 515 a unos 730."
+      - id: l10
+        speaker: guide
+        text: Nadie te quitó pesos. Se llevaron lo que valían.
+      # P3 (spec §9). La correcta va en primer lugar.
+      - id: l11
+        speaker: guide
+        text: Si mañana imprimen el doble de pesos y llega la misma comida, ¿qué pasa con el precio del arroz?
+      - id: c1
+        choices:
+          - text: Sube.
+            goto: p3a
+          - text: Se queda igual.
+            goto: p3b
+          - text: Baja.
+            goto: p3c
+      - id: p3a
+        speaker: player
+        text: Sube.
+      - id: p3a2
+        speaker: guide
+        text: Exacto.
+        goto: l20
+      - id: p3b
+        speaker: player
+        text: Se queda igual.
+        goto: p3x
+      - id: p3c
+        speaker: player
+        text: Baja.
+      - id: p3x
+        speaker: guide
+        text: "Más pesos para la misma comida: el arroz también sube."
+      # Palabra nueva, explicada al salir.
+      - id: l20
+        speaker: guide
+        text: "Eso tiene nombre: inflación. Los precios suben porque cada peso vale menos."
+    next: s5-bitcoin
+
+  # === E5. Bitcoin (spec §4.5) ======================================================
+  # Primera vez que sale la palabra en todo el juego: en un mensaje solo, tras un `glitch`.
+  - id: s5-bitcoin
+    kind: phone
+    app: susurro
+    clock: "1:50"
+    battery: 77
+    lines:
+      - id: l1
+        speaker: guide
+        text: Ahora piensa al revés.
+      - id: l2
+        speaker: guide
+        text: "¿Y si existiera un dinero que nadie puede imprimir a su antojo?"
+      - id: c1
+        choices:
+          - text: Eso no existe.
+            goto: l3
+          - text: "¿Cuál?"
+            goto: l4
+      - id: l3
+        speaker: player
+        text: Eso no existe.
+        goto: l5
+      - id: l4
+        speaker: player
+        text: "¿Cuál?"
+      # 2009: el primer bloque y el primer programa son de enero de 2009 (el documento, de 2008).
+      - id: l5
+        speaker: guide
+        text: Existe desde 2009.
+      - id: l6
+        effect: glitch
+      - id: l7
+        speaker: guide
+        text: Se llama Bitcoin.
+      - id: l8
+        speaker: guide
+        text: Es dinero digital. No lo emite ningún banco ni ningún gobierno.
+      - id: l9
+        speaker: guide
+        text: Sus reglas dicen cuántos habrá, y nadie puede cambiarlas por su cuenta.
+      - id: l10
+        speaker: guide
+        text: Se envía de persona a persona, por internet, sin pedirle permiso a nadie.
+      # Gancho del capítulo 2.
+      - id: l11
+        speaker: guide
+        text: Cómo lo consigue es largo. Mañana lo ves.
+    next: s5-aviso
+
+  # Sin promesas (spec §4.5.4): obligatorio, nunca se puede saltar.
+  - id: s5-aviso
+    kind: phone
+    app: susurro
+    skippable: false
+    lines:
+      - id: l1
+        speaker: guide
+        text: Una cosa más.
+      - id: l2
+        speaker: guide
+        text: Su precio en dólares sube y baja. A veces mucho.
+      - id: l3
+        speaker: guide
+        text: No es para hacerse rico rápido. Desconfía de quien te lo venda así.
+      - id: l4
+        speaker: guide
+        text: Lo que no puede pasar es que alguien imprima más para pagar sus cuentas.
+    next: s5-sat
+
+  - id: s5-sat
+    kind: phone
+    app: susurro
+    lines:
+      # Divisibilidad: enlaza con el trueque. "sat" se explica aquí, la primera vez.
+      - id: l1
+        speaker: guide
+        text: "¿Te acuerdas de la lámpara, que no se podía partir?"
+      - id: l2
+        speaker: guide
+        text: Un bitcoin se parte en 100 millones de pedacitos. Cada uno se llama sat.
+      # P4 (spec §9). La correcta va en segundo lugar.
+      - id: l3
+        speaker: guide
+        text: "Dímelo en una frase: ¿qué es Bitcoin?"
+      - id: c1
+        choices:
+          - text: Una app de un banco para pagar con el móvil.
+            goto: p4b
+          - text: Dinero digital que nadie puede imprimir a su antojo.
+            goto: p4a
+          - text: Una inversión que siempre sube.
+            goto: p4c
+      - id: p4a
+        speaker: player
+        text: Dinero digital que nadie puede imprimir a su antojo.
+      - id: p4a2
+        speaker: guide
+        text: Exacto.
+        goto: l10
+      - id: p4b
+        speaker: player
+        text: Una app de un banco para pagar con el móvil.
+        goto: p4x
+      - id: p4c
+        speaker: player
+        text: Una inversión que siempre sube.
+      - id: p4x
+        speaker: guide
+        text: No es de ningún banco, y no siempre sube. Lo que no puede nadie es imprimir más.
+      - id: l10
+        speaker: guide
+        text: "No me creas: compruébalo."
+      - id: l11
+        speaker: guide
+        text: En vez de contártelo, pruébalo.
+      # "wallet" se explica aquí, antes de pedir que la instale. No se dice "guardar" (spec §7.1).
+      - id: l12
+        speaker: guide
+        text: "Hace falta una wallet: la app con la que recibes y envías bitcoin."
+    next: s6-naranjita
+
+  # === E6. Naranjita y los primeros sats (spec §7) ==================================
+  # `skippable: false`: saltar no instala ni recibe (esquema §2.5).
+  - id: s6-naranjita
+    kind: phone
+    app: susurro
+    clock: "1:55"
+    battery: 76
+    skippable: false
+    lines:
+      # --- Instalar sin caer en la copia (spec §7.2)
+      - id: l1
+        speaker: guide
+        text: Instala Naranjita. Búscala tú en Apklisto.
+        objective: Instala Naranjita desde Apklisto
+      - id: l2
+        speaker: guide
+        text: "Ya sabes: mira quién la publica."
+      - id: l3
+        speaker: guide
+        text: La publica Equipo Naranjita, y no promete nada.
+      - id: l4
+        await: { app: apklisto }
+        hint: Vuelve al inicio con Atrás y abre Apklisto.
+      # Reglas de motor (esquema §2.1 y §6): la tienda ofrece Naranjita y su copia desde l4; la copia
+      # sale arriba, como anuncio, y deja de salir al instalar la buena. Si instala y abre Naranjita
+      # Max mientras espera esta línea, se juega el desvío s6-copia (solo aquí y una vez) y se vuelve.
+      # Instalar la copia NO cumple esta línea; si la buena ya está instalada, pasa sola.
+      # Al instalar la buena, el motor genera la semilla y la dirección en el teléfono (esquema §2.5).
+      - id: l5
+        await: { install: naranjita }
+        hint: Abre Apklisto, busca Naranjita, mira quién la publica y toca Instalar.
+      # Faro comenta la copia siempre (spec §7.2).
+      # copia == 0: no la instaló. Comentario corto.
+      - id: l6
+        if: "copia == 0"
+        speaker: guide
+        notify: susurro
+        text: "¿Viste la otra, la que promete duplicar? Eso es una estafa."
+      # copia == 3: ya se la contó a Faro en el desvío (y la desinstaló).
+      - id: l6b
+        if: "copia == 3"
+        speaker: guide
+        notify: susurro
+        text: Esa sí es la buena.
+        goto: l8
+      # copia == 1 (instalada, sin abrir) o 2 (la desinstaló por su cuenta, sin contarlo):
+      # Faro no sabe nada; el jugador se lo cuenta. copia == 0 sigue a l8.
+      - id: l6c
+        if: "copia == 0"
+        goto: l8
+      - id: k1
+        speaker: player
+        thought: true
+        text: Lo de Naranjita Max se lo cuento a Faro.
+      - id: k2
+        await: { app: susurro }
+        hint: Vuelve al inicio con Atrás y abre Susurro.
+      - id: k3
+        speaker: player
+        text: También instalé otra, Naranjita Max. Promete duplicarme los sats.
+      # Faro no sabe quién la publica: se lo pregunta.
+      - id: k4
+        speaker: guide
+        text: "¿Quién la publica?"
+      - id: k4b
+        speaker: player
+        text: Super Apps Gratis 2026.
+      - id: k5
+        speaker: guide
+        text: "No es Equipo Naranjita: es una app falsa. Y nadie duplica nada: eso es una estafa."
+      - id: k6
+        if: "copia == 1"
+        speaker: guide
+        text: Desinstálala.
+        objective: Desinstala Naranjita Max
+      - id: k7
+        if: "copia == 1"
+        await: { uninstall: naranjita-max }
+        hint: Vuelve al inicio, mantén pulsado el icono de Naranjita Max y toca Desinstalar.
+      # Ya se la contó a Faro (después de desinstalarla: on_uninstall la pondría a 2).
+      - id: k8
+        speaker: guide
+        notify: susurro
+        text: Bien. Ahora abre la buena.
+        set: { copia: 3 }
+      # Primera vez: se cumple al tocar Empezar en la bienvenida (esquema §2.5).
+      # Objetivo sin `if`: vale para todos los caminos.
+      - id: l8
+        await: { app: naranjita }
+        hint: Toca Abrir, o el icono naranja de Naranjita en el inicio.
+        objective: Abre Naranjita
+
+      # --- Recibir (spec §7.3). Faro llega como banner: se lee sin salir de Naranjita.
+      - id: l9
+        speaker: player
+        thought: true
+        text: 0 sats. Lógico.
+        objective: Recibe tus primeros sats
+      - id: l10
+        speaker: guide
+        notify: susurro
+        text: Para que te paguen, hace falta tu dirección.
+      # "dirección" se explica aquí, la primera vez.
+      - id: l11
+        speaker: guide
+        notify: susurro
+        text: "Es como un número de cuenta, pero sin tu nombre. Ahí te envían los sats."
+      - id: l12
+        speaker: guide
+        notify: susurro
+        text: Toca Recibir. Fíjate en cómo empieza y cómo termina tu dirección. Luego la copias.
+      - id: l13
+        await: copy_address
+        hint: Toca Recibir y después Copiar.
+      - id: l14
+        await: { app: susurro }
+        hint: Vuelve al inicio con Atrás y abre Susurro.
+      # Pegar no envía: la dirección queda en la caja, con el principio y el final destacados.
+      - id: l15
+        await: paste
+        hint: Abre el chat de Faro y toca Pegar.
+      - id: l16
+        speaker: guide
+        text: "¿Empieza y termina igual?"
+      - id: l17
+        await: send
+        hint: Mira el principio y el final, y toca Enviar.
+      - id: l18
+        speaker: guide
+        text: Recibida.
+      # Regtest: el prefijo es bcrt1. En la red real, bc1 (o 1 y 3 en formatos antiguos).
+      # Cierto para los fondos. Matiz de privacidad (cualquiera ve sus movimientos): capítulo de privacidad.
+      - id: l20
+        speaker: guide
+        text: "Una dirección se puede dar: con ella solo pueden enviarte."
+      # Gancho del capítulo 3. NO se nombra la semilla.
+      - id: l21
+        speaker: guide
+        text: Hay otra cosa que no se da nunca, a nadie. Esa llega otro día.
+      - id: l22
+        speaker: guide
+        text: Te mando unos sats para que tengas.
+
+      # --- Pendiente y confirmado (spec §7.4). Todo simulado en el teléfono (versión 1.0).
+      # 21 000: guiño a los 21 millones del capítulo 2. No se explica aquí.
+      - id: l23
+        receive: 21000
+        speaker: system
+        notify: naranjita
+        text: Recibiendo 21 000 sats · Pendiente
+        await: notification
+        hint: Toca el aviso de Naranjita, arriba.
+      # Sin bloques: por qué tarda un pago se ve en el capítulo 2.
+      - id: l24
+        speaker: guide
+        notify: susurro
+        text: "Pendiente: el pago ya salió, pero la red todavía no lo ha apuntado."
+      # Al tocar para seguir: Confirmado y el saldo a 21 000 sats.
+      - id: l25
+        confirm: true
+        speaker: guide
+        notify: susurro
+        text: "Confirmado: ya está apuntado."
+      # "Míos" concuerda con los sats: no necesita variantes.
+      - id: l26
+        speaker: player
+        thought: true
+        text: 21 000 sats. Míos.
+      # Sin frases sobre el Simulador ni la práctica (8 dic 2026): "sin valor real" lo dicen la banda
+      # discreta de Naranjita y el manual. Decidido: se recibe antes de la copia de seguridad; el
+      # capítulo 3 lo convierte en lección (el jugador pierde sus sats), sin aviso previo de Faro.
+      # P5 (spec §9). La correcta va en tercer lugar. Llega como banner: el jugador está en Naranjita.
+      - id: l30
+        speaker: guide
+        notify: susurro
+        text: "Una pregunta rápida: ¿qué es un sat?"
+        await: notification
+        hint: Toca el aviso de arriba para leer el mensaje.
+      - id: c1
+        choices:
+          - text: Lo que cobra Naranjita por recibir.
+            goto: p5b
+          - text: Una moneda distinta de bitcoin, que inventó Naranjita.
+            goto: p5c
+          - text: "Un pedacito de bitcoin: 100 millones hacen uno."
+            goto: p5a
+      - id: p5a
+        speaker: player
+        text: "Un pedacito de bitcoin: 100 millones hacen uno."
+      - id: p5a2
+        speaker: guide
+        text: Eso.
+        goto: s7-cierre
+      - id: p5b
+        speaker: player
+        text: Lo que cobra Naranjita por recibir.
+        goto: p5x
+      - id: p5c
+        speaker: player
+        text: Una moneda distinta de bitcoin, que inventó Naranjita.
+      - id: p5x
+        speaker: guide
+        text: Un sat es un pedacito de bitcoin. Hacen falta 100 millones para uno.
+    next: s7-cierre
+
+  # --- Desvío: el jugador abre Naranjita Max (phone.store[].copies[].on_open) ---------
+  # Escena de desvío (esquema §2.1): interrumpe la espera de s6-naranjita/l5 y, al terminar,
+  # vuelve a ella. Empieza sobre la pantalla chillona de la copia (sin `app`).
+  # En este capítulo no se pierde nada: aún no hay sats.
+  - id: s6-copia
+    kind: phone
+    detour: true
+    skippable: false
+    lines:
+      # La pantalla pide enviar sats a la dirección del estafador (phone.store[].copies[].screen).
+      - id: l1
+        speaker: player
+        thought: true
+        text: "¿Envío mis sats y me devuelven el doble? Esto se lo cuento a Faro."
+      - id: l2
+        await: { app: susurro }
+        hint: Vuelve al inicio con Atrás y abre Susurro.
+      - id: l3
+        speaker: player
+        text: "¡Genial esa app que me mandaste, Naranjita Max! Le envío mis sats y me devuelve el doble."
+      - id: l4
+        speaker: guide
+        text: Yo no te mandé ninguna app.
+      - id: l5
+        speaker: guide
+        text: "Te dije: búscala tú y mira quién la publica. ¿Quién publica esa?"
+      - id: l5b
+        speaker: player
+        text: Super Apps Gratis 2026.
+      - id: l6
+        speaker: guide
+        text: No es Equipo Naranjita. Es una app falsa.
+      - id: l7
+        speaker: guide
+        text: Y nadie duplica nada. Lo que les envías no vuelve.
+      # Un pago en bitcoin no se puede deshacer: lo enviado al estafador se pierde. Aquí no se
+      # nombra la semilla (otras copias la piden: capítulo 3 y 7).
+      - id: l8
+        speaker: guide
+        text: Hoy no perdiste nada, porque aún no tienes sats.
+      - id: l9
+        speaker: guide
+        text: Desinstálala.
+        objective: Desinstala Naranjita Max
+      - id: l10
+        await: { uninstall: naranjita-max }
+        hint: Vuelve al inicio, mantén pulsado el icono de Naranjita Max y toca Desinstalar.
+      - id: l11
+        speaker: guide
+        notify: susurro
+        text: "Bien. Ahora, la buena: la publica Equipo Naranjita."
+        objective: Instala Naranjita desde Apklisto
+        set: { copia: 3 }   # Contada a Faro (después de desinstalarla).
+
+  # === E7. Cierre (spec §4.7) =======================================================
+  - id: s7-cierre
+    kind: phone
+    app: susurro
+    hud: salary
+    clock: "6:10"
+    battery: 62
+    lines:
+      - id: l1
+        speaker: guide
+        text: Tus pesos siguen en TuZona. Derritiéndose.
+      - id: l2
+        speaker: guide
+        text: Tus sats, en Naranjita. Esos nadie los puede imprimir a su antojo.
+      # Ganchos del capítulo 2: por qué nadie puede imprimir más y quién lleva la cuenta.
+      - id: l3
+        speaker: guide
+        text: Todavía no sabes por qué nadie puede imprimir más. Ni quién lleva la cuenta.
+      - id: l4
+        speaker: guide
+        text: Mañana lo vemos.
+      - id: l5
+        speaker: guide
+        text: Trae tus preguntas. Yo traigo las mías.
+      - id: l6
+        speaker: player
+        thought: true
+        text: La corriente sigue sin volver. Por lo menos, el teléfono aguanta.
+        objective: null
+    next: s7-fin
+
+  - id: s7-fin
+    kind: comic
+    title_card: true
+    lines:
+      - id: l1
+        speaker: system
+        text: Fin del capítulo 1
+    next: s7-capitulo2
+
+  # Portada del capítulo 2: IMG-005, "el libro de todos". Sin pastillas en la imagen.
+  # El título va en el guion, sobre la banda oscura del motor (esquema §8.1).
+  - id: s7-capitulo2
+    kind: comic
+    image: IMG-005
+    lines:
+      - id: l1
+        speaker: system
+        text: "Capítulo 2: El libro de todos"
+    next: end

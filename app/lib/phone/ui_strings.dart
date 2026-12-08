@@ -68,6 +68,8 @@ abstract final class UiStrings {
 
   // Tarjeta, amigos, copiar y pegar, y pistas. Pedidos por el director (8 dic 2026, spec §4.3).
   static const tzPaste = 'Pegar'; // Botón del campo de la tarjeta: pega las cifras copiadas
+  static const close = 'Cerrar'; // Botón ✕ de la libreta (director, 8 dic 2026)
+  static const send = 'Enviar'; // script.md §6 (`send`)
   static const copied = 'Copiado'; // Aviso breve tras copiar un mensaje con pulsación larga
   static const hintButton = 'Pista'; // Nombre accesible del botón "?" de las pistas (script.md §6.1)
 
@@ -83,6 +85,53 @@ abstract final class UiStrings {
   /// Todos los números de tarjeta ficticios del motor (para el test de Luhn).
   static List<String> get tzFakeCards => [tzMyCardNumber, tzRecipientCardNumber, for (final r in tzRecents) r.$2];
 
+  // Naranjita 1.0: textos del motor, como los de TuZona (specs/01-melting-money.md §7.1 y §7.4).
+  static const njBand = 'Simulador: estos sats no tienen valor real.'; // spec §7.1, fija en todas las pantallas
+  static const njCopied = 'Dirección copiada'; // Aviso al copiar en Recibir (director, 8 dic 2026)
+  static const njStart = 'Empezar'; // spec §7.1
+  static const njReceive = 'Recibir'; // spec §7.1
+  static const njCopy = 'Copiar'; // spec §7.1
+  static const njReceived = 'Recibido'; // spec §7.1: "Recibido · 21 000 sats"
+  static const njPending = 'Pendiente'; // spec §7.1
+  static const njConfirmed = 'Confirmado'; // spec §7.1
+  static const njSettingsNote = 'Llegarán más funciones con cada versión.'; // spec §7.1
+  static const njSettings = settings; // Ajustes de la app (spec §7.1)
+
+  /// "Naranjita 1.0" (bienvenida) y "Versión 1.0 · Recibir" (Ajustes de la app), spec §7.1.
+  static String njTitle(String version) => 'Naranjita $version';
+  static String njVersion(String version) => 'Versión $version · $njReceive.';
+
+  /// Saldo y movimientos: "21 000 sats" (spec §7.1 y §7.4).
+  static String sats(int n) => n == 1 ? '1 sat' : '${groupThousands(n)} sats';
+
+  /// Separador de miles con un espacio que no parte la línea, como en la spec ("21 000").
+  static String groupThousands(int n) {
+    final s = n.abs().toString();
+    final b = StringBuffer(n < 0 ? '-' : '');
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) b.write('\u00A0');
+      b.write(s[i]);
+    }
+    return b.toString();
+  }
+
+  // Instalar y desinstalar (script.md §2.1, decisión de la persona del 8 dic 2026).
+  static const downloading = 'Descargando…';
+  static const installingNow = 'Instalando…';
+  static const uninstall = 'Desinstalar';
+  static const cancel = 'Cancelar';
+  static const sponsored = 'Anuncio'; // Decisión de la persona (8 dic 2026): la copia sale arriba como anuncio. REVISAR
+  static String uninstallQuestion(String app) => '¿Desinstalar $app?';
+
+  /// Versión de una app en la ficha de Apklisto (`phone.store[].version`, spec §13 punto 3).
+  static String storeVersion(String v) => 'Versión $v';
+
+  // La libreta de objetivos y "Mis notas". Pedidos por el director (8 dic 2026).
+  static const notebook = 'La libreta';
+
+  /// Título de cada página: "Prólogo: Despierta", "Capítulo 1: El dinero que se derrite".
+  static String chapterTitle(int number, String title) => number == 0 ? 'Prólogo: $title' : 'Capítulo $number: $title';
+
   static const appNames = {
     'teveotodus': 'TeVeoTodus',
     'quehay': 'QueHay',
@@ -90,5 +139,7 @@ abstract final class UiStrings {
     'tuzona': 'TuZona',
     'apklisto': 'Apklisto',
     'settings': settings,
+    'naranjita': 'Naranjita',
+    'notes': 'Mis notas', // Pedido por el director (8 dic 2026): la libreta de objetivos
   };
 }

@@ -13,6 +13,12 @@ dependencies:
   # Lector de YAML para los guiones de content/. Dart puro, sin código nativo
   # (sus dependencias source_span, string_scanner y collection ya venían con Flutter).
   yaml: ^3.1.3
+  # SHA-256, SHA-512 y HMAC para la wallet de Naranjita (BIP39/BIP32). Paquete oficial de
+  # dart-lang, Dart puro; su única dependencia (typed_data) también es Dart puro. ~90 KB de fuente.
+  crypto: ^3.0.6
+  # Codificador de códigos QR (la dirección de Recibir de Naranjita). Dart puro, sin widgets ni
+  # imágenes: el QR lo pinta un CustomPainter. ~80 KB de fuente; depende solo de meta.
+  qr: ^3.0.2
 
 dev_dependencies:
   flutter_test:
@@ -27,5 +33,15 @@ flutter:
     # Solo se empaquetan los archivos que lee la app, no el esquema ni los ejemplos.
     - assets/content/canon/characters.yaml
     - assets/content/chapters/00-prologue/
+    - assets/content/chapters/01-melting-money/
     - assets/images/00-prologue/
+    - assets/images/01-melting-money/
     - assets/icons/
+    - assets/fonts/PatrickHand-OFL.txt   # La OFL pide distribuir la licencia con la fuente
+
+  # Letra a mano de "La libreta" (objetivos). Patrick Hand, SIL Open Font License 1.1
+  # (assets/fonts/PatrickHand-OFL.txt), reducida a latín básico y latín-1: 74 KB.
+  fonts:
+    - family: Handwriting
+      fonts:
+        - asset: assets/fonts/PatrickHand-Regular.ttf

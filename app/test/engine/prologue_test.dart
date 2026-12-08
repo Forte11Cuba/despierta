@@ -116,6 +116,9 @@ class Bot {
             e.openApp(a!.value!);
           case AwaitKind.install:
             expect(e.install(a!.value!), isTrue);
+            // "Descargando…" e "Instalando…": la interfaz llama a installDone a los ~3 s.
+            expect(e.waitsForTap, isFalse);
+            e.installDone();
           case AwaitKind.alias:
             expect(e.confirmAlias('Faro '), isTrue);
           case AwaitKind.pay:
@@ -204,7 +207,7 @@ void main() {
     expect(e.state.endLine, 's7-capitulo1/l1');
     expect(e.scene.id, 's7-capitulo1');
     // Susurro se instaló desde Apklisto y aparece al final de la pantalla de inicio.
-    expect(e.installedApps, ['teveotodus', 'tuzona', 'apklisto', 'settings', 'susurro']);
+    expect(e.installedApps, ['teveotodus', 'tuzona', 'apklisto', 'settings', 'notes', 'susurro']);
     // Diagnóstico: 8 respuestas guardadas, sin nombre.
     final rec = e.quizRecords.sets['diagnostic']!;
     expect(rec.complete, isTrue);
@@ -673,7 +676,7 @@ void main() {
   test('instalar Susurro desde Apklisto', () {
     final e = newEngine();
     Bot(e, pick: follow).run(until: (e) => e.awaits(AwaitKind.app) && e.awaitedApp == 'apklisto');
-    expect(e.installedApps, ['teveotodus', 'tuzona', 'apklisto', 'settings']);
+    expect(e.installedApps, ['teveotodus', 'tuzona', 'apklisto', 'settings', 'notes']);
     // Desde TeVeoTodus no se puede instalar nada: hay que ir a Apklisto.
     expect(e.install('susurro'), isFalse);
     e.goBack();
@@ -681,6 +684,11 @@ void main() {
     expect(e.awaits(AwaitKind.install), isTrue);
     expect(e.install('teveotodus'), isFalse);
     expect(e.install('susurro'), isTrue);
+    expect(e.installing, 'susurro');
+    expect(e.installedApps.last, isNot('susurro'), reason: 'Todavía se está descargando');
+    expect(e.install('susurro'), isFalse, reason: 'Una sola descarga a la vez');
+    e.installDone();
+    expect(e.installing, isNull);
     expect(e.installedApps.last, 'susurro');
     // Abrir (en Apklisto) vale como tocar el icono.
     expect(e.awaitedApp, 'susurro');

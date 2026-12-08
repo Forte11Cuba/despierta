@@ -2,7 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../engine/model.dart';
+import '../engine/story_engine.dart';
 import 'theme.dart';
+import 'ui_strings.dart';
+
+/// Nombre visible de una app: el del canon o, si es una copia de Apklisto, el del guion.
+String appLabel(StoryEngine e, String app) => e.chapter.phone.copy(app)?.name ?? UiStrings.appNames[app] ?? '';
 
 /// Icono de una app (o el avatar de Faro).
 ///
@@ -19,6 +25,9 @@ class AppIcon extends StatelessWidget {
   /// Apps sin archivo de icono: se dibujan siempre.
   static const _drawn = {'settings'};
 
+  /// Apps cuyo archivo de icono no se llama como su id.
+  static const _files = {'notes': 'notas'};
+
   @override
   Widget build(BuildContext context) {
     if (_drawn.contains(id)) {
@@ -28,10 +37,11 @@ class AppIcon extends StatelessWidget {
       );
     }
     final px = (size * MediaQuery.devicePixelRatioOf(context)).round();
+    final file = _files[id] ?? id;
     return SizedBox.square(
       dimension: size,
       child: Image.asset(
-        'assets/icons/$id.webp',
+        'assets/icons/$file.webp',
         width: size,
         height: size,
         cacheWidth: px,

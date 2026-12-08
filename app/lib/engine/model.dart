@@ -18,6 +18,13 @@ class GText {
   String toString() => plain ?? variants.toString();
 }
 
+/// Texto de pantalla del YAML: cadena o mapa `m`/`f`/`n`. Null si falta.
+GText? gtextOf(Object? raw) {
+  if (raw == null) return null;
+  if (raw is Map) return GText.gendered({for (final g in Gender.values) g: '${raw[g.name] ?? ''}'});
+  return GText.plain('$raw');
+}
+
 /// `if: "<variable> <op> <entero>"`.
 class Condition {
   const Condition(this.variable, this.op, this.value);
@@ -54,7 +61,14 @@ class Condition {
   }
 }
 
-enum AwaitKind { tap, notification, app, install, alias, pay, retry, card }
+enum AwaitKind { tap, notification, app, install, uninstall, alias, pay, retry, card, copyAddress, paste, send }
+
+/// Nombre de cada acción en el guion (script.md §6).
+const awaitNames = {AwaitKind.copyAddress: 'copy_address'};
+
+extension AwaitKindName on AwaitKind {
+  String get yamlName => awaitNames[this] ?? name;
+}
 
 class AwaitSpec {
   const AwaitSpec(this.kind, [this.value]);
@@ -95,6 +109,8 @@ class Line {
     this.hasObjective = false,
     this.objective,
     this.thought = false,
+    this.receive,
+    this.confirm = false,
   });
 
   final String id;
@@ -129,6 +145,11 @@ class Line {
 
   /// Pensamiento del protagonista (`thought: true`, script.md §11): nube, no mensaje.
   final bool thought;
+
+  /// Naranjita (script.md §2.5): `receive` crea un movimiento Pendiente de tantos sats;
+  /// `confirm` confirma el último pendiente.
+  final int? receive;
+  final bool confirm;
 
   // Solo en escenas `setup`.
   final String? input;
@@ -190,6 +211,7 @@ class Scene {
     this.clock,
     this.battery,
     this.titleCard = false,
+    this.detour = false,
     this.lines = const [],
   }) : lineIndex = {for (var i = 0; i < lines.length; i++) lines[i].id: i};
 
@@ -213,6 +235,10 @@ class Scene {
 
   /// Pantalla de título: `comic` sin imagen, texto centrado y grande (script.md §8.3).
   final bool titleCard;
+
+  /// Escena de desvío (script.md §2.1): se llega por `on_open` y al terminar vuelve a la línea
+  /// que esperaba.
+  final bool detour;
   final List<Line> lines;
   final Map<String, int> lineIndex;
 }
@@ -276,11 +302,68 @@ class SalaryBlock {
 
 /// Una app que ofrece Apklisto (`phone.store`).
 class StoreItem {
-  const StoreItem(this.app, this.text, {this.publisher});
+  const StoreItem(this.app, this.text, {this.publisher, this.version, this.copies = const []});
 
   final String app;
   final String text;
   final String? publisher;
+
+  /// "Versión 1.0" en la ficha (script.md §2.1).
+  final String? version;
+
+  /// Copias que salen en la búsqueda junto a la app y nunca se instalan.
+  final List<StoreCopy> copies;
+}
+
+extension PhoneSpecCopies on PhoneSpec {
+  /// La copia con ese id, si la hay.
+  StoreCopy? copy(String id) {
+    for (final i in store) {
+      for (final c in i.copies) {
+        if (c.id == id) return c;
+      }
+    }
+    return null;
+  }
+}
+
+/// Una copia de una app en Apklisto (`phone.store[].copies`, script.md §2.1): se instala, se
+/// abre (pantalla chillona del motor) y se desinstala.
+class StoreCopy {
+  const StoreCopy({
+    required this.id,
+    required this.name,
+    required this.publisher,
+    required this.text,
+    required this.screenText,
+    required this.screenButton,
+    this.screenAddress = false,
+    this.icon,
+    this.version,
+    this.onInstall = const {},
+    this.onUninstall = const {},
+    this.onOpen,
+  });
+
+  /// Id de la app en el teléfono (`await: {uninstall: …}`).
+  final String id;
+  final String name;
+  final String publisher;
+  final String text;
+  final String screenText;
+  final String screenButton;
+
+  /// `screen.address: true`: la pantalla muestra la dirección del estafador (fija, del motor).
+  final bool screenAddress;
+
+  /// Archivo de `assets/icons/` sin extensión (por defecto, [id]).
+  final String? icon;
+  final String? version;
+  final Map<String, int> onInstall;
+  final Map<String, int> onUninstall;
+
+  /// Escena de desvío (`detour: true`) que empieza al abrirla la primera vez.
+  final String? onOpen;
 }
 
 /// Chat de ambiente (`phone.chats`).
@@ -313,11 +396,27 @@ class Chapter {
     this.salary,
     required this.scenes,
     this.quizzes = const {},
+    this.folder = '',
+    this.inherit = const [],
+    this.naranjitaVersion,
+    this.minigames = const {},
   }) : sceneIndex = {for (final s in scenes) s.id: s};
 
   final int number;
   final String id;
   final String title;
+
+  /// Carpeta del capítulo en `content/chapters/` y en `assets/images/` (`00-prologue`).
+  final String folder;
+
+  /// Variables que toman el valor final del capítulo anterior (script.md §13).
+  final List<String> inherit;
+
+  /// `naranjita.version` (script.md §2.5).
+  final String? naranjitaVersion;
+
+  /// Bloque `minigames` (script.md §12), ya leído: `BarterSpec` o `AuctionSpec`.
+  final Map<String, Object> minigames;
   final Map<String, int> initialState;
   final PhoneSpec phone;
   final SalaryBlock? salary;

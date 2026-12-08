@@ -7,6 +7,30 @@ id: example
 title: Ejemplo
 status: example
 
+naranjita:
+  version: "1.0"
+
+minigames:
+  la-ruta-1:
+    type: barter
+    labels: { counter: Cambios, bag: Tu jaba, wants: Quiere, ask: Preguntar, offer: Ofrecer, close: Cerrar }
+    items:
+      - { id: lampara, label: lámpara, divisible: false }
+      - { id: pollo, label: pollo, divisible: false }
+    start: { lampara: 1 }
+    goal: pollo
+    neighbors:
+      - id: yunior
+        name: Yunior
+        has: { item: pollo, qty: 1 }
+        wants: { item: lampara, qty: 1 }
+        ask: "—Lo que quiero es una lámpara."
+        refuse: "—Eso no."
+        accept: "—Trato hecho."
+    dead_end: { text: Nadie quiere lo que tienes., button: Empezar otra vez }
+    hints:
+      - Toca a Yunior y pregúntale qué quiere.
+
 scenes:
   - id: s1-mensaje
     kind: phone
@@ -44,7 +68,7 @@ scenes:
 
   - id: s3-semilla
     kind: phone
-    app: wallet
+    app: naranjita
     lines:
       - id: l1
         speaker: system

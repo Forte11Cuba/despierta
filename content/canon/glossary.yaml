@@ -22,3 +22,11 @@ terms:
   - term: Simulador
     avoid: [testnet]
     notes: Para el jugador, la red regtest se llama "el Simulador".
+
+  - term: Bitcoin
+    avoid: []
+    notes: 'Con mayúscula, el sistema y la red ("Bitcoin funciona sin bancos"). Con minúscula, la moneda ("medio bitcoin"). Decidido el 8 de diciembre de 2026.'
+
+  - term: sats
+    avoid: [satoshis]
+    notes: 'En pantalla, "sat" y "sats" (100 millones de sats = 1 bitcoin). "Satoshi" solo para hablar de quien creó Bitcoin.'

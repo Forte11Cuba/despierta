@@ -131,16 +131,40 @@ class Conversation {
 }
 
 class PhoneState {
-  PhoneState({List<String>? installedExtra, List<Conversation>? chats, this.serial = 1})
-    : installedExtra = installedExtra ?? [],
-      chats = chats ?? [];
+  PhoneState({
+    List<String>? installedExtra,
+    List<Conversation>? chats,
+    this.serial = 1,
+    List<String>? inherited,
+    List<String>? removed,
+  }) : installedExtra = installedExtra ?? [],
+       chats = chats ?? [],
+       inherited = inherited ?? [],
+       removed = removed ?? [];
 
   /// Apps instaladas durante el capítulo (además de `phone.installed`). Se conservan tras `lose`.
   final List<String> installedExtra;
+
+  /// Apps que ya estaban al terminar el capítulo anterior, en su orden (script.md §13).
+  final List<String> inherited;
+
+  /// Apps desinstaladas durante el capítulo.
+  final List<String> removed;
   final List<Conversation> chats;
   int serial;
 
   factory PhoneState.initial(PhoneSpec spec) => PhoneState(chats: ambientChats(spec));
+
+  /// El teléfono como lo dejó el capítulo anterior (script.md §13): sus apps y todas sus
+  /// conversaciones; `phone.chats` del capítulo nuevo solo añade los chats que faltan.
+  factory PhoneState.continued(PhoneState prev, List<String> prevInstalled, PhoneSpec spec) {
+    final chats = [for (final c in prev.chats) c.copy()];
+    var serial = prev.serial;
+    for (final c in ambientChats(spec)) {
+      if (!chats.any((o) => o.app == c.app && o.name == c.name)) chats.add(c);
+    }
+    return PhoneState(chats: chats, serial: serial, inherited: List.of(prevInstalled));
+  }
 
   /// Chats de ambiente: el primero de la lista es el más reciente.
   static List<Conversation> ambientChats(PhoneSpec spec) => [
@@ -156,10 +180,15 @@ class PhoneState {
         ),
   ];
 
-  List<String> installed(PhoneSpec spec) => [
-    ...spec.installed,
-    ...installedExtra.where((a) => !spec.installed.contains(a)),
-  ];
+  /// Primero las heredadas, en su orden; después las de `phone.installed` que falten y las
+  /// instaladas durante el capítulo. Sin las desinstaladas.
+  List<String> installed(PhoneSpec spec) {
+    final out = <String>[];
+    for (final a in [...inherited, ...spec.installed, ...installedExtra]) {
+      if (!out.contains(a) && !removed.contains(a)) out.add(a);
+    }
+    return out;
+  }
 
   /// Tras `lose`: se vacían los mensajes. Se conservan los contactos añadidos por alias
   /// y los chats de ambiente vuelven a su `preview`.
@@ -171,11 +200,18 @@ class PhoneState {
       ..addAll(kept);
   }
 
-  PhoneState copy() =>
-      PhoneState(installedExtra: List.of(installedExtra), chats: [for (final c in chats) c.copy()], serial: serial);
+  PhoneState copy() => PhoneState(
+    installedExtra: List.of(installedExtra),
+    chats: [for (final c in chats) c.copy()],
+    serial: serial,
+    inherited: List.of(inherited),
+    removed: List.of(removed),
+  );
 
   Map<String, Object?> toJson() => {
     'installed': installedExtra,
+    'inherited': inherited,
+    'removed': removed,
     'chats': [for (final c in chats) c.toJson()],
     'serial': serial,
   };
@@ -184,5 +220,7 @@ class PhoneState {
     installedExtra: (j['installed'] as List).cast<String>(),
     chats: [for (final c in (j['chats'] as List)) Conversation.fromJson(c as Map)],
     serial: j['serial'] as int,
+    inherited: (j['inherited'] as List? ?? const []).cast<String>(),
+    removed: (j['removed'] as List? ?? const []).cast<String>(),
   );
 }

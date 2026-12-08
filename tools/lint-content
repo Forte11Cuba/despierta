@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Valida el contenido del juego (content/) según content/schema/script.md y questions.md.
 
-Uso:  tools/lint-content [--strict]
+Uso:  tools/lint-content [--strict] [guion.yaml ...]
       --strict  trata los avisos como errores.
+      guion.yaml  valida solo esos guiones (por ejemplo, una copia de prueba fuera de content/).
+                  Sin rutas, valida el ejemplo del esquema y todos los guiones y textos de content/chapters/.
 
 Sale con código 1 si hay errores. Requiere PyYAML (pip install pyyaml).
 """
@@ -16,21 +18,24 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
 CANON = CONTENT / "canon"
+CHAPTERS = CONTENT / "chapters"
+ICONS = ROOT / "app/assets/icons"
 
 KINDS = {"phone", "comic", "minigame", "setup", "quiz"}
 APPS = {"lockscreen", "home", "apklisto", "settings", "messages", "quehay", "teveotodus", "susurro", "tuzona", "map", "notes", "camera",
-        "wallet", "mostro", "cashu", "jade"}
+        "naranjita", "mostro", "cashu", "jade"}   # naranjita sustituye a wallet (script.md §2)
 GENDER_KEYS = {"m", "f", "n"}
 PLACEHOLDERS = {"nombre", "salario"}
 RESERVED_TARGETS = {"end", "lose"}         # Destinos especiales de goto/next (script.md §1)
-LINE_ACTIONS = ("text", "choices", "await", "salary", "effect", "objective", "set", "goto")
+LINE_ACTIONS = ("text", "choices", "await", "salary", "effect", "objective", "receive", "confirm", "set", "goto")
 CLOCK_RE = re.compile(r"(1[0-2]|[1-9]):[0-5]\d")   # "H:MM", reloj de 12 horas (script.md §2.4)
 OBJECTIVE_MAX = 40                          # Aviso si el objetivo pasa de unos 40 caracteres (script.md §10)
 LINE_EFFECTS = {"glitch", "melt"}
 SCENE_EFFECTS = {"grayscale"}
 HUDS = {"salary", "salary_center"}
-AWAIT_SIMPLE = {"tap", "notification", "pay", "retry", "card"}
-AWAIT_KEYED = {"app", "install", "alias"}
+AWAIT_SIMPLE = {"tap", "notification", "pay", "retry", "card", "copy_address", "paste", "send"}
+AWAIT_KEYED = {"app", "install", "alias", "uninstall"}
+AWAIT_NO_TEXT = {"copy_address", "paste", "send"}   # Sin `text` (script.md §6)
 NOT_INSTALLABLE = {"lockscreen", "home"}       # Siempre existen: no son apps instaladas (script.md §2.1)
 CHAT_APPS = {"teveotodus", "quehay", "susurro"}  # Claves de phone.chats
 OVERLAY_ZONES = {"top", "bottom"}
@@ -38,6 +43,13 @@ INPUTS = {"name", "gender"}
 SETUP_ONLY = ("input", "title", "options")
 HINT_SCREENS = {"home", "transfer", "card", "friends", "form"}   # Pantallas de TuZona con pista (script.md §6.1)
 TRANSFER_KEYS = {"to", "amount", "note", "card", "card_error", "friends"}
+STORE_KEYS = {"app", "text", "publisher", "version", "copies"}
+COPY_KEYS = {"id", "name", "icon", "publisher", "version", "text", "screen", "on_install", "on_uninstall", "on_open"}
+COPY_REQUIRED = ("id", "name", "publisher", "text", "screen")
+COPY_ID_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+IMAGE_RE = re.compile(r"(?:([^/\s]+)/)?IMG-\d{3}")   # IMG-NNN o <carpeta>/IMG-NNN (script.md §8.0)
+MINIGAME_SCENE_FORBIDDEN = ("lines", "app", "clock", "battery", "hud", "overlays")
+MINIGAME_TYPES = {"barter", "auction"}
 IF_RE = re.compile(r"\s*([A-Za-z_]\w*)\s*(==|!=|<=|>=|<|>)\s*(-?\d+)\s*")
 
 errors, warnings = [], []
@@ -54,6 +66,15 @@ def warn(where, msg):
 def load_yaml(path):
     with open(path, encoding="utf-8") as f:
         return yaml.safe_load(f)
+
+
+def rel_path(path):
+    """Ruta para los mensajes: relativa al repositorio si está dentro; si no, tal cual."""
+    path = Path(path).resolve()
+    try:
+        return path.relative_to(ROOT)
+    except ValueError:
+        return path
 
 
 def word_re(term):
@@ -271,6 +292,598 @@ def lint_salary(rel, block):
     return product_set, set(moments)
 
 
+# --- Entre capítulos (inherit, copias de otros capítulos) ------------------------
+
+_chapter_index = None
+
+
+def chapter_index():
+    """Datos de cada guion de content/chapters/: número de capítulo → {state, copies}.
+
+    Se lee una sola vez. Los guiones que no se pueden leer se ignoran (sus errores los informa lint_script).
+    """
+    global _chapter_index
+    if _chapter_index is None:
+        _chapter_index = {}
+        for p in sorted(CHAPTERS.glob("*/script.yaml")):
+            try:
+                doc = load_yaml(p)
+            except yaml.YAMLError:
+                continue
+            if not isinstance(doc, dict) or not is_int(doc.get("chapter")):
+                continue
+            state = doc.get("state") if isinstance(doc.get("state"), dict) else {}
+            copies = set()
+            phone = doc.get("phone") if isinstance(doc.get("phone"), dict) else {}
+            for item in phone.get("store") or [] if isinstance(phone.get("store"), list) else []:
+                if isinstance(item, dict) and isinstance(item.get("copies"), list):
+                    copies |= {c.get("id") for c in item["copies"] if isinstance(c, dict)}
+            _chapter_index[doc["chapter"]] = {"path": p, "state": set(state), "copies": copies}
+    return _chapter_index
+
+
+def lint_inherit(rel, doc, state):
+    """`inherit` (script.md §13): variables de `state` que también tiene el capítulo anterior."""
+    if "inherit" not in doc:
+        return
+    where = f"{rel} [inherit]"
+    names = doc["inherit"]
+    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
+        err(where, "debe ser una lista de nombres de variables, por ejemplo [salto]")
+        return
+    for name in duplicates(names):
+        err(where, f"variable repetida '{name}'")
+    number = doc.get("chapter")
+    if number == 0:
+        err(where, "el capítulo 0 no tiene capítulo anterior: no lleva 'inherit'")
+        return
+    for name in names:
+        if name not in state:
+            err(where, f"'{name}' no está declarada en el 'state' de este capítulo")
+    if not is_int(number):
+        return
+    prev = chapter_index().get(number - 1)
+    if prev is None:
+        err(where, f"no hay guion del capítulo {number - 1} en content/chapters/ del que heredar")
+        return
+    prev_rel = prev["path"].relative_to(ROOT)
+    for name in names:
+        if name not in prev["state"]:
+            err(where, f"'{name}' no está en el 'state' del capítulo anterior ({prev_rel})")
+
+
+def lint_image(where_s, image, ch):
+    """`image` en escenas comic y minigame (script.md §8.0): IMG-NNN o <carpeta>/IMG-NNN."""
+    m = IMAGE_RE.fullmatch(image) if isinstance(image, str) else None
+    if not m:
+        err(where_s, f"image '{image}' no válida (formato: IMG-NNN o <carpeta>/IMG-NNN)")
+        return
+    folder = m.group(1)
+    if folder is None:
+        return
+    if not (CHAPTERS / folder).is_dir():
+        err(where_s, f"image '{image}': la carpeta '{folder}' no existe en content/chapters/")
+    elif folder == ch.folder:
+        warn(where_s, f"image '{image}': la carpeta es la del propio capítulo; basta con "
+                      f"'{image.split('/', 1)[1]}'")
+
+
+# --- Naranjita (bloque naranjita) -------------------------------------------------
+
+def lint_naranjita(rel, block, store_versions):
+    """Bloque `naranjita` (script.md §2.5): un mapa con solo `version`."""
+    where = f"{rel} [naranjita]"
+    if not isinstance(block, dict):
+        err(where, "el bloque 'naranjita' debe ser un mapa con 'version'")
+        return
+    for key in sorted(map(str, set(block) - {"version"})):
+        err(where, f"campo desconocido '{key}' (usar: version)")
+    version = block.get("version")
+    if "version" not in block:
+        err(where, "falta 'version' (texto entre comillas, por ejemplo \"1.0\")")
+    elif not isinstance(version, str) or not version.strip():
+        err(f"{where}.version", f"debe ser un texto entre comillas, por ejemplo \"1.0\" (tiene: {version!r})")
+    elif "naranjita" in store_versions and store_versions["naranjita"] != version:
+        err(f"{where}.version", f"'{version}' no coincide con la de phone.store "
+                                f"('{store_versions['naranjita']}')")
+
+
+# --- Minijuegos (bloque minigames) ------------------------------------------------
+
+BARTER_KEYS = {"type", "intro", "labels", "items", "start", "goal", "neighbors", "dead_end", "hints"}
+BARTER_LABELS = ("counter", "bag", "wants", "ask", "offer", "close")
+BARTER_ITEM_KEYS = {"id", "label", "divisible"}
+NEIGHBOR_KEYS = {"id", "name", "has", "wants", "ask", "refuse", "accept", "too_few", "too_many", "offer"}
+OFFER_KEYS = {"text", "thought", "accept", "decline", "declined"}
+AUCTION_KEYS = {"type", "labels", "item", "bidders", "hints", "phases"}
+AUCTION_LABELS = ("goods", "price", "pocket", "money", "you", "won", "lost", "bag",
+                  "print", "bid", "watch", "buy", "finish")
+AUCTION_HINTS = ("predict", "print", "bid", "watch", "buy", "finish")
+BIDDER_KEYS = {"id", "name", "player"}
+BIDDER_ID_RE = re.compile(r"[a-z][a-z0-9_]*")
+PHASE_KEYS = {"id", "title", "start", "steps"}
+AUCTION_START_KEYS = {"goods", "price", "pocket"}
+# Claves de cada paso y, en los pasos que son mapas, los campos que admiten (script.md §12.4).
+STEP_FIELDS = {
+    "say": None,
+    "predict": {"text", "options"},
+    "print": {"pocket"},
+    "auction": {"text", "bidders", "price", "winners"},
+    "verdict": {"right", "wrong"},
+    "news": {"text", "goods", "pocket"},
+    "buy": {"text", "price", "goods", "pocket", "bag"},
+    "finish": None,
+}
+STEP_REQUIRED = {"print": ("pocket",), "auction": ("price", "winners"), "news": ("text",),
+                 "buy": ("price", "goods", "pocket", "bag")}
+
+
+def unknown_keys(where, node, allowed):
+    for key in sorted(map(str, set(node) - allowed)):
+        err(where, f"campo desconocido '{key}' (usar: {', '.join(sorted(allowed))})")
+
+
+def text_field(where, node, field, required=True):
+    """Comprueba node[field] como texto de pantalla (simple o m/f/n). Error si falta y es obligatorio."""
+    if field in node:
+        check_text(f"{where}.{field}", node[field])
+    elif required:
+        err(where, f"falta '{field}'")
+
+
+def is_pos_int(v):
+    return is_int(v) and v > 0
+
+
+def is_nat(v):
+    return is_int(v) and v >= 0
+
+
+def lint_labels(where, labels, keys):
+    if not isinstance(labels, dict):
+        err(where, f"debe ser un mapa con {', '.join(keys)}")
+        return
+    unknown_keys(where, labels, set(keys))
+    for key in keys:
+        text_field(where, labels, key)
+
+
+def lint_minigames(rel, block):
+    """Bloque `minigames` (script.md §12). Devuelve el conjunto de ids."""
+    where = f"{rel} [minigames]"
+    if not isinstance(block, dict) or not block:
+        err(where, "debe ser un mapa no vacío id: minijuego")
+        return set()
+    for mid, game in block.items():
+        mw = f"{rel} [minigames.{mid}]"
+        if not isinstance(game, dict):
+            err(mw, "el minijuego debe ser un mapa con 'type'")
+            continue
+        kind = game.get("type")
+        if kind == "barter":
+            lint_barter(mw, game)
+        elif kind == "auction":
+            lint_auction(mw, game)
+        elif kind == "press":
+            err(mw, "type 'press' se retiró: usa auction (script.md §12.4)")
+        else:
+            err(mw, f"type '{kind}' no válido (usar: {', '.join(sorted(MINIGAME_TYPES))})")
+    return set(block)
+
+
+def lint_barter(w, game):
+    """`type: barter` (script.md §12.3)."""
+    unknown_keys(w, game, BARTER_KEYS)
+    for field in ("labels", "items", "start", "goal", "neighbors", "dead_end", "hints"):
+        if field not in game:
+            err(w, f"falta '{field}'")
+    text_field(w, game, "intro", required=False)
+    if "labels" in game:
+        lint_labels(f"{w}.labels", game["labels"], BARTER_LABELS)
+
+    # Objetos
+    items = {}   # id → divisible
+    raw_items = game.get("items")
+    if "items" in game and (not isinstance(raw_items, list) or not raw_items):
+        err(f"{w}.items", "debe ser una lista no vacía de {id, label, divisible}")
+        raw_items = []
+    for k, item in enumerate(raw_items or []):
+        iw = f"{w}.items[{k}]"
+        if not isinstance(item, dict) or not item.get("id"):
+            err(iw, "el objeto no tiene 'id'")
+            continue
+        unknown_keys(iw, item, BARTER_ITEM_KEYS)
+        text_field(iw, item, "label")
+        if not isinstance(item.get("divisible"), bool):
+            err(iw, "'divisible' falta o no es true/false")
+        if item["id"] in items:
+            err(f"{w}.items", f"objeto repetido '{item['id']}'")
+        items[item["id"]] = item.get("divisible") is True
+
+    start = game.get("start")
+    start_bag = {}
+    if "start" in game:
+        if not isinstance(start, dict) or not start:
+            err(f"{w}.start", "debe ser un mapa no vacío objeto: cantidad")
+        else:
+            for iid, qty in start.items():
+                if iid not in items:
+                    err(f"{w}.start", f"'{iid}' no está en 'items'")
+                elif not is_pos_int(qty):
+                    err(f"{w}.start", f"la cantidad de '{iid}' debe ser un entero positivo (tiene: {qty!r})")
+                else:
+                    start_bag[iid] = qty
+    goal = game.get("goal")
+    if "goal" in game and goal not in items:
+        err(f"{w}.goal", f"'{goal}' no está en 'items'")
+
+    # Vecinos
+    trades = []   # (id, (objeto que pide, cantidad), (objeto que da, cantidad))
+    raw_neighbors = game.get("neighbors")
+    if "neighbors" in game and (not isinstance(raw_neighbors, list) or not raw_neighbors):
+        err(f"{w}.neighbors", "debe ser una lista no vacía de vecinos")
+        raw_neighbors = []
+    for k, nb in enumerate(raw_neighbors or []):
+        if not isinstance(nb, dict) or not nb.get("id"):
+            err(f"{w}.neighbors[{k}]", "el vecino no tiene 'id'")
+            continue
+        nw = f"{w}.neighbors[{nb['id']}]"
+        unknown_keys(nw, nb, NEIGHBOR_KEYS)
+        for field in ("name", "ask", "refuse", "accept"):
+            text_field(nw, nb, field)
+        sides = {}
+        for side in ("has", "wants"):
+            val = nb.get(side)
+            if side not in nb:
+                err(nw, f"falta '{side}'")
+            elif not isinstance(val, dict) or set(val) != {"item", "qty"}:
+                err(f"{nw}.{side}", "debe ser un mapa {item, qty}")
+            elif val["item"] not in items:
+                err(f"{nw}.{side}", f"item '{val['item']}' no está en 'items'")
+            elif not is_pos_int(val["qty"]):
+                err(f"{nw}.{side}", f"qty debe ser un entero positivo (tiene: {val['qty']!r})")
+            else:
+                sides[side] = (val["item"], val["qty"])
+        wants_divisible = "wants" in sides and items.get(sides["wants"][0])
+        for field in ("too_few", "too_many"):
+            if field in nb:
+                if "wants" in sides and not wants_divisible:
+                    err(nw, f"'{field}' solo va si el objeto que quiere ('{sides['wants'][0]}') es divisible")
+                text_field(nw, nb, field)
+        if "offer" in nb:
+            offer = nb["offer"]
+            if not isinstance(offer, dict):
+                err(f"{nw}.offer", "debe ser un mapa con text, thought, accept y decline")
+            else:
+                unknown_keys(f"{nw}.offer", offer, OFFER_KEYS)
+                for field in ("text", "thought", "accept", "decline"):
+                    text_field(f"{nw}.offer", offer, field)
+                text_field(f"{nw}.offer", offer, "declined", required=False)
+        if len(sides) == 2:
+            trades.append((nb["id"], sides["wants"], sides["has"]))
+    for nid in duplicates([nb.get("id") for nb in raw_neighbors or [] if isinstance(nb, dict)]):
+        err(f"{w}.neighbors", f"vecino repetido '{nid}'")
+
+    if "dead_end" in game:
+        de = game["dead_end"]
+        if not isinstance(de, dict):
+            err(f"{w}.dead_end", "debe ser un mapa con text y button")
+        else:
+            unknown_keys(f"{w}.dead_end", de, {"text", "button"})
+            text_field(f"{w}.dead_end", de, "text")
+            text_field(f"{w}.dead_end", de, "button")
+    if "hints" in game:
+        hints = game["hints"]
+        if not isinstance(hints, list) or not hints:
+            err(f"{w}.hints", "debe ser una lista no vacía de pistas")
+        else:
+            for k, h in enumerate(hints):
+                check_text(f"{w}.hints[{k}]", h)
+
+    # ¿Se puede llegar al goal? Búsqueda en anchura: cada vecino cambia una sola vez, se lleva
+    # `wants.qty` de `wants.item` y da todo su `has`.
+    if goal in items and start_bag and trades and len(trades) == len(raw_neighbors or []):
+        if not barter_reachable(start_bag, goal, trades):
+            err(f"{w}.goal", f"no se puede conseguir '{goal}' desde 'start' con los cambios de los vecinos")
+
+
+def barter_reachable(start_bag, goal, trades):
+    start = (frozenset(), tuple(sorted(start_bag.items())))
+    seen, queue = {start}, [start]
+    while queue:
+        used, bag_t = queue.pop()
+        bag = dict(bag_t)
+        if bag.get(goal, 0) > 0:
+            return True
+        for nid, (want, qty), (give, gqty) in trades:
+            if nid in used or bag.get(want, 0) < qty:
+                continue
+            nb = dict(bag)
+            nb[want] -= qty
+            if nb[want] == 0:
+                del nb[want]
+            nb[give] = nb.get(give, 0) + gqty
+            state = (used | {nid}, tuple(sorted(nb.items())))
+            if state not in seen:
+                seen.add(state)
+                queue.append(state)
+    return False
+
+
+def lint_auction(w, game):
+    """`type: auction`, la imprenta y la subasta (script.md §12.4). Nada se calcula en el motor:
+    aquí se comprueba que las cifras escritas cuadran con la regla de la subasta."""
+    unknown_keys(w, game, AUCTION_KEYS)
+    for field in ("labels", "item", "bidders", "hints", "phases"):
+        if field not in game:
+            err(w, f"falta '{field}'")
+    if "labels" in game:
+        lint_labels(f"{w}.labels", game["labels"], AUCTION_LABELS)
+    if "item" in game:
+        item = game["item"]
+        if not isinstance(item, dict):
+            err(f"{w}.item", "debe ser un mapa con one y many")
+        else:
+            unknown_keys(f"{w}.item", item, {"one", "many"})
+            text_field(f"{w}.item", item, "one")
+            text_field(f"{w}.item", item, "many")
+
+    # Tarjetas de bolsillo.
+    bidders, player = [], None
+    raw = game.get("bidders")
+    if "bidders" in game and (not isinstance(raw, list) or not raw):
+        err(f"{w}.bidders", "debe ser una lista no vacía de {id, name} (y una con player: true)")
+        raw = []
+    players = 0
+    for k, b in enumerate(raw or []):
+        bw = f"{w}.bidders[{k}]"
+        if not isinstance(b, dict) or not b.get("id"):
+            err(bw, "la tarjeta no tiene 'id'")
+            continue
+        unknown_keys(bw, b, BIDDER_KEYS)
+        bid = b["id"]
+        if not isinstance(bid, str) or not BIDDER_ID_RE.fullmatch(bid):
+            err(f"{bw}.id", f"'{bid}' debe ir en minúsculas (letras, cifras y _)")
+        if "player" in b and not isinstance(b["player"], bool):
+            err(f"{bw}.player", "debe ser true o false")
+        if b.get("player") is True:
+            players += 1
+            player = bid
+            text_field(bw, b, "name", required=False)
+        else:
+            text_field(bw, b, "name")
+        bidders.append(bid)
+    for bid in duplicates(bidders):
+        err(f"{w}.bidders", f"id repetido '{bid}'")
+    if raw and players != 1:
+        err(f"{w}.bidders", f"necesita exactamente una tarjeta con 'player: true' (tiene {players})")
+    ids = set(bidders)
+
+    hints = game.get("hints")
+    if "hints" in game:
+        if not isinstance(hints, dict):
+            err(f"{w}.hints", f"debe ser un mapa con {', '.join(AUCTION_HINTS)}")
+        else:
+            unknown_keys(f"{w}.hints", hints, set(AUCTION_HINTS))
+            for key in AUCTION_HINTS:
+                text_field(f"{w}.hints", hints, key)
+
+    phases = game.get("phases")
+    if "phases" in game and (not isinstance(phases, list) or not phases):
+        err(f"{w}.phases", "debe ser una lista no vacía de fases")
+    if not isinstance(phases, list):
+        return
+    phase_ids = []
+    predicts, verdict_after_predict = 0, False
+    for n, phase in enumerate(phases):
+        if not isinstance(phase, dict):
+            err(f"{w}.phases[{n}]", "la fase debe ser un mapa con id, start y steps")
+            continue
+        fw = f"{w}.phases[{phase.get('id') or n}]"
+        unknown_keys(fw, phase, PHASE_KEYS)
+        if not phase.get("id"):
+            err(fw, "la fase no tiene 'id'")
+        else:
+            phase_ids.append(phase["id"])
+        text_field(fw, phase, "title", required=False)
+
+        # Estado de la fase: `start` lo reinicia todo (jaba a 0); cada paso cambia lo que escribe.
+        st = {"goods": None, "price": None, "pocket": {}, "bag": 0}
+        start = phase.get("start")
+        if not isinstance(start, dict):
+            err(fw, "falta 'start' (goods, price y pocket)")
+        else:
+            sw = f"{fw}.start"
+            unknown_keys(sw, start, AUCTION_START_KEYS)
+            for field in ("goods", "price", "pocket"):
+                if field not in start:
+                    err(sw, f"falta '{field}'")
+            if isinstance(start.get("pocket"), dict):
+                missing = [b for b in bidders if b not in start["pocket"]]
+                if missing:
+                    err(f"{sw}.pocket", f"le falta: {', '.join(missing)}")
+            auction_apply(sw, start, st, ids)
+
+        steps = phase.get("steps")
+        if not isinstance(steps, list) or not steps:
+            err(fw, "'steps' falta o está vacío")
+            steps = []
+        has_finish = False
+        for k, step in enumerate(steps):
+            kw = f"{fw}.steps[{k}]"
+            if not isinstance(step, dict) or len(step) != 1:
+                err(kw, f"cada paso es un mapa con una sola clave ({', '.join(STEP_FIELDS)})")
+                continue
+            (key, val), = step.items()
+            if key not in STEP_FIELDS:
+                err(kw, f"paso desconocido '{key}' (usar: {', '.join(STEP_FIELDS)})")
+                continue
+            kw = f"{kw}.{key}"
+            if key == "say":
+                check_text(kw, val)
+                continue
+            if key == "finish":
+                if val is not True:
+                    err(kw, "debe ser 'finish: true'")
+                has_finish = True
+                continue
+            if not isinstance(val, dict):
+                err(kw, f"debe ser un mapa ({', '.join(sorted(STEP_FIELDS[key]))})")
+                continue
+            unknown_keys(kw, val, STEP_FIELDS[key])
+            for field in STEP_REQUIRED.get(key, ()):
+                if field not in val:
+                    err(kw, f"falta '{field}'")
+            if key == "predict":
+                predicts += 1
+                verdict_after_predict = False
+                text_field(kw, val, "text")
+                lint_predict_options(kw, val)
+            elif key == "verdict":
+                if not predicts:
+                    err(kw, "'verdict' va después de 'predict'")
+                verdict_after_predict = True
+                text_field(kw, val, "right")
+                text_field(kw, val, "wrong")
+            elif key == "auction":
+                text_field(kw, val, "text", required=False)
+                lint_auction_step(kw, val, st, bidders)
+            elif key == "buy":
+                text_field(kw, val, "text", required=False)
+                before = dict(st, pocket=dict(st["pocket"]))
+                auction_apply(kw, val, st, ids)
+                lint_buy(kw, val, before, st, player)
+            else:   # print, news
+                text_field(kw, val, "text", required=False)
+                auction_apply(kw, val, st, ids)
+        if n == len(phases) - 1 and not has_finish:
+            err(fw, "la última fase necesita un paso 'finish: true'")
+    for pid in duplicates(phase_ids):
+        err(f"{w}.phases", f"fase repetida '{pid}'")
+    if predicts != 1:
+        err(f"{w}.phases", f"necesita exactamente un paso 'predict' en todo el minijuego (tiene {predicts})")
+    elif not verdict_after_predict:
+        err(f"{w}.phases", "falta un paso 'verdict' después de 'predict'")
+
+
+def auction_apply(where, val, st, ids):
+    """Comprueba las cifras de `start` o de un paso (goods, price, pocket, bag) y las aplica a `st`."""
+    for field, positive in (("goods", True), ("price", True), ("bag", False)):
+        if field in val:
+            v = val[field]
+            if not (is_pos_int(v) if positive else is_nat(v)):
+                err(f"{where}.{field}", f"debe ser un entero {'positivo' if positive else 'desde 0'} (tiene: {v!r})")
+            else:
+                st[field] = v
+    if "pocket" in val:
+        table = val["pocket"]
+        if not isinstance(table, dict) or not table:
+            err(f"{where}.pocket", "debe ser un mapa no vacío id de bidders: pesos")
+            return
+        for bid, v in table.items():
+            if bid not in ids:
+                err(f"{where}.pocket", f"'{bid}' no está en 'bidders'")
+            elif not is_nat(v):
+                err(f"{where}.pocket", f"los pesos de '{bid}' deben ser un entero desde 0 (tiene: {v!r})")
+            else:
+                st["pocket"][bid] = v
+
+
+def lint_auction_step(kw, val, st, bidders):
+    """Una subasta: cada uno puja todo su bolsillo; se llevan un pollo las N pujas más altas
+    (N = pollos vigentes) y todos pagan la más baja de ellas. No descuenta nada."""
+    who = bidders
+    if "bidders" in val:
+        who = val["bidders"]
+        if not isinstance(who, list) or not who:
+            err(f"{kw}.bidders", "debe ser una lista no vacía de ids de 'bidders'")
+            return
+        bad = [b for b in who if b not in bidders]
+        if bad:
+            err(f"{kw}.bidders", f"no están en 'bidders': {', '.join(map(str, bad))}")
+            return
+        for b in duplicates(who):
+            err(f"{kw}.bidders", f"id repetido '{b}'")
+    winners = val.get("winners")
+    if "winners" in val:
+        if not isinstance(winners, list) or not winners:
+            err(f"{kw}.winners", "debe ser una lista no vacía de ids")
+            return
+        bad = [b for b in winners if b not in who]
+        if bad:
+            err(f"{kw}.winners", f"no pujan en esta subasta: {', '.join(map(str, bad))}")
+            return
+        for b in duplicates(winners):
+            err(f"{kw}.winners", f"id repetido '{b}'")
+    price = val.get("price")
+    if "price" in val and not is_pos_int(price):
+        err(f"{kw}.price", f"debe ser un entero positivo (tiene: {price!r})")
+        return
+    n, pocket = st["goods"], st["pocket"]
+    if n is None or any(b not in pocket for b in who) or not isinstance(winners, list) or price is None:
+        return
+    bids = sorted(((pocket[b], b) for b in who), key=lambda x: -x[0])
+    shown = " · ".join(f"{b} {p}" for p, b in bids)
+    if len(bids) <= n:
+        expected = {b for _, b in bids}
+    else:
+        if bids[n - 1][0] == bids[n][0]:
+            err(kw, f"empate en el corte: con {n} pollos, la puja {n}.ª ({bids[n - 1][1]} {bids[n - 1][0]}) "
+                    f"es igual a la siguiente ({bids[n][1]} {bids[n][0]}). Pujas: {shown}")
+            return
+        expected = {b for _, b in bids[:n]}
+    if set(winners) != expected:
+        err(f"{kw}.winners", f"con {n} pollos se llevan uno las pujas más altas: "
+                             f"{', '.join(b for _, b in bids if b in expected)} (pujas: {shown})")
+        return
+    lowest = min(pocket[b] for b in winners)
+    if price != lowest:
+        err(f"{kw}.price", f"el precio es la puja más baja de los ganadores: {lowest} (tiene: {price})")
+    st["price"] = price
+
+
+def lint_buy(kw, val, before, st, player):
+    """Aviso si lo que queda tras comprar no cuadra (pollos, jaba y bolsillo del jugador)."""
+    if not all(k in val for k in ("price", "goods", "bag")):
+        return
+    bought = st["bag"] - before["bag"]
+    if bought <= 0:
+        warn(f"{kw}.bag", f"la jaba no crece ({before['bag']} → {st['bag']}): no se compra nada")
+        return
+    if before["goods"] is not None and st["goods"] != before["goods"] - bought:
+        warn(f"{kw}.goods", f"quedan {st['goods']}, pero {before['goods']} − {bought} comprados = "
+                            f"{before['goods'] - bought}")
+    if player is None:
+        return
+    if not isinstance(val.get("pocket"), dict) or player not in val["pocket"]:
+        warn(f"{kw}.pocket", f"falta lo que le queda al jugador ('{player}')")
+        return
+    old = before["pocket"].get(player)
+    if old is not None and is_int(st["price"]) and st["pocket"][player] != old - st["price"] * bought:
+        warn(f"{kw}.pocket.{player}", f"le quedan {st['pocket'][player]}, pero {old} − {st['price']} × {bought} = "
+                                      f"{old - st['price'] * bought}")
+
+
+def lint_predict_options(kw, val):
+    options = val.get("options")
+    if not isinstance(options, list) or len(options) < 2:
+        err(kw, "'options' debe ser una lista de al menos dos opciones {text, correct}")
+        return
+    correct = 0
+    for k, opt in enumerate(options):
+        ow = f"{kw}.options[{k}]"
+        if not isinstance(opt, dict):
+            err(ow, "la opción debe ser un mapa con text (y correct)")
+            continue
+        unknown_keys(ow, opt, {"text", "correct"})
+        text_field(ow, opt, "text")
+        if "correct" in opt and not isinstance(opt["correct"], bool):
+            err(ow, "'correct' debe ser true o false")
+        correct += opt.get("correct") is True
+    if correct != 1:
+        err(kw, f"necesita exactamente una opción con 'correct: true' (tiene {correct})")
+
+
 # --- Guiones -----------------------------------------------------------------
 
 def quiz_set_ids(script_path):
@@ -300,19 +913,31 @@ def parse_await(value):
     return None, None
 
 
-def check_target(where, field, target, targets):
+def check_target(where, field, target, targets, detours=()):
     if target in RESERVED_TARGETS:
         return
     if target not in targets:
         err(where, f"{field} '{target}' no existe")
+    elif target in detours:
+        err(where, f"{field} '{target}' apunta a una escena de desvío (detour: true): "
+                   "solo se llega a ella con on_open de una copia")
 
 
 class Chapter:
     """Lo que una escena necesita saber del capítulo."""
 
     def __init__(self, scene_set, state, has_salary, products, moments, quiz_sets, installed, store,
-                 text_digits=()):
+                 text_digits=(), copies=(), detours=(), minigames=None, folder=None):
         self.scene_set = scene_set
+        self.copies = set(copies)          # Ids de phone.store[].copies[]
+        self.detours = set(detours)        # Escenas con detour: true
+        self.minigames = minigames         # Ids del bloque minigames (None si no hay bloque)
+        self.folder = folder               # Carpeta del capítulo (para image: <carpeta>/IMG-NNN)
+        self.uses_naranjita = []           # Dónde se usa Naranjita (para exigir el bloque naranjita)
+        self.copied = False                # Hubo un await: copy_address antes en el capítulo
+        self.received = False              # Hubo un receive antes en el capítulo
+        self.pasted_in_scene = False       # Hubo un await: paste antes en la escena en curso
+        self.detour_lines = None           # Ids de línea de la escena de desvío en curso (o None)
         self.text_digits = list(text_digits)  # Cifras de cada `text` del capítulo (para transfer.card)
         self.state = state
         self.has_salary = has_salary
@@ -328,12 +953,16 @@ class Chapter:
 
 # --- Teléfono (bloque phone) ----------------------------------------------------
 
-def lint_phone(rel, block):
-    """Valida el bloque `phone` (script.md §2.1). Devuelve (apps instaladas, apps de la tienda)."""
+def lint_phone(rel, block, state, scene_ids, detours):
+    """Valida el bloque `phone` (script.md §2.1).
+
+    Devuelve (apps instaladas, apps de la tienda, ids de copias, escenas de on_open, {app: version}).
+    """
     where = f"{rel} [phone]"
+    copies, on_open, versions = [], set(), {}
     if not isinstance(block, dict):
         err(where, "el bloque 'phone' debe ser un mapa con installed, store y chats")
-        return set(), set()
+        return set(), set(), set(), on_open, versions
     for key in set(block) - {"installed", "store", "chats"}:
         err(where, f"campo desconocido '{key}' (usar: installed, store, chats)")
 
@@ -358,10 +987,9 @@ def lint_phone(rel, block):
     for k, item in enumerate(store):
         sw = f"{where}.store[{k}]"
         if not isinstance(item, dict):
-            err(sw, "debe ser un mapa con app y text (y publisher opcional)")
+            err(sw, "debe ser un mapa con app y text (y publisher, version y copies opcionales)")
             continue
-        for key in set(item) - {"app", "text", "publisher"}:
-            err(sw, f"campo desconocido '{key}' (usar: app, text, publisher)")
+        unknown_keys(sw, item, STORE_KEYS)
         app = item.get("app")
         if app not in APPS or app in NOT_INSTALLABLE or app == "apklisto":
             err(sw, f"app '{app}' no se puede ofrecer en Apklisto")
@@ -375,6 +1003,11 @@ def lint_phone(rel, block):
             check_text(f"{sw}.text", item["text"], gendered=False)
         if "publisher" in item:
             check_text(f"{sw}.publisher", item["publisher"], gendered=False)
+        if "version" in item:
+            if lint_version(f"{sw}.version", item["version"]) and isinstance(app, str):
+                versions[app] = item["version"]
+        if "copies" in item:
+            lint_copies(sw, item["copies"], state, scene_ids, detours, copies, on_open)
     for app in duplicates(store_apps):
         err(f"{where}.store", f"app repetida '{app}'")
 
@@ -405,11 +1038,94 @@ def lint_phone(rel, block):
                 check_text(f"{iw}.sender", chat["sender"], gendered=False)
         for name in duplicates([c.get("name") for c in items if isinstance(c, dict)]):
             err(cw, f"chat repetido '{name}'")
-    return installed_set, set(store_apps)
+    for cid in duplicates(copies):
+        err(f"{where}.store", f"copia repetida '{cid}'")
+    return installed_set, set(store_apps), set(copies), on_open, versions
+
+
+def lint_version(where, value):
+    """`version`: texto simple entre comillas ("1.0"). Devuelve True si es válida."""
+    if not isinstance(value, str):
+        err(where, f"debe ser un texto entre comillas, por ejemplo \"1.0\" (tiene: {value!r})")
+        return False
+    check_text(where, value, gendered=False)
+    return bool(value.strip())
+
+
+def lint_state_map(where, values, state):
+    """`on_install` y `on_uninstall` de una copia: como `set` (script.md §3)."""
+    if not isinstance(values, dict) or not values:
+        err(where, "debe ser un mapa variable: entero, por ejemplo { copia: 1 }")
+        return
+    for var, value in values.items():
+        if var not in state:
+            err(where, f"usa la variable '{var}', que no está declarada en 'state'")
+        if not is_int(value):
+            err(where, f"el valor de '{var}' debe ser un entero (tiene: {value!r})")
+
+
+def lint_copies(sw, copies_block, state, scene_ids, detours, copies, on_open):
+    """Copias de una app de la tienda (script.md §2.1, "Copias en Apklisto")."""
+    if not isinstance(copies_block, list) or not copies_block:
+        err(f"{sw}.copies", "debe ser una lista no vacía de copias")
+        return
+    for k, cp in enumerate(copies_block):
+        if not isinstance(cp, dict):
+            err(f"{sw}.copies[{k}]", "la copia debe ser un mapa con id, name, publisher, text y screen")
+            continue
+        cw = f"{sw}.copies[{cp.get('id') or k}]"
+        unknown_keys(cw, cp, COPY_KEYS)
+        for field in COPY_REQUIRED:
+            if field not in cp:
+                err(cw, f"falta '{field}'")
+        cid = cp.get("id")
+        if "id" in cp:
+            if not isinstance(cid, str) or not COPY_ID_RE.fullmatch(cid):
+                err(f"{cw}.id", f"'{cid}' no válido (minúsculas, cifras y guiones)")
+            elif cid in APPS:
+                err(f"{cw}.id", f"'{cid}' coincide con una app del juego: usa otro id")
+            else:
+                copies.append(cid)
+        for field in ("name", "publisher", "text"):
+            if field in cp:
+                check_text(f"{cw}.{field}", cp[field], gendered=False)
+        if "version" in cp:
+            lint_version(f"{cw}.version", cp["version"])
+        if "screen" in cp:
+            screen = cp["screen"]
+            if not isinstance(screen, dict):
+                err(f"{cw}.screen", "debe ser un mapa con text y button")
+            else:
+                unknown_keys(f"{cw}.screen", screen, {"text", "button", "address"})
+                for field in ("text", "button"):
+                    if field not in screen:
+                        err(f"{cw}.screen", f"falta '{field}'")
+                    else:
+                        check_text(f"{cw}.screen.{field}", screen[field], gendered=False)
+                # `address: true`: el motor muestra la dirección del estafador (script.md §2.1).
+                if "address" in screen and not isinstance(screen["address"], bool):
+                    err(f"{cw}.screen.address", f"debe ser true o false (tiene: {screen['address']!r})")
+        if "icon" in cp:
+            icon = cp["icon"]
+            if not isinstance(icon, str) or not icon or "/" in icon or "." in icon:
+                err(f"{cw}.icon", f"'{icon}' no válido (nombre de archivo sin extensión ni carpeta)")
+            elif not (ICONS / f"{icon}.webp").is_file():
+                err(f"{cw}.icon", f"no existe {(ICONS / f'{icon}.webp').relative_to(ROOT)}")
+        for field in ("on_install", "on_uninstall"):
+            if field in cp:
+                lint_state_map(f"{cw}.{field}", cp[field], state)
+        if "on_open" in cp:
+            target = cp["on_open"]
+            if target not in scene_ids:
+                err(f"{cw}.on_open", f"la escena '{target}' no existe")
+            elif target not in detours:
+                err(f"{cw}.on_open", f"la escena '{target}' no es de desvío (le falta 'detour: true')")
+            else:
+                on_open.add(target)
 
 
 def lint_script(path):
-    rel = path.relative_to(ROOT)
+    rel = rel_path(path)
     try:
         doc = load_yaml(path)
     except yaml.YAMLError as e:
@@ -430,6 +1146,7 @@ def lint_script(path):
     for var, value in state.items():
         if not is_int(value):
             err(f"{rel} [state]", f"el valor inicial de '{var}' debe ser un entero (tiene: {value!r})")
+    lint_inherit(rel, doc, state)
 
     # Indicador
     has_salary = "salary" in doc
@@ -442,13 +1159,77 @@ def lint_script(path):
     for sid in duplicates(scene_ids):
         err(rel, f"escena repetida '{sid}'")
 
+    detours = {s.get("id") for s in scenes if s.get("detour") is True}
+
     # Teléfono
-    installed, store = lint_phone(rel, doc["phone"]) if "phone" in doc else (set(), set())
+    installed, store, copies, on_open, versions = (
+        lint_phone(rel, doc["phone"], state, set(scene_ids), detours) if "phone" in doc
+        else (set(), set(), set(), set(), {}))
+
+    # Naranjita y minijuegos
+    if "naranjita" in doc:
+        lint_naranjita(rel, doc["naranjita"], versions)
+    minigames = lint_minigames(rel, doc["minigames"]) if "minigames" in doc else None
 
     ch = Chapter(set(scene_ids), state, has_salary, products, moments, quiz_set_ids(path), installed, store,
-                 chapter_text_digits(scenes))
+                 chapter_text_digits(scenes), copies=copies, detours=detours, minigames=minigames,
+                 folder=path.parent.name)
     for i, scene in enumerate(scenes):
         lint_scene(rel, scene, i, ch, is_last=(i == len(scenes) - 1))
+
+    if ch.uses_naranjita and "naranjita" not in doc:
+        err(rel, f"el capítulo usa Naranjita ({ch.uses_naranjita[0]}) pero no tiene bloque 'naranjita' "
+                 "(version: \"1.0\")")
+    for sid in sorted(detours - on_open):
+        warn(f"{rel} [{sid}]", "escena de desvío (detour: true) que ninguna copia abre con on_open: "
+                               "no se llega a ella")
+    if minigames:
+        used = {s.get("minigame") for s in scenes if s.get("kind") == "minigame"}
+        for mid in sorted(map(str, minigames - used)):
+            warn(f"{rel} [minigames.{mid}]", "ninguna escena usa este minijuego")
+
+
+def scene_exit_without(lines, blockers):
+    """Primera vez que se juega una escena: devuelve el id (o "fin") por el que se puede salir de
+    ella sin pasar por ninguna línea de `blockers` (índices), o None si toda salida pasa por una.
+
+    Las líneas de `blockers` con `if` pueden no ejecutarse; los `goto` de línea con `if` no se
+    toman; las opciones de `choices` se siguen todas."""
+    index = {l.get("id"): k for k, l in enumerate(lines)}
+    seen, stack = set(), [0] if lines else []
+    if not lines:
+        return None
+    while stack:
+        k = stack.pop()
+        if k in seen:
+            continue
+        seen.add(k)
+        if k >= len(lines):
+            return "fin"
+        line = lines[k]
+        conditional = "if" in line
+        if k in blockers and not conditional:
+            continue
+        nexts = []
+        if isinstance(line.get("choices"), list):
+            for opt in line["choices"]:
+                target = opt.get("goto") if isinstance(opt, dict) else None
+                if target is None:
+                    nexts.append(k + 1)
+                elif target in index:
+                    nexts.append(index[target])
+                else:
+                    return line.get("id")
+        elif line.get("goto") is not None and not conditional:
+            target = line["goto"]
+            if target in index:
+                nexts.append(index[target])
+            else:
+                return line.get("id")
+        else:
+            nexts.append(k + 1)
+        stack.extend(nexts)
+    return None
 
 
 def lint_scene(rel, scene, i, ch, is_last):
@@ -459,8 +1240,24 @@ def lint_scene(rel, scene, i, ch, is_last):
     kind = scene.get("kind")
     if kind not in KINDS:
         err(where_s, f"kind '{kind}' no válido (usar: {', '.join(sorted(KINDS))})")
-    if kind == "phone" and scene.get("app") not in APPS:
+
+    # Escena de desvío (script.md §2.1): phone, sin next, sin goto a otras escenas, no se salta.
+    if "detour" in scene and not isinstance(scene["detour"], bool):
+        err(where_s, "'detour' debe ser true o false")
+    detour = scene.get("detour") is True
+    if detour:
+        if kind != "phone":
+            err(where_s, "una escena de desvío (detour: true) es de kind phone")
+        if "next" in scene:
+            err(where_s, "una escena de desvío (detour: true) no lleva 'next': al terminar vuelve a la "
+                         "línea que esperaba")
+        if scene.get("skippable") is True:
+            err(where_s, "una escena de desvío (detour: true) no se puede saltar (quita 'skippable: true')")
+
+    if kind == "phone" and not (detour and "app" not in scene) and scene.get("app") not in APPS:
         err(where_s, f"app '{scene.get('app')}' no válida (usar: {', '.join(sorted(APPS))})")
+    if kind == "phone" and scene.get("app") == "naranjita":
+        ch.uses_naranjita.append(f"escena {sid}")
     title_card = scene.get("title_card") is True
     if "title_card" in scene:
         if not isinstance(scene["title_card"], bool):
@@ -483,14 +1280,28 @@ def lint_scene(rel, scene, i, ch, is_last):
         if not image:
             if not title_card:
                 warn(where_s, "escena de cómic sin 'image' (id de la imagen, IMG-NNN)")
-        elif not re.fullmatch(r"IMG-\d{3}", str(image)):
-            err(where_s, f"image '{image}' no válida (formato: IMG-NNN)")
-    if kind == "minigame" and not scene.get("minigame"):
-        err(where_s, "escena de minijuego sin 'minigame' (id del minijuego)")
+        else:
+            lint_image(where_s, image, ch)
+    if kind == "minigame":
+        mid = scene.get("minigame")
+        if not mid:
+            err(where_s, "escena de minijuego sin 'minigame' (id del minijuego)")
+        elif ch.minigames is None:
+            err(where_s, f"minigame '{mid}': el capítulo no tiene bloque 'minigames'")
+        elif mid not in ch.minigames:
+            err(where_s, f"minigame '{mid}' no existe en el bloque 'minigames'")
+        if "image" in scene:
+            lint_image(where_s, scene["image"], ch)
+        # clock, battery y overlays ya dan error en escenas que no son phone/comic.
+        for field in ("lines", "app", "hud"):
+            if field in scene:
+                err(where_s, f"una escena minigame no lleva '{field}'")
+    elif "minigame" in scene:
+        err(where_s, "'minigame' solo va en escenas minigame")
 
     if "skippable" in scene and not isinstance(scene["skippable"], bool):
         err(where_s, "'skippable' debe ser true o false")
-    skippable = scene.get("skippable") is not False
+    skippable = scene.get("skippable") is not False and not detour
 
     if "effect" in scene:
         if scene["effect"] not in SCENE_EFFECTS:
@@ -530,9 +1341,9 @@ def lint_scene(rel, scene, i, ch, is_last):
 
     nxt = scene.get("next")
     if nxt is not None:
-        check_target(where_s, "next", nxt, ch.scene_set)
+        check_target(where_s, "next", nxt, ch.scene_set, ch.detours)
     if scene.get("on_skip") is not None:
-        check_target(where_s, "on_skip", scene["on_skip"], ch.scene_set)
+        check_target(where_s, "on_skip", scene["on_skip"], ch.scene_set, ch.detours)
 
     raw_lines = scene.get("lines") or []
     lines = [l for l in raw_lines if isinstance(l, dict)]
@@ -542,6 +1353,26 @@ def lint_scene(rel, scene, i, ch, is_last):
     for lid in duplicates(line_ids):
         err(where_s, f"línea repetida '{lid}'")
     targets = set(line_ids) | ch.scene_set
+    ch.detour_lines = set(line_ids) if detour else None
+    ch.pasted_in_scene = False
+
+    # Saltar no instala ni recibe (script.md §2.5).
+    # - receive / confirm: aviso siempre que la escena se pueda saltar.
+    # - install: solo se salta una escena ya vista, y las apps instaladas sobreviven a `lose` y se
+    #   heredan (§2.1). Saltarla es un problema solo si se pudo "ver" (salir de ella por `next`,
+    #   `goto` a otra escena, `lose` o `end`) sin pasar por la instalación en la primera vez. Para
+    #   la primera vez, los `goto` con `if` no se toman (son los atajos de los reintentos, como
+    #   "derrotas >= 1" del Prólogo) y una línea de instalación con `if` puede no ejecutarse.
+    if skippable:
+        needs = [l.get("id") for l in lines if "receive" in l or "confirm" in l]
+        installs = [k for k, l in enumerate(lines) if parse_await(l.get("await"))[0] == "install"]
+        if installs:
+            exit_line = scene_exit_without(lines, set(installs))
+            if exit_line is not None:
+                needs += [lines[k].get("id") for k in installs]
+        if needs:
+            warn(where_s, f"la escena instala o recibe ({', '.join(map(str, needs))}) y se puede saltar: "
+                          "ponle 'skippable: false'")
 
     # Apps que pueden estar en pantalla en esta escena: la inicial, las que se abren
     # con `await: {app: …}` y las que se abren al tocar una notificación.
@@ -562,8 +1393,8 @@ def lint_scene(rel, scene, i, ch, is_last):
         if kind_a == "app":
             opened.add(arg)
 
-    # Avisos de flujo
-    if not is_last and nxt is None and kind != "quiz":  # quiz sin next ya es error
+    # Avisos de flujo (una escena de desvío no tiene next: vuelve a la línea que esperaba)
+    if not is_last and nxt is None and kind != "quiz" and not detour:  # quiz sin next ya es error
         last = lines[-1] if lines else {}
         exits = "choices" in last or ("goto" in last and "if" not in last)
         if not exits:
@@ -703,10 +1534,12 @@ def lint_line(rel, sid, line, j, kind, targets, screen_apps, has_overlays, skipp
                 err(cw, "la opción debe ser un mapa con text y goto")
                 continue
             check_text(cw, choice.get("text"))
-            check_target(cw, "goto", choice.get("goto"), targets)
+            check_target(cw, "goto", choice.get("goto"), targets, ch.detours)
+            check_detour_goto(cw, choice.get("goto"), ch)
 
     if "goto" in line:
-        check_target(where, "goto", line["goto"], targets)
+        check_target(where, "goto", line["goto"], targets, ch.detours)
+        check_detour_goto(where, line["goto"], ch)
 
     # Estado
     if "if" in line:
@@ -743,6 +1576,19 @@ def lint_line(rel, sid, line, j, kind, targets, screen_apps, has_overlays, skipp
         elif effect == "melt" and "salary" not in line:
             err(where, "effect 'melt' solo va en líneas con 'salary'")
 
+    # Naranjita: movimientos (script.md §2.5)
+    if "receive" in line:
+        ch.uses_naranjita.append(f"receive en {sid}/{lid}")
+        if not is_pos_int(line["receive"]):
+            err(where, f"receive debe ser un entero positivo de sats (tiene: {line['receive']!r})")
+        ch.received = True
+    if "confirm" in line:
+        ch.uses_naranjita.append(f"confirm en {sid}/{lid}")
+        if line["confirm"] is not True:
+            err(where, f"confirm debe ser 'true' (tiene: {line['confirm']!r})")
+        if not ch.received:
+            err(where, "confirm sin un 'receive' antes en el capítulo: no hay movimiento pendiente")
+
     # Acciones del jugador
     if "await" in line:
         lint_await(where, line, screen_apps, has_overlays, ch)
@@ -751,6 +1597,8 @@ def lint_line(rel, sid, line, j, kind, targets, screen_apps, has_overlays, skipp
     if "notify" in line:
         if line["notify"] not in APPS:
             err(where, f"notify '{line['notify']}' no es una app válida (usar: {', '.join(sorted(APPS))})")
+        elif line["notify"] == "naranjita":
+            ch.uses_naranjita.append(f"notify en {sid}/{lid}")
         if "speaker" not in line or not has_text:
             err(where, "una línea con 'notify' necesita 'speaker' y 'text'")
     if "from" in line:
@@ -793,6 +1641,13 @@ def lint_line(rel, sid, line, j, kind, targets, screen_apps, has_overlays, skipp
             err(where, f"palabras fuera de BIP-39 (lista en inglés): {', '.join(map(str, bad))}")
         elif len(words) in (12, 24) and not bip39_checksum_ok(words):
             err(where, "la semilla no tiene un checksum BIP-39 válido")
+
+
+def check_detour_goto(where, target, ch):
+    """En una escena de desvío, `goto` solo a líneas de la misma escena (script.md §2.1)."""
+    if ch.detour_lines is not None and target not in ch.detour_lines:
+        err(where, f"goto '{target}': una escena de desvío (detour: true) solo salta a sus propias líneas; "
+                   "al terminar vuelve sola a la línea que esperaba")
 
 
 def lint_hint(where, line):
@@ -840,9 +1695,13 @@ def lint_setup_line(where, line):
 def lint_await(where, line, screen_apps, has_overlays, ch):
     value = line["await"]
     kind_a, arg = parse_await(value)
+    if arg == "naranjita" and kind_a in ("app", "install"):
+        ch.uses_naranjita.append(f"await {kind_a} en {where.rsplit('[', 1)[-1].rstrip(']')}")
+    if kind_a in AWAIT_NO_TEXT and "text" in line:
+        err(where, f"una línea con 'await: {kind_a}' no lleva 'text'")
     if kind_a is None:
         err(where, f"await '{value}' no válido (usar: {', '.join(sorted(AWAIT_SIMPLE))}, "
-                   "{app: <app>}, {install: <app>} o {alias: <texto>})")
+                   "{app: <app>}, {install: <app>}, {uninstall: <copia>} o {alias: <texto>})")
     elif kind_a == "app":
         if arg not in APPS or arg in NOT_INSTALLABLE:
             err(where, f"await app '{arg}' no válida (usar: {', '.join(sorted(APPS - NOT_INSTALLABLE))})")
@@ -859,6 +1718,29 @@ def lint_await(where, line, screen_apps, has_overlays, ch):
         if "apklisto" not in ch.opened_before:
             err(where, "await install solo va donde la app en pantalla puede ser 'apklisto' "
                        "(la inicial de la escena o abierta antes con await: {app: apklisto})")
+    elif kind_a == "uninstall":
+        if arg in ch.copies:
+            pass
+        elif any(arg in c["copies"] for c in chapter_index().values()):
+            warn(where, f"await uninstall '{arg}': la copia no está en phone.store de este capítulo; "
+                        "solo se cumple si llega instalada del capítulo anterior")
+        else:
+            err(where, f"await uninstall '{arg}' no es una copia de phone.store[].copies "
+                       "(solo las copias se pueden desinstalar)")
+    elif kind_a == "copy_address":
+        if "naranjita" not in screen_apps:
+            err(where, "await copy_address solo va donde la app en pantalla puede ser 'naranjita'")
+        ch.copied = True
+    elif kind_a == "paste":
+        if not screen_apps & CHAT_APPS:
+            err(where, "await paste solo va donde la app en pantalla puede ser una mensajería "
+                       f"({', '.join(sorted(CHAT_APPS))})")
+        if not ch.copied:
+            err(where, "await paste sin un 'await: copy_address' antes en el capítulo: no hay nada copiado")
+        ch.pasted_in_scene = True
+    elif kind_a == "send":
+        if not ch.pasted_in_scene:
+            err(where, "await send sin un 'await: paste' antes en la misma escena: la caja está vacía")
     elif kind_a == "alias":
         if not isinstance(arg, str) or not arg.strip():
             err(where, "await alias necesita un texto")
@@ -879,7 +1761,7 @@ def lint_questions(path):
 
     Los términos prohibidos son avisos (como en los manuales); género y placeholders, errores.
     """
-    rel = path.relative_to(ROOT)
+    rel = rel_path(path)
     try:
         doc = load_yaml(path)
     except yaml.YAMLError as e:
@@ -966,7 +1848,7 @@ def strings_in(node):
 
 
 def lint_other(path):
-    rel = path.relative_to(ROOT)
+    rel = rel_path(path)
     if path.suffix == ".md":
         for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             # En manuales y preguntas se puede nombrar una marca para advertir
@@ -981,17 +1863,28 @@ def lint_other(path):
 
 
 def main():
-    strict = "--strict" in sys.argv
-    chapters = CONTENT / "chapters"
-    # El ejemplo del esquema también se valida: sirve de prueba del validador.
-    scripts = [CONTENT / "schema/example.yaml"] + sorted(chapters.glob("*/script.yaml"))
-    for p in scripts:
-        lint_script(p)
-    for p in sorted(chapters.glob("*/*")):
-        if p.name == "questions.yaml":
-            lint_questions(p)
-        elif p.name != "script.yaml" and p.suffix in (".md", ".yaml", ".yml"):
-            lint_other(p)
+    args = sys.argv[1:]
+    strict = "--strict" in args
+    paths = [Path(a) for a in args if a != "--strict"]
+    for p in paths:
+        if not p.is_file():
+            print(f"No existe el archivo {p}")
+            sys.exit(2)
+    if paths:
+        # Solo los guiones indicados (por ejemplo, una copia de prueba fuera de content/).
+        scripts = paths
+        for p in scripts:
+            lint_script(p)
+    else:
+        # El ejemplo del esquema también se valida: sirve de prueba del validador.
+        scripts = [CONTENT / "schema/example.yaml"] + sorted(CHAPTERS.glob("*/script.yaml"))
+        for p in scripts:
+            lint_script(p)
+        for p in sorted(CHAPTERS.glob("*/*")):
+            if p.name == "questions.yaml":
+                lint_questions(p)
+            elif p.name != "script.yaml" and p.suffix in (".md", ".yaml", ".yml"):
+                lint_other(p)
 
     for line in errors + warnings:
         print(line)

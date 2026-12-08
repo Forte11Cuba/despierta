@@ -23,9 +23,15 @@ Reglas que cumple todo el contenido del juego: guiones, preguntas, manuales y te
 
 ## Seguridad
 
-- **No hay sats reales.** Todo ocurre en el Simulador.
-- El juego enseña que **la semilla nunca se escribe en una web ni en una app desconocida**. Cuando se escribe dentro del juego, el texto recuerda que es una app ficticia y que en la vida real no se hace así.
+- **No hay sats reales.** Todo ocurre en el Simulador. El aviso lo da la banda pequeña y discreta de la wallet ("Simulador: estos sats no tienen valor real.", texto del motor) y lo repite el manual; **no lo dicen los personajes**.
+- El juego enseña que **la semilla nunca se escribe en una web ni en una app desconocida**. Cuando se escribe dentro del juego, el aviso de que es una app ficticia lo dan la banda de la wallet y el manual, no los personajes.
 - Los personajes estafadores (*Los Agentes*) siempre están claramente marcados como parte del juego.
+
+## Inmersión
+
+- **La historia nunca menciona el juego, el Simulador ni la práctica** (decidido el 9 de diciembre de 2026). Ni Faro ni ningún personaje dice "esto es del juego", "son de práctica" o "con sats de verdad". Vale para diálogos, viñetas, avisos y fichas de apps dentro del teléfono.
+- Lo que hay que saber fuera de la historia (que los sats no tienen valor, que las cifras son aproximadas) lo dicen textos del motor discretos (la banda de la wallet, la línea de fuente del indicador) y el manual del alumno.
+- Las cifras del indicador (tasas y precios) son **aproximadas**, basadas en fuentes reales; ningún texto las presenta como datos exactos.
 
 ## Voz
 

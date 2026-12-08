@@ -5,13 +5,21 @@ import 'effects.dart';
 import 'game_controller.dart';
 
 /// Imagen de una viñeta. Si el archivo aún no existe, un marcador gris con su id.
-class SceneImage extends StatelessWidget {
-  const SceneImage(this.id, {super.key});
+/// Ruta del WebP de una imagen del guion. Cada capítulo numera sus imágenes desde IMG-001; con
+/// carpeta delante se reutiliza la de otro capítulo sin duplicar el archivo en el APK.
+String imageAssetPath(String folder, String id) {
+  if (id.contains('/')) return 'assets/images/$id.webp';
+  return folder.isEmpty ? 'assets/images/$id.webp' : 'assets/images/$folder/$id.webp';
+}
 
+class SceneImage extends StatelessWidget {
+  const SceneImage(this.id, {super.key, required this.folder});
+
+  /// `IMG-NNN` (del capítulo) o `<carpeta>/IMG-NNN` (de otro capítulo, script.md §8.0).
   final String id;
 
-  /// Carpeta del capítulo en `assets/images/` (por ejemplo `00-prologue`). Cada capítulo numera sus imágenes desde IMG-001.
-  static String chapterFolder = '';
+  /// Carpeta del capítulo en curso en `assets/images/` (por ejemplo `01-melting-money`).
+  final String folder;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +27,7 @@ class SceneImage extends StatelessWidget {
       builder: (context, c) {
         final px = (c.maxWidth * MediaQuery.devicePixelRatioOf(context)).round();
         return Image.asset(
-          chapterFolder.isEmpty ? 'assets/images/$id.webp' : 'assets/images/$chapterFolder/$id.webp',
+          imageAssetPath(folder, id),
           fit: BoxFit.cover,
           width: c.maxWidth,
           height: c.maxHeight,
@@ -65,7 +73,7 @@ class _ComicViewState extends State<ComicView> {
     final e = widget.c.engine;
     final scene = e.scene;
     if (scene.titleCard) return TitleCard(e.caption ?? '', tapHint: e.waitsForTap);
-    Widget image = SceneImage(scene.image ?? '');
+    Widget image = SceneImage(scene.image ?? '', folder: e.chapter.folder);
     if (scene.effect == 'grayscale') {
       image = ColorFiltered(colorFilter: saturation(grayscaleSaturation(e.salto)), child: image);
     }
@@ -421,17 +429,25 @@ class _Price extends StatelessWidget {
 /// Lo que queda en pantalla al terminar el capítulo (`next: end`). El motor no pone pantalla de
 /// cierre propia (script.md §1): se queda la última pantalla del guion, con su último texto.
 class EndView extends StatelessWidget {
-  const EndView({super.key, required this.scene, required this.text});
+  const EndView({super.key, required this.scene, required this.text, required this.folder, this.tapHint = false});
 
   final Scene scene;
   final String text;
+  final String folder;
+
+  /// Hay otro capítulo detrás: un toque lo empieza (script.md §13).
+  final bool tapHint;
 
   @override
   Widget build(BuildContext context) {
-    if (scene.kind == 'comic' && scene.titleCard) return TitleCard(text);
+    if (scene.kind == 'comic' && scene.titleCard) return TitleCard(text, tapHint: tapHint);
     if (scene.kind == 'comic' && scene.image != null) {
-      return ComicPanel(image: SceneImage(scene.image!), caption: text.isEmpty ? null : text);
+      return ComicPanel(
+        image: SceneImage(scene.image!, folder: folder),
+        caption: text.isEmpty ? null : text,
+        tapHint: tapHint,
+      );
     }
-    return TitleCard(text);
+    return TitleCard(text, tapHint: tapHint);
   }
 }

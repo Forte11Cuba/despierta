@@ -7,7 +7,7 @@
 Una mañana sin corriente de marzo de 2026, un número desconocido te escribe: *"Despierta, {nombre}."* Tienes hambre y la nevera está vacía. Durante un día normal, buscando qué comer, descubres que tu dinero existe pero no puedes usarlo (el cajero no tiene efectivo, TuZona está caída, y pagar por transferencia sale más caro) y que cada vez compra menos (la placita se derrite). Al final del día, con el barrio a oscuras por el apagón, el número te pide que vayas hacia una luz naranja.
 
 - **Si lo sigues:** Faro te ofrece un diagnóstico (la prueba inicial anónima, que se puede dejar para más tarde) y empieza el capítulo 1.
-- **Si lo ignoras:** pasan unos tres meses y el día se repite, más caro. El indicador "Tu dinero" recorre los meses con el precio del dólar de cada mes, sacado de datos reales: tus pesos son los mismos, pero el dólar pasa de 515 a 975 CUP y compran cada vez menos. Tras tres saltos llegas a diciembre de 2026: tu dinero vale casi la mitad, y un salario medio valía unos 7,5 USD (dato real). Esa es la derrota, y el capítulo vuelve a empezar.
+- **Si lo ignoras:** pasan unos tres meses y el día se repite, más caro. El indicador "Tu dinero" recorre los meses con el precio del dólar de cada mes (cifras aproximadas, basadas en elTOQUE: siempre sube): tus pesos son los mismos, pero el dólar pasa de 515 a 975 CUP y compran cada vez menos. Tras tres saltos llegas a diciembre de 2026: tu dinero vale casi la mitad, y un salario medio valía unos 7,5 USD (aproximado, con datos de la ONEI y elTOQUE). Esa es la derrota, y el capítulo vuelve a empezar.
 
 **Duración:** 5–8 minutos la primera vez, sin contar el diagnóstico (unos 3 minutos más).
 
@@ -40,7 +40,7 @@ Al terminar el Prólogo, el jugador:
 | `tuzona` | Mensajes de la app: carga, errores, saldo. |
 | `system` | Narración de las viñetas, voces de la cola (con raya de diálogo), glitches, el diagnóstico. La hora y la batería ya no las narra: van en `clock`/`battery`. Con `from`, presta la voz a los vecinos (Yoandri, Yunior): sus mensajes salen como globos en su chat, no como texto de sistema. |
 
-No hay guía local en el Prólogo. Faro la anuncia al final ("mañana te presento a alguien") y se decide en la spec del capítulo 1.
+No hay guía local en el Prólogo ni en el capítulo 1: en el capítulo 1 guía Faro (decidido el 8 de diciembre de 2026). Por eso Faro cierra con *"Mañana seguimos."* y no anuncia a nadie.
 
 **Voz de Faro:** mensajes cortos, una idea por mensaje, humor seco, pregunta más de lo que responde. **Nunca habla de sí con género:** nada de "estoy cansado/a", "soy tu amigo/a". Usa formas como "Te escribo porque…", "Llevo tiempo mirando…".
 
@@ -124,7 +124,7 @@ Duración orientativa: creación 0:30 · E1 2:15 · E2 1:30 · E3 1:00 · E4 1:3
 Se hace como la configuración de un teléfono nuevo, no como un formulario fuera del juego.
 
 - **Pantalla 1 — "Configura tu teléfono":** campo "¿Cómo te llamas?". Nota pequeña debajo: *"Puede ser un apodo. No hace falta tu nombre real."* Límite: 1–20 caracteres. No se valida si es un nombre real.
-- **Pantalla 2 — "¿Cómo quieres que te hablemos?":** tres botones: **Chico**, **Chica**, **Prefiero no decirlo**. Debajo: *"Solo cambia cómo te habla el juego. Puedes cambiarlo después en Ajustes."*
+- **Pantalla 2 — "¿Cómo quieres que te hablemos?":** tres botones: **Chico**, **Chica**, **Prefiero no decirlo**. Debajo: *"Solo cambia cómo te hablan. Puedes cambiarlo después en Ajustes."*
 - Al confirmar, empieza E1: primero la viñeta del amanecer y después el teléfono, en la pantalla de bloqueo (6:40, 23 %).
 - Los textos de estas pantallas son neutros por diseño (aún no se sabe el género).
 - El nombre y el género se guardan en el teléfono. En el modo sin conexión no salen de él.
@@ -262,8 +262,8 @@ Ver sección 7. Al terminar el diagnóstico (o al elegir "Ahora no"):
 - Si se hizo: `guide`: *"Gracias. Ya sé por dónde empezar."*
 - Si se dejó para luego: `guide`: *"Vale. Cuando quieras, está en Ajustes."*
 - Al seguir la luz se oculta el panel de objetivos (`objective: null` en `s6-diagnostico-intro`).
-- **Si el jugador llegó aquí tras uno o dos saltos** (`salto >= 1`): `guide`: *"El precio del dólar de esos meses no te lo inventó el juego."* · *"Sale de datos reales de 2026. No me creas: compruébalo."* Así quien sigue la luz tras ignorarla sabe que el dólar que vio subir sale de datos reales y tiene fuente. Solo esa cifra: el saldo y los precios de productos son estimaciones del juego.
-- `guide`: *"Mañana te presento a alguien del barrio."* · *"Trae tus preguntas. Yo traigo las mías."* (último mensaje de Faro en Susurro, justo antes de la viñeta). La despedida "Duerme, {nombre}…" se quitó: repetía la noche de tormenta de la viñeta siguiente.
+- **Si el jugador llegó aquí tras uno o dos saltos** (`salto >= 1`): `guide`: *"Ese dólar que viste subir mes a mes no es un cuento."* · *"Míralo en elTope. No me creas: compruébalo."* Así quien sigue la luz tras ignorarla sabe que la subida del dólar es real y se puede comprobar. Faro habla de la tendencia, no de cifras exactas (son aproximadas), y nunca nombra el juego (regla de inmersión, 9 de diciembre de 2026).
+- `guide`: *"Mañana seguimos."* · *"Trae tus preguntas. Yo traigo las mías."* (último mensaje de Faro en Susurro, justo antes de la viñeta). La despedida "Duerme, {nombre}…" se quitó: repetía la noche de tormenta de la viñeta siguiente.
 - **Cierre: el faro** (`s7-faro`). Viñeta IMG-009: el faro de El Morro en una noche de tormenta, con el haz naranja. Es la recompensa por seguir la luz: por fin se ve quién escribe y que hay alguien guiando. Sin `grayscale` y **sin indicador** (`hud`): la viñeta se ve limpia. Solo se llega por este camino, nunca desde la derrota.
   - `system`: *"Esa noche hay tormenta. El barrio sigue a oscuras."* · *"Pero sobre el mar gira una luz naranja."* · *"Ahora ves quién te escribe. Alguien alumbra el camino."*
 - **"Fin del Prólogo"** (`s7-fin`): pantalla de título (`title_card`, esquema §8.3): fondo oscuro, el texto centrado y grande, sin imagen.
@@ -330,13 +330,13 @@ Alcanza para: 55 huevos · 22 lb de arroz
 ```
 
 - **El dólar, destacado:** la línea "1 USD = 515 CUP" va más grande o en negrita. Cuando sube, muestra un instante una flecha hacia arriba. 515 → 590 → 730 → 975 en marzo, junio, septiembre y diciembre.
-- **Ampliado** añade: *"Tasa informal en elTope"* (pie de la línea del dólar), *"En dólares: ≈ 13,73 USD"* y una línea discreta con la fuente (`salary.source_note`): *"Fuente: tasa informal publicada. Saldo y precios: estimación del juego."* Sin nombres de marcas: los nombres reales (elTOQUE, ONEI) van en el manual del alumno.
+- **Ampliado** añade: *"Tasa informal en elTope"* (pie de la línea del dólar), *"En dólares: ≈ 13,73 USD"* y una línea discreta con la fuente (`salary.source_note`): *"Cifras aproximadas, basadas en la tasa informal publicada y en la ONEI."* (9 de diciembre de 2026: tasas y precios son estimaciones; elTOQUE no se nombra en pantalla.) Sin nombres de marcas: los nombres reales (elTOQUE, ONEI) van en el manual del alumno.
 
 **Regla de diseño:** tu dinero en CUP **no se mueve** (7074 CUP, del salario medio de abril de 2026). El dólar sube y los precios suben más. Esa es la lección: *son los mismos pesos y cada vez compran menos.* Que el saldo no cambie también encaja con la historia: el dinero está en TuZona y no hay forma de sacarlo ni de gastarlo.
 
 **Línea temporal.** El primer día es **marzo de 2026**. Cada "ignorar" salta unos tres meses: **junio**, **septiembre** y **diciembre de 2026**, que es la derrota. **Fecha fija, nunca "hoy":** los textos deben seguir siendo verdad en 2027 y después. El manual del alumno explicará cómo consultar la tasa actual en su fuente real. En cada salto, el indicador recorre los meses **uno a uno, como un contador** (por ejemplo: abril, mayo, junio), cada uno con su dólar.
 
-**Valores por mes** (tu dinero: 7074 CUP fijos; tasa informal real de elTOQUE, los meses sin dato interpolados; precios de productos, estimaciones del juego):
+**Valores por mes** (tu dinero: 7074 CUP fijos; tasa informal **estimada**, basada en elTOQUE, que **siempre sube**: 515 → 590 → 730 → 975; precios de productos, estimaciones con saltos grandes; decidido el 9 de diciembre de 2026: son cifras aproximadas, no datos exactos):
 
 | Momento | 1 USD = … CUP | Tu dinero en USD | Huevo (CUP/unidad) | Arroz (CUP/lb) | Huevos | Arroz |
 |---|---|---|---|---|---|---|
@@ -379,7 +379,7 @@ Alcanza para: 55 huevos · 22 lb de arroz
 
 > **Se puede publicar con meses estimados.** Los meses interpolados quedan marcados en `salary.sources.months`; si llega el dato exacto de elTOQUE para un mes, se sustituye. Pendiente sin prisa (REVISAR): fijar la fuente y la fecha del cartón de huevos, buscar un dato real del arroz y del paquete de pollo (y su peso) para el punto de partida. El manual del alumno cita elTOQUE y la ONEI como fuentes reales.
 
-> **Nota de honestidad:** la tasa y el salario medio son datos reales y tienen fuente; los meses sin dato se interpolan y se marcan. El saldo, los precios de los productos y del pollo, y las dos subidas del puesto en E4 son estimaciones del juego. Por eso, cuando Faro dice que algo "no te lo inventó el juego", habla **solo del dólar y del salario medio**: en la derrota (§6.2), *"Esas cifras no te las inventó el juego."*; tras el diagnóstico, si se sigue la luz tras un salto (§4.6), *"El precio del dólar de esos meses no te lo inventó el juego."* Nunca de los huevos, del arroz ni del pollo.
+> **Nota de honestidad** (9 de diciembre de 2026): la tasa es una **estimación** basada en elTOQUE (algunos meses son dato, otros interpolados; siempre sube) y el salario medio sale de la ONEI. El saldo, los precios de los productos y del pollo, y las dos subidas del puesto en E4 son estimaciones. La pantalla lo dice: *"Cifras aproximadas, basadas en la tasa informal publicada y en la ONEI."* Cuando Faro dice que algo "no es un cuento" o "no me lo invento", habla **solo de la subida del dólar y del salario medio**, nunca de cifras exactas ni de los huevos, el arroz o el pollo: en la derrota (§6.2), *"No me lo invento."*; tras el diagnóstico, si se sigue la luz tras un salto (§4.6), *"Ese dólar que viste subir mes a mes no es un cuento."* Faro nunca nombra el juego.
 
 ## 6. El bucle de "ignorar"
 
@@ -420,7 +420,7 @@ Ocurre si el jugador ignora la luz en septiembre (tercera vez que lo ignora).
 
 - *"En diciembre de 2026, el dólar estaba a unos 975 pesos en la calle. En marzo, a unos 515."*
 - *"Un salario medio valía unos siete dólares y medio."* (7354 CUP de la ONEI / 975.)
-- *"Esas cifras no te las inventó el juego. No me creas, compruébalo."* (Se refiere al dólar y al salario medio, no al saldo ni a los precios.)
+- *"No me lo invento. No me creas, compruébalo."* (Se refiere al dólar y al salario medio, no al saldo ni a los precios. Sin nombrar el juego.)
 - *"Tienes los mismos pesos que en marzo. Valen casi la mitad."* (13,73 → 7,25 USD.)
 - *"No se fue de golpe. Se fue mes a mes."*
 - *"No es culpa tuya que el dinero se derrita."* · *"Pero mirar a otro lado tampoco lo para."*
@@ -464,7 +464,7 @@ Justo después de "Seguir la luz":
 | # | Capítulo | Qué mide |
 |---|---|---|
 | 1 | 1 El dinero que se derrite | Por qué suben los precios cuando se imprime mucho dinero |
-| 2 | 2 La pastilla naranja | Enunciado: *"Existe un dinero digital del que solo habrá 21 millones de monedas. ¿Quién puede decidir crear más?"* Opciones: el gobierno · quien lo creó · los mineros · nadie por su cuenta: haría falta que casi todos los que usan la red aceptaran cambiar las reglas (correcta) · No lo sé |
+| 2 | 2 El libro de todos | Enunciado: *"Existe un dinero digital del que solo habrá 21 millones de monedas. ¿Quién puede decidir crear más?"* Opciones: el gobierno · quien lo creó · los mineros · nadie por su cuenta: haría falta que casi todos los que usan la red aceptaran cambiar las reglas (correcta) · No lo sé |
 | 3 | 3 Las 12 palabras | Qué hacer si alguien te pide tu semilla (las 12 palabras de tu wallet) o una palabra de ella |
 | 4 | 4 El rayo | Para qué sirve Lightning (pagos pequeños, rápidos y baratos) |
 | 5 | 5 El apagón | Qué riesgo tiene guardar dinero en una mint de Cashu |
@@ -498,7 +498,7 @@ Reglas para todas: ilustración plana o cómic; **primera persona**; el protagon
 | IMG-002 | E1 (`s1-nevera`) | La nevera vacía, en primera persona: la puerta abierta de un refrigerador viejo, apagado por el apagón (sin luz interior), con las baldas vacías; como mucho, una jarra de agua o un pomo vacío. Una mano sujeta la puerta, sin rasgos que marquen género. Luz de amanecer azul gris, como IMG-001. Sin texto ni marcas legibles. |
 | IMG-011 | Derrota | El mismo cuarto de IMG-001, en gris total. El móvil apagado sobre una mesa. Una ventana con luz de mañana. Tranquilo, no dramático. |
 | IMG-009 | Cierre (`s7-faro`) | El faro de El Morro de La Habana en una noche de tormenta, con el haz naranja atravesando la lluvia y las olas rompiendo contra la fortaleza. El haz y los bordes iluminados son el único naranja: es la luz de Faro. Vertical 9:16. **Excepción consciente** a "sin monumentos reconocibles": Faro es un símbolo. Ya está en la app (`assets/images/IMG-009.webp`). |
-| IMG-010 | Portada del capítulo 1 (`s7-capitulo1`) | **La imprenta:** una vieja imprenta que escupe una tira de billetes sin parar; los billetes se amontonan por el suelo y un hombre los barre con una escoba como si fueran basura; fajos apilados al fondo. Billetes estilizados, sin cifras, rostros ni textos legibles. Sin naranja. El título "Capítulo 1: El dinero que se derrite" va en el guion y el motor lo pone sobre una banda oscura abajo. **Aceptada** (hecha por la persona; encargo en `studio/art/requests/IMG-010.md`). |
+| IMG-010 | Portada del capítulo 1 (`s7-capitulo1`) | **La imprenta:** una vieja imprenta que escupe una tira de billetes sin parar; los billetes se amontonan por el suelo y un hombre los barre con una escoba como si fueran basura; fajos apilados al fondo. Billetes estilizados, sin cifras, rostros ni textos legibles. Sin naranja. El título "Capítulo 1: El dinero que se derrite" va en el guion y el motor lo pone sobre una banda oscura abajo. **Aceptada** (hecha por la persona). |
 
 **Iconos y avatar, ya en la app:** la persona los hizo con ChatGPT; están como imágenes de 192 px en `app/assets/icons/` (`tuzona`, `teveotodus`, `susurro`, `faro`) y los originales, en el estudio. El avatar de Faro es un recorte de IMG-009 (la linterna de El Morro con el haz naranja) en un círculo oscuro. TeVeoTodus es un pájaro rojo con cara de sospecha y pico negro; Susurro, una silueta blanca que susurra tapándose la boca, sobre violeta oscuro; TuZona, un círculo azul con "TZ". Ninguno se parece a un banco ni a una mensajería real. **Falta el icono de Apklisto** (una oruga; lo hace la persona, sin copiar el logo de Apklis). Ajustes puede usar un icono genérico de engranaje del propio motor. Los saltos y la pantalla de derrota reutilizan imágenes con filtros: no piden imágenes nuevas.
 
@@ -600,7 +600,8 @@ No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hast
 - [ ] Todos los USD siguen la misma regla (hacia abajo al céntimo).
 - [ ] Las cifras están guardadas con su fecha de referencia y su fuente, los meses interpolados están marcados y los precios de productos figuran como estimaciones del juego.
 - [ ] Los precios de productos suben más que la tasa en el acumulado desde marzo y nunca bajan; las unidades nunca suben.
-- [ ] Cuando Faro dice que algo no lo inventó el juego, se refiere solo al dólar y al salario medio.
+- [ ] Cuando Faro dice que algo no se lo inventa, se refiere solo al dólar y al salario medio. Ningún personaje nombra el juego, el Simulador ni la práctica.
+- [ ] Ninguna pantalla ni frase dice que las tasas o los precios son datos reales exactos: son cifras aproximadas.
 
 **Bucle de ignorar**
 - [ ] Ignorar tres veces lleva a la derrota; seguir la luz en cualquier salto lleva al diagnóstico.
@@ -608,7 +609,7 @@ No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hast
 - [ ] La derrota no usa "GAME OVER", rojo ni sonidos de error, y deja el mensaje de Faro de la sección 6.2.
 - [ ] Al reiniciar se conservan el nombre y el género, y cada escena vista se puede saltar menos la elección.
 - [ ] Tras dos derrotas, Faro da la pista más clara en el siguiente intento.
-- [ ] Si se sigue la luz tras un salto, Faro dice que el precio del dólar sale de datos reales y que se puede comprobar.
+- [ ] Si se sigue la luz tras un salto, Faro dice que la subida del dólar no es un cuento y que se puede comprobar en elTope.
 - [ ] Ningún texto de pantalla dice "hoy" refiriéndose a diciembre de 2026: la fecha va fija.
 - [ ] Al ampliar el indicador se ve la línea de fuente, sin nombres de marcas.
 
@@ -632,7 +633,7 @@ No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hast
 
 **Decidido:** el diagnóstico tampoco usa la palabra "Bitcoin"; la pregunta 2 habla de "un dinero digital del que solo habrá 21 millones de monedas".
 
-**Decidido (8 de diciembre de 2026):** cada "ignorar" salta unos tres meses con datos reales (marzo → junio → septiembre → diciembre de 2026); el salario sube un poco (sustituido tras jugar: ahora el saldo es fijo y destaca el dólar); la derrota termina en la cifra real de diciembre de 2026 (≈ 7,5 USD), no en 0. El aviso del grupo del barrio llega por TeVeoTodus con `from: Grupo del barrio`. Todos los USD se redondean hacia abajo al céntimo.
+**Decidido (8 de diciembre de 2026):** cada "ignorar" salta unos tres meses (marzo → junio → septiembre → diciembre de 2026); el salario sube un poco (sustituido tras jugar: ahora el saldo es fijo y destaca el dólar); la derrota termina en la cifra aproximada de diciembre de 2026 (≈ 7,5 USD), no en 0. (9 de diciembre de 2026: tasas estimadas que siempre suben, 515 → 590 → 730 → 975, y precios estimados con saltos grandes; ya no se presentan como datos reales exactos.) El aviso del grupo del barrio llega por TeVeoTodus con `from: Grupo del barrio`. Todos los USD se redondean hacia abajo al céntimo.
 
 **Decidido (8 de diciembre de 2026):** los precios de productos son estimaciones del juego y suben a saltos cada mes, más que la tasa. Se puede publicar con meses interpolados de tasa y salario, siempre marcados.
 

@@ -6,6 +6,8 @@
 
 import 'package:yaml/yaml.dart';
 
+import '../minigames/barter/barter_game.dart';
+import '../minigames/auction/auction_game.dart';
 import 'card.dart';
 import 'model.dart';
 
@@ -27,7 +29,9 @@ Map<String, String> parseCharacters(String yamlText) {
 }
 
 /// Lee `script.yaml` (y, si lo hay, `questions.yaml`) y devuelve el capítulo validado.
-Chapter parseChapter(String scriptYaml, {String? questionsYaml, Set<String>? speakers}) {
+///
+/// [folder] es la carpeta del capítulo (`00-prologue`): de ahí salen sus imágenes (script.md §8.0).
+Chapter parseChapter(String scriptYaml, {String? questionsYaml, Set<String>? speakers, String folder = ''}) {
   final errors = <String>[];
   final doc = _plain(loadYaml(scriptYaml)) as Map;
 
@@ -40,6 +44,23 @@ Chapter parseChapter(String scriptYaml, {String? questionsYaml, Set<String>? spe
 
   final scenes = <Scene>[for (final s in (doc['scenes'] as List).cast<Map>()) _parseScene(s, errors)];
 
+  final minigames = <String, Object>{};
+  for (final e in ((doc['minigames'] as Map?) ?? {}).entries) {
+    final m = e.value as Map;
+    try {
+      switch (m['type']) {
+        case 'barter':
+          minigames['${e.key}'] = BarterSpec.parse(m);
+        case 'auction':
+          minigames['${e.key}'] = AuctionSpec.parse(m);
+        default:
+          errors.add('minigames/${e.key}: type no válido: ${m['type']}');
+      }
+    } catch (err) {
+      errors.add('minigames/${e.key}: no se puede leer ($err)');
+    }
+  }
+
   final chapter = Chapter(
     number: doc['chapter'] as int,
     id: '${doc['id']}',
@@ -49,6 +70,10 @@ Chapter parseChapter(String scriptYaml, {String? questionsYaml, Set<String>? spe
     salary: salary,
     scenes: scenes,
     quizzes: quizzes,
+    folder: folder,
+    inherit: [for (final v in (doc['inherit'] as List? ?? const [])) '$v'],
+    naranjitaVersion: (doc['naranjita'] as Map?)?['version']?.toString(),
+    minigames: minigames,
   );
   _validate(chapter, speakers, errors);
   if (errors.isNotEmpty) throw ContentException(errors);
@@ -81,6 +106,7 @@ Scene _parseScene(Map s, List<String> errors) {
     clock: s['clock']?.toString(),
     battery: (s['battery'] as num?)?.toInt(),
     titleCard: (s['title_card'] as bool?) ?? false,
+    detour: (s['detour'] as bool?) ?? false,
     transfer: tr == null
         ? null
         : TransferSpec(
@@ -133,23 +159,30 @@ Line _parseLine(String sceneId, Map l, List<String> errors) {
     hasObjective: l.containsKey('objective'),
     objective: _gtext(l['objective']),
     thought: (l['thought'] as bool?) ?? false,
+    receive: (l['receive'] as num?)?.toInt(),
+    confirm: (l['confirm'] as bool?) ?? false,
   );
 }
 
 AwaitSpec? _parseAwait(String sceneId, String lineId, Object raw, List<String> errors) {
   if (raw is String) {
     for (final k in AwaitKind.values) {
-      if (k.name == raw && k != AwaitKind.app && k != AwaitKind.install && k != AwaitKind.alias) return AwaitSpec(k);
+      if (k.yamlName == raw && !_awaitWithValue.contains(k)) return AwaitSpec(k);
     }
   } else if (raw is Map && raw.length == 1) {
     final key = raw.keys.first;
     if (key == 'app') return AwaitSpec(AwaitKind.app, '${raw['app']}');
     if (key == 'install') return AwaitSpec(AwaitKind.install, '${raw['install']}');
     if (key == 'alias') return AwaitSpec(AwaitKind.alias, '${raw['alias']}');
+    if (key == 'uninstall') return AwaitSpec(AwaitKind.uninstall, '${raw['uninstall']}');
   }
   errors.add('$sceneId/$lineId: await no válido: $raw');
   return null;
 }
+
+Map<String, int> _ints(Object? raw) => {for (final e in ((raw as Map?) ?? {}).entries) '${e.key}': e.value as int};
+
+const _awaitWithValue = {AwaitKind.app, AwaitKind.install, AwaitKind.uninstall, AwaitKind.alias};
 
 // --- Teléfono -----------------------------------------------------------------
 
@@ -158,7 +191,29 @@ PhoneSpec _parsePhone(Map p) {
     installed: [for (final a in (p['installed'] as List? ?? const [])) '$a'],
     store: [
       for (final s in (p['store'] as List? ?? const []).cast<Map>())
-        StoreItem('${s['app']}', '${s['text'] ?? ''}', publisher: s['publisher']?.toString()),
+        StoreItem(
+          '${s['app']}',
+          '${s['text'] ?? ''}',
+          publisher: s['publisher']?.toString(),
+          version: s['version']?.toString(),
+          copies: [
+            for (final c in ((s['copies'] as List?) ?? const []).cast<Map>())
+              StoreCopy(
+                id: '${c['id']}',
+                name: '${c['name']}',
+                publisher: '${c['publisher'] ?? ''}',
+                text: '${c['text'] ?? ''}',
+                screenText: '${(c['screen'] as Map?)?['text'] ?? ''}',
+                screenButton: '${(c['screen'] as Map?)?['button'] ?? ''}',
+                screenAddress: (c['screen'] as Map?)?['address'] == true,
+                icon: c['icon']?.toString(),
+                version: c['version']?.toString(),
+                onInstall: _ints(c['on_install']),
+                onUninstall: _ints(c['on_uninstall']),
+                onOpen: c['on_open']?.toString(),
+              ),
+          ],
+        ),
     ],
     chats: {
       for (final e in ((p['chats'] as Map?) ?? {}).entries)
@@ -277,8 +332,28 @@ void _validate(Chapter ch, Set<String>? speakers, List<String> errors) {
       if (a?.kind == AwaitKind.install && !ch.phone.store.any((i) => i.app == a!.value)) {
         errors.add('$lw: ${a!.value} no está en phone.store');
       }
+      if (a?.kind == AwaitKind.uninstall && ch.phone.copy(a!.value!) == null) {
+        errors.add('$lw: ${a.value} no es una copia de phone.store');
+      }
       for (final v in [...l.set.keys, ?l.condition?.variable]) {
         if (!ch.initialState.containsKey(v)) errors.add('$lw: variable no declarada $v');
+      }
+    }
+    if (s.kind == 'minigame') {
+      if (!ch.minigames.containsKey(s.minigame)) errors.add('$where: no existe el minijuego ${s.minigame}');
+      if (s.next == null) errors.add('$where: minijuego sin next');
+    }
+  }
+  for (final v in ch.inherit) {
+    if (!ch.initialState.containsKey(v)) errors.add('inherit: variable no declarada $v');
+  }
+  for (final i in ch.phone.store) {
+    for (final c in i.copies) {
+      if (c.onOpen != null && ch.sceneIndex[c.onOpen]?.detour != true) {
+        errors.add('phone.store/${c.id}: on_open no es una escena detour');
+      }
+      for (final v in [...c.onInstall.keys, ...c.onUninstall.keys]) {
+        if (!ch.initialState.containsKey(v)) errors.add('phone.store/${c.id}: variable no declarada $v');
       }
     }
   }
@@ -286,13 +361,7 @@ void _validate(Chapter ch, Set<String>? speakers, List<String> errors) {
 
 // --- Utilidades ----------------------------------------------------------------
 
-GText? _gtext(Object? raw) {
-  if (raw == null) return null;
-  if (raw is Map) {
-    return GText.gendered({for (final g in Gender.values) g: '${raw[g.name] ?? ''}'});
-  }
-  return GText.plain('$raw');
-}
+GText? _gtext(Object? raw) => gtextOf(raw);
 
 /// Convierte YamlMap/YamlList en Map/List normales.
 Object? _plain(Object? node) {

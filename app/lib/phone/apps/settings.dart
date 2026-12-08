@@ -20,16 +20,16 @@ class SettingsApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final e = c.engine;
-    final genderLine = e.chapter.scenes
+    // La configuración y el diagnóstico pueden ser de un capítulo anterior (el Prólogo).
+    final played = c.playedChapters;
+    final genderLine = played
+        .expand((ch) => ch.scenes)
         .where((s) => s.kind == 'setup')
         .expand((s) => s.lines)
         .where((l) => l.input == 'gender')
         .firstOrNull;
     // El diagnóstico se ofrece aquí si ya se propuso en la historia y no se terminó.
-    final quizScene = e.chapter.scenes.where((s) => s.kind == 'quiz').firstOrNull;
-    final quizSet = quizScene == null ? null : e.chapter.quizzes[quizScene.quiz];
-    final pendingQuiz =
-        quizSet != null && e.state.seen.contains(quizScene!.id) && e.quizRecords.sets[quizSet.id]?.complete != true;
+    final quizSet = c.pendingDiagnostic;
 
     return Material(
       color: const Color(0xFF1C1F22),
@@ -63,17 +63,13 @@ class SettingsApp extends StatelessWidget {
               ],
             ),
           ],
-          if (pendingQuiz) ...[
+          if (quizSet != null) ...[
             const SizedBox(height: 16),
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.assignment_outlined, color: DColors.orange),
               title: Text(e.text(quizSet.title), style: const TextStyle(color: Colors.white)),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => LaterQuiz(c: c, set: quizSet),
-                ),
-              ),
+              onTap: () => openLaterQuiz(context, c, quizSet),
             ),
           ],
           if (kDebugMode) ...[
@@ -82,7 +78,7 @@ class SettingsApp extends StatelessWidget {
             TextButton.icon(
               icon: const Icon(Icons.restart_alt),
               label: const Text('debug: nueva partida'),
-              onPressed: e.newGame,
+              onPressed: c.newGame,
             ),
           ],
         ],
@@ -91,7 +87,15 @@ class SettingsApp extends StatelessWidget {
   }
 }
 
-/// Diagnóstico hecho más tarde, desde Ajustes. Anota el capítulo en que se hizo.
+/// Abre el diagnóstico aplazado (desde Ajustes, "Mis notas" o la libreta).
+Future<void> openLaterQuiz(BuildContext context, GameController c, QuizSet set) => Navigator.of(context).push(
+  MaterialPageRoute<void>(
+    builder: (_) => LaterQuiz(c: c, set: set),
+  ),
+);
+
+/// Diagnóstico hecho más tarde, desde Ajustes, "Mis notas" o la libreta. Anota el capítulo en que
+/// se hizo.
 class LaterQuiz extends StatefulWidget {
   const LaterQuiz({super.key, required this.c, required this.set});
 

@@ -32,7 +32,7 @@ sets:
             text: No lo sé
             dont_know: true
 
-      # 2 · La pastilla naranja: 21 millones y quién cambia las reglas (enunciado fijado en la spec).
+      # 2 · El libro de todos: 21 millones y quién cambia las reglas (enunciado fijado en la spec).
       - id: q2
         chapter: 2
         text: >-

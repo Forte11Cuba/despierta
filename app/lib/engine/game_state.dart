@@ -1,3 +1,4 @@
+import '../bitcoin_apps/naranjita/naranjita_state.dart';
 import 'model.dart';
 import 'phone_state.dart';
 
@@ -18,8 +19,16 @@ class GameState {
     this.battery = 23,
     this.objectiveLine,
     PhoneState? phone,
+    this.naranjita,
+    Map<String, int>? inherited,
+    this.storeOpen = false,
+    List<String>? objectiveLog,
+    List<NotebookPage>? notebook,
   }) : seen = seen ?? <String>{},
-       phone = phone ?? PhoneState();
+       phone = phone ?? PhoneState(),
+       inherited = inherited ?? {},
+       objectiveLog = objectiveLog ?? [],
+       notebook = notebook ?? [];
 
   String chapterId;
   String sceneId;
@@ -49,6 +58,31 @@ class GameState {
   /// Apps instaladas y conversaciones.
   PhoneState phone;
 
+  /// Apklisto ya ofrece las apps de `phone.store` del capítulo: la historia llegó a la primera
+  /// línea que espera abrir Apklisto o instalar algo. Antes, la búsqueda no las muestra.
+  bool storeOpen;
+
+  /// La libreta: objetivos de este capítulo en orden de aparición (`escena/línea`). Todos están
+  /// cumplidos menos el último, si sigue a la vista ([objectiveLine]).
+  List<String> objectiveLog;
+
+  /// Páginas de la libreta de los capítulos anteriores, ya cerradas.
+  List<NotebookPage> notebook;
+
+  /// Wallet de Naranjita (semilla, dirección, movimientos). Null hasta que se instala.
+  NaranjitaState? naranjita;
+
+  /// Valores de `inherit` que llegaron del capítulo anterior (script.md §13). Tras `lose`, esas
+  /// variables vuelven a estos valores y no a los de `state`.
+  Map<String, int> inherited;
+
+  /// Variables al empezar el capítulo (y tras `lose`): `state` más lo heredado.
+  static Map<String, int> startVars(Chapter ch, Map<String, int> inherited) => {
+    ...ch.initialState,
+    for (final v in ch.inherit)
+      if (inherited.containsKey(v)) v: inherited[v]!,
+  };
+
   factory GameState.start(Chapter ch) => GameState(
     chapterId: ch.id,
     sceneId: ch.scenes.first.id,
@@ -57,6 +91,29 @@ class GameState {
     battery: ch.initialBattery,
     phone: PhoneState.initial(ch.phone),
   );
+
+  /// Empieza [ch] a continuación de [prev] (script.md §13): nombre, género, teléfono, Naranjita y
+  /// las variables de `inherit`. El objetivo, el indicador, la hora y la batería empiezan de cero.
+  factory GameState.continueFrom(GameState prev, Chapter prevChapter, Chapter ch) {
+    final prevInstalled = prev.phone.installed(prevChapter.phone);
+    final inherited = {
+      for (final v in ch.inherit)
+        if (prev.vars.containsKey(v)) v: prev.vars[v]!,
+    };
+    return GameState(
+      chapterId: ch.id,
+      sceneId: ch.scenes.first.id,
+      vars: startVars(ch, inherited),
+      inherited: inherited,
+      name: prev.name,
+      gender: prev.gender,
+      clock: ch.initialClock,
+      battery: ch.initialBattery,
+      phone: PhoneState.continued(prev.phone, prevInstalled, ch.phone),
+      naranjita: prev.naranjita?.copy(),
+      notebook: [...prev.notebook, NotebookPage.close(prevChapter, prev.objectiveLog)],
+    );
+  }
 
   GameState copy() => GameState(
     chapterId: chapterId,
@@ -72,6 +129,11 @@ class GameState {
     battery: battery,
     objectiveLine: objectiveLine,
     phone: phone.copy(),
+    naranjita: naranjita?.copy(),
+    inherited: Map.of(inherited),
+    storeOpen: storeOpen,
+    objectiveLog: List.of(objectiveLog),
+    notebook: List.of(notebook),
   );
 
   Map<String, Object?> toJson() => {
@@ -89,6 +151,11 @@ class GameState {
     'battery': battery,
     'objective': objectiveLine,
     'phone': phone.toJson(),
+    'naranjita': naranjita?.toJson(),
+    'inherited': inherited,
+    'store_open': storeOpen,
+    'objectives': objectiveLog,
+    'notebook': [for (final p in notebook) p.toJson()],
   };
 
   /// Devuelve null si el guardado no sirve para este capítulo (por ejemplo, la escena ya no existe).
@@ -97,7 +164,10 @@ class GameState {
       if (j['chapter'] != ch.id) return null;
       final scene = j['scene'] as String;
       if (!ch.sceneIndex.containsKey(scene)) return null;
-      final vars = Map.of(ch.initialState);
+      final inherited = {
+        for (final e in ((j['inherited'] as Map?) ?? {}).entries) '${e.key}': (e.value as num).toInt(),
+      };
+      final vars = GameState.startVars(ch, inherited);
       (j['vars'] as Map).forEach((k, v) {
         if (vars.containsKey(k)) vars[k as String] = (v as num).toInt();
       });
@@ -118,6 +188,14 @@ class GameState {
         battery: (j['battery'] as num?)?.toInt() ?? ch.initialBattery,
         objectiveLine: _lineExists(ch, j['objective'] as String?) ? j['objective'] as String? : null,
         phone: p == null ? PhoneState.initial(ch.phone) : PhoneState.fromJson(p),
+        naranjita: j['naranjita'] == null ? null : NaranjitaState.fromJson(j['naranjita'] as Map),
+        inherited: inherited,
+        storeOpen: (j['store_open'] as bool?) ?? false,
+        objectiveLog: [
+          for (final r in (j['objectives'] as List? ?? const []).cast<String>())
+            if (_lineExists(ch, r)) r,
+        ],
+        notebook: [for (final p in (j['notebook'] as List? ?? const [])) NotebookPage.fromJson(p as Map)],
       );
     } catch (_) {
       return null;
@@ -171,4 +249,34 @@ class QuizRecord {
     answers: (j['answers'] as Map).cast<String, String>(),
     complete: (j['complete'] as bool?) ?? false,
   );
+}
+
+/// Una página cerrada de la libreta: el título del capítulo y sus objetivos, todos cumplidos.
+/// Guarda las tres variantes de cada texto para que siga el género si se cambia en Ajustes.
+class NotebookPage {
+  const NotebookPage(this.number, this.title, this.items);
+
+  factory NotebookPage.close(Chapter ch, List<String> log) => NotebookPage(ch.number, ch.title, [
+    for (final ref in log)
+      if (objectiveText(ch, ref) case final t?) {for (final g in Gender.values) g.name: t.resolve(g)},
+  ]);
+
+  final int number;
+  final String title;
+  final List<Map<String, String>> items;
+
+  Map<String, Object?> toJson() => {'n': number, 'title': title, 'items': items};
+
+  static NotebookPage fromJson(Map j) => NotebookPage((j['n'] as num).toInt(), j['title'] as String, [
+    for (final i in (j['items'] as List)) (i as Map).cast<String, String>(),
+  ]);
+}
+
+/// Texto del `objective` de la línea `escena/línea`, si lo tiene.
+GText? objectiveText(Chapter ch, String ref) {
+  final p = ref.split('/');
+  if (p.length != 2) return null;
+  final sc = ch.sceneIndex[p[0]];
+  final i = sc?.lineIndex[p[1]];
+  return i == null ? null : sc!.lines[i].objective;
 }
