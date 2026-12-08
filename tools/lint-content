@@ -1,0 +1,1003 @@
+#!/usr/bin/env python3
+"""Valida el contenido del juego (content/) según content/schema/script.md y questions.md.
+
+Uso:  tools/lint-content [--strict]
+      --strict  trata los avisos como errores.
+
+Sale con código 1 si hay errores. Requiere PyYAML (pip install pyyaml).
+"""
+import hashlib
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+CONTENT = ROOT / "content"
+CANON = CONTENT / "canon"
+
+KINDS = {"phone", "comic", "minigame", "setup", "quiz"}
+APPS = {"lockscreen", "home", "apklisto", "settings", "messages", "quehay", "teveotodus", "susurro", "tuzona", "map", "notes", "camera",
+        "wallet", "mostro", "cashu", "jade"}
+GENDER_KEYS = {"m", "f", "n"}
+PLACEHOLDERS = {"nombre", "salario"}
+RESERVED_TARGETS = {"end", "lose"}         # Destinos especiales de goto/next (script.md §1)
+LINE_ACTIONS = ("text", "choices", "await", "salary", "effect", "objective", "set", "goto")
+CLOCK_RE = re.compile(r"(1[0-2]|[1-9]):[0-5]\d")   # "H:MM", reloj de 12 horas (script.md §2.4)
+OBJECTIVE_MAX = 40                          # Aviso si el objetivo pasa de unos 40 caracteres (script.md §10)
+LINE_EFFECTS = {"glitch", "melt"}
+SCENE_EFFECTS = {"grayscale"}
+HUDS = {"salary", "salary_center"}
+AWAIT_SIMPLE = {"tap", "notification", "pay", "retry", "card"}
+AWAIT_KEYED = {"app", "install", "alias"}
+NOT_INSTALLABLE = {"lockscreen", "home"}       # Siempre existen: no son apps instaladas (script.md §2.1)
+CHAT_APPS = {"teveotodus", "quehay", "susurro"}  # Claves de phone.chats
+OVERLAY_ZONES = {"top", "bottom"}
+INPUTS = {"name", "gender"}
+SETUP_ONLY = ("input", "title", "options")
+HINT_SCREENS = {"home", "transfer", "card", "friends", "form"}   # Pantallas de TuZona con pista (script.md §6.1)
+TRANSFER_KEYS = {"to", "amount", "note", "card", "card_error", "friends"}
+IF_RE = re.compile(r"\s*([A-Za-z_]\w*)\s*(==|!=|<=|>=|<|>)\s*(-?\d+)\s*")
+
+errors, warnings = [], []
+
+
+def err(where, msg):
+    errors.append(f"ERROR   {where}: {msg}")
+
+
+def warn(where, msg):
+    warnings.append(f"AVISO   {where}: {msg}")
+
+
+def load_yaml(path):
+    with open(path, encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def word_re(term):
+    return re.compile(r"(?<!\w)" + re.escape(term) + r"(?!\w)", re.IGNORECASE)
+
+
+# --- Canon -----------------------------------------------------------------
+
+characters = {c["id"] for c in load_yaml(CANON / "characters.yaml")["characters"]}
+glossary = load_yaml(CANON / "glossary.yaml")
+forbidden = load_yaml(CANON / "forbidden-terms.yaml")["terms"]
+
+forbidden_res = [(word_re(t["term"]), t) for t in forbidden]
+avoid_res = [(word_re(a), g["term"]) for g in glossary.get("terms", []) for a in g.get("avoid", [])]
+bip39_list = (ROOT / "tools/data/bip39-english.txt").read_text().split()
+bip39_index = {w: i for i, w in enumerate(bip39_list)}
+
+
+# --- Comprobaciones de texto -------------------------------------------------
+
+def check_terms(where, text, errors_as_warnings=False):
+    for rx, t in forbidden_res:
+        if rx.search(text):
+            note = f" ({t['notes']})" if t.get("notes") else ""
+            is_error = t.get("severity") == "error" and not errors_as_warnings
+            (err if is_error else warn)(where, f'término "{t["term"]}"{note}')
+    for rx, preferred in avoid_res:
+        m = rx.search(text)
+        if m:
+            warn(where, f'"{m.group(0)}": el glosario prefiere "{preferred}"')
+
+
+def check_placeholders(where, text):
+    for name in re.findall(r"\{(\w+)\}", text):
+        if name not in PLACEHOLDERS:
+            err(where, f"placeholder desconocido {{{name}}}")
+
+
+def check_text(where, value, errors_as_warnings=False, gendered=True):
+    """value es un str (texto simple) o un dict m/f/n (texto con género).
+
+    errors_as_warnings: los términos prohibidos son avisos (manuales y preguntas).
+    gendered=False: solo se admite texto simple (setup, `from`, `moments[].label`).
+    """
+    if isinstance(value, dict):
+        if not gendered:
+            err(where, "aquí el texto es simple, sin bloque m/f/n")
+            return
+        keys = set(value)
+        if keys != GENDER_KEYS:
+            err(where, f"texto con género necesita exactamente m, f y n (tiene: {', '.join(sorted(map(str, keys)))})")
+        for k in GENDER_KEYS & keys:
+            v = value[k]
+            if not isinstance(v, str) or not v.strip():
+                err(f"{where}.{k}", "variante vacía")
+                continue
+            check_placeholders(f"{where}.{k}", v)
+            check_terms(f"{where}.{k}", v, errors_as_warnings)
+    elif isinstance(value, str):
+        if not value.strip():
+            err(where, "texto vacío")
+        check_placeholders(where, value)
+        check_terms(where, value, errors_as_warnings)
+    else:
+        err(where, "el texto debe ser un texto o un bloque m/f/n")
+
+
+def is_int(v):
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def is_number(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def duplicates(ids):
+    seen, dup = set(), []
+    for x in ids:
+        if x in seen and x not in dup:
+            dup.append(x)
+        seen.add(x)
+    return dup
+
+
+def bip39_checksum_ok(words):
+    """Comprueba el checksum de una semilla BIP-39 de 12 o 24 palabras."""
+    bits = "".join(format(bip39_index[str(w).lower()], "011b") for w in words)
+    cs_len = len(bits) // 33
+    entropy_bits, checksum = bits[:-cs_len], bits[-cs_len:]
+    entropy = int(entropy_bits, 2).to_bytes(len(entropy_bits) // 8, "big")
+    digest = hashlib.sha256(entropy).digest()
+    expected = format(digest[0], "08b")[:cs_len]  # cs_len es 4 (12 palabras) u 8 (24)
+    return checksum == expected
+
+
+def luhn_ok(digits):
+    """True si la cadena de cifras pasa la verificación de Luhn."""
+    total = 0
+    for k, c in enumerate(reversed(digits)):
+        d = int(c)
+        if k % 2 == 1:
+            d *= 2
+            if d > 9:
+                d -= 9
+        total += d
+    return total % 10 == 0
+
+
+def chapter_text_digits(scenes):
+    """Cifras (sin espacios ni otros signos) de cada `text` de línea del capítulo, variantes incluidas."""
+    out = []
+    for scene in scenes:
+        for line in scene.get("lines") or []:
+            if not isinstance(line, dict):
+                continue
+            value = line.get("text")
+            values = value.values() if isinstance(value, dict) else [value]
+            out.extend(re.sub(r"\D", "", v) for v in values if isinstance(v, str))
+    return out
+
+
+# --- Indicador (bloque salary) -------------------------------------------------
+
+def lint_salary(rel, block):
+    """Valida el bloque `salary` del guion. Devuelve (ids de producto, ids de momento).
+
+    `salary.sources` no pasa por check_text: son metadatos que pueden citar fuentes reales.
+    Además de cup, rate y los productos, admite claves libres (points, months) sin comprobarlas.
+    """
+    where = f"{rel} [salary]"
+    if not isinstance(block, dict):
+        err(where, "el bloque 'salary' debe ser un mapa")
+        return set(), set()
+    for field in ("title", "cup", "products", "sources", "moments"):
+        if field not in block:
+            err(where, f"falta el campo '{field}'")
+    for field in ("title", "rate_label", "usd_label", "buys_label", "source_note"):
+        if field in block:
+            check_text(f"{where}.{field}", block[field])
+    if "cup" in block and not is_number(block["cup"]):
+        err(f"{where}.cup", "debe ser un número")
+
+    products = []
+    for k, prod in enumerate(block.get("products") or []):
+        pw = f"{where}.products[{k}]"
+        if not isinstance(prod, dict) or not prod.get("id"):
+            err(pw, "el producto no tiene 'id'")
+            continue
+        products.append(prod["id"])
+        if "label" not in prod:
+            err(pw, "el producto no tiene 'label'")
+        else:
+            check_text(f"{pw}.label", prod["label"])
+    for pid in duplicates(products):
+        err(where, f"producto repetido '{pid}'")
+    if "products" in block and not products:
+        err(where, "'products' está vacío")
+    product_set = set(products)
+
+    sources = block.get("sources")
+    if "sources" in block:
+        if not isinstance(sources, dict):
+            err(f"{where}.sources", "debe ser un mapa")
+        else:
+            for key in ["cup", "rate", *products]:
+                sw = f"{where}.sources.{key}"
+                src = sources.get(key)
+                if src is None:
+                    err(f"{where}.sources", f"falta la fuente de '{key}'")
+                    continue
+                if not isinstance(src, dict):
+                    err(sw, "debe ser un mapa con value, source y date")
+                    continue
+                for field in ("value", "source", "date"):
+                    if src.get(field) in (None, ""):
+                        err(sw, f"falta '{field}'")
+            cup_src = sources.get("cup")
+            if (isinstance(cup_src, dict) and "value" in cup_src and "cup" in block
+                    and cup_src["value"] != block["cup"]):
+                err(f"{where}.sources.cup",
+                    f"value ({cup_src['value']}) no coincide con salary.cup ({block['cup']})")
+
+    moments = []
+    for k, mom in enumerate(block.get("moments") or []):
+        if not isinstance(mom, dict) or not mom.get("id"):
+            err(f"{where}.moments[{k}]", "el momento no tiene 'id'")
+            continue
+        moments.append(mom["id"])
+        mw = f"{where}.moments[{mom['id']}]"
+        if "label" in mom:
+            check_text(f"{mw}.label", mom["label"], gendered=False)
+        if "cup" in mom and not is_number(mom["cup"]):
+            err(f"{mw}.cup", "debe ser un número")
+        for field in ("rate", "usd"):
+            if not is_number(mom.get(field)):
+                err(mw, f"'{field}' falta o no es un número")
+        for field in ("prices", "units"):
+            table = mom.get(field)
+            if not isinstance(table, dict):
+                err(mw, f"falta '{field}' (un mapa producto: cifra)")
+                continue
+            missing = sorted(map(str, product_set - set(table)))
+            extra = sorted(map(str, set(table) - product_set))
+            if missing:
+                err(mw, f"a '{field}' le falta: {', '.join(missing)}")
+            if extra:
+                err(mw, f"'{field}' tiene productos que no están en salary.products: {', '.join(extra)}")
+            bad = sorted(str(pid) for pid, v in table.items() if not is_number(v))
+            if bad:
+                err(mw, f"'{field}' tiene cifras que no son números: {', '.join(bad)}")
+    for mid in duplicates(moments):
+        err(where, f"momento repetido '{mid}'")
+    if "moments" in block and not moments:
+        err(where, "'moments' está vacío")
+    return product_set, set(moments)
+
+
+# --- Guiones -----------------------------------------------------------------
+
+def quiz_set_ids(script_path):
+    """Ids de los conjuntos del questions.yaml del capítulo, o None si no hay (o no se puede leer).
+
+    Los errores del propio questions.yaml los informa lint_questions.
+    """
+    q = script_path.parent / "questions.yaml"
+    if not q.exists():
+        return None
+    try:
+        doc = load_yaml(q)
+    except yaml.YAMLError:
+        return set()
+    sets = doc.get("sets") if isinstance(doc, dict) else None
+    return {s.get("id") for s in sets or [] if isinstance(s, dict)}
+
+
+def parse_await(value):
+    """Devuelve (tipo, argumento) o (None, None) si no es un await válido."""
+    if isinstance(value, str) and value in AWAIT_SIMPLE:
+        return value, None
+    if isinstance(value, dict) and len(value) == 1:
+        (key, arg), = value.items()
+        if key in AWAIT_KEYED:
+            return key, arg
+    return None, None
+
+
+def check_target(where, field, target, targets):
+    if target in RESERVED_TARGETS:
+        return
+    if target not in targets:
+        err(where, f"{field} '{target}' no existe")
+
+
+class Chapter:
+    """Lo que una escena necesita saber del capítulo."""
+
+    def __init__(self, scene_set, state, has_salary, products, moments, quiz_sets, installed, store,
+                 text_digits=()):
+        self.scene_set = scene_set
+        self.text_digits = list(text_digits)  # Cifras de cada `text` del capítulo (para transfer.card)
+        self.state = state
+        self.has_salary = has_salary
+        self.products = products
+        self.moments = moments
+        self.quiz_sets = quiz_sets
+        self.store = store
+        # Apps instaladas hasta la línea que se está revisando: las de phone.installed más las
+        # de cada `await: {install: …}` anterior en el archivo.
+        self.installed_so_far = set(installed)
+        self.opened_before = set()  # Apps que pueden estar en pantalla antes de la línea en curso
+
+
+# --- Teléfono (bloque phone) ----------------------------------------------------
+
+def lint_phone(rel, block):
+    """Valida el bloque `phone` (script.md §2.1). Devuelve (apps instaladas, apps de la tienda)."""
+    where = f"{rel} [phone]"
+    if not isinstance(block, dict):
+        err(where, "el bloque 'phone' debe ser un mapa con installed, store y chats")
+        return set(), set()
+    for key in set(block) - {"installed", "store", "chats"}:
+        err(where, f"campo desconocido '{key}' (usar: installed, store, chats)")
+
+    installed = block.get("installed")
+    if not isinstance(installed, list):
+        err(where, "falta 'installed' (lista de apps)")
+        installed = []
+    for app in installed:
+        if app in NOT_INSTALLABLE:
+            err(f"{where}.installed", f"'{app}' no es una app instalada: siempre existe")
+        elif app not in APPS:
+            err(f"{where}.installed", f"app '{app}' no válida (usar: {', '.join(sorted(APPS - NOT_INSTALLABLE))})")
+    for app in duplicates(installed):
+        err(f"{where}.installed", f"app repetida '{app}'")
+    installed_set = {a for a in installed if isinstance(a, str)}
+
+    store = block.get("store", [])
+    store_apps = []
+    if not isinstance(store, list):
+        err(f"{where}.store", "debe ser una lista de {app, text}")
+        store = []
+    for k, item in enumerate(store):
+        sw = f"{where}.store[{k}]"
+        if not isinstance(item, dict):
+            err(sw, "debe ser un mapa con app y text (y publisher opcional)")
+            continue
+        for key in set(item) - {"app", "text", "publisher"}:
+            err(sw, f"campo desconocido '{key}' (usar: app, text, publisher)")
+        app = item.get("app")
+        if app not in APPS or app in NOT_INSTALLABLE or app == "apklisto":
+            err(sw, f"app '{app}' no se puede ofrecer en Apklisto")
+        elif app in installed_set:
+            err(sw, f"'{app}' ya está en phone.installed")
+        else:
+            store_apps.append(app)
+        if "text" not in item:
+            err(sw, "falta 'text' (descripción corta en la tienda)")
+        else:
+            check_text(f"{sw}.text", item["text"], gendered=False)
+        if "publisher" in item:
+            check_text(f"{sw}.publisher", item["publisher"], gendered=False)
+    for app in duplicates(store_apps):
+        err(f"{where}.store", f"app repetida '{app}'")
+
+    chats = block.get("chats", {})
+    if not isinstance(chats, dict):
+        err(f"{where}.chats", "debe ser un mapa mensajería: lista de chats")
+        chats = {}
+    for app, items in chats.items():
+        cw = f"{where}.chats.{app}"
+        if app not in CHAT_APPS:
+            err(cw, f"'{app}' no es una mensajería con lista de chats (usar: {', '.join(sorted(CHAT_APPS))})")
+        if not isinstance(items, list):
+            err(cw, "debe ser una lista de {name, preview}")
+            continue
+        for k, chat in enumerate(items):
+            iw = f"{cw}[{k}]"
+            if not isinstance(chat, dict):
+                err(iw, "debe ser un mapa con name y preview")
+                continue
+            for key in set(chat) - {"name", "preview", "sender"}:
+                err(iw, f"campo desconocido '{key}' (usar: name, preview, sender)")
+            for field in ("name", "preview"):
+                if field not in chat:
+                    err(iw, f"falta '{field}'")
+                else:
+                    check_text(f"{iw}.{field}", chat[field], gendered=False)
+            if "sender" in chat:
+                check_text(f"{iw}.sender", chat["sender"], gendered=False)
+        for name in duplicates([c.get("name") for c in items if isinstance(c, dict)]):
+            err(cw, f"chat repetido '{name}'")
+    return installed_set, set(store_apps)
+
+
+def lint_script(path):
+    rel = path.relative_to(ROOT)
+    try:
+        doc = load_yaml(path)
+    except yaml.YAMLError as e:
+        err(rel, f"YAML no válido: {e}")
+        return
+    if not isinstance(doc, dict):
+        err(rel, "el guion debe ser un mapa YAML")
+        return
+    for field in ("chapter", "id", "title", "scenes"):
+        if field not in doc:
+            err(rel, f"falta el campo '{field}'")
+
+    # Estado
+    state = doc.get("state") or {}
+    if not isinstance(state, dict):
+        err(f"{rel} [state]", "debe ser un mapa variable: entero")
+        state = {}
+    for var, value in state.items():
+        if not is_int(value):
+            err(f"{rel} [state]", f"el valor inicial de '{var}' debe ser un entero (tiene: {value!r})")
+
+    # Indicador
+    has_salary = "salary" in doc
+    products, moments = lint_salary(rel, doc["salary"]) if has_salary else (set(), set())
+
+    scenes = [s for s in doc.get("scenes") or [] if isinstance(s, dict)]
+    if len(scenes) != len(doc.get("scenes") or []):
+        err(rel, "cada escena debe ser un mapa YAML")
+    scene_ids = [s.get("id") for s in scenes]
+    for sid in duplicates(scene_ids):
+        err(rel, f"escena repetida '{sid}'")
+
+    # Teléfono
+    installed, store = lint_phone(rel, doc["phone"]) if "phone" in doc else (set(), set())
+
+    ch = Chapter(set(scene_ids), state, has_salary, products, moments, quiz_set_ids(path), installed, store,
+                 chapter_text_digits(scenes))
+    for i, scene in enumerate(scenes):
+        lint_scene(rel, scene, i, ch, is_last=(i == len(scenes) - 1))
+
+
+def lint_scene(rel, scene, i, ch, is_last):
+    sid = scene.get("id") or f"#{i}"
+    where_s = f"{rel} [{sid}]"
+    if "id" not in scene:
+        err(where_s, "la escena no tiene 'id'")
+    kind = scene.get("kind")
+    if kind not in KINDS:
+        err(where_s, f"kind '{kind}' no válido (usar: {', '.join(sorted(KINDS))})")
+    if kind == "phone" and scene.get("app") not in APPS:
+        err(where_s, f"app '{scene.get('app')}' no válida (usar: {', '.join(sorted(APPS))})")
+    title_card = scene.get("title_card") is True
+    if "title_card" in scene:
+        if not isinstance(scene["title_card"], bool):
+            err(where_s, "'title_card' debe ser true o false")
+        elif kind != "comic":
+            err(where_s, "'title_card' solo va en escenas comic")
+        elif title_card:
+            for field in ("image", "hud", "overlays"):
+                if field in scene:
+                    err(where_s, f"una pantalla de título (title_card) no lleva '{field}'")
+    for field in ("clock", "battery"):
+        if field in scene and kind != "phone":
+            err(where_s, f"'{field}' solo va en escenas phone")
+    if "clock" in scene and not (isinstance(scene["clock"], str) and CLOCK_RE.fullmatch(scene["clock"])):
+        err(where_s, f"clock {scene['clock']!r} no válido (forma \"H:MM\" entre comillas, hora de 1 a 12)")
+    if "battery" in scene and not (is_int(scene["battery"]) and 0 <= scene["battery"] <= 100):
+        err(where_s, f"battery {scene['battery']!r} no válido (entero de 0 a 100)")
+    if kind == "comic":
+        image = scene.get("image")
+        if not image:
+            if not title_card:
+                warn(where_s, "escena de cómic sin 'image' (id de la imagen, IMG-NNN)")
+        elif not re.fullmatch(r"IMG-\d{3}", str(image)):
+            err(where_s, f"image '{image}' no válida (formato: IMG-NNN)")
+    if kind == "minigame" and not scene.get("minigame"):
+        err(where_s, "escena de minijuego sin 'minigame' (id del minijuego)")
+
+    if "skippable" in scene and not isinstance(scene["skippable"], bool):
+        err(where_s, "'skippable' debe ser true o false")
+    skippable = scene.get("skippable") is not False
+
+    if "effect" in scene:
+        if scene["effect"] not in SCENE_EFFECTS:
+            err(where_s, f"effect de escena '{scene['effect']}' no válido (usar: {', '.join(sorted(SCENE_EFFECTS))})")
+        elif kind != "comic":
+            err(where_s, "effect 'grayscale' solo va en escenas comic")
+
+    if "hud" in scene:
+        if scene["hud"] not in HUDS:
+            err(where_s, f"hud '{scene['hud']}' no válido (usar: {', '.join(sorted(HUDS))})")
+        if not ch.has_salary:
+            err(where_s, "la escena usa 'hud' pero el capítulo no tiene bloque 'salary'")
+
+    if "transfer" in scene:
+        lint_transfer(where_s, scene, ch)
+    elif kind == "phone" and scene.get("app") == "tuzona" and any(
+        isinstance(l, dict) and parse_await(l.get("await"))[0] == "pay" for l in scene.get("lines") or []
+    ):
+        warn(where_s, "escena tuzona con 'await: pay' sin bloque 'transfer': el formulario sale vacío")
+
+    has_overlays = "overlays" in scene
+    if has_overlays:
+        lint_overlays(where_s, scene["overlays"], kind, ch)
+
+    if kind == "quiz":
+        for field in ("quiz", "next", "on_skip"):
+            if not scene.get(field):
+                err(where_s, f"escena quiz sin '{field}'")
+        qid = scene.get("quiz")
+        if qid:
+            if ch.quiz_sets is None:
+                err(where_s, f"quiz '{qid}': el capítulo no tiene questions.yaml")
+            elif qid not in ch.quiz_sets:
+                err(where_s, f"quiz '{qid}' no existe en el questions.yaml del capítulo")
+    elif "on_skip" in scene or "quiz" in scene:
+        err(where_s, "'quiz' y 'on_skip' solo van en escenas quiz")
+
+    nxt = scene.get("next")
+    if nxt is not None:
+        check_target(where_s, "next", nxt, ch.scene_set)
+    if scene.get("on_skip") is not None:
+        check_target(where_s, "on_skip", scene["on_skip"], ch.scene_set)
+
+    raw_lines = scene.get("lines") or []
+    lines = [l for l in raw_lines if isinstance(l, dict)]
+    if len(lines) != len(raw_lines):
+        err(where_s, "cada línea debe ser un mapa YAML")
+    line_ids = [l.get("id") for l in lines]
+    for lid in duplicates(line_ids):
+        err(where_s, f"línea repetida '{lid}'")
+    targets = set(line_ids) | ch.scene_set
+
+    # Apps que pueden estar en pantalla en esta escena: la inicial, las que se abren
+    # con `await: {app: …}` y las que se abren al tocar una notificación.
+    screen_apps = {scene.get("app")}
+    for line in lines:
+        kind_a, arg = parse_await(line.get("await"))
+        if kind_a == "app":
+            screen_apps.add(arg)
+        elif kind_a == "notification" and line.get("notify"):
+            screen_apps.add(line["notify"])
+
+    # Apps en pantalla hasta cada línea (en orden): para `install`, que exige Apklisto abierta antes.
+    opened = {scene.get("app")}
+    for j, line in enumerate(lines):
+        ch.opened_before = set(opened)
+        lint_line(rel, sid, line, j, kind, targets, screen_apps, has_overlays, skippable, ch)
+        kind_a, arg = parse_await(line.get("await"))
+        if kind_a == "app":
+            opened.add(arg)
+
+    # Avisos de flujo
+    if not is_last and nxt is None and kind != "quiz":  # quiz sin next ya es error
+        last = lines[-1] if lines else {}
+        exits = "choices" in last or ("goto" in last and "if" not in last)
+        if not exits:
+            warn(where_s, "la escena puede terminar sin salida: su última línea no tiene 'goto' "
+                          "(o lo tiene con 'if') y la escena no tiene 'next'")
+
+
+def lint_transfer(where_s, scene, ch):
+    wt = f"{where_s}.transfer"
+    if scene.get("kind") != "phone" or scene.get("app") != "tuzona":
+        err(wt, "'transfer' solo va en escenas phone con app: tuzona")
+    t = scene["transfer"]
+    if not isinstance(t, dict):
+        err(wt, "debe ser un mapa con to, amount y note")
+        return
+    for key in sorted(map(str, set(t) - TRANSFER_KEYS)):
+        err(wt, f"campo desconocido '{key}' (usar: {', '.join(sorted(TRANSFER_KEYS))})")
+    for field in ("to", "amount", "note"):
+        if field not in t:
+            err(wt, f"falta '{field}'")
+    for field in ("to", "note"):
+        if field in t:
+            check_text(f"{wt}.{field}", t[field], gendered=False)
+    if "amount" in t:
+        a = t["amount"]
+        if isinstance(a, bool) or not isinstance(a, int) or a <= 0:
+            err(f"{wt}.amount", f"debe ser un entero positivo (CUP), no '{a}'")
+    lint_transfer_card(wt, t, ch)
+    lines = [l for l in scene.get("lines") or [] if isinstance(l, dict)]
+    if not any(parse_await(l.get("await"))[0] == "pay" for l in lines):
+        warn(wt, "la escena tiene 'transfer' pero ninguna línea con 'await: pay'")
+
+
+def lint_transfer_card(wt, t, ch):
+    """`card`, `card_error` y `friends` de `transfer` (script.md §2.3)."""
+    if "card" in t:
+        card = t["card"]
+        if not isinstance(card, str) or not re.fullmatch(r"[\d ]+", card) or len(re.sub(r"\D", "", card)) != 16:
+            err(f"{wt}.card", f"debe ser un texto con 16 cifras (se admiten espacios), no '{card}'")
+        else:
+            digits = re.sub(r"\D", "", card)
+            if luhn_ok(digits):
+                err(f"{wt}.card", "pasa la verificación de Luhn: podría coincidir con una tarjeta real "
+                                  "(usa un número que no la pase)")
+            if not any(digits in d for d in ch.text_digits):
+                warn(f"{wt}.card", "el número no aparece en ningún 'text' del capítulo: "
+                                   "el jugador no puede saberlo")
+        if "card_error" not in t:
+            err(wt, "falta 'card_error' (obligatorio si hay 'card')")
+    if "card_error" in t:
+        if "card" not in t:
+            err(f"{wt}.card_error", "solo va con 'card'")
+        check_text(f"{wt}.card_error", t["card_error"], gendered=False)
+    if "friends" in t:
+        friends = t["friends"]
+        if not isinstance(friends, list) or not friends:
+            err(f"{wt}.friends", "debe ser una lista no vacía de nombres")
+        else:
+            for k, name in enumerate(friends):
+                check_text(f"{wt}.friends[{k}]", name, gendered=False)
+            for name in duplicates([f for f in friends if isinstance(f, str)]):
+                err(f"{wt}.friends", f"nombre repetido '{name}'")
+            if "to" in t and t["to"] not in friends:
+                err(f"{wt}.friends", f"debe incluir al destinatario '{t['to']}' (to)")
+
+
+def lint_overlays(where_s, overlays, kind, ch):
+    wo = f"{where_s}.overlays"
+    if kind != "comic":
+        err(wo, "'overlays' solo va en escenas comic")
+    if not isinstance(overlays, dict):
+        err(wo, "debe ser un mapa con zone y cards")
+        return
+    if overlays.get("zone") not in OVERLAY_ZONES:
+        err(wo, f"zone '{overlays.get('zone')}' no válida (usar: {', '.join(sorted(OVERLAY_ZONES))})")
+    cards = overlays.get("cards")
+    if not isinstance(cards, list) or not cards:
+        err(wo, "'cards' falta o está vacío")
+        return
+    for k, card in enumerate(cards):
+        cw = f"{wo}.cards[{k}]"
+        if not isinstance(card, dict):
+            err(cw, "la tarjeta debe ser un mapa con product y text")
+            continue
+        if "text" not in card:
+            err(cw, "la tarjeta no tiene 'text'")
+        else:
+            check_text(f"{cw}.text", card["text"])
+        prod = card.get("product")
+        if prod is None:
+            err(cw, "la tarjeta no tiene 'product'")
+        elif prod not in ch.products:
+            err(cw, f"product '{prod}' no existe en salary.products")
+
+
+def lint_line(rel, sid, line, j, kind, targets, screen_apps, has_overlays, skippable, ch):
+    lid = line.get("id") or f"#{j}"
+    where = f"{rel} [{sid}/{lid}]"
+    if "id" not in line:
+        err(where, "la línea no tiene 'id'")
+
+    # Qué hace la línea
+    if not any(f in line for f in LINE_ACTIONS):
+        err(where, "la línea no hace nada: necesita al menos uno de " + ", ".join(LINE_ACTIONS))
+    has_text, has_choices = "text" in line, "choices" in line
+    if has_text and has_choices:
+        err(where, "una línea no puede llevar 'text' y 'choices' a la vez")
+    if has_choices and "await" in line:
+        err(where, "una línea con 'choices' no lleva 'await'")
+    if has_choices and "goto" in line:
+        err(where, "una línea con 'choices' no lleva 'goto' propio: cada opción lleva el suyo")
+
+    # Quién habla y qué dice
+    if has_text and "speaker" not in line:
+        err(where, "la línea tiene 'text' pero no 'speaker'")
+    if "speaker" in line and line["speaker"] not in characters:
+        err(where, f"speaker '{line['speaker']}' no existe en characters.yaml")
+    if has_text:
+        check_text(f"{where}.text", line["text"], gendered=(kind != "setup"))
+
+    # Creación del personaje
+    for field in SETUP_ONLY:
+        if field in line and kind != "setup":
+            err(where, f"'{field}' solo va en escenas setup")
+    if kind == "setup":
+        lint_setup_line(where, line)
+    else:
+        lint_hint(where, line)
+
+    # Decisiones
+    if has_choices:
+        if not line.get("choices"):
+            err(where, "'choices' está vacío")
+        for k, choice in enumerate(line.get("choices") or []):
+            cw = f"{where}.choices[{k}]"
+            if not isinstance(choice, dict):
+                err(cw, "la opción debe ser un mapa con text y goto")
+                continue
+            check_text(cw, choice.get("text"))
+            check_target(cw, "goto", choice.get("goto"), targets)
+
+    if "goto" in line:
+        check_target(where, "goto", line["goto"], targets)
+
+    # Estado
+    if "if" in line:
+        cond = line["if"]
+        m = IF_RE.fullmatch(cond) if isinstance(cond, str) else None
+        if not m:
+            err(where, f"if '{cond}' no válido (forma: \"<variable> <op> <entero>\", "
+                       "op = ==, !=, <, <=, >, >=)")
+        elif m.group(1) not in ch.state:
+            err(where, f"if usa la variable '{m.group(1)}', que no está declarada en 'state'")
+    if "set" in line:
+        values = line["set"]
+        if not isinstance(values, dict) or not values:
+            err(where, "set debe ser un mapa variable: entero, por ejemplo { salto: 1 }")
+        else:
+            for var, value in values.items():
+                if var not in ch.state:
+                    err(where, f"set usa la variable '{var}', que no está declarada en 'state'")
+                if not is_int(value):
+                    err(where, f"set: el valor de '{var}' debe ser un entero (tiene: {value!r})")
+        if skippable:
+            warn(where, "'set' en una escena que se puede saltar (ponle 'skippable: false')")
+
+    # Indicador y efectos
+    if "salary" in line:
+        if not ch.has_salary:
+            err(where, "la línea usa 'salary' pero el capítulo no tiene bloque 'salary'")
+        elif line["salary"] not in ch.moments:
+            err(where, f"salary '{line['salary']}' no existe en salary.moments")
+    if "effect" in line:
+        effect = line["effect"]
+        if effect not in LINE_EFFECTS:
+            err(where, f"effect de línea '{effect}' no válido (usar: {', '.join(sorted(LINE_EFFECTS))})")
+        elif effect == "melt" and "salary" not in line:
+            err(where, "effect 'melt' solo va en líneas con 'salary'")
+
+    # Acciones del jugador
+    if "await" in line:
+        lint_await(where, line, screen_apps, has_overlays, ch)
+
+    # Notificaciones
+    if "notify" in line:
+        if line["notify"] not in APPS:
+            err(where, f"notify '{line['notify']}' no es una app válida (usar: {', '.join(sorted(APPS))})")
+        if "speaker" not in line or not has_text:
+            err(where, "una línea con 'notify' necesita 'speaker' y 'text'")
+    if "from" in line:
+        # Con o sin 'notify' (script.md §2.2): la línea es un globo en el chat de 'from'.
+        if "speaker" not in line or not has_text:
+            err(where, "una línea con 'from' necesita 'speaker' y 'text'")
+        check_text(f"{where}.from", line["from"], gendered=False)
+    if "objective" in line:
+        obj = line["objective"]
+        if obj is not None:
+            check_text(f"{where}.objective", obj)
+            longest = max((len(v) for v in (obj.values() if isinstance(obj, dict) else [obj]) if isinstance(v, str)),
+                          default=0)
+            if longest > OBJECTIVE_MAX:
+                warn(f"{where}.objective", f"objetivo largo ({longest} caracteres): mejor una acción corta "
+                                           f"(unos {OBJECTIVE_MAX} como mucho)")
+    if "thought" in line:
+        if not isinstance(line["thought"], bool):
+            err(where, "'thought' debe ser true o false")
+        elif line["thought"]:
+            if line.get("speaker") != "player" or not has_text:
+                err(where, "un pensamiento (thought: true) necesita 'speaker: player' y 'text'")
+            for field in ("from", "sender", "notify"):
+                if field in line:
+                    err(where, f"un pensamiento (thought: true) no lleva '{field}'")
+    if "sender" in line:
+        if "from" not in line:
+            err(where, "'sender' solo va en líneas con 'from' (un mensaje de grupo)")
+        check_text(f"{where}.sender", line["sender"], gendered=False)
+
+    if "keep" in line:
+        err(where, "'keep' ya no existe: Susurro ya no borra mensajes")
+
+    if "seed" in line:
+        words = line["seed"] or []
+        if len(words) not in (12, 24):
+            warn(where, f"la semilla tiene {len(words)} palabras (lo normal es 12 o 24)")
+        bad = [w for w in words if str(w).lower() not in bip39_index]
+        if bad:
+            err(where, f"palabras fuera de BIP-39 (lista en inglés): {', '.join(map(str, bad))}")
+        elif len(words) in (12, 24) and not bip39_checksum_ok(words):
+            err(where, "la semilla no tiene un checksum BIP-39 válido")
+
+
+def lint_hint(where, line):
+    """`hint` fuera de setup (script.md §6.1): solo en líneas con `await`."""
+    if "await" not in line:
+        if "hint" in line:
+            err(where, "'hint' solo va en líneas con 'await' (o en escenas setup)")
+        return
+    if "hint" not in line:
+        warn(where, "línea con 'await' sin 'hint': el jugador no tendrá pista si se traba")
+        return
+    hint = line["hint"]
+    is_pay = parse_await(line["await"])[0] == "pay"
+    if isinstance(hint, dict) and not set(hint) <= GENDER_KEYS:
+        if not is_pay:
+            err(f"{where}.hint", "una pista por pantalla (home, transfer…) solo va con 'await: pay'; "
+                                 "aquí es un texto (simple o m/f/n)")
+            return
+        for key in sorted(map(str, set(hint) - HINT_SCREENS)):
+            err(f"{where}.hint", f"pantalla desconocida '{key}' (usar: {', '.join(sorted(HINT_SCREENS))})")
+        for key in sorted(HINT_SCREENS & set(hint)):
+            check_text(f"{where}.hint.{key}", hint[key])
+    else:
+        check_text(f"{where}.hint", hint)
+
+
+def lint_setup_line(where, line):
+    for field in ("title", "hint"):
+        if field in line:
+            check_text(f"{where}.{field}", line[field], gendered=False)
+    if "input" in line and line["input"] not in INPUTS:
+        err(where, f"input '{line['input']}' no válido (usar: {', '.join(sorted(INPUTS))})")
+    if line.get("input") == "gender":
+        opts = line.get("options")
+        if not isinstance(opts, dict) or set(opts) != GENDER_KEYS:
+            keys = ", ".join(sorted(map(str, opts))) if isinstance(opts, dict) else "ninguna"
+            err(where, f"input: gender necesita 'options' con m, f y n (tiene: {keys})")
+    if "options" in line and isinstance(line["options"], dict):
+        for k, v in line["options"].items():
+            check_text(f"{where}.options.{k}", v, gendered=False)
+    elif "options" in line:
+        err(where, "'options' debe ser un mapa m/f/n")
+
+
+def lint_await(where, line, screen_apps, has_overlays, ch):
+    value = line["await"]
+    kind_a, arg = parse_await(value)
+    if kind_a is None:
+        err(where, f"await '{value}' no válido (usar: {', '.join(sorted(AWAIT_SIMPLE))}, "
+                   "{app: <app>}, {install: <app>} o {alias: <texto>})")
+    elif kind_a == "app":
+        if arg not in APPS or arg in NOT_INSTALLABLE:
+            err(where, f"await app '{arg}' no válida (usar: {', '.join(sorted(APPS - NOT_INSTALLABLE))})")
+        elif arg not in ch.installed_so_far:
+            warn(where, f"await app '{arg}': la app no está en phone.installed ni se instala antes "
+                        "en el capítulo con await: {install: …}")
+    elif kind_a == "install":
+        if arg not in APPS or arg in NOT_INSTALLABLE or arg == "apklisto":
+            err(where, f"await install '{arg}' no es una app que se pueda instalar")
+        elif arg not in ch.store:
+            err(where, f"await install '{arg}': la app no está en phone.store")
+        else:
+            ch.installed_so_far.add(arg)
+        if "apklisto" not in ch.opened_before:
+            err(where, "await install solo va donde la app en pantalla puede ser 'apklisto' "
+                       "(la inicial de la escena o abierta antes con await: {app: apklisto})")
+    elif kind_a == "alias":
+        if not isinstance(arg, str) or not arg.strip():
+            err(where, "await alias necesita un texto")
+        if "susurro" not in screen_apps:
+            err(where, "await alias solo va donde la app en pantalla puede ser 'susurro'")
+    elif kind_a in ("pay", "retry") and "tuzona" not in screen_apps:
+        err(where, f"await '{kind_a}' solo va en escenas de 'tuzona'")
+    elif kind_a == "card" and not has_overlays:
+        err(where, "await 'card' solo va en escenas con 'overlays'")
+    elif kind_a == "notification" and "notify" not in line:
+        err(where, "await 'notification' solo va en líneas con 'notify'")
+
+
+# --- Preguntas -----------------------------------------------------------------
+
+def lint_questions(path):
+    """Valida questions.yaml según content/schema/questions.md.
+
+    Los términos prohibidos son avisos (como en los manuales); género y placeholders, errores.
+    """
+    rel = path.relative_to(ROOT)
+    try:
+        doc = load_yaml(path)
+    except yaml.YAMLError as e:
+        err(rel, f"YAML no válido: {e}")
+        return
+    if not isinstance(doc, dict) or not isinstance(doc.get("sets"), list):
+        err(rel, "falta el campo 'sets' (una lista de conjuntos)")
+        return
+
+    def text(where, value):
+        check_text(where, value, errors_as_warnings=True)
+
+    sets = [s for s in doc["sets"] if isinstance(s, dict)]
+    if len(sets) != len(doc["sets"]):
+        err(rel, "cada conjunto debe ser un mapa YAML")
+    for sid in duplicates([s.get("id") for s in sets]):
+        err(rel, f"conjunto repetido '{sid}'")
+
+    for k, qset in enumerate(sets):
+        sid = qset.get("id") or f"#{k}"
+        ws = f"{rel} [{sid}]"
+        for field in ("id", "title", "start", "later", "done", "questions"):
+            if field not in qset:
+                err(ws, f"falta el campo '{field}'")
+        for field in ("title", "subtitle", "start", "later", "done"):
+            if field in qset:
+                text(f"{ws}.{field}", qset[field])
+        questions = [q for q in qset.get("questions") or [] if isinstance(q, dict)]
+        if "questions" in qset and not questions:
+            err(ws, "'questions' está vacío")
+        for qid in duplicates([q.get("id") for q in questions]):
+            err(ws, f"pregunta repetida '{qid}'")
+
+        for j, q in enumerate(questions):
+            wq = f"{rel} [{sid}/{q.get('id') or f'#{j}'}]"
+            for field in ("id", "chapter", "text", "options"):
+                if field not in q:
+                    err(wq, f"falta el campo '{field}'")
+            if "chapter" in q and not is_int(q["chapter"]):
+                err(wq, "'chapter' debe ser un entero")
+            if "text" in q:
+                text(f"{wq}.text", q["text"])
+            options = [o for o in q.get("options") or [] if isinstance(o, dict)]
+            if "options" not in q:
+                continue
+            if not 4 <= len(options) <= 5:
+                err(wq, f"tiene {len(options)} opciones (hacen falta de 3 a 4 respuestas más 'No lo sé')")
+            for oid in duplicates([o.get("id") for o in options]):
+                err(wq, f"opción repetida '{oid}'")
+            for n, opt in enumerate(options):
+                wo = f"{wq}.options[{opt.get('id') or n}]"
+                if "id" not in opt:
+                    err(wo, "la opción no tiene 'id'")
+                if "text" not in opt:
+                    err(wo, "la opción no tiene 'text'")
+                else:
+                    text(f"{wo}.text", opt["text"])
+                for flag in ("correct", "dont_know"):
+                    if flag in opt and not isinstance(opt[flag], bool):
+                        err(wo, f"'{flag}' debe ser true o false")
+                if opt.get("correct") is True and opt.get("dont_know") is True:
+                    err(wo, "una opción no puede ser correcta y 'No lo sé' a la vez")
+            correct = [o for o in options if o.get("correct") is True]
+            dont_know = [o for o in options if o.get("dont_know") is True]
+            if len(correct) != 1:
+                err(wq, f"necesita exactamente una opción con 'correct: true' (tiene {len(correct)})")
+            if len(dont_know) != 1:
+                err(wq, f"necesita exactamente una opción 'No lo sé' con 'dont_know: true' (tiene {len(dont_know)})")
+            elif options[-1] is not dont_know[0]:
+                err(wq, "la opción 'No lo sé' (dont_know: true) tiene que ser la última")
+
+
+# --- Otros textos (manuales, preguntas) ----------------------------------------
+
+def strings_in(node):
+    if isinstance(node, str):
+        yield node
+    elif isinstance(node, dict):
+        for v in node.values():
+            yield from strings_in(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from strings_in(v)
+
+
+def lint_other(path):
+    rel = path.relative_to(ROOT)
+    if path.suffix == ".md":
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            # En manuales y preguntas se puede nombrar una marca para advertir
+            # ("nunca envíes tu semilla por WhatsApp"): todo es aviso.
+            check_terms(f"{rel}:{n}", line, errors_as_warnings=True)
+    else:
+        try:
+            for s in strings_in(load_yaml(path)):
+                check_terms(str(rel), s, errors_as_warnings=True)
+        except yaml.YAMLError as e:
+            err(rel, f"YAML no válido: {e}")
+
+
+def main():
+    strict = "--strict" in sys.argv
+    chapters = CONTENT / "chapters"
+    # El ejemplo del esquema también se valida: sirve de prueba del validador.
+    scripts = [CONTENT / "schema/example.yaml"] + sorted(chapters.glob("*/script.yaml"))
+    for p in scripts:
+        lint_script(p)
+    for p in sorted(chapters.glob("*/*")):
+        if p.name == "questions.yaml":
+            lint_questions(p)
+        elif p.name != "script.yaml" and p.suffix in (".md", ".yaml", ".yml"):
+            lint_other(p)
+
+    for line in errors + warnings:
+        print(line)
+    print(f"\n{len(scripts)} guion(es) revisado(s): {len(errors)} error(es), {len(warnings)} aviso(s).")
+    sys.exit(1 if errors or (strict and warnings) else 0)
+
+
+if __name__ == "__main__":
+    main()

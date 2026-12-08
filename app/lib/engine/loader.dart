@@ -1,0 +1,302 @@
+// Carga y valida los guiones YAML (content/schema/script.md y questions.md).
+//
+// La validación completa la hace tools/lint-content antes de que el contenido llegue a la app.
+// Aquí solo se comprueba lo que el motor necesita para no romperse en mitad de una partida:
+// destinos de goto/next, personajes, momentos del indicador, variables y conjuntos de preguntas.
+
+import 'package:yaml/yaml.dart';
+
+import 'card.dart';
+import 'model.dart';
+
+class ContentException implements Exception {
+  ContentException(this.errors);
+
+  final List<String> errors;
+
+  @override
+  String toString() => 'Contenido no válido:\n${errors.join('\n')}';
+}
+
+const reservedTargets = {'end', 'lose'};
+
+/// Nombres visibles de los personajes, de content/canon/characters.yaml.
+Map<String, String> parseCharacters(String yamlText) {
+  final doc = _plain(loadYaml(yamlText)) as Map;
+  return {for (final c in (doc['characters'] as List).cast<Map>()) c['id'] as String: '${c['name']}'};
+}
+
+/// Lee `script.yaml` (y, si lo hay, `questions.yaml`) y devuelve el capítulo validado.
+Chapter parseChapter(String scriptYaml, {String? questionsYaml, Set<String>? speakers}) {
+  final errors = <String>[];
+  final doc = _plain(loadYaml(scriptYaml)) as Map;
+
+  final quizzes = questionsYaml == null ? <String, QuizSet>{} : _parseQuizzes(questionsYaml, errors);
+
+  final state = <String, int>{for (final e in ((doc['state'] as Map?) ?? {}).entries) '${e.key}': e.value as int};
+
+  final salary = doc['salary'] == null ? null : _parseSalary(doc['salary'] as Map);
+  final phone = doc['phone'] == null ? const PhoneSpec() : _parsePhone(doc['phone'] as Map);
+
+  final scenes = <Scene>[for (final s in (doc['scenes'] as List).cast<Map>()) _parseScene(s, errors)];
+
+  final chapter = Chapter(
+    number: doc['chapter'] as int,
+    id: '${doc['id']}',
+    title: '${doc['title']}',
+    initialState: state,
+    phone: phone,
+    salary: salary,
+    scenes: scenes,
+    quizzes: quizzes,
+  );
+  _validate(chapter, speakers, errors);
+  if (errors.isNotEmpty) throw ContentException(errors);
+  return chapter;
+}
+
+// --- Escenas y líneas ----------------------------------------------------------
+
+Scene _parseScene(Map s, List<String> errors) {
+  final id = '${s['id']}';
+  final ov = s['overlays'] as Map?;
+  final tr = s['transfer'] as Map?;
+  return Scene(
+    id: id,
+    kind: '${s['kind']}',
+    app: s['app'] as String?,
+    image: s['image'] as String?,
+    minigame: s['minigame'] as String?,
+    quiz: s['quiz'] as String?,
+    next: s['next'] as String?,
+    onSkip: s['on_skip'] as String?,
+    skippable: (s['skippable'] as bool?) ?? true,
+    hud: s['hud'] as String?,
+    effect: s['effect'] as String?,
+    overlays: ov == null
+        ? null
+        : Overlays('${ov['zone']}', [
+            for (final c in (ov['cards'] as List).cast<Map>()) OverlayCard('${c['product']}', _gtext(c['text'])!),
+          ]),
+    clock: s['clock']?.toString(),
+    battery: (s['battery'] as num?)?.toInt(),
+    titleCard: (s['title_card'] as bool?) ?? false,
+    transfer: tr == null
+        ? null
+        : TransferSpec(
+            to: tr['to']?.toString(),
+            amount: tr['amount']?.toString(),
+            note: tr['note']?.toString(),
+            card: tr['card'] == null ? null : cardDigits('${tr['card']}'),
+            cardError: tr['card_error']?.toString(),
+            friends: tr['friends'] == null ? null : [for (final f in tr['friends'] as List) '$f'],
+          ),
+    lines: [for (final l in ((s['lines'] as List?) ?? const []).cast<Map>()) _parseLine(id, l, errors)],
+  );
+}
+
+Line _parseLine(String sceneId, Map l, List<String> errors) {
+  final id = '${l['id']}';
+  Condition? cond;
+  if (l['if'] != null) {
+    cond = Condition.tryParse('${l['if']}');
+    if (cond == null) errors.add('$sceneId/$id: if no válido: ${l['if']}');
+  }
+  final opts = l['options'] as Map?;
+  final rawHint = l['hint'];
+  // Con `await: pay`, `hint` puede ser un mapa pantalla → texto (script.md §6.1); un mapa con
+  // solo m/f/n es un texto con género.
+  final screens = rawHint is Map && !rawHint.keys.every((k) => const {'m', 'f', 'n'}.contains('$k'))
+      ? {for (final e in rawHint.entries) '${e.key}': _gtext(e.value)!}
+      : null;
+  return Line(
+    id: id,
+    speaker: l['speaker'] as String?,
+    text: _gtext(l['text']),
+    choices: l['choices'] == null
+        ? null
+        : [for (final c in (l['choices'] as List).cast<Map>()) Choice(_gtext(c['text'])!, '${c['goto']}')],
+    awaitSpec: l['await'] == null ? null : _parseAwait(sceneId, id, l['await'], errors),
+    set: {for (final e in ((l['set'] as Map?) ?? {}).entries) '${e.key}': e.value as int},
+    condition: cond,
+    goto: l['goto'] as String?,
+    salary: l['salary']?.toString(),
+    effect: l['effect'] as String?,
+    notify: l['notify'] as String?,
+    from: l['from'] as String?,
+    sender: l['sender']?.toString(),
+    input: l['input'] as String?,
+    title: l['title'] as String?,
+    hint: screens == null ? _gtext(rawHint) : null,
+    hintScreens: screens,
+    options: opts == null ? const {} : {for (final g in Gender.values) g: opts[g.name]?.toString() ?? ''},
+    hasObjective: l.containsKey('objective'),
+    objective: _gtext(l['objective']),
+    thought: (l['thought'] as bool?) ?? false,
+  );
+}
+
+AwaitSpec? _parseAwait(String sceneId, String lineId, Object raw, List<String> errors) {
+  if (raw is String) {
+    for (final k in AwaitKind.values) {
+      if (k.name == raw && k != AwaitKind.app && k != AwaitKind.install && k != AwaitKind.alias) return AwaitSpec(k);
+    }
+  } else if (raw is Map && raw.length == 1) {
+    final key = raw.keys.first;
+    if (key == 'app') return AwaitSpec(AwaitKind.app, '${raw['app']}');
+    if (key == 'install') return AwaitSpec(AwaitKind.install, '${raw['install']}');
+    if (key == 'alias') return AwaitSpec(AwaitKind.alias, '${raw['alias']}');
+  }
+  errors.add('$sceneId/$lineId: await no válido: $raw');
+  return null;
+}
+
+// --- Teléfono -----------------------------------------------------------------
+
+PhoneSpec _parsePhone(Map p) {
+  return PhoneSpec(
+    installed: [for (final a in (p['installed'] as List? ?? const [])) '$a'],
+    store: [
+      for (final s in (p['store'] as List? ?? const []).cast<Map>())
+        StoreItem('${s['app']}', '${s['text'] ?? ''}', publisher: s['publisher']?.toString()),
+    ],
+    chats: {
+      for (final e in ((p['chats'] as Map?) ?? {}).entries)
+        '${e.key}': [
+          for (final c in (e.value as List).cast<Map>())
+            AmbientChat('${c['name'] ?? ''}', '${c['preview'] ?? ''}', sender: c['sender']?.toString()),
+        ],
+    },
+  );
+}
+
+// --- Indicador -----------------------------------------------------------------
+
+SalaryBlock _parseSalary(Map s) {
+  return SalaryBlock(
+    title: _gtext(s['title'])!,
+    rateLabel: _gtext(s['rate_label'])!,
+    usdLabel: _gtext(s['usd_label']),
+    buysLabel: _gtext(s['buys_label']),
+    sourceNote: _gtext(s['source_note']),
+    cup: (s['cup'] as num).toInt(),
+    products: [for (final p in (s['products'] as List).cast<Map>()) Product('${p['id']}', _gtext(p['label'])!)],
+    moments: [
+      for (final m in (s['moments'] as List).cast<Map>())
+        Moment(
+          id: '${m['id']}',
+          label: _gtext(m['label']),
+          rate: m['rate'] as num,
+          cup: (m['cup'] as num?)?.toInt(),
+          usd: m['usd'] as num,
+          prices: _intMap(m['prices']),
+          units: _intMap(m['units']),
+        ),
+    ],
+  );
+}
+
+Map<String, int> _intMap(Object? raw) => {
+  for (final e in ((raw as Map?) ?? {}).entries) '${e.key}': (e.value as num).round(),
+};
+
+// --- Preguntas -----------------------------------------------------------------
+
+Map<String, QuizSet> _parseQuizzes(String yamlText, List<String> errors) {
+  final doc = _plain(loadYaml(yamlText)) as Map;
+  final out = <String, QuizSet>{};
+  for (final s in (doc['sets'] as List).cast<Map>()) {
+    final set = QuizSet(
+      id: '${s['id']}',
+      title: _gtext(s['title'])!,
+      subtitle: _gtext(s['subtitle']),
+      start: _gtext(s['start'])!,
+      later: _gtext(s['later'])!,
+      done: _gtext(s['done'])!,
+      showResults: (s['show_results'] as bool?) ?? false,
+      questions: [
+        for (final q in (s['questions'] as List).cast<Map>())
+          Question('${q['id']}', q['chapter'] as int, _gtext(q['text'])!, [
+            for (final o in (q['options'] as List).cast<Map>())
+              QuizOption(
+                '${o['id']}',
+                _gtext(o['text'])!,
+                correct: (o['correct'] as bool?) ?? false,
+                dontKnow: (o['dont_know'] as bool?) ?? false,
+              ),
+          ]),
+      ],
+    );
+    if (out.containsKey(set.id)) errors.add('questions: conjunto repetido ${set.id}');
+    out[set.id] = set;
+  }
+  return out;
+}
+
+// --- Validación mínima ---------------------------------------------------------
+
+void _validate(Chapter ch, Set<String>? speakers, List<String> errors) {
+  if (ch.scenes.length != ch.sceneIndex.length) errors.add('Hay ids de escena repetidos');
+  if (!ch.scenes.any((s) => s.kind != 'setup')) errors.add('No hay escenas jugables');
+
+  bool targetOk(Scene s, String t) =>
+      reservedTargets.contains(t) || ch.sceneIndex.containsKey(t) || s.lineIndex.containsKey(t);
+
+  for (final s in ch.scenes) {
+    final where = s.id;
+    if (s.lines.length != s.lineIndex.length) errors.add('$where: ids de línea repetidos');
+    if (s.next != null && !targetOk(s, s.next!)) errors.add('$where: next apunta a ${s.next}');
+    if (s.kind == 'quiz') {
+      if (!ch.quizzes.containsKey(s.quiz)) errors.add('$where: no existe el conjunto ${s.quiz}');
+      if (s.onSkip == null || !targetOk(s, s.onSkip!)) errors.add('$where: on_skip no válido');
+      if (s.next == null) errors.add('$where: quiz sin next');
+    }
+    if (s.hud != null && ch.salary == null) errors.add('$where: hud sin bloque salary');
+    for (final c in s.overlays?.cards ?? const <OverlayCard>[]) {
+      if (ch.salary == null || !ch.salary!.products.any((p) => p.id == c.product)) {
+        errors.add('$where: tarjeta con producto desconocido ${c.product}');
+      }
+    }
+    for (final l in s.lines) {
+      final lw = '${s.id}/${l.id}';
+      if (l.goto != null && !targetOk(s, l.goto!)) errors.add('$lw: goto apunta a ${l.goto}');
+      for (final c in l.choices ?? const <Choice>[]) {
+        if (!targetOk(s, c.goto)) errors.add('$lw: opción apunta a ${c.goto}');
+      }
+      if (l.speaker != null && speakers != null && !speakers.contains(l.speaker)) {
+        errors.add('$lw: personaje desconocido ${l.speaker}');
+      }
+      if (l.text != null && l.speaker == null && s.kind != 'setup') errors.add('$lw: texto sin speaker');
+      if (l.salary != null && ch.salary?.momentIndex[l.salary] == null) {
+        errors.add('$lw: momento desconocido ${l.salary}');
+      }
+      final a = l.awaitSpec;
+      if (a?.kind == AwaitKind.app && (a!.value == 'lockscreen' || a.value == 'home')) {
+        errors.add('$lw: await app no admite ${a.value}');
+      }
+      if (a?.kind == AwaitKind.install && !ch.phone.store.any((i) => i.app == a!.value)) {
+        errors.add('$lw: ${a!.value} no está en phone.store');
+      }
+      for (final v in [...l.set.keys, ?l.condition?.variable]) {
+        if (!ch.initialState.containsKey(v)) errors.add('$lw: variable no declarada $v');
+      }
+    }
+  }
+}
+
+// --- Utilidades ----------------------------------------------------------------
+
+GText? _gtext(Object? raw) {
+  if (raw == null) return null;
+  if (raw is Map) {
+    return GText.gendered({for (final g in Gender.values) g: '${raw[g.name] ?? ''}'});
+  }
+  return GText.plain('$raw');
+}
+
+/// Convierte YamlMap/YamlList en Map/List normales.
+Object? _plain(Object? node) {
+  if (node is YamlMap) return {for (final e in node.entries) '${e.key}': _plain(e.value)};
+  if (node is YamlList) return [for (final e in node) _plain(e)];
+  return node;
+}

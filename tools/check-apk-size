@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Comprueba que los APK de release no superan el presupuesto de tamaño.
+#
+# Uso:  tools/check-apk-size [MB]     (por defecto, 25 MB)
+# Antes: cd app && flutter build apk --release --split-per-abi
+#
+# Solo se comprueban los APK para teléfonos (arm64-v8a y armeabi-v7a).
+
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+BUDGET_MB="${1:-25}"
+DIR="$ROOT/app/build/app/outputs/flutter-apk"
+fail=0
+found=0
+
+for abi in arm64-v8a armeabi-v7a; do
+  apk="$DIR/app-$abi-release.apk"
+  [ -f "$apk" ] || continue
+  found=1
+  bytes=$(stat -c %s "$apk")
+  mb=$(awk "BEGIN { printf \"%.1f\", $bytes / 1048576 }")
+  if awk "BEGIN { exit !($bytes > $BUDGET_MB * 1048576) }"; then
+    echo "ERROR   $abi: $mb MB supera el presupuesto de $BUDGET_MB MB"
+    fail=1
+  else
+    echo "OK      $abi: $mb MB (presupuesto: $BUDGET_MB MB)"
+  fi
+done
+
+if [ "$found" -eq 0 ]; then
+  echo "No hay APK. Genera uno con: cd app && flutter build apk --release --split-per-abi"
+  exit 1
+fi
+exit "$fail"

@@ -1,0 +1,58 @@
+# Ejemplo del esquema de guiones (ver script.md).
+# NO es contenido del juego: la historia se escribe capítulo a capítulo.
+# lint-content también valida este archivo, así que sirve de prueba del validador.
+
+chapter: 0
+id: example
+title: Ejemplo
+status: example
+
+scenes:
+  - id: s1-mensaje
+    kind: phone
+    app: messages
+    lines:
+      - id: l1
+        speaker: system
+        text: "6:40 a. m. Sin corriente. Batería: 23 %."
+      - id: l2
+        speaker: unknown
+        text: "Despierta, {nombre}."
+      - id: l3
+        speaker: unknown
+        # Las variantes m/f/n dependen del género del JUGADOR, no de quien habla.
+        text:
+          m: "¿Estás despierto?"
+          f: "¿Estás despierta?"
+          n: "¿Sigues ahí?"
+      - id: c1
+        choices:
+          - text: "¿Quién eres?"
+            goto: s2-cajero
+          - text: Ignorar el mensaje
+            goto: s2-cajero
+    next: s2-cajero
+
+  - id: s2-cajero
+    kind: comic
+    image: IMG-001
+    lines:
+      - id: l1
+        speaker: system
+        text: "Una cola larga. Cuando por fin te toca, la pantalla dice: SIN EFECTIVO."
+    next: s3-semilla
+
+  - id: s3-semilla
+    kind: phone
+    app: wallet
+    lines:
+      - id: l1
+        speaker: system
+        text: Estas son tus 12 palabras. Anótalas en papel.
+        # Semilla de prueba estándar de BIP-39 (checksum válido). Nunca usar con fondos reales.
+        seed: [abandon, abandon, abandon, abandon, abandon, abandon, abandon, abandon, abandon, abandon, abandon, about]
+    next: s4-ruta
+
+  - id: s4-ruta
+    kind: minigame
+    minigame: la-ruta-1

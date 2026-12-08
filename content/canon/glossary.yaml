@@ -1,0 +1,24 @@
+# Glosario: términos preferidos y variantes que se evitan.
+# lint-content avisa (warning) si encuentra una variante de `avoid`.
+# Solo se listan variantes que nunca hacen falta; los textos con género se revisan a mano.
+# Las comparaciones no distinguen mayúsculas.
+
+terms:
+  - term: wallet
+    avoid: [billetera, monedero, cartera digital]
+    notes: Así lo dicen las apps y la comunidad.
+
+  - term: semilla
+    avoid: [frase mnemotécnica, mnemónico]
+    notes: '"Las 12 palabras" también vale.'
+
+  - term: Lightning
+    avoid: [red relámpago, red del rayo]
+    notes: '"El rayo" es el nombre del capítulo, no del protocolo.'
+
+  - term: autocustodia
+    avoid: [auto-custodia, autocustodio]
+
+  - term: Simulador
+    avoid: [testnet]
+    notes: Para el jugador, la red regtest se llama "el Simulador".

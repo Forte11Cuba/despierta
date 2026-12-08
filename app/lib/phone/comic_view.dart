@@ -1,0 +1,437 @@
+import 'package:flutter/material.dart';
+
+import '../engine/model.dart';
+import 'effects.dart';
+import 'game_controller.dart';
+
+/// Imagen de una viñeta. Si el archivo aún no existe, un marcador gris con su id.
+class SceneImage extends StatelessWidget {
+  const SceneImage(this.id, {super.key});
+
+  final String id;
+
+  /// Carpeta del capítulo en `assets/images/` (por ejemplo `00-prologue`). Cada capítulo numera sus imágenes desde IMG-001.
+  static String chapterFolder = '';
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final px = (c.maxWidth * MediaQuery.devicePixelRatioOf(context)).round();
+        return Image.asset(
+          chapterFolder.isEmpty ? 'assets/images/$id.webp' : 'assets/images/$chapterFolder/$id.webp',
+          fit: BoxFit.cover,
+          width: c.maxWidth,
+          height: c.maxHeight,
+          // Decodifica al tamaño de la pantalla, no al del archivo: ahorra memoria en teléfonos de 2–3 GB.
+          cacheWidth: px.clamp(1, 1080),
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => ColoredBox(
+            color: const Color(0xFF8E8E8E),
+            child: Center(
+              child: Text(
+                id,
+                style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Escena `comic`: viñeta a pantalla completa y, si las hay, tarjetas de precio en una zona fija
+/// fuera de la imagen (script.md §8).
+///
+/// Como en un cómic: primero se ve la imagen sola y limpia. El primer toque la oscurece (degradado,
+/// más fuerte abajo) y muestra el texto encima, abajo; los toques siguientes avanzan el texto.
+/// Decisión de la persona (8 de diciembre de 2026). El estado se reinicia en cada escena (la
+/// interfaz le da a este widget la clave de la escena).
+class ComicView extends StatefulWidget {
+  const ComicView({super.key, required this.c});
+
+  final GameController c;
+
+  @override
+  State<ComicView> createState() => _ComicViewState();
+}
+
+class _ComicViewState extends State<ComicView> {
+  bool _revealed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = widget.c.engine;
+    final scene = e.scene;
+    if (scene.titleCard) return TitleCard(e.caption ?? '', tapHint: e.waitsForTap);
+    Widget image = SceneImage(scene.image ?? '');
+    if (scene.effect == 'grayscale') {
+      image = ColorFiltered(colorFilter: saturation(grayscaleSaturation(e.salto)), child: image);
+    }
+    final caption = e.caption;
+    // Solo se retiene el texto si el toque es lo que lo hace avanzar: con decisiones o
+    // tarjetas que tocar, se muestra ya.
+    final hold = !_revealed && caption != null && e.waitsForTap;
+    final shown = caption != null && !hold;
+    Widget stack = ComicPanel(
+      image: image,
+      caption: shown ? caption : null,
+      thought: e.currentLine?.thought ?? false,
+      tapHint: e.waitsForTap,
+    );
+    if (hold) {
+      // Este toque solo descubre el texto; no llega al motor.
+      stack = GestureDetector(
+        key: const ValueKey('comic-reveal'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _revealed = true),
+        child: stack,
+      );
+    }
+    final ov = scene.overlays;
+    if (ov == null) return stack;
+    final cards = PriceCards(c: widget.c, overlays: ov);
+    return Column(
+      children: [
+        if (ov.zone == 'top') cards,
+        Expanded(child: stack),
+        if (ov.zone != 'top') cards,
+      ],
+    );
+  }
+}
+
+/// Imagen de una viñeta con su texto: al mostrarse el texto, la imagen se oscurece y el texto va
+/// abajo, sobre una banda oscura semitransparente para que se lea siempre, también sobre zonas
+/// claras o cargadas de la imagen (portada del capítulo 1, IMG-011). Un pensamiento va en nube.
+class ComicPanel extends StatelessWidget {
+  const ComicPanel({super.key, required this.image, this.caption, this.thought = false, this.tapHint = false});
+
+  final Widget image;
+  final String? caption;
+  final bool thought;
+  final bool tapHint;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = caption != null;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        image,
+        IgnorePointer(
+          child: AnimatedOpacity(
+            opacity: shown ? 1 : 0,
+            duration: const Duration(milliseconds: 200),
+            child: const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [0, 0.45, 1],
+                  colors: [Color(0x33000000), Color(0x66000000), Color(0xEB000000)],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (shown && thought)
+          Positioned(left: 16, right: 16, bottom: 22, child: ThoughtCloud(caption!, tapHint: tapHint)),
+        if (shown && !thought)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Container(
+              key: const ValueKey('comic-band'),
+              color: const Color(0xA6000000),
+              padding: const EdgeInsets.fromLTRB(20, 14, 14, 22),
+              child: ComicText(caption!, tapHint: tapHint),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Pantalla de título (`title_card`, script.md §8.3): fondo oscuro liso y el texto centrado y grande.
+class TitleCard extends StatelessWidget {
+  const TitleCard(this.text, {super.key, this.tapHint = false});
+
+  final String text;
+  final bool tapHint;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      key: const ValueKey('title-card'),
+      color: const Color(0xFF0B0C0D),
+      child: Stack(
+        children: [
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28),
+              child: Text(
+                text,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w300, height: 1.3),
+              ),
+            ),
+          ),
+          if (tapHint)
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 24,
+              child: Icon(Icons.keyboard_arrow_down, color: Color(0x66FFFFFF), size: 24),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Nube de pensamiento del protagonista (`thought: true`, script.md §11): un globo muy redondeado
+/// con dos burbujas pequeñas debajo. No es un mensaje: no va a ningún chat.
+class ThoughtCloud extends StatelessWidget {
+  const ThoughtCloud(this.text, {super.key, this.tapHint = false});
+
+  final String text;
+  final bool tapHint;
+
+  static const _fill = Color(0xF2F4F5F6);
+
+  @override
+  Widget build(BuildContext context) {
+    Widget dot(double d) => Container(
+      width: d,
+      height: d,
+      decoration: const BoxDecoration(color: _fill, shape: BoxShape.circle),
+    );
+    return Column(
+      key: const ValueKey('thought-cloud'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.fromLTRB(22, 16, 16, 16),
+          decoration: BoxDecoration(
+            color: _fill,
+            borderRadius: BorderRadius.circular(32),
+            boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 8, offset: Offset(0, 2))],
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  text,
+                  style: const TextStyle(
+                    color: Color(0xFF30363C),
+                    fontSize: 17,
+                    height: 1.35,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ),
+              if (tapHint) const Icon(Icons.keyboard_arrow_down, color: Color(0x8830363C), size: 20),
+            ],
+          ),
+        ),
+        Padding(padding: const EdgeInsets.only(left: 34, top: 4), child: dot(14)),
+        Padding(padding: const EdgeInsets.only(left: 24, top: 3), child: dot(8)),
+      ],
+    );
+  }
+}
+
+/// Texto de una viñeta, directamente sobre la imagen oscurecida.
+class ComicText extends StatelessWidget {
+  const ComicText(this.text, {super.key, this.tapHint = false});
+
+  final String text;
+  final bool tapHint;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(color: Colors.white, fontSize: 19, height: 1.35, fontWeight: FontWeight.w500),
+          ),
+        ),
+        if (tapHint) const Icon(Icons.keyboard_arrow_down, color: Color(0x99FFFFFF), size: 22),
+      ],
+    );
+  }
+}
+
+class CaptionBox extends StatelessWidget {
+  const CaptionBox(this.text, {super.key, this.tapHint = false});
+
+  final String text;
+  final bool tapHint;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+      decoration: BoxDecoration(color: const Color(0xE0101214), borderRadius: BorderRadius.circular(8)),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.3)),
+          ),
+          if (tapHint) const Icon(Icons.keyboard_arrow_down, color: Color(0x99FFFFFF), size: 20),
+        ],
+      ),
+    );
+  }
+}
+
+class PriceCards extends StatelessWidget {
+  const PriceCards({super.key, required this.c, required this.overlays});
+
+  final GameController c;
+  final Overlays overlays;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = c.engine;
+    final active = e.awaits(AwaitKind.card);
+    return ColoredBox(
+      color: const Color(0xFF1C1F22),
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: ListenableBuilder(
+            listenable: c.hud,
+            builder: (context, _) {
+              final m = c.hud.shown;
+              final prev = c.hud.previous;
+              return Row(
+                children: [
+                  for (final card in overlays.cards)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        child: Material(
+                          color: const Color(0xFFF1F2F3),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            side: BorderSide(color: active ? const Color(0xFF8A949D) : Colors.transparent, width: 2),
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(8),
+                            onTap: active ? () => e.tapCard(card.product) : null,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          e.text(card.text),
+                                          style: const TextStyle(fontSize: 12.5, color: Color(0xFF555B61)),
+                                        ),
+                                      ),
+                                      // Señal de que la tarjeta se puede tocar (`await: card`).
+                                      if (active) const Icon(Icons.touch_app, size: 18, color: Color(0xFF56616B)),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 4),
+                                  ClipRect(
+                                    child: _Price(
+                                      now: m?.prices[card.product],
+                                      before: prev?.prices[card.product],
+                                      melt: c.hud.melting,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Precio de una tarjeta (script.md §8.2). Si subió con el último cambio de momento, el viejo se
+/// queda tachado y pequeño, y el nuevo sale destacado con una flecha hacia arriba, hasta el
+/// siguiente cambio.
+class _Price extends StatelessWidget {
+  const _Price({required this.now, required this.before, required this.melt});
+
+  final int? now;
+  final int? before;
+  final bool melt;
+
+  static const _color = Color(0xFF30363C);
+
+  @override
+  Widget build(BuildContext context) {
+    final up = now != null && before != null && now! > before!;
+    final current = MeltText(
+      now == null ? '—' : '$now CUP',
+      melt: melt,
+      style: TextStyle(fontSize: up ? 21 : 20, fontWeight: up ? FontWeight.w800 : FontWeight.w700, color: _color),
+    );
+    if (!up) return current;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            '$before',
+            key: const ValueKey('price-old'),
+            style: const TextStyle(
+              fontSize: 14,
+              color: Color(0xFF8A949D),
+              decoration: TextDecoration.lineThrough,
+              decorationThickness: 2,
+            ),
+          ),
+          const SizedBox(width: 6),
+          const Icon(Icons.arrow_upward, key: ValueKey('price-up'), size: 18, color: _color),
+          current,
+        ],
+      ),
+    );
+  }
+}
+
+/// Lo que queda en pantalla al terminar el capítulo (`next: end`). El motor no pone pantalla de
+/// cierre propia (script.md §1): se queda la última pantalla del guion, con su último texto.
+class EndView extends StatelessWidget {
+  const EndView({super.key, required this.scene, required this.text});
+
+  final Scene scene;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    if (scene.kind == 'comic' && scene.titleCard) return TitleCard(text);
+    if (scene.kind == 'comic' && scene.image != null) {
+      return ComicPanel(image: SceneImage(scene.image!), caption: text.isEmpty ? null : text);
+    }
+    return TitleCard(text);
+  }
+}

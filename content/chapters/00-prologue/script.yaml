@@ -1,0 +1,1194 @@
+# Capítulo 0: Prólogo "Despierta".
+# Fuente: specs/00-prologue.md. Esquema: content/schema/script.md.
+# Regla: la palabra que da nombre al curso no aparece en este capítulo (llega en el capítulo 1).
+
+chapter: 0
+id: despierta
+title: Despierta
+status: draft
+
+state:
+  salto: 0       # Saltos de unos 3 meses: 0 = marzo, 1 = junio, 2 = septiembre, 3 = diciembre (derrota)
+  derrotas: 0    # Lo sube `lose`
+
+# --- Teléfono (esquema §2.1) -------------------------------------------------------
+# Funciona como un Android: pantalla de inicio con iconos y botón Atrás.
+# Las apps nuevas se instalan desde Apklisto: el teléfono es el mapa del progreso.
+phone:
+  installed: [teveotodus, tuzona, apklisto, settings]   # Orden de los iconos en la pantalla de inicio
+  store:                                                 # Lo que ofrece Apklisto en este capítulo
+    - app: susurro
+      publisher: Equipo Susurro                          # La ficha lo muestra como "Desarrollador"
+      text: Mensajería privada. Entras con un alias, sin número.
+  chats:                                                 # Chats de ambiente: se ven en la lista y no avanzan la historia
+    # `sender`: quién escribe el mensaje en un chat de grupo (esquema §2.1). Solo en grupos.
+    # El anuncio del pollo de Yunior no es una vista previa: llega en E2 (`s2-pollo`), fresco.
+    teveotodus:
+      - { name: Grupo del barrio, preview: "¿A alguien le llegó la corriente?", sender: Mayra }
+      - { name: Compra y venta del barrio, preview: Vendo ventilador recargable. Poco uso., sender: Mercy }
+      - { name: Familia, preview: Avísame cuando tengas corriente. }
+      - { name: Canal oficial, preview: "📢 ¡Ya puedes pagar la electricidad desde tu teléfono! 💡 Más cómodo, sin colas. Leer más" }
+
+# --- Indicador "Tu dinero" (spec §5) --------------------------------------------
+# El bloque se sigue llamando `salary` (nombre interno del motor y del lint), pero ya no
+# muestra el salario: muestra TU DINERO (el saldo del protagonista en TuZona), que no cambia,
+# el PRECIO DEL DÓLAR destacado ("1 USD = 515 CUP"), que sube, y lo que alcanza a comprar.
+# Así se ve que el dinero se derrite: los mismos pesos, cada vez menos cosas.
+# Línea temporal: marzo de 2026 → junio → septiembre → diciembre de 2026.
+# Fecha fija, nunca "hoy": los textos deben seguir siendo verdad en 2027 y después.
+# Tasa: datos reales; los meses sin dato se interpolan (ver sources.months).
+# Regla de redondeo única: USD = saldo / tasa, hacia abajo al céntimo. Unidades, hacia abajo.
+# Precios en CUP, al peso más cercano.
+salary:
+  title: Tu dinero
+  rate_label: Tasa informal en elTope       # Ampliado: pie de la línea del dólar
+  usd_label: En dólares                     # Ampliado: "En dólares: ≈ 13,73 USD". Pendiente en lint-content.
+  buys_label: Alcanza para                  # "Alcanza para: 55 huevos · 22 lb de arroz". Pendiente en lint-content.
+  source_note: "Fuente: tasa informal publicada. Saldo y precios: estimación del juego."   # Sin marcas: los nombres reales van en el manual.
+  cup: 7074                            # Tu dinero (saldo en TuZona). Fijo en todo el Prólogo. {salario} lo muestra.
+  products:
+    - { id: huevo, label: huevos }
+    - { id: arroz, label: lb de arroz }
+
+  # Se puede publicar con meses interpolados: quedan marcados en `months`. Si llega el dato
+  # exacto de elTOQUE (TRMI) para un mes, se sustituye y se marca como "dato".
+  # El saldo y los precios de los productos son estimaciones del juego, no datos.
+  sources:
+    cup:
+      value: 7074
+      unit: CUP (saldo del protagonista en TuZona)
+      source: "Estimación del juego: igual al salario medio mensual de abril de 2026 (ONEI). No cambia en el Prólogo"   # REVISAR: nombre exacto de la publicación de la ONEI
+      date: "abril de 2026"
+    rate:
+      value: 515
+      unit: CUP por 1 USD
+      source: elTOQUE, TRMI (en el juego, elTope). Interpolado entre 500 (10 feb 2026) y 545 (13 may 2026)
+      date: "marzo de 2026 (interpolado)"   # REVISAR: dato exacto de elTOQUE
+    huevo:
+      value: 127
+      unit: CUP la unidad
+      source: "Estimación del juego. Punto de partida: cartón de 30 huevos a unos 3800 CUP (fuente de 2026), dividido entre 30. Los meses siguientes, inventados"   # REVISAR: fuente concreta del punto de partida
+      date: "2026, sin fecha exacta; se toma como precio de marzo"                       # REVISAR: fecha exacta
+    arroz:
+      value: 319
+      unit: CUP la libra
+      source: "Estimación del juego, sin dato fiable: 0,62 USD la libra a la tasa de marzo. Los meses siguientes, inventados"   # REVISAR: buscar dato real del punto de partida
+      date: "sin dato"                                                                                           # REVISAR
+    # Paquete de pollo de Yunior: solo en el guion (chat y `transfer.amount`), no en el indicador.
+    # Estimación del juego. Efectivo: sube como el huevo (×1,42 en junio, ×1,89 en septiembre),
+    # redondeado a 50. Transferencia: efectivo × 1,15, redondeado a 50 (en Cuba, pagar por
+    # transferencia suele costar más que en efectivo). REVISAR: peso del paquete y precio real de partida.
+    pollo:
+      unit: CUP el paquete
+      cash:     { 2026-03: 3000, 2026-06: 4250, 2026-09: 5650 }
+      transfer: { 2026-03: 3450, 2026-06: 4900, 2026-09: 6500 }
+
+    # Datos reales de partida (sin interpolar). El salario medio ya no sale en el indicador:
+    # solo en la derrota, en boca de Faro (s8-faro/l2).
+    points:
+      - { what: tasa, value: 400, date: "agosto de 2025", source: elTOQUE TRMI }
+      - { what: tasa, value: 354.9, date: "promedio de 2025", source: elTOQUE TRMI }
+      - { what: tasa, value: 500, date: "10 feb 2026", source: elTOQUE TRMI }
+      - { what: tasa, value: 545, date: "13 may 2026", source: elTOQUE TRMI }
+      - { what: tasa, value: "> 750", date: "finales de sep 2026 (promedios)", source: elTOQUE TRMI }
+      - { what: tasa, value: 850, date: "finales de oct 2026", source: elTOQUE TRMI }
+      - { what: tasa, value: 900, date: "2 nov 2026", source: elTOQUE TRMI }
+      - { what: tasa, value: 955, date: "mediados de nov 2026 (aprox.)", source: elTOQUE TRMI }
+      - { what: tasa, value: 975, date: "7 dic 2026 (rango del último mes: 905–985)", source: elTOQUE TRMI }
+      - { what: salario medio, value: 7074, date: "abril de 2026", source: ONEI }
+      - { what: salario medio, value: 7354, date: "agosto de 2026", source: ONEI }
+
+    # De dónde sale la tasa de cada mes. "dato" = punto real; "interpolado" = línea recta
+    # entre puntos reales (a mediados de mes). Si llega el dato exacto, se sustituye.
+    months:
+      2026-03: { rate: interpolado }
+      2026-04: { rate: interpolado }
+      2026-05: { rate: "dato (13 may)" }
+      2026-06: { rate: interpolado }
+      2026-07: { rate: interpolado }
+      2026-08: { rate: interpolado }
+      2026-09: { rate: "interpolado (entre 13 may y finales de sep)" }
+      2026-10: { rate: "interpolado (entre finales de sep y finales de oct)" }
+      2026-11: { rate: "dato aproximado (mediados de nov)" }
+      2026-12: { rate: "dato (7 dic)" }
+    # Productos: estimaciones del juego, no datos. Parten del precio de marzo y suben a saltos
+    # cada mes, más que la tasa (como en la calle). Precios en CUP redondos y nunca bajan.
+    #   usd = 7074 / tasa, hacia abajo al céntimo; unidades = 7074 / precio, hacia abajo.
+
+  # Sin `cup` por momento: tu dinero es siempre salary.cup (7074 CUP).
+  # REVISAR: comprobar usd y units al cambiar cualquier tasa, saldo o precio.
+  moments:
+    - id: 2026-03
+      label: Marzo de 2026
+      rate: 515
+      usd: 13.73
+      prices: { huevo: 127, arroz: 319 }
+      units: { huevo: 55, arroz: 22 }
+    # Subidas dentro de la placita (E4): la tasa no cambia en una hora; sube el precio del puesto.
+    # Abril sigue subiendo desde la 2.ª subida: nada vuelve atrás.
+    - id: 2026-03-sube1
+      label: Marzo de 2026
+      rate: 515
+      usd: 13.73
+      prices: { huevo: 135, arroz: 340 }
+      units: { huevo: 52, arroz: 20 }
+    - id: 2026-03-sube2
+      label: Marzo de 2026
+      rate: 515
+      usd: 13.73
+      prices: { huevo: 140, arroz: 355 }
+      units: { huevo: 50, arroz: 19 }
+    # 1.er salto: abril, mayo, junio.
+    - id: 2026-04
+      label: Abril de 2026
+      rate: 530
+      usd: 13.34
+      prices: { huevo: 150, arroz: 380 }
+      units: { huevo: 47, arroz: 18 }
+    - id: 2026-05
+      label: Mayo de 2026
+      rate: 545
+      usd: 12.97
+      prices: { huevo: 165, arroz: 420 }
+      units: { huevo: 42, arroz: 16 }
+    - id: 2026-06
+      label: Junio de 2026
+      rate: 590
+      usd: 11.98
+      prices: { huevo: 180, arroz: 460 }
+      units: { huevo: 39, arroz: 15 }
+    # 2.º salto: julio, agosto, septiembre.
+    - id: 2026-07
+      label: Julio de 2026
+      rate: 640
+      usd: 11.05
+      prices: { huevo: 200, arroz: 510 }
+      units: { huevo: 35, arroz: 13 }
+    - id: 2026-08
+      label: Agosto de 2026
+      rate: 685
+      usd: 10.32
+      prices: { huevo: 220, arroz: 560 }
+      units: { huevo: 32, arroz: 12 }
+    - id: 2026-09
+      label: Septiembre de 2026
+      rate: 730
+      usd: 9.69
+      prices: { huevo: 240, arroz: 620 }
+      units: { huevo: 29, arroz: 11 }
+    # 3.er salto (derrota): octubre, noviembre, diciembre.
+    - id: 2026-10
+      label: Octubre de 2026
+      rate: 800
+      usd: 8.84
+      prices: { huevo: 270, arroz: 690 }
+      units: { huevo: 26, arroz: 10 }
+    - id: 2026-11
+      label: Noviembre de 2026
+      rate: 955
+      usd: 7.40
+      prices: { huevo: 300, arroz: 760 }
+      units: { huevo: 23, arroz: 9 }
+    - id: 2026-12
+      label: Diciembre de 2026
+      rate: 975
+      usd: 7.25
+      prices: { huevo: 330, arroz: 840 }
+      units: { huevo: 21, arroz: 8 }
+
+# --- Campos nuevos (8 de diciembre de 2026, tras jugar el Prólogo). Pendientes en lint-content:
+#   clock / battery (escena): hora y batería de la barra de estado y de la pantalla de bloqueo (esquema §2.4).
+#   objective (línea): objetivo visible en un panel pequeño; `null` lo oculta (esquema §10).
+#   thought: true (línea de `player`): nube de pensamiento, no es un mensaje (esquema §11).
+#   title_card: true (escena comic sin imagen): pantalla de título (esquema §8.3).
+# Mientras el lint no los conozca, `objective` va siempre en líneas que ya hacen algo (text o await).
+
+scenes:
+
+  # === Creación del personaje (spec §4.0) ==========================================
+  - id: s0-configura
+    kind: setup
+    lines:
+      - id: nombre
+        speaker: system
+        input: name
+        title: Configura tu teléfono
+        text: "¿Cómo te llamas?"
+        hint: Puede ser un apodo. No hace falta tu nombre real.
+      - id: genero
+        speaker: system
+        input: gender
+        text: "¿Cómo quieres que te hablemos?"
+        options: { m: Chico, f: Chica, n: Prefiero no decirlo }
+        hint: Solo cambia cómo te habla el juego. Puedes cambiarlo después en Ajustes.
+    next: s1-amanecer
+
+  # === E1. Amanece sin corriente (spec §4.1) ======================================
+  # Primera escena tras `lose`: el reinicio empieza aquí. Viñeta en dos tiempos.
+  - id: s1-amanecer
+    kind: comic
+    image: IMG-001
+    lines:
+      - id: l1
+        speaker: system
+        text: Amanece…
+      - id: l2
+        speaker: system
+        text: El ventilador no se mueve… Sin corriente.
+    next: s1-telefono
+
+  # La pantalla de bloqueo no narra: muestra la hora y la batería de `clock` y `battery`.
+  - id: s1-telefono
+    kind: phone
+    app: lockscreen
+    clock: "6:40"
+    battery: 23
+    lines:
+      # Tras una derrota, E1 es corta y empieza en Susurro (final de §4.1).
+      # Susurro sigue instalada: `lose` conserva las apps instaladas (esquema §2.1).
+      - id: l2
+        if: "derrotas >= 1"
+        goto: l30
+
+      # --- TeVeoTodus (la mensajería de todos los días)
+      - id: l3
+        speaker: unknown
+        notify: teveotodus
+        text: "Despierta, {nombre}."
+        await: notification
+        hint: Toca el aviso de arriba para leer el mensaje.
+      - id: l4
+        speaker: unknown
+        text: Tu dinero se está derritiendo. ¿No lo notas?
+      - id: c1
+        choices:
+          - text: "¿Quién eres?"
+            goto: l5
+          - text: "¿Qué dices?"
+            goto: l7
+          - text: No contestar
+            goto: l9
+      - id: l5
+        speaker: player
+        text: "¿Quién eres?"
+      - id: l6
+        speaker: unknown
+        text: Buena pregunta. Pero no aquí.
+        goto: l10
+      - id: l7
+        speaker: player
+        text: "¿Qué dices?"
+      - id: l8
+        speaker: unknown
+        text: Mira cuánto costaba el arroz el mes pasado.
+        goto: l10
+      - id: l9
+        speaker: unknown
+        text:
+          m: Sé que estás despierto.
+          f: Sé que estás despierta.
+          n: Sé que ya lo leíste.
+      - id: l10
+        speaker: unknown
+        text: Aquí no. Aquí te pueden leer.
+      # Instalar una app que pide un desconocido: el hábito correcto (spec §4.1.1).
+      # Búscala tú en la tienda del teléfono; nunca una APK que te pase un desconocido.
+      # Vocabulario: "app" en general; "APK" solo para el archivo que se pasa de un teléfono a otro.
+      - id: l11
+        speaker: unknown
+        text: Instala Susurro. Búscala tú en Apklisto.
+      - id: l12
+        speaker: unknown
+        text: Nunca instales una APK que te pase un desconocido. Ni por Zapya, ni por un chat, ni con un enlace.
+      - id: l12b
+        speaker: unknown
+        text: Y en la tienda también hay copias. Fíjate en quién la publica.
+      - id: l13
+        speaker: unknown
+        text: "Luego añade a: faro"
+
+      # --- Instalar Susurro desde Apklisto y abrirla (sin enlace, sin archivo)
+      # `hint` (esquema §6.1): globo de ayuda opcional si el jugador se queda parado.
+      - id: l14
+        await: { app: apklisto }
+        hint: Vuelve al inicio con Atrás y abre Apklisto.
+      - id: l15
+        await: { install: susurro }
+        hint: Toca el buscador y escribe Susurro. Mira quién la publica y toca Instalar.
+      - id: l16
+        await: { app: susurro }
+        hint: Toca Abrir, o el icono de Susurro en el inicio.
+      - id: l17
+        await: { alias: faro }
+        hint: "Toca Añadir por alias y escribe: faro"
+      - id: l18
+        speaker: system
+        text: Susurro no pidió tu número.
+      - id: c2
+        choices:
+          - text: "¿Cómo te llamo?"
+            goto: l19
+          - text: "¿Quién eres?"
+            goto: l20
+      - id: l19
+        speaker: player
+        text: "¿Cómo te llamo?"
+        goto: l21
+      - id: l20
+        speaker: player
+        text: "¿Quién eres?"
+      - id: l21
+        speaker: unknown
+        text: Como quieras. Ya viste el alias.
+
+      # Desde aquí habla Faro (`guide`).
+      - id: l22
+        speaker: guide
+        text: Si un desconocido te pide cambiar de app, desconfía.
+      - id: l23
+        speaker: guide
+        text: "De mí también. No me creas: compruébalo."
+      - id: l24
+        speaker: guide
+        text: Hoy fíjate en tu dinero. Solo eso.
+      - id: l25
+        speaker: guide
+        text: "¿Y quién decide cuánto vale?"
+
+      # --- El hambre (común a las dos versiones). Pensamiento: nube, no mensaje (esquema §11).
+      - id: l26
+        speaker: player
+        thought: true
+        text: Tengo hambre. A ver qué hay para desayunar.
+        goto: s1-nevera
+
+      # --- Versión corta tras una derrota
+      - id: l30
+        speaker: guide
+        notify: susurro
+        text: "Despierta, {nombre}. Otra vez."
+        await: notification
+        hint: Toca el aviso de arriba para leer el mensaje.
+      - id: l31
+        speaker: guide
+        text: Hoy fíjate en tu dinero. Solo eso.
+        goto: l26
+    next: s1-nevera
+
+  # La nevera vacía: el motivo de todo el día. IMG-002.
+  - id: s1-nevera
+    kind: comic
+    image: IMG-002
+    lines:
+      - id: l1
+        speaker: system
+        text: La nevera está vacía.
+      - id: l2
+        speaker: player
+        thought: true
+        text: Nada. Ni un huevo.
+        objective: Consigue algo de comer
+    next: s2-pollo
+
+  # === E2. El pollo de Yunior y la cola del cajero (spec §4.2) ====================
+  # Yunior vende un paquete de pollo: en efectivo, más barato; por transferencia, más caro.
+  # Por eso el protagonista va al cajero. Precios: salary.sources.pollo (marzo: 3000 / 3450).
+  - id: s2-pollo
+    kind: phone
+    app: home
+    clock: "7:05"
+    battery: 22
+    lines:
+      - id: l1
+        speaker: system
+        notify: teveotodus
+        from: Compra y venta del barrio
+        sender: Yunior
+        text: Se vende paquete de pollo. Precio por privado.
+        await: notification
+        hint: Toca el aviso de arriba para ver el anuncio.
+      - id: l2
+        speaker: player
+        thought: true
+        text: Tremenda hambre. Déjame escribirle a Yunior a ver a cuánto lo tiene.
+        objective: Consigue el paquete de pollo
+      # Regla de `from` (esquema §2.2): una línea con `from` es un globo en el chat de ese
+      # nombre. Aquí habla el jugador: el motor abre el chat privado con Yunior.
+      - id: l3
+        speaker: player
+        from: Yunior
+        text: Hola. ¿A cuánto el paquete de pollo?
+      - id: l4
+        speaker: system
+        from: Yunior
+        text: 3000 en efectivo.
+      - id: l5
+        speaker: system
+        from: Yunior
+        text: Por transferencia es más caro. Te sale en 3450.
+      - id: l6
+        speaker: player
+        from: Yunior
+        text: Dale. Voy al cajero y te lo pago en efectivo.
+      - id: l7
+        speaker: system
+        from: Yunior
+        text: Te lo guardo hasta el mediodía.
+        objective: Saca efectivo en el cajero
+    next: s2-cola
+
+  - id: s2-cola
+    kind: comic
+    image: IMG-003
+    lines:
+      - id: l1
+        speaker: system
+        text: El cajero de la esquina. Tienes a 23 personas delante.
+    next: s2-una-hora
+
+  # Viñeta en dos tiempos: la hora y, al tocar, una voz de la cola.
+  - id: s2-una-hora
+    kind: comic
+    image: IMG-004
+    lines:
+      - id: l1
+        speaker: system
+        text: Una hora después.
+      - id: l2
+        speaker: system
+        text: "—Quedan 6, ya casi me toca."
+      # Banner que se puede ignorar (sin `await`). `from` es el remitente que muestra el banner;
+      # `sender`, quién lo escribe dentro del grupo.
+      - id: l3
+        speaker: system
+        notify: teveotodus
+        from: Grupo del barrio
+        sender: Yoandri
+        text: "¿Alguien sabe si el de la esquina tiene dinero?"
+    next: s2-cajero
+
+  - id: s2-cajero
+    kind: comic
+    image: IMG-005
+    lines:
+      - id: l1
+        speaker: system
+        text: "La pantalla dice: SIN EFECTIVO."
+      - id: l2
+        speaker: system
+        text: Detrás de ti, alguien suspira.
+      # Otra persona de la cola.
+      - id: l3
+        speaker: system
+        text: "—Ya lo sabía. Casi cuando me tocaba se acabó el dinero."
+        objective: Consigue el paquete de pollo
+    next: s2-faro
+
+  - id: s2-faro
+    kind: phone
+    app: susurro
+    clock: "9:10"
+    battery: 19
+    lines:
+      - id: l1
+        speaker: guide
+        text: Tu dinero está ahí.
+      - id: l2
+        speaker: guide
+        text: "¿Pero es tuyo si no lo puedes sacar?"
+    next: s3-yunior
+
+  # === E3. TuZona caída (spec §4.3) ================================================
+  # Sin efectivo, el protagonista le paga a Yunior por TuZona aunque sea más caro.
+  # La transferencia falla. Por eso, en E4, va a la placita con los billetes de la semana pasada.
+  - id: s3-yunior
+    kind: phone
+    app: teveotodus           # Empieza en el chat de Yunior (habla el jugador con `from: Yunior`)
+    clock: "9:12"
+    battery: 19
+    lines:
+      - id: l1
+        speaker: player
+        from: Yunior
+        text: Por TuZona, que fui al cajero y no hay efectivo.
+      - id: l2
+        speaker: system
+        from: Yunior
+        text: De madre…
+      # 3450 = precio por transferencia de marzo (salary.sources.pollo). Igual que `transfer.amount` de s3-tuzona.
+      - id: l3
+        speaker: system
+        from: Yunior
+        text: Entonces son 3450. ¿Cómo me lo pasas?
+      # Cómo pagarle (esquema §2.3). Las dos vías acaban en el mismo fallo de TuZona.
+      # En TuZona, "A un amigo" siempre muestra a Yunior (`transfer.friends`): ninguna
+      # elección deja al jugador sin salida, tampoco si salta esta escena.
+      # Tras una derrota los mensajes se vacían y esta escena se juega igual: se repite la pregunta.
+      - id: c1
+        choices:
+          - text: "¿Me pasas tu tarjeta?"
+            goto: l4
+          - text: "¿Te lo paso por amigos?"
+            goto: l7
+      - id: l4
+        speaker: player
+        from: Yunior
+        text: "¿Me pasas tu tarjeta?"
+      - id: l5
+        speaker: system
+        from: Yunior
+        text: Dale. Apunta.
+      # Número inventado e imposible: NO pasa la verificación de Luhn, así que no puede
+      # coincidir con ninguna tarjeta real. Es el mismo que `transfer.card` de s3-tuzona,
+      # j1-tuzona y j2-tuzona: si se cambia aquí, se cambia allí.
+      # Luhn de 9204 9598 1234 5679:
+      #   Se duplica una cifra sí y otra no, empezando por la primera de la izquierda
+      #   (16 cifras): 9 0 9 9 1 3 5 7 → 18 0 18 18 2 6 10 14 → (restando 9 si pasa de 9)
+      #   9 0 9 9 2 6 1 5 = 41.
+      #   Las otras cifras: 2 4 5 8 2 4 6 9 = 40.
+      #   Total: 41 + 40 = 81. 81 mod 10 = 1 ≠ 0 → no es un número de tarjeta válido.
+      - id: l6
+        speaker: system
+        from: Yunior
+        text: "9204 9598 1234 5679"
+        goto: l9
+      - id: l7
+        speaker: player
+        from: Yunior
+        text: "¿Te lo paso por amigos?"
+      - id: l8
+        speaker: system
+        from: Yunior
+        text: Dale, búscame como Yunior.
+      # Atrás (resaltado por el motor): chat de Yunior → lista de chats → inicio → TuZona.
+      - id: l9
+        await: { app: tuzona }
+        hint: Vuelve al inicio con Atrás y abre TuZona.
+        objective: Paga el pollo por TuZona
+    next: s3-tuzona
+
+  - id: s3-tuzona
+    kind: phone
+    app: tuzona
+    clock: "9:15"
+    battery: 18
+    # Datos del formulario de transferencia (esquema §2.3). Importe = precio del paquete de
+    # pollo por transferencia en marzo (salary.sources.pollo.transfer): 3450 CUP.
+    # `card`: la tarjeta que Yunior pasa en su chat (s3-yunior/l6). Es la única que funciona.
+    # `friends`: la lista de "A un amigo". `card_error`: el aviso con cualquier otro número.
+    transfer:
+      to: Yunior
+      amount: 3450
+      note: Paquete de pollo
+      card: "9204 9598 1234 5679"      # NO pasa Luhn (cálculo en s3-yunior/l6)
+      card_error: Tarjeta no válida. Revisa el número.
+      friends: [Yunior]
+    lines:
+      - id: l1
+        speaker: system
+        text: Sin efectivo. Le pagas a Yunior por transferencia.
+      # `pay` (esquema §2.3): inicio de TuZona → Transferir → "A un amigo" (elegir a Yunior)
+      # o "A una tarjeta" (escribir la de Yunior) → formulario → ACEPTAR.
+      # Las otras dos opciones dan "Servicio no disponible."; otro número de tarjeta, `card_error`.
+      # `hint` por pantalla de TuZona (esquema §6.1).
+      - id: l2
+        speaker: tuzona
+        text: "Saldo disponible: {salario}"
+        await: pay
+        hint:
+          home: Toca Transferir.
+          transfer: Elige A un amigo o A una tarjeta.
+          card: "La tarjeta de Yunior está en su chat. Si no la tienes, vuelve con la flecha y elige A un amigo."
+          friends: Toca a Yunior.
+          form: Revisa los datos y toca ACEPTAR.
+      - id: l3
+        speaker: tuzona
+        text: Servicio no disponible. Intente más tarde.
+        await: retry
+        hint: Toca Reintentar.
+      - id: l4
+        speaker: tuzona
+        text: Servicio no disponible. Intente más tarde.
+        await: retry
+        hint: Toca Reintentar.
+      # Segundo reintento: el fallo se deja ver.
+      - id: l5
+        effect: glitch
+      - id: l6
+        speaker: tuzona
+        text: Servicio no disponible. Intente más tarde.
+      - id: l7
+        speaker: system
+        text: "¿Lo viste?"
+      # Yunior cierra el hilo: banner que se puede ignorar (sin `await`).
+      - id: l7b
+        speaker: system
+        notify: teveotodus
+        from: Yunior
+        text: Bueno, cuando puedas me avisas.
+      - id: l8
+        speaker: system
+        text: Te quedan unos billetes de la semana pasada. Para el pollo no alcanzan. Para huevos y arroz, a lo mejor.
+        objective: Compra huevos y arroz en la placita
+    next: s4-mercado
+
+  # === E4. La placita se derrite (spec §4.4) =======================================
+  # Notas para el motor (esquema §8.2): al cambiar de momento con `melt`, en cada tarjeta el
+  # precio viejo se tacha y el nuevo aparece destacado con una flecha hacia arriba.
+  - id: s4-mercado
+    kind: comic
+    image: IMG-006
+    hud: salary
+    overlays:
+      zone: bottom
+      cards:
+        - product: huevo
+          text: Huevo, la unidad
+        - product: arroz
+          text: Arroz, la libra
+    lines:
+      - id: l1
+        salary: 2026-03
+      - id: l2
+        speaker: system
+        text: Por la tarde, cuando abre la placita, vas por arroz y huevos.
+      # 1.ª subida, al tocar para seguir: sube el precio del puesto, no la tasa.
+      - id: l3
+        salary: 2026-03-sube1
+        effect: melt
+      - id: l3b
+        speaker: system
+        text: El vendedor subió el precio mientras mirabas.
+      - id: l4
+        speaker: system
+        text: Toca el arroz o los huevos para comprar.
+        await: card
+        hint: Toca el precio del arroz o el de los huevos.
+      # 2.ª subida, al tocar la tarjeta.
+      - id: l5
+        salary: 2026-03-sube2
+        effect: melt
+      - id: l6
+        speaker: system
+        text: Ya no es ese precio.
+    next: s4-billetes
+
+  - id: s4-billetes
+    kind: comic
+    image: IMG-007
+    hud: salary
+    lines:
+      - id: l1
+        speaker: system
+        text: Son los mismos pesos. Lo que compran, no.
+    next: s4-faro
+
+  # Faro no dice cuánto dinero tienes: eso lo ve el jugador en el indicador.
+  - id: s4-faro
+    kind: phone
+    app: susurro
+    hud: salary
+    clock: "5:20"
+    battery: 12
+    lines:
+      - id: l1
+        speaker: guide
+        text: "¿Viste? Tu dinero te alcanza para menos."
+      - id: l2
+        speaker: guide
+        text: "Son los mismos pesos. ¿Por qué compran menos?"
+    next: s5-luz
+
+  # === E5. La elección (spec §4.5). Común a marzo, junio y septiembre =============
+  # La viñeta de la luz no lleva `grayscale`: el naranja es lo único vivo, también en los saltos.
+  # Luz naranja en el apagón, no un rayo: el rayo se reserva para el capítulo 4 (Lightning).
+  - id: s5-luz
+    kind: comic
+    image: IMG-008
+    hud: salary
+    lines:
+      - id: l1
+        speaker: system
+        text: Al salir de la placita ya oscurece. El barrio sigue sin corriente.
+        objective: Vuelve a casa
+      - id: l2
+        speaker: system
+        text: Al fondo de la calle, una sola ventana tiene luz. Naranja.
+    next: s5-eleccion
+
+  - id: s5-eleccion
+    kind: phone
+    app: susurro
+    hud: salary
+    clock: "7:50"
+    battery: 9
+    skippable: false
+    lines:
+      # Marzo
+      - id: l1
+        if: "salto == 0"
+        speaker: guide
+        text: "¿Quieres ver por qué pasa esto?"
+      - id: l2
+        if: "salto == 0"
+        speaker: guide
+        text: "¿Ves esa luz? Ve hacia ella."
+      # Saltos (spec §6.1, "Faro, al final")
+      - id: l3
+        if: "salto == 1"
+        speaker: guide
+        text: La luz sigue ahí.
+      - id: l4
+        if: "salto == 2"
+        speaker: guide
+        text: Cada vez queda menos que derretir.
+      # Pista tras dos derrotas (spec §6.3)
+      - id: l5
+        if: "derrotas >= 2"
+        speaker: guide
+        text: Ya lo viste antes. Mirar a otro lado no lo para.
+      - id: l6
+        if: "derrotas >= 2"
+        speaker: guide
+        text: Esta vez, síguela.
+
+      - id: c1
+        choices:
+          - text: Seguir la luz
+            goto: s6-diagnostico-intro
+          - text: Ignorar
+            goto: l7
+
+      - id: l7
+        speaker: system
+        text: Te vas a casa. Ya lo mirarás otro día.
+      - id: l8
+        if: "salto == 0"
+        set: { salto: 1 }
+        goto: j1-amanecer
+      - id: l9
+        if: "salto == 1"
+        set: { salto: 2 }
+        goto: j2-amanecer
+      # Tercera vez ignorado: derrota (diciembre de 2026).
+      - id: l10
+        set: { salto: 3 }
+        goto: s8-derrota
+
+  # === Diagnóstico (spec §7) ========================================================
+  - id: s6-diagnostico-intro
+    kind: phone
+    app: susurro
+    hud: salary
+    lines:
+      - id: l1
+        speaker: guide
+        text: Antes de enseñarte nada, déjame ver qué sabes.
+        objective: null           # Se sigue la luz: se oculta el panel de objetivos
+      - id: l2
+        speaker: guide
+        text: No hay respuestas malas. Bueno, sí las hay. Pero hoy no cuentan.
+    next: s6-diagnostico
+
+  - id: s6-diagnostico
+    kind: quiz
+    quiz: diagnostic
+    hud: salary
+    next: s7-gracias
+    on_skip: s7-luego
+
+  # === Cierre del Prólogo (spec §4.6) ==============================================
+  - id: s7-gracias
+    kind: phone
+    app: susurro
+    hud: salary
+    lines:
+      - id: l1
+        speaker: guide
+        text: Gracias. Ya sé por dónde empezar.
+    next: s7-cierre
+
+  - id: s7-luego
+    kind: phone
+    app: susurro
+    hud: salary
+    lines:
+      - id: l1
+        speaker: guide
+        text: Vale. Cuando quieras, está en Ajustes.
+    next: s7-cierre
+
+  - id: s7-cierre
+    kind: phone
+    app: susurro
+    hud: salary
+    lines:
+      # Nota de honestidad si se siguió la luz tras uno o dos saltos.
+      # Solo el precio del dólar: el saldo y los precios de productos son estimaciones del juego.
+      # Hay meses interpolados entre datos reales: por eso "sale de", no "es".
+      - id: l1
+        if: "salto >= 1"
+        speaker: guide
+        text: El precio del dólar de esos meses no te lo inventó el juego.
+      - id: l2
+        if: "salto >= 1"
+        speaker: guide
+        text: "Sale de datos reales de 2026. No me creas: compruébalo."
+      - id: l3
+        speaker: guide
+        text: Mañana te presento a alguien del barrio.
+      - id: l4
+        speaker: guide
+        text: Trae tus preguntas. Yo traigo las mías.
+    next: s7-faro
+
+  # Viñeta de recompensa: solo se llega siguiendo la luz, nunca desde la derrota.
+  # Sin `grayscale`: el haz naranja es la recompensa. El Morro es una excepción
+  # consciente a "sin monumentos reconocibles": Faro es un símbolo (spec §8).
+  # Sin `hud`: la viñeta de recompensa se ve limpia.
+  - id: s7-faro
+    kind: comic
+    image: IMG-009
+    lines:
+      - id: l1
+        speaker: system
+        text: Esa noche hay tormenta. El barrio sigue a oscuras.
+      - id: l2
+        speaker: system
+        text: Pero sobre el mar gira una luz naranja.
+      - id: l3
+        speaker: system
+        text: Ahora ves quién te escribe. Alguien alumbra el camino.
+    next: s7-fin
+
+  # Pantalla de título (esquema §8.3): fondo oscuro, texto centrado, sin imagen ni recuadro.
+  # Pendiente en lint-content: hoy avisa de "escena de cómic sin 'image'".
+  - id: s7-fin
+    kind: comic
+    title_card: true
+    lines:
+      - id: l1
+        speaker: system
+        text: Fin del Prólogo
+    next: s7-capitulo1
+
+  # Portada del capítulo 1: IMG-010, la imprenta (se imprime dinero sin parar y pierde valor).
+  # La imagen no deja zona libre: el motor pone el título sobre una banda oscura abajo (esquema §8.1).
+  # El texto va en el guion, no en la imagen. Con `next: end` el motor ya no pone pantalla propia.
+  - id: s7-capitulo1
+    kind: comic
+    image: IMG-010
+    lines:
+      - id: l1
+        speaker: system
+        text: "Capítulo 1: El dinero que se derrite"
+    next: end
+
+  # === 1.er salto: junio de 2026 (spec §6.1) =======================================
+  # Versión corta del mismo arco: amanece, nevera vacía, Yunior, cajero, TuZona, placita.
+  - id: j1-amanecer
+    kind: comic
+    image: IMG-001
+    effect: grayscale
+    hud: salary
+    lines:
+      - id: l1
+        speaker: system
+        text: Tres meses después.
+        objective: null
+      # El contador corre mes a mes: abril, mayo, junio.
+      - id: l2
+        salary: 2026-04
+        effect: melt
+      - id: l3
+        salary: 2026-05
+        effect: melt
+      - id: l4
+        salary: 2026-06
+        effect: melt
+      - id: l5
+        speaker: system
+        text: Junio. Amanece… Sin corriente otra vez.
+    next: j1-despierta
+
+  - id: j1-despierta
+    kind: phone
+    app: lockscreen
+    hud: salary
+    clock: "6:40"
+    battery: 17
+    lines:
+      - id: l1
+        speaker: guide
+        notify: susurro
+        text: "¿Notas algo en tu dinero? ¿Alcanza para más?"
+        await: notification
+        hint: Toca el aviso de arriba para leer el mensaje.
+      - id: l2
+        speaker: player
+        thought: true
+        text: La nevera, vacía otra vez.
+      # Precios de junio (salary.sources.pollo): 4250 en efectivo, 4900 por transferencia.
+      - id: l3
+        speaker: system
+        notify: teveotodus
+        from: Yunior
+        text: "¿Te guardo pollo? 4250 en efectivo. Por transferencia, 4900."
+        await: notification
+        hint: Toca el aviso de arriba para leer el mensaje.
+        objective: Saca efectivo en el cajero
+    next: j1-cola
+
+  - id: j1-cola
+    kind: comic
+    image: IMG-003
+    effect: grayscale
+    hud: salary
+    lines:
+      - id: l1
+        speaker: system
+        text: Tienes a 40 personas delante.
+      - id: l2
+        speaker: system
+        text: "Llegas al cajero. Otra vez: SIN EFECTIVO."
+    next: j1-tuzona
+
+  - id: j1-tuzona
+    kind: phone
+    app: tuzona
+    hud: salary
+    clock: "9:20"
+    battery: 14
+    # El mismo pollo de Yunior, a precio de junio por transferencia: 4900 CUP (salary.sources.pollo).
+    transfer:
+      to: Yunior
+      amount: 4900
+      note: Paquete de pollo
+      card: "9204 9598 1234 5679"      # La misma tarjeta de Yunior (s3-yunior/l6). NO pasa Luhn.
+      card_error: Tarjeta no válida. Revisa el número.
+      friends: [Yunior]
+    lines:
+      - id: l1
+        speaker: system
+        text: Otra vez sin efectivo. Otra vez TuZona.
+        objective: Paga el pollo por TuZona
+      - id: l2
+        speaker: tuzona
+        text: "Saldo disponible: {salario}"
+        await: pay
+        hint:
+          home: Toca Transferir.
+          transfer: Elige A un amigo o A una tarjeta.
+          card: "La tarjeta de Yunior está en su chat. Si no la tienes, vuelve con la flecha y elige A un amigo."
+          friends: Toca a Yunior.
+          form: Revisa los datos y toca ACEPTAR.
+      - id: l3
+        speaker: tuzona
+        effect: glitch
+        text: Servicio no disponible. Intente más tarde.
+    next: j1-mercado
+
+  - id: j1-mercado
+    kind: comic
+    image: IMG-006
+    effect: grayscale
+    hud: salary
+    overlays:
+      zone: bottom
+      cards:
+        - product: huevo
+          text: Huevo, la unidad
+        - product: arroz
+          text: Arroz, la libra
+    lines:
+      - id: l1
+        speaker: system
+        text: La placita. Todo cuesta más que en marzo. Tu dinero sigue igual.
+        objective: Compra huevos y arroz en la placita
+    next: s5-luz
+
+  # === 2.º salto: septiembre de 2026 (spec §6.1) ===================================
+  - id: j2-amanecer
+    kind: comic
+    image: IMG-001
+    effect: grayscale
+    hud: salary
+    lines:
+      - id: l1
+        speaker: system
+        text: Tres meses después.
+        objective: null
+      # El contador corre mes a mes: julio, agosto, septiembre.
+      - id: l2
+        salary: 2026-07
+        effect: melt
+      - id: l3
+        salary: 2026-08
+        effect: melt
+      - id: l4
+        salary: 2026-09
+        effect: melt
+      - id: l5
+        speaker: system
+        text: Septiembre. Amanece… Sin corriente otra vez.
+    next: j2-despierta
+
+  - id: j2-despierta
+    kind: phone
+    app: lockscreen
+    hud: salary
+    clock: "6:40"
+    battery: 11
+    lines:
+      - id: l1
+        speaker: guide
+        notify: susurro
+        text: "¿Notas que se repite?"
+        await: notification
+        hint: Toca el aviso de arriba para leer el mensaje.
+      - id: l2
+        speaker: player
+        thought: true
+        text: La nevera, vacía otra vez.
+      # Precios de septiembre (salary.sources.pollo): 5650 en efectivo, 6500 por transferencia.
+      - id: l3
+        speaker: system
+        notify: teveotodus
+        from: Yunior
+        text: "¿Te guardo pollo? 5650 en efectivo. Por transferencia, 6500."
+        await: notification
+        hint: Toca el aviso de arriba para leer el mensaje.
+        objective: Saca efectivo en el cajero
+    next: j2-cola
+
+  # Sin cola: se reutiliza la viñeta del cajero (IMG-005) en lugar de la de la cola.
+  - id: j2-cola
+    kind: comic
+    image: IMG-005
+    effect: grayscale
+    hud: salary
+    lines:
+      - id: l1
+        speaker: system
+        text: Ya ni hay cola. Nadie espera que tenga.
+    next: j2-tuzona
+
+  - id: j2-tuzona
+    kind: phone
+    app: tuzona
+    hud: salary
+    clock: "9:05"
+    battery: 10
+    # El mismo pollo de Yunior, a precio de septiembre por transferencia: 6500 CUP, casi todo tu dinero.
+    transfer:
+      to: Yunior
+      amount: 6500
+      note: Paquete de pollo
+      card: "9204 9598 1234 5679"      # La misma tarjeta de Yunior (s3-yunior/l6). NO pasa Luhn.
+      card_error: Tarjeta no válida. Revisa el número.
+      friends: [Yunior]
+    lines:
+      - id: l1
+        speaker: system
+        text: TuZona. Por si acaso.
+        objective: Paga el pollo por TuZona
+      - id: l2
+        speaker: tuzona
+        text: "Saldo disponible: {salario}"
+        await: pay
+        hint:
+          home: Toca Transferir.
+          transfer: Elige A un amigo o A una tarjeta.
+          card: "La tarjeta de Yunior está en su chat. Si no la tienes, vuelve con la flecha y elige A un amigo."
+          friends: Toca a Yunior.
+          form: Revisa los datos y toca ACEPTAR.
+      - id: l3
+        speaker: tuzona
+        effect: glitch
+        text: Servicio no disponible. Intente más tarde.
+    next: j2-mercado
+
+  - id: j2-mercado
+    kind: comic
+    image: IMG-006
+    effect: grayscale
+    hud: salary
+    overlays:
+      zone: bottom
+      cards:
+        - product: huevo
+          text: Huevo, la unidad
+        - product: arroz
+          text: Arroz, la libra
+    lines:
+      - id: l1
+        speaker: system
+        text: Un puesto ya no abrió. Los demás cambiaron los precios otra vez.
+        objective: Compra huevos y arroz en la placita
+    next: s5-luz
+
+  # === Derrota: diciembre de 2026 (spec §6.2) =====================================
+  # Sin "GAME OVER", sin rojo, sin sonidos de error. No cae a 0: termina en la cifra de diciembre de 2026.
+  - id: s8-derrota
+    kind: comic
+    image: IMG-011
+    hud: salary_center
+    lines:
+      - id: l1
+        speaker: system
+        text: Tres meses después.
+        objective: null
+      # El contador corre mes a mes: octubre, noviembre, diciembre.
+      - id: l2
+        salary: 2026-10
+        effect: melt
+      - id: l3
+        salary: 2026-11
+        effect: melt
+      - id: l4
+        salary: 2026-12
+        effect: melt
+      - id: l5
+        speaker: system
+        text: Diciembre de 2026.
+    next: s8-faro
+
+  - id: s8-faro
+    kind: phone
+    app: susurro
+    hud: salary
+    skippable: false
+    lines:
+      # Datos reales: tasa informal de elTOQUE (515 en marzo, interpolado; 975 el 7 dic) y
+      # salario medio de la ONEI (7354 CUP, agosto). 7354 / 975 = 7,54 USD.
+      # "Esas cifras" son la tasa y el salario, no el saldo ni los precios de productos.
+      # REVISAR: 975 es el dato del 7 dic (rango del mes: 905–985).
+      - id: l1
+        speaker: guide
+        text: En diciembre de 2026, el dólar estaba a unos 975 pesos en la calle. En marzo, a unos 515.
+      - id: l2
+        speaker: guide
+        text: Un salario medio valía unos siete dólares y medio.
+      - id: l3
+        speaker: guide
+        text: Esas cifras no te las inventó el juego. No me creas, compruébalo.
+      # 13,73 USD en marzo → 7,25 USD en diciembre (53 %).
+      - id: l4
+        speaker: guide
+        text: Tienes los mismos pesos que en marzo. Valen casi la mitad.
+      - id: l5
+        speaker: guide
+        text: No se fue de golpe. Se fue mes a mes.
+      - id: l6
+        speaker: guide
+        text: No es culpa tuya que el dinero se derrita.
+      - id: l7
+        speaker: guide
+        text: Pero mirar a otro lado tampoco lo para.
+      - id: l8
+        speaker: guide
+        text: "Te vuelvo a escribir. Esta vez, mira."
+      - id: c1
+        choices:
+          - text: Empezar otra vez
+            goto: lose

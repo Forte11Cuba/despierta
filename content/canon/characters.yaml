@@ -1,0 +1,35 @@
+# Personajes que pueden hablar en los guiones (campo `speaker`).
+# `player` es el protagonista: habla, pero nunca se dibuja.
+
+characters:
+  - id: player
+    name: "{nombre}"
+    notes: Protagonista. El jugador elige su nombre y si es chico, chica o prefiere no decirlo.
+
+  - id: unknown
+    name: Número desconocido
+    notes: Los primeros mensajes del Prólogo. Resulta ser Faro.
+
+  - id: guide
+    name: Faro
+    notes: >-
+      Voz anónima e hilo de toda la historia. Nunca enseña la cara ni dice su nombre real;
+      su foto de perfil es un faro naranja. Mensajes cortos, algo de misterio y humor seco;
+      hace preguntas en lugar de dar respuestas. Nunca habla de sí en masculino ni en femenino.
+      Presenta a la guía local de cada capítulo (personajes por definir en cada spec).
+
+  - id: tuzona
+    name: TuZona
+    notes: App de banco ficticia. Solo muestra mensajes del sistema (errores, cargas infinitas).
+
+  - id: system
+    name: Sistema
+    notes: Mensajes del teléfono o del fallo del sistema (glitches, avisos, el "diagnóstico").
+
+  - id: agent
+    name: Agente
+    notes: Estafadores de Los Agentes. Siempre marcados como parte del juego.
+
+  - id: counterpart
+    name: Contraparte
+    notes: Contrapartes de Mostro en La plaza. Cada escena puede darles un alias.

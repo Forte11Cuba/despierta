@@ -1,0 +1,165 @@
+# Diagnóstico del fallo: prueba inicial anónima (spec §7).
+# Esquema: content/schema/questions.md.
+# La prueba final (capítulo 9) usa este mismo conjunto, sin cambios de orden.
+# Reglas: una pregunta por capítulo del 1 al 8; los términos se nombran pero no se explican;
+# no se usa el nombre del dinero del capítulo 2 ("un dinero digital").
+
+sets:
+  - id: diagnostic
+    title: Diagnóstico del fallo
+    subtitle: Tus respuestas no salen de este teléfono.
+    start: Empezar
+    later: Ahora no
+    done: Diagnóstico guardado.
+    show_results: false
+    questions:
+
+      # 1 · El dinero que se derrite: imprimir mucho dinero y los precios.
+      - id: q1
+        chapter: 1
+        text: >-
+          Se imprime mucho dinero nuevo, pero en las tiendas hay los mismos productos que antes.
+          ¿Qué suele pasar con los precios?
+        options:
+          - id: a
+            text: Bajan, porque ahora hay dinero para todos.
+          - id: b
+            text: Se quedan igual. El dinero nuevo no cambia nada.
+          - id: c
+            text: Suben, porque hay más dinero para comprar lo mismo.
+            correct: true
+          - id: idk
+            text: No lo sé
+            dont_know: true
+
+      # 2 · La pastilla naranja: 21 millones y quién cambia las reglas (enunciado fijado en la spec).
+      - id: q2
+        chapter: 2
+        text: >-
+          Existe un dinero digital del que solo habrá 21 millones de monedas.
+          ¿Quién puede decidir crear más?
+        options:
+          - id: a
+            text: El gobierno.
+          - id: b
+            text: Quien lo creó.
+          - id: c
+            text: Los mineros.
+          - id: d
+            text: >-
+              Nadie por su cuenta: haría falta que casi todos los que usan la red
+              aceptaran cambiar las reglas.
+            correct: true
+          - id: idk
+            text: No lo sé
+            dont_know: true
+
+      # 3 · Las 12 palabras: nadie pide la semilla, ni una palabra.
+      - id: q3
+        chapter: 3
+        text: >-
+          Alguien que dice ser del soporte de tu wallet te pide «solo la palabra 3»
+          de tu semilla (las 12 palabras de tu wallet) para verificar tu cuenta. ¿Qué haces?
+        options:
+          - id: a
+            text: Se la doy. Una sola palabra no sirve para nada.
+          - id: b
+            text: Se la doy solo si me demuestra que es del soporte.
+          - id: c
+            text: No le doy ninguna palabra. La semilla no se comparte con nadie.
+            correct: true
+          - id: d
+            text: Le mando una foto del papel. Así no me equivoco al escribirla.
+          - id: idk
+            text: No lo sé
+            dont_know: true
+
+      # 4 · El rayo: para qué sirve Lightning.
+      - id: q4
+        chapter: 4
+        text: >-
+          Vas a pagar un café con un dinero digital. Alguien te dice: «Usa Lightning».
+          ¿Para qué sirve?
+        options:
+          - id: a
+            text: Para que el pago quede guardado en un banco.
+          - id: b
+            text: Para hacer pagos pequeños, rápidos y baratos.
+            correct: true
+          - id: c
+            text: Para que nadie pueda saber nunca que pagaste.
+          - id: idk
+            text: No lo sé
+            dont_know: true
+
+      # 5 · El apagón: el riesgo de confiar en una mint.
+      - id: q5
+        chapter: 5
+        text: Guardas tus ahorros en una mint de Cashu. ¿Qué riesgo corres?
+        options:
+          - id: a
+            text: Si la mint cierra o desaparece, puedes perder lo que tenías en ella.
+            correct: true
+          - id: b
+            text: Ninguno. Una mint no puede cerrar ni dejar de pagar.
+          - id: c
+            text: Que cualquiera pueda ver cuánto tienes y en qué lo gastas.
+          - id: idk
+            text: No lo sé
+            dont_know: true
+
+      # 6 · La plaza: a quién protege la garantía en Mostro.
+      - id: q6
+        chapter: 6
+        text: >-
+          En Mostro, antes de que quien compra pague en pesos, lo que se vende queda bloqueado
+          en una garantía. ¿A quién protege eso, sobre todo?
+        options:
+          - id: a
+            text: "A quien vende: le asegura que quien compra pagará los pesos."
+          - id: b
+            text: "A quien compra: lo que va a comprar ya está bloqueado antes de que pague."
+            correct: true
+          - id: c
+            text: A la app, que se queda lo bloqueado si hay problemas.
+          - id: d
+            text: A nadie. Es solo un trámite.
+          - id: idk
+            text: No lo sé
+            dont_know: true
+
+      # 7 · Los Agentes: señales de estafa (urgencia, enlace, pedir la semilla).
+      - id: q7
+        chapter: 7
+        text: >-
+          Te llega este mensaje: «Tu wallet se bloqueará en 10 minutos. Entra en este enlace
+          y escribe tus 12 palabras para salvarla». ¿Qué ves?
+        options:
+          - id: a
+            text: Un aviso normal. Mejor hacerlo rápido.
+          - id: b
+            text: Una sola señal rara, el enlace. Lo demás es normal.
+          - id: c
+            text: Varias señales de estafa. Las prisas, el enlace y que pida tus 12 palabras.
+            correct: true
+          - id: idk
+            text: No lo sé
+            dont_know: true
+
+      # 8 · La fortaleza: por qué una transacción on-chain paga comisión.
+      - id: q8
+        chapter: 8
+        text: Haces un pago on-chain y la wallet te pide pagar una comisión. ¿Para qué es?
+        options:
+          - id: a
+            text: Es un impuesto que cobra el banco central por cada pago.
+          - id: b
+            text: >-
+              Para que los mineros metan tu pago en un bloque.
+              El espacio es limitado y se lo llevan quienes más pagan.
+            correct: true
+          - id: c
+            text: Es lo que la wallet se queda siempre por usarla.
+          - id: idk
+            text: No lo sé
+            dont_know: true

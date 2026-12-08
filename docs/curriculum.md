@@ -1,0 +1,74 @@
+# Plan de estudio de Bitcoin Fácil
+
+> **Borrador.** El curso se está rediseñando como un **juego con historia**: *Despierta*. Este documento recoge el temario y lo que se aprende en cada capítulo. La historia, el estilo y las mecánicas están en [game-design.md](game-design.md). Pendiente de revisar por el equipo.
+
+## Para quién es
+
+Personas sin conocimientos previos de Bitcoin, en Cuba o en cualquier lugar con poca conectividad, apagones o bancos que no funcionan para ellas.
+
+## Cómo funciona
+
+- **Es un juego con historia.** El jugador "despierta" poco a poco del dinero que se derrite y va descubriendo Bitcoin. Elige su nombre y cómo quiere que el juego se refiera a él o a ella (*chico*, *chica* o *prefiero no decirlo*).
+- **Se juega desde el teléfono**, con una app (APK) que se puede pasar por Zapya, Telegram o USB. También habrá una versión web. La historia ocurre dentro de un teléfono ficticio con interfaz realista, y las escenas del mundo real se cuentan con viñetas de cómic.
+- **Funciona sin internet.** Todo el curso se puede completar sin conexión, también durante un apagón.
+- **Hay 10 capítulos:** un prólogo, 8 capítulos y la graduación.
+- **Se practica con apps de Bitcoin dentro del juego** que siguen los mismos pasos que las reales: wallet, hardware wallet, Cashu y Mostro.
+- **Modo Simulador real, opcional.** Con conexión o en un taller presencial, esas apps se conectan a una red **regtest**, y también se puede practicar con apps reales como LNbits, LaChispa, Cashu y Mostro. Es Bitcoin de verdad con monedas que no valen nada: nadie arriesga dinero real.
+- **No se usan sats reales.** Todo el curso, graduación incluida, ocurre en el Simulador.
+- **Minijuegos y retos** en cada capítulo, con dificultad creciente.
+- **Prueba anónima al inicio y al final** para medir lo aprendido sin guardar nombres. Las respuestas no salen del teléfono: la app compara las dos pruebas en el propio móvil.
+
+## Capítulos
+
+| # | Capítulo | Contenido | Minijuegos y retos |
+|---|---|---|---|
+| 0 | **Despierta** | Prólogo: algo falla en el sistema. El cajero no tiene dinero, la app TuZona está caída y el salario pierde valor mes a mes, con datos reales. Incluye la prueba inicial, disfrazada de "diagnóstico" | Decidir si se sigue la luz naranja; si no, pasan tres meses y todo está más caro |
+| 1 | **El dinero que se derrite** | Historia y funciones del dinero. Inflación del peso cubano. Por qué hace falta un dinero mejor | Trueque y "la imprenta" que dispara los precios. Recibir los primeros sats en el Simulador |
+| 2 | **La pastilla naranja** | Cómo funciona Bitcoin: cadena de bloques, minería, nodos, límite de 21 millones, halving | "El libro de todos": un registro compartido y un intento de doble gasto. Minar con dados. Ver tu transacción en un bloque |
+| 3 | **Las 12 palabras** | Clave privada, semilla y dirección. Autocustodia en el móvil. Nunca compartir la semilla | Crear una semilla. Un personaje te pide "solo la palabra 3". Recuperar la wallet tras "perder el móvil" |
+| 4 | **El rayo** | Lightning: canales, liquidez, rutas, comisiones, recibir remesas. Custodia frente a autocustodia (LaChispa) | Serie de 10 niveles "La ruta" sobre el mapa del barrio. Canales con frijoles. La caja con secreto. Retos con la wallet Lightning del juego (y con LaChispa en el Modo Simulador real) |
+| 5 | **El apagón** | Cashu y ElCaju: mints, ecash, pagos sin conexión, vales de papel con QR, stable sats. Riesgo de confiar en la mint | Pagar sin conexión. Canjear un vale. Giro: la mint desaparece |
+| 6 | **La plaza** ⭐ | P2P sin KYC con **Mostro**: cómo comprar y vender, cómo funciona la garantía, reputación, disputas. Tasa USD/CUP con tasaK. El caso lnp2pbot | Comprar y vender en el Mostro del juego contra contrapartes simuladas (y en Mostro real en los talleres). Jefe final: una disputa |
+| 7 | **Los Agentes** | Estafas, phishing, APKs falsas, privacidad y seguridad operativa | Agentes estafadores intentan engañarte por chat (personajes del juego, claramente etiquetados). Comprobar si un APK es auténtico |
+| 8 | **La fortaleza** | Transacciones on-chain, mempool, confirmaciones y comisiones. Hardware wallets (Jade, SeedSigner, Jade de bajo costo con ESP32). Respaldos | "La subasta de la mempool". Firmar con una hardware wallet en el Simulador |
+| 9 | **Fuera del Simulador** | Prueba final y graduación. Cómo dar el paso a la red real con seguridad | Juntar las 12 palabras, abrir la wallet del premio y moverlo a una wallet propia, porque esa semilla ya está comprometida |
+
+⭐ Capítulo prioritario.
+
+## Qué aprenderás en cada capítulo
+
+0. Reconocer cómo pierde valor tu dinero y por qué depender de un solo banco o una sola app es un riesgo.
+1. Explicar para qué sirve el dinero y qué es la inflación, y recibir tus primeros sats.
+2. Explicar qué es la cadena de bloques, qué hacen los mineros y por qué solo habrá 21 millones de bitcoin.
+3. Crear una wallet de autocustodia, guardar la semilla de forma segura y recuperarla.
+4. Pagar y recibir por Lightning, y entender por qué un pago encuentra o no encuentra ruta.
+5. Pagar sin internet con Cashu, y saber qué riesgos tiene confiar en una mint.
+6. Comprar y vender bitcoin entre personas con Mostro, sin KYC, y saber qué hacer si hay una disputa.
+7. Detectar estafas comunes y proteger tu privacidad.
+8. Enviar una transacción on-chain, elegir la comisión y usar una hardware wallet.
+9. Mover fondos de una semilla comprometida y prepararte para usar Bitcoin de verdad.
+
+## Cursos especializados
+
+Se basan en los mismos materiales y son para quienes ya terminaron Bitcoin Fácil.
+
+1. **Bitcoin para negocios:** BTCPay, TPoS, tarjetas NFC, cómo aparecer en BTC Map y contabilidad básica en sats.
+2. **P2P avanzado y Mostro:** operar como vendedor, resolver disputas con Bosstro y montar un mercado propio con Mostromancer.
+3. **Constructores:** cómo contribuir a herramientas abiertas (LaChispa, ElCaju, Mostro), partiendo del curso "C++ desde cero". Hay que revisar este punto, porque Mostro está escrito en Rust.
+
+## Materiales por capítulo (por hacer)
+
+Cada capítulo tendrá:
+
+- Guion: escenas de cómic, pantallas del teléfono y diálogos en tres variantes de género
+- Minijuegos y retos en el Simulador
+- Manual del alumno en PDF, para leer sin internet
+- Guía para el instructor, para los talleres presenciales
+- Preguntas de evaluación
+
+## Pendiente de definir
+
+- **Duración:** cuántos días o semanas lleva el juego y si los capítulos se desbloquean por tiempo o por progreso.
+- **Modalidad:** si el juego se juega solo o también hay talleres presenciales y grupos por Telegram.
+- **Requisito para graduarse:** completar los capítulos, la prueba final o ambos.
+- **Apps reales para el Modo Simulador real:** qué apps pueden conectarse a regtest. LaChispa, ElCaju, Mostro móvil y Kmbalache están por comprobar. No es necesario para el curso sin conexión.

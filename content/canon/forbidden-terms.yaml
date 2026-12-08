@@ -1,0 +1,25 @@
+# Términos que no deben aparecer en el contenido del juego.
+# severity: error → lint-content falla. warning → avisa para revisión humana.
+# Las comparaciones no distinguen mayúsculas y buscan palabras completas.
+
+terms:
+  # Apps privativas: su licencia no permite usar su marca; el juego usa versiones ficticias (ver tone.md).
+  - { term: EnZona, severity: error, notes: Usar TuZona. }
+  - { term: Transfermóvil, severity: error }
+  - { term: WhatsApp, severity: error }
+  - { term: elTOQUE, severity: error, notes: Usar elTope. En el manual se puede citar como fuente real. }
+  - { term: toDus, severity: error, notes: Usar TeVeoTodus. }
+  - { term: Apklis, severity: error, notes: Usar Apklisto. }
+  - { term: Zapya, severity: warning, notes: 'Solo como canal por el que NO instalar apps (excepción deliberada, 8 dic 2026).' }
+  - { term: Telegram, severity: warning, notes: Permitido en manuales para hablar de la comunidad; no dentro de la historia. }
+
+  # La película: no se usan sus nombres ni frases.
+  - { term: Matrix, severity: error, notes: 'En pantalla se dice "el fallo" o "el sistema".' }
+  - { term: déjà vu, severity: error }
+  - { term: Neo, severity: error }
+  - { term: Morfeo, severity: error }
+  - { term: Morpheus, severity: error }
+  - { term: Trinity, severity: error }
+  - { term: Agente Smith, severity: error }
+  - { term: pastilla roja, severity: error, notes: 'En el juego es "la pastilla naranja".' }
+  - { term: pastilla azul, severity: error }

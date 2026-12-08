@@ -1,0 +1,11 @@
+# Sistema y editores
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Python
+__pycache__/
+
+# Flutter: el proyecto app/ tiene su propio .gitignore
+
