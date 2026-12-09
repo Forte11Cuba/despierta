@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../bitcoin_apps/maranon/voucher_view.dart';
+import '../bitcoin_apps/naranjita/address_view.dart' show QrView;
 import '../engine/model.dart';
 import 'effects.dart';
 import 'game_controller.dart';
@@ -76,6 +78,27 @@ class _ComicViewState extends State<ComicView> {
     Widget image = SceneImage(scene.image ?? '', folder: e.chapter.folder);
     if (scene.effect == 'grayscale') {
       image = ColorFiltered(colorFilter: saturation(grayscaleSaturation(e.salto)), child: image);
+    }
+    // Línea `invoice` (script.md §2.5): el QR de la factura sobre la pantalla en blanco del dibujo.
+    // Línea `voucher` (script.md §8.4): el vale de papel con su QR falso sobre la viñeta.
+    final voucher = e.comicVoucher;
+    if (voucher != null) {
+      image = InvoiceOnImage(
+        image: image,
+        asset: imageAssetPath(e.chapter.folder, scene.image ?? ''),
+        code: voucher.token,
+        screen: voucher.screen,
+        builder: (side) => VoucherPaper(key: const ValueKey('comic-voucher'), voucher: voucher, size: side),
+      );
+    }
+    final invoice = e.comicInvoice;
+    if (invoice != null) {
+      image = InvoiceOnImage(
+        image: image,
+        asset: imageAssetPath(e.chapter.folder, scene.image ?? ''),
+        code: invoice,
+        screen: e.currentLine?.invoice?.screen,
+      );
     }
     final caption = e.caption;
     // Solo se retiene el texto si el toque es lo que lo hace avanzar: con decisiones o
@@ -449,5 +472,97 @@ class EndView extends StatelessWidget {
       );
     }
     return TitleCard(text, tapHint: tapHint);
+  }
+}
+
+/// El QR de una factura dibujado sobre una viñeta: en [screen] (`[x, y, ancho, alto]`, fracciones de
+/// la imagen) o, sin él, en una tarjeta centrada. La imagen va con `BoxFit.cover`, así que el motor
+/// lee su tamaño para colocar el QR donde está la pantalla del dibujo.
+class InvoiceOnImage extends StatefulWidget {
+  const InvoiceOnImage({
+    super.key,
+    required this.image,
+    required this.asset,
+    required this.code,
+    this.screen,
+    this.builder,
+  });
+
+  /// Lo que se dibuja en la pantalla (por defecto, el QR de [code]); recibe el lado.
+  final Widget Function(double side)? builder;
+
+  final Widget image;
+  final String asset;
+  final String code;
+  final List<double>? screen;
+
+  @override
+  State<InvoiceOnImage> createState() => _InvoiceOnImageState();
+}
+
+class _InvoiceOnImageState extends State<InvoiceOnImage> {
+  Size? _size;
+  ImageStream? _stream;
+  late final ImageStreamListener _listener = ImageStreamListener((info, _) {
+    if (mounted) setState(() => _size = Size(info.image.width.toDouble(), info.image.height.toDouble()));
+  }, onError: (_, _) {});
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_stream == null && widget.screen != null) {
+      _stream = AssetImage(widget.asset).resolve(createLocalImageConfiguration(context))..addListener(_listener);
+    }
+  }
+
+  @override
+  void dispose() {
+    _stream?.removeListener(_listener);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final sc = widget.screen;
+        final img = _size;
+        Rect rect;
+        if (sc != null && sc.length == 4 && img != null && img.width > 0) {
+          // BoxFit.cover: la imagen se escala hasta cubrir y se centra.
+          final k = [box.maxWidth / img.width, box.maxHeight / img.height].reduce((a, b) => a > b ? a : b);
+          final dx = (box.maxWidth - img.width * k) / 2, dy = (box.maxHeight - img.height * k) / 2;
+          rect = Rect.fromLTWH(
+            dx + sc[0] * img.width * k,
+            dy + sc[1] * img.height * k,
+            sc[2] * img.width * k,
+            sc[3] * img.height * k,
+          );
+        } else {
+          final side = box.maxWidth * 0.5;
+          rect = Rect.fromCenter(center: box.biggest.center(Offset.zero), width: side, height: side);
+        }
+        final side = rect.shortestSide;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            widget.image,
+            Positioned(
+              left: rect.center.dx - side / 2,
+              top: rect.center.dy - side / 2,
+              width: side,
+              height: side,
+              child:
+                  widget.builder?.call(side) ??
+                  ColoredBox(
+                    key: const ValueKey('comic-invoice-qr'),
+                    color: Colors.white,
+                    child: QrView(widget.code.toUpperCase(), size: side),
+                  ),
+            ),
+          ],
+        );
+      },
+    );
   }
 }

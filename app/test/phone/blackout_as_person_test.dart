@@ -1,0 +1,209 @@
+// "El apagón" (capítulo 5) jugado entero como una persona, con toques, a 360×640: Naranjita "Sin
+// conexión", el vale de Yunior en la viñeta, instalar Marañón, añadir la mint con el enlace del
+// grupo, cargar 2 500 pagando con Naranjita, el aviso a Mercy "sin enviar", la cuadra a oscuras
+// (primero Mercy: "trae carbón primero"; después Yunior, Mercy con el vuelto, Rolando y su Happy
+// Pay), los datos que vuelven (el mensaje sale solo), los vales y pasar 500 a Naranjita (498 + 2).
+// Al final: 7 798 en Naranjita y 500 en fichas.
+
+import 'package:despierta/engine/model.dart';
+import 'package:despierta/phone/game_controller.dart';
+import 'package:despierta/phone/ui_strings.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'person_driver.dart';
+
+/// Toca el centro de la zona `rect` (fracciones de la imagen) de la cuadra.
+Future<void> touchSpot(WidgetTester tester, List<double> rect) async {
+  final r = tester.getRect(find.byKey(const ValueKey('blackout-scene')));
+  await tester.tapAt(Offset(r.left + (rect[0] + rect[2] / 2) * r.width, r.top + (rect[1] + rect[3] / 2) * r.height));
+  await wait(tester, 200);
+}
+
+Future<void> tapScene(WidgetTester tester) async {
+  final r = tester.getRect(find.byKey(const ValueKey('blackout-scene')));
+  await tester.tapAt(r.center);
+  await wait(tester, 200);
+}
+
+Future<void> playCuadra(WidgetTester tester, GameController c) async {
+  final spec = c.engine.minigame as dynamic;
+  List<double> rect(String id) => (spec.spots as List).firstWhere((s) => s.id == id).rect as List<double>;
+  // Mercy antes que Yunior ("trae carbón primero"), Rolando (opcional) y después las de verdad.
+  final plan = ['mercy', 'rolando', 'yunior', 'mercy'];
+  var sawNotYet = false, sawHappy = false, sawGive = false;
+  for (var i = 0; i < 120 && c.engine.scene.id == 's3-cuadra'; i++) {
+    expect(tester.takeException(), isNull);
+    if (find.text('—Trae carbón primero, que el fogón se me apaga.').evaluate().isNotEmpty) sawNotYet = true;
+    if (has('bo-other-phone')) sawHappy = true;
+    if (has('bo-pass')) {
+      expect(find.text(UiStrings.mrOfflineWarning), findsOneWidget);
+      await tapKey(tester, 'bo-pass');
+    } else if (has('bo-give')) {
+      expect(find.text(UiStrings.mrNoExact(500, 1024)), findsOneWidget);
+      sawGive = true;
+      await tapKey(tester, 'bo-give');
+    } else if (has('bo-option-0')) {
+      await tapKey(tester, 'bo-option-0');
+    } else if (has('bo-idle') && plan.isNotEmpty) {
+      await touchSpot(tester, rect(plan.removeAt(0)));
+    } else {
+      await tapScene(tester);
+    }
+  }
+  expect((sawNotYet, sawHappy, sawGive), (true, true, true));
+}
+
+Future<void> playVales(WidgetTester tester, GameController c) async {
+  var wrongTried = false, scanned = false;
+  for (var i = 0; i < 80 && c.engine.scene.id == 's4-vales'; i++) {
+    expect(tester.takeException(), isNull);
+    if (!scanned && has('vo-hint') && !has('vo-question') && !has('vo-option-0')) {
+      scanned = true;
+      await tapKey(tester, 'vo-voucher-vale-mercy');
+      expect(find.text(UiStrings.mrChecking('La Esquina')), findsOneWidget);
+      await wait(tester, 1200);
+      expect(find.textContaining(UiStrings.mrRedeemed(500)), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('vouchers-table')));
+      await wait(tester, 200);
+    } else if (has('vo-question') && has('vo-option-0')) {
+      // ask (la buena es la 0) o keep (la buena es la 1).
+      final keep = find.text('Lo del pan: 500.').evaluate().isNotEmpty;
+      if (!keep && !wrongTried) {
+        await tapKey(tester, 'vo-option-1');
+        expect(has('vo-feedback'), isTrue);
+        await tester.tap(find.byKey(const ValueKey('vouchers-table')));
+        await wait(tester, 200);
+        wrongTried = true;
+      } else {
+        await tapKey(tester, keep ? 'vo-option-1' : 'vo-option-0');
+        if (has('vo-feedback')) {
+          await tester.tap(find.byKey(const ValueKey('vouchers-table')));
+          await wait(tester, 200);
+        }
+      }
+    } else if (has('vo-option-0')) {
+      await tapKey(tester, 'vo-option-0');
+    } else if (has('vo-finish')) {
+      await tapKey(tester, 'vo-finish');
+    } else {
+      if (has('vo-other-scan')) expect(find.text(UiStrings.mrSpent), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('vouchers-table')));
+      await wait(tester, 200);
+    }
+  }
+  expect(wrongTried, isTrue);
+}
+
+void main() {
+  testWidgets('el capítulo 5 entero, con toques', (tester) async {
+    final c = await bootAt(tester, '05-the-blackout/s1-apagon');
+    final e = c.engine;
+    final w = e.naranjita!;
+    expect(w.version, '1.3');
+    expect(w.lightning.sendable, 9800, reason: 'Llega del capítulo 4 con 9 800 en el canal');
+
+    // E1: sin datos, Naranjita no paga.
+    await until(tester, c, () => e.awaits(AwaitKind.tryPay));
+    expect(e.offline, isTrue);
+    expect(has('status-offline'), isTrue);
+    await tapKey(tester, 'nj-pay');
+    expect(find.text(UiStrings.offlineLightning), findsOneWidget);
+    await tapKey(tester, 'nj-offline-close');
+    expect(e.awaits(AwaitKind.tryPay), isFalse);
+    // El vale de Yunior sobre la viñeta.
+    await until(tester, c, () => e.comicVoucher != null);
+    await wait(tester);
+    expect(has('comic-voucher'), isTrue);
+
+    // E2: vuelven los datos; instalar Marañón y añadir la mint por el enlace.
+    await until(tester, c, () => e.awaits(AwaitKind.addMint));
+    expect(has('status-online'), isTrue);
+    expect(e.maranon, isNotNull);
+    await goHome(tester, c);
+    await tapKey(tester, 'home-teveotodus');
+    final group = e.state.phone.chats.firstWhere((x) => x.name == 'Grupo del barrio');
+    await tapKey(tester, 'chat-${group.key}');
+    await tapKey(tester, 'mint-link-la-esquina');
+    expect(find.text(UiStrings.mrMintWarning), findsOneWidget);
+    await tapKey(tester, 'mr-add');
+    expect(e.maranon!.mints, {'la-esquina'});
+
+    // Cargar 2 500.
+    await until(tester, c, () => e.awaits(AwaitKind.mintTokens));
+    await tapKey(tester, 'mr-load');
+    await tester.enterText(find.byKey(const ValueKey('mr-load-amount')), '2');
+    await wait(tester);
+    await tapKey(tester, 'mr-load-amount-suggest');
+    await tapKey(tester, 'mr-create');
+    await tapKey(tester, 'mr-copy');
+    await until(tester, c, () => e.awaits(AwaitKind.pasteInvoice));
+    await tapKey(tester, 'nj-pay');
+    await tapKey(tester, 'nj-paste');
+    await tapKey(tester, 'nj-paste-continue');
+    expect(find.byKey(const ValueKey('nj-summary-fee-0')), findsOneWidget);
+    await until(tester, c, () => e.awaits(AwaitKind.payInvoice));
+    await tapKey(tester, 'nj-pay-confirm');
+    expect(w.lightning.sendable, 7300);
+    expect(e.maranon!.balance('la-esquina'), 2500);
+    await until(tester, c, () => e.scene.id == 's2-maranon' && e.currentLine?.id == 'c8');
+    expect(has('mr-received'), isTrue);
+    expect(has('mr-balance-2500'), isTrue);
+
+    // La foto del vale en el grupo; se van los datos; el aviso a Mercy, "sin enviar".
+    await until(tester, c, () => e.currentLine?.id == 'g9');
+    expect(e.offline, isTrue);
+    await tapKey(tester, 'choice-0');
+    final pending = e.state.phone.chats.expand((x) => x.messages).where((m) => m.pending).toList();
+    expect(pending, hasLength(1));
+    expect(has('msg-pending-${pending.single.serial}'), isTrue);
+
+    // E3: la cuadra a oscuras.
+    await until(tester, c, () => e.scene.id == 's3-cuadra');
+    await playCuadra(tester, c);
+    expect(e.scene.id, 's4-datos');
+    expect(e.maranon!.balance('la-esquina'), 500);
+    expect(e.maranon!.paper, {'vale-mercy'});
+
+    // E4: vuelven los datos; el mensaje a Mercy sale solo.
+    await until(tester, c, () => !e.offline);
+    expect(pending.single.pending, isFalse);
+    await until(tester, c, () => e.scene.id == 's4-vales');
+    await playVales(tester, c);
+    expect(e.maranon!.balance('la-esquina'), 1000);
+
+    // Pasar 500 a Naranjita: 498 + 2.
+    await until(tester, c, () => e.awaits(AwaitKind.meltQuote));
+    await tapKey(tester, 'mr-melt');
+    await tester.enterText(find.byKey(const ValueKey('mr-melt-amount')), '5');
+    await wait(tester);
+    await tapKey(tester, 'mr-melt-amount-suggest');
+    await tapKey(tester, 'mr-quote');
+    expect(find.text(UiStrings.mrQuote(500, 2)), findsOneWidget);
+    await until(tester, c, () => e.awaits(AwaitKind.createInvoice));
+    await tapKey(tester, 'naranjita-receive');
+    await tapKey(tester, 'nj-receive-ln');
+    await tester.enterText(find.byKey(const ValueKey('nj-invoice-amount')), '4');
+    await wait(tester);
+    await tapKey(tester, 'nj-invoice-amount-suggest');
+    await tapKey(tester, 'nj-create-invoice');
+    await tapKey(tester, 'nj-copy-invoice');
+    await until(tester, c, () => e.awaits(AwaitKind.melt));
+    await tapKey(tester, 'mr-melt');
+    await tapKey(tester, 'mr-paste');
+    expect(find.text(UiStrings.mrMeltSummary(498, 2, 500)), findsOneWidget);
+    await tapKey(tester, 'mr-pass');
+    expect(has('mr-paying'), isTrue);
+    await wait(tester, 1200);
+    expect(e.maranon!.balance('la-esquina'), 500);
+
+    await until(tester, c, () => e.scene.id == 's5-happypay');
+    expect(w.lightning.sendable, 7798);
+    await until(tester, c, () => e.scene.id == 's7-capitulo6');
+    expect(w.lightning.sendable, 7798);
+    expect(w.balance, 0);
+    expect(e.maranon!.balance('la-esquina'), 500);
+    expect(tester.takeException(), isNull);
+    await wait(tester, 4000);
+  });
+}

@@ -35,7 +35,7 @@ Los detalles técnicos están en [architecture.md](architecture.md).
 | 2 | **El libro de todos** | Cadena de bloques, minería, 21M | "El libro de todos", minar con dados |
 | 3 | **Las 12 palabras** | Claves, semillas, autocustodia | Recuperar la wallet tras "perder el móvil" |
 | 4 | **El rayo** | Lightning | Serie de minijuegos "La ruta" (ver abajo) |
-| 5 | **El apagón** | Cashu y ElCaju sin internet | Giro: la mint desaparece |
+| 5 | **El apagón** | Cashu y ElCaju sin internet | Giro: Rolando no puede sacar de Happy Pay (exchange de custodia inventado) |
 | 6 | **La plaza** | P2P sin KYC con Mostro | **Prioritario.** Comprar, vender y una disputa como jefe final |
 | 7 | **Los Agentes** | Estafas y phishing | ¿Capítulo propio o dentro de La plaza y del resto de la historia? Por decidir |
 | 8 | **La fortaleza** | On-chain, comisiones, hardware wallet | "La subasta de la mempool" |

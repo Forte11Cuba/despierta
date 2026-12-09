@@ -6,6 +6,9 @@
 // la interfaz reproduce sin frenar la historia.
 
 import '../bitcoin_apps/naranjita/naranjita_state.dart';
+import '../bitcoin_apps/maranon/maranon_state.dart';
+import '../bitcoin_apps/naranjita/lightning/invoice.dart' show gameMinutes, normalizeInvoice;
+import '../bitcoin_apps/naranjita/lightning/ln_state.dart';
 import '../bitcoin_apps/naranjita/wallet/naranjita_wallet.dart';
 import '../minigames/backup/backup_game.dart';
 import '../bitcoin_apps/naranjita/wallet/bip39.dart' show validateMnemonic;
@@ -125,7 +128,16 @@ class StoryEngine {
   // --- Navegación del teléfono (script.md §2.2) ---
 
   /// Lo que se ve: `lockscreen`, `home` o una app. Null en las viñetas.
-  String? screenApp;
+  String? get screenApp => _screenApp;
+  String? _screenApp;
+  set screenApp(String? app) {
+    _screenApp = app;
+    if (app != null) _visitedApps.add(app);
+  }
+
+  /// Apps que el jugador ya ha tenido en pantalla en esta sesión: la pista dice "Vuelve a…" para
+  /// esas y "Abre…" para las demás.
+  final Set<String> _visitedApps = {};
 
   /// Conversación abierta en [screenApp] (null: la lista de chats).
   String? openChatKey;
@@ -360,11 +372,23 @@ class StoryEngine {
   String? get fallbackHint {
     if (phase != Phase.story || scene.kind != 'phone' || hint != null) return null;
     final app = awaitApp[pendingAwait?.kind] ?? storyApp;
-    if (!atStory && app != null && currentLine?.thought != true) {
-      return UiStrings.hintGoTo(UiStrings.appNames[app] ?? app);
-    }
+    if (!atStory && app != null && currentLine?.thought != true) return _goToHint(app);
     if (waitsForTap) return UiStrings.hintTap;
     return null;
+  }
+
+  /// "Vuelve a…" / "Abre…": dónde sigue la historia (revisión del cap. 4, punto 19). Nunca un id.
+  String _goToHint(String app) {
+    if (app == 'home') return UiStrings.hintGoHome;
+    // En la app de la historia, pero en otra conversación: la del chat.
+    if (app == storyApp && screenApp == app && chatApps.contains(app) && storyChat != null) {
+      final c = conversation(storyChat);
+      final name = c == null ? '' : conversationTitle(c);
+      return name.isEmpty ? UiStrings.hintGoToOtherChat : UiStrings.hintGoToChat(name);
+    }
+    final name = UiStrings.appNames[app] ?? chapter.phone.copy(app)?.name;
+    if (name == null) return UiStrings.hintGoBack;
+    return _visitedApps.contains(app) ? UiStrings.hintGoTo(name) : UiStrings.hintOpen(name);
   }
 
   /// Cambia cuando hay progreso: otra línea o, con una pista por pantalla, otra pantalla de TuZona.
@@ -608,6 +632,11 @@ class StoryEngine {
         _changed();
         return;
       }
+      // Marañón sin mints: se cumple al tocar Añadir una mint (script.md §2.8).
+      if (app == 'maranon' && (state.maranon?.mints.isEmpty ?? true)) {
+        _changed();
+        return;
+      }
       _finishLine();
       return;
     }
@@ -828,6 +857,8 @@ class StoryEngine {
   /// Empieza la descarga: la app queda instalada y la historia sigue en [installDone].
   bool install(String app) {
     if (installing != null || phase != Phase.story || screenApp != 'apklisto' || isInstalled(app)) return false;
+    // Sin datos, Apklisto no descarga nada (script.md §2.7).
+    if (state.offline) return false;
     // Las copias se instalan siempre; la app buena, solo cuando el guion la espera.
     final ok =
         (chapter.phone.copy(app) != null && !state.phone.removed.contains(app)) ||
@@ -906,6 +937,9 @@ class StoryEngine {
           : NaranjitaState(mnemonic: newGameMnemonic(), version: version);
       state.naranjita = w;
       _requestAddress(w);
+    }
+    if (app == 'maranon' && state.maranon == null) {
+      state.maranon = MaranonState(version: chapter.maranon?.version ?? '1.0');
     }
   }
 
@@ -1045,6 +1079,17 @@ class StoryEngine {
     AwaitKind.createWallet: 'naranjita',
     AwaitKind.wipeWallet: 'naranjita',
     AwaitKind.restoreWallet: 'naranjita',
+    AwaitKind.openChannel: 'naranjita',
+    AwaitKind.createInvoice: 'naranjita',
+    AwaitKind.scan: 'naranjita',
+    AwaitKind.payInvoice: 'naranjita',
+    AwaitKind.lnDetails: 'naranjita',
+    AwaitKind.tryPay: 'naranjita',
+    AwaitKind.pasteInvoice: 'naranjita',
+    AwaitKind.addMint: 'maranon',
+    AwaitKind.mintTokens: 'maranon',
+    AwaitKind.meltQuote: 'maranon',
+    AwaitKind.melt: 'maranon',
     AwaitKind.install: 'apklisto',
     AwaitKind.update: 'apklisto',
     AwaitKind.pay: 'tuzona',
@@ -1079,13 +1124,26 @@ class StoryEngine {
     if (spec == null) return;
     // Solo al empezar el capítulo suelto: tras `new_phone` (o al retomar más adelante) no hay
     // Naranjita y no se vuelve a poner.
-    if (spec.fallbackReceive != null && state.naranjita == null && state.seen.isEmpty && state.phoneLook == null) {
+    if ((spec.fallbackReceive != null || spec.fallbackChannel != null) &&
+        state.naranjita == null &&
+        state.seen.isEmpty &&
+        state.phoneLook == null) {
       final w = NaranjitaState(
         mnemonic: newGameMnemonic(),
         welcomed: true,
         version: spec.fallbackVersion ?? '1.0',
-        movements: [NaranjitaMovement(spec.fallbackReceive!, confirmed: true, day: chapter.number - 1)],
+        movements: [
+          if (spec.fallbackReceive != null)
+            NaranjitaMovement(spec.fallbackReceive!, confirmed: true, day: chapter.number - 1),
+        ],
       );
+      // `fallback.channel` (1.3): el canal ya confirmado, todo de tu lado (script.md §2.5).
+      if (spec.fallbackChannel != null) w.addConfirmedChannel(spec.fallbackChannel!, day: chapter.number - 1);
+      // `fallback.verified` (1.2 o mayor): la copia, ya comprobada.
+      if (spec.fallbackVerified) {
+        w.verified = true;
+        w.backupPrint = seedPrint(w.mnemonic!);
+      }
       state.naranjita = w;
       if (!isInstalled('naranjita')) state.phone.installedExtra.add('naranjita');
       _requestAddress(w);
@@ -1245,6 +1303,381 @@ class StoryEngine {
     openChatKey = null;
   }
 
+  // --- Naranjita 1.3: Lightning (lightning/ln_state.dart, script.md §2.5 y §6) ---
+
+  bool get _inNaranjita => phase == Phase.story && screenApp == 'naranjita';
+
+  /// `open_channel` que espera la línea actual, si la espera.
+  OpenChannelAwait? get _openSpec => awaits(AwaitKind.openChannel) ? pendingAwait!.data as OpenChannelAwait? : null;
+
+  /// `create_invoice` que espera la línea actual, si la espera.
+  CreateInvoiceAwait? get _invoiceSpec =>
+      awaits(AwaitKind.createInvoice) ? pendingAwait!.data as CreateInvoiceAwait? : null;
+
+  /// Las comisiones de la cadena para abrir: las del `open_channel` que se espera, o las del
+  /// primero del capítulo (para abrir sin que el guion lo pida), o solo la normal por defecto.
+  Map<String, int> get lnFees {
+    final spec =
+        _openSpec ??
+        chapter.scenes.expand((s) => s.lines).map((l) => l.awaitSpec?.data).whereType<OpenChannelAwait>().firstOrNull;
+    return spec?.fees ?? const {'normal': defaultOpenFee};
+  }
+
+  /// Sugerencias del autocompletado (script.md §6): las del `await` que se espera.
+  int? get lnSuggestOpen => _openSpec?.amount;
+  int? get lnSuggestAmount => _invoiceSpec?.amount;
+  String? get lnSuggestNote => _invoiceSpec?.note;
+
+  /// La factura creada mientras se espera `create_invoice` (el `await` se cumple al copiarla).
+  String? _awaitedInvoice;
+
+  /// **Abrir** con [amount] sats de la cadena y la comisión [fee] (`low`, `normal`, `high`).
+  /// Mientras se espera `open_channel`, otro importe no abre nada (pensamiento `other_amount`) y
+  /// otra comisión que `expect`, tampoco (su pensamiento de `thoughts`). Null: abierto.
+  LnError? naranjitaOpenChannel(int amount, String fee) {
+    final w = state.naranjita;
+    if (!_inNaranjita || w == null) return LnError.noChannel;
+    final spec = _openSpec;
+    if (spec != null) {
+      if (amount != spec.amount) {
+        _flash(spec.otherAmount);
+        return null;
+      }
+      if (fee != spec.expect) {
+        _flash(spec.thoughts[fee]);
+        return null;
+      }
+    }
+    final sats = lnFees[fee];
+    if (sats == null) return LnError.tooSmall;
+    final e = w.openChannel(amount, fee: sats, day: chapter.number, clock: state.clock);
+    if (e != null) return e;
+    if (spec != null) {
+      _storyHere();
+      _finishLine();
+    } else {
+      _changed();
+    }
+    return null;
+  }
+
+  /// **Crear factura**. Mientras se espera `create_invoice`, otro importe que `suggest.amount` no
+  /// crea nada (pensamiento `other_amount`); la nota vacía es `suggest.note`.
+  LnInvoice? naranjitaCreateInvoice(int amount, String note) {
+    final w = state.naranjita;
+    if (!_inNaranjita || w == null || amount <= 0) return null;
+    final spec = _invoiceSpec;
+    if (spec != null && amount != spec.amount) {
+      _flash(spec.otherAmount);
+      return null;
+    }
+    final inv = w.createInvoice(
+      amount,
+      note.trim().isEmpty ? (spec?.note ?? '') : note.trim(),
+      day: chapter.number,
+      clock: state.clock,
+    );
+    if (spec != null) _awaitedInvoice = inv.code;
+    _changed();
+    return inv;
+  }
+
+  /// Factura → **Copiar**: pasa al portapapeles del juego (y vale para `paste`). Cumple
+  /// `create_invoice` si es la factura creada para él.
+  void naranjitaCopyInvoice(String code) {
+    if (!_inNaranjita) return;
+    clipboard = code;
+    if (awaits(AwaitKind.createInvoice) && _awaitedInvoice == code) {
+      _awaitedInvoice = null;
+      _storyHere();
+      _finishLine();
+    } else {
+      _changed();
+    }
+  }
+
+  /// La cámara de Naranjita lee la última factura de otra persona: cumple `scan`.
+  String? naranjitaScan() {
+    if (!_inNaranjita) return null;
+    final code = state.naranjita?.lightning.lastToPay?.code;
+    if (code == null) return null;
+    _naranjitaAction(AwaitKind.scan);
+    _changed();
+    return code;
+  }
+
+  /// ¿Se puede pagar [code] ahora? Null: sí.
+  LnError? naranjitaCheckPay(String code) {
+    final w = state.naranjita;
+    if (w == null) return LnError.noChannel;
+    return w.lightning.checkPay(code, gameMinutes(chapter.number, state.clock));
+  }
+
+  /// **Pagar** en el Resumen: cumple `pay_invoice`.
+  LnError? naranjitaPayInvoice(String code) {
+    final w = state.naranjita;
+    if (!_inNaranjita || w == null) return LnError.noChannel;
+    final e = w.payInvoice(code, day: chapter.number, clock: state.clock);
+    if (e != null) return e;
+    // La factura de una mint (Cargar en Marañón): al pagarla, llegan las fichas.
+    final m = state.maranon;
+    final bill = m?.bills.remove(normalizeInvoice(code));
+    if (m != null && bill != null) {
+      m.add(bill.mint, bill.tokens);
+      m.received = bill.amount;
+    }
+    if (awaits(AwaitKind.payInvoice)) {
+      _storyHere();
+      _finishLine();
+    } else {
+      _changed();
+    }
+    return null;
+  }
+
+  // --- Capítulo 5: sin datos y Marañón (script.md §2.7, §2.8 y §6) ---
+
+  /// La historia está sin datos (`network: offline`).
+  bool get offline => state.offline;
+
+  /// `network`: al volver los datos, los mensajes del jugador que esperaban salen solos.
+  void setNetwork({required bool online}) {
+    state.offline = !online;
+    if (!online) return;
+    for (final c in state.phone.chats) {
+      for (final m in c.messages) {
+        m.pending = false;
+      }
+    }
+  }
+
+  MaranonState? get maranon => state.maranon;
+
+  /// La mint que se abre por un enlace (`mint_link`): la interfaz enseña su ficha.
+  String? maranonMintCard;
+
+  /// Tocar el enlace de una mint en un mensaje. False si Marañón no está instalada (aviso del
+  /// motor: "Instala Marañón para abrir este enlace.").
+  bool openMintLink(String id) {
+    if (phase != Phase.story || !isInstalled('maranon') || chapter.maranon?.mint(id) == null) return false;
+    maranonMintCard = id;
+    screenApp = 'maranon';
+    openChatKey = null;
+    _changed();
+    return true;
+  }
+
+  /// Bienvenida de Marañón → **Añadir una mint**: cumple `await: {app: maranon}`.
+  void maranonAddMintTap() {
+    if (phase != Phase.story || screenApp != 'maranon') return;
+    if (awaitedApp == 'maranon') {
+      _storyHere();
+      _finishLine();
+    }
+  }
+
+  /// Ficha de la mint → **Añadir**: cumple `add_mint`.
+  void maranonAddMint(String id) {
+    final m = state.maranon;
+    if (phase != Phase.story || screenApp != 'maranon' || m == null || state.offline) return;
+    m.mints.add(id);
+    maranonMintCard = null;
+    if (awaits(AwaitKind.addMint) && pendingAwait!.value == id) {
+      _storyHere();
+      _finishLine();
+    } else {
+      _changed();
+    }
+  }
+
+  MintTokensAwait? get _mintSpec => awaits(AwaitKind.mintTokens) ? pendingAwait!.data as MintTokensAwait? : null;
+  MeltAwait? get _quoteSpec => awaits(AwaitKind.meltQuote) ? pendingAwait!.data as MeltAwait? : null;
+  MeltAwait? get _meltSpec => awaits(AwaitKind.melt) ? pendingAwait!.data as MeltAwait? : null;
+
+  /// Sugerencia de Cargar (`mint_tokens.suggest.amount`).
+  int? get maranonSuggestLoad => _mintSpec?.amount;
+
+  /// La mint de las fichas (la primera añadida).
+  String? get maranonMint => state.maranon?.mints.firstOrNull;
+
+  /// **Cargar** → **Crear factura**: la factura de la mint, para pagarla con Naranjita. Null si no
+  /// se crea (otro importe que el del guion: pensamiento `other_amount`; sin datos; mint caída).
+  String? maranonCreateBill(int amount) {
+    final m = state.maranon, w = state.naranjita, mint = maranonMint;
+    if (m == null || w == null || mint == null || state.offline || m.down.contains(mint) || amount <= 0) return null;
+    final spec = _mintSpec;
+    if (spec != null && amount != spec.amount) {
+      _flash(spec.otherAmount);
+      return null;
+    }
+    final name = chapter.maranon?.mint(mint)?.name ?? mint;
+    final inv = w.addInvoiceFrom(
+      name,
+      amount,
+      spec?.note ?? name,
+      fee: spec?.fee ?? 0,
+      day: chapter.number,
+      clock: state.clock,
+    );
+    final tokens = spec != null && spec.tokens.isNotEmpty ? spec.tokens : powersOfTwo(amount);
+    m.bills[inv.code] = MintBill(mint, tokens);
+    _changed();
+    return inv.code;
+  }
+
+  /// La factura de Cargar → **Copiar**: cumple `mint_tokens`.
+  void maranonCopyBill(String code) {
+    clipboard = code;
+    if (awaits(AwaitKind.mintTokens)) {
+      _storyHere();
+      _finishLine();
+    } else {
+      _changed();
+    }
+  }
+
+  /// "Fichas recibidas: N sats", ya vista.
+  void maranonReceivedSeen() {
+    if (state.maranon?.received == null) return;
+    state.maranon!.received = null;
+    _changed();
+  }
+
+  /// Naranjita sin datos → **Pagar** (o Recibir por Lightning) → "Sin conexión…" cerrado: cumple
+  /// `try_pay`.
+  void naranjitaTryPay() => _naranjitaAction(AwaitKind.tryPay);
+
+  /// Naranjita → Pagar → **Pegar factura** con lo copiado: cumple `paste_invoice`.
+  void naranjitaPasteInvoice(String code) {
+    if (clipboard != null && normalizeInvoice(code) == normalizeInvoice(clipboard!)) {
+      _naranjitaAction(AwaitKind.pasteInvoice);
+    }
+  }
+
+  /// Comisión estimada para pasar fichas a una wallet: la del `melt_quote` que se espera, o la del
+  /// primero del capítulo.
+  int get _meltFee =>
+      (_quoteSpec ??
+              chapter.scenes
+                  .expand((s) => s.lines)
+                  .where((l) => l.awaitSpec?.kind == AwaitKind.meltQuote)
+                  .map((l) => l.awaitSpec!.data)
+                  .whereType<MeltAwait>()
+                  .firstOrNull)
+          ?.fee ??
+      0;
+
+  /// Lo último cotizado en **Pasar a una wallet**: (fichas, comisión).
+  (int, int)? maranonQuote;
+
+  /// **Pasar a una wallet** con [amount] en fichas: la estimación ("pide N − F"). Cumple
+  /// `melt_quote`. Null si no se puede (sin datos, mint caída, no hay tantas fichas).
+  (int, int)? maranonMeltQuote(int amount) {
+    final m = state.maranon, mint = maranonMint;
+    if (m == null || mint == null || state.offline || m.down.contains(mint)) return null;
+    if (amount <= 0 || amount > m.balance(mint)) return null;
+    final spec = _quoteSpec;
+    if (spec != null && amount != spec.amount) return null;
+    final q = (amount, spec?.fee ?? _meltFee);
+    maranonQuote = q;
+    if (spec != null) {
+      _storyHere();
+      _finishLine();
+    } else {
+      _changed();
+    }
+    return q;
+  }
+
+  /// Resumen de Pasar a una wallet con la factura [code] (de Naranjita, sin cobrar): (llega,
+  /// comisión, fichas que salen). Null si no es una factura que se pueda pagar.
+  (int, int, List<int>)? maranonMeltPreview(String code) {
+    final m = state.maranon, w = state.naranjita, mint = maranonMint;
+    if (m == null || w == null || mint == null) return null;
+    final inv = w.lightning.find(code);
+    if (inv == null || !inv.mine || inv.paid) return null;
+    final spec = _meltSpec;
+    final fee = spec?.fee ?? maranonQuote?.$2 ?? _meltFee;
+    final tokens = spec != null && spec.tokens.isNotEmpty ? spec.tokens : m.exact(mint, inv.sats + fee);
+    if (tokens == null) return null;
+    return (inv.sats, fee, tokens);
+  }
+
+  /// **Pasar**: las fichas salen de Marañón y pagan la factura de Naranjita. La factura se cobra
+  /// con la línea `receive_ln` siguiente (script.md §6). Cumple `melt`.
+  bool maranonMelt(String code) {
+    final m = state.maranon, mint = maranonMint;
+    final p = maranonMeltPreview(code);
+    if (m == null || mint == null || p == null || state.offline || m.down.contains(mint)) return false;
+    if (!m.take(mint, p.$3)) return false;
+    maranonQuote = null;
+    if (awaits(AwaitKind.melt)) {
+      _storyHere();
+      _finishLine();
+    } else {
+      _changed();
+    }
+    return true;
+  }
+
+  /// Fin de "La cuadra a oscuras" o de "Los vales": las fichas y los vales en papel con los que
+  /// acaba el minijuego.
+  void completeMaranonMinigame(List<int> tokens, Set<String> paper) {
+    final m = state.maranon ??= MaranonState(version: chapter.maranon?.version ?? '1.0');
+    final mint = maranonMint ?? chapter.maranon?.mints.firstOrNull?.id;
+    if (mint != null) {
+      m.mints.add(mint);
+      m.tokens[mint] = List.of(tokens);
+    }
+    m.paper
+      ..clear()
+      ..addAll(paper);
+    completeMinigame();
+  }
+
+  /// El vale que se ve en la viñeta en curso (línea `voucher`, script.md §8.4): su token falso.
+  ({String id, String token, int amount, List<double>? screen})? get comicVoucher {
+    final l = currentLine;
+    final v = l?.voucher;
+    if (scene.kind != 'comic' || v == null) return null;
+    return voucherDrawing(v.id, screen: v.screen);
+  }
+
+  /// Un vale para dibujar: su token falso `cashuB…` (nunca uno real) y su cifra.
+  ({String id, String token, int amount, List<double>? screen})? voucherDrawing(String id, {List<double>? screen}) {
+    final spec = chapter.maranon?.voucher(id);
+    if (spec == null) return null;
+    final url = chapter.maranon?.mint(spec.mint)?.url ?? 'https://mint.invalid';
+    return (
+      id: id,
+      token: fakeCashuToken(id, url, spec.amount, tokens: spec.tokens),
+      amount: spec.amount,
+      screen: screen,
+    );
+  }
+
+  /// Se abrió el detalle de un pago Lightning: cumple `ln_details`.
+  void naranjitaLnDetails(LnPayment p) => _naranjitaAction(AwaitKind.lnDetails);
+
+  /// Líneas `receive_ln` y `receive_ln_fail`: pagan la última factura del jugador. Devuelve el
+  /// error si no entra ("No cabe").
+  LnError? lnReceive(int sats) {
+    final w = state.naranjita;
+    if (w == null) return LnError.noChannel;
+    return w.receiveLn(sats, day: chapter.number, clock: state.clock);
+  }
+
+  /// Línea `invoice`: la factura de otra persona, para escanear o pegar.
+  LnInvoice? lnInvoiceFrom(InvoiceLine i) =>
+      state.naranjita?.addInvoiceFrom(i.from, i.amount, i.note, fee: i.fee, day: chapter.number, clock: state.clock);
+
+  /// La factura que se ve en la viñeta en curso (línea `invoice`): el motor dibuja su QR.
+  String? get comicInvoice {
+    final l = currentLine;
+    if (scene.kind != 'comic' || l?.invoice == null) return null;
+    return state.naranjita?.lightning.lastToPay?.code;
+  }
+
   /// Recibir → **Copiar**: la dirección pasa al portapapeles del juego.
   void copyAddress() {
     final a = state.naranjita?.address;
@@ -1266,7 +1699,8 @@ class StoryEngine {
     for (final c in state.phone.chats) {
       if (chatApps.contains(storyApp) && c.app != storyApp) continue;
       for (final m in c.messages) {
-        if (m.speaker != 'player' && m.speaker != 'system' && m.serial > bestSerial) {
+        // De un personaje, o de una conversación de `from` (script.md §6, capítulo 4).
+        if (m.speaker != 'player' && (m.speaker != 'system' || m.received) && m.serial > bestSerial) {
           best = c;
           bestSerial = m.serial;
         }
@@ -1643,6 +2077,13 @@ class StoryEngine {
       }
       if (l.confirm && w != null) w.confirmLast();
       if (l.block != null && w != null) w.addBlocks(l.block!);
+      // Capítulo 5: datos y mint caída (script.md §2.7 y §2.8).
+      if (l.network != null) setNetwork(online: l.network == 'online');
+      if (l.mintDown != null) state.maranon?.down.add(l.mintDown!);
+      // Naranjita 1.3 (script.md §2.5): cobros de Lightning y la factura de otra persona.
+      if (l.receiveLnFail != null) lnReceive(l.receiveLnFail!);
+      if (l.receiveLn != null) lnReceive(l.receiveLn!);
+      if (l.invoice != null) lnInvoiceFrom(l.invoice!);
       final a = l.awaitSpec;
       if (a?.kind == AwaitKind.install ||
           a?.kind == AwaitKind.update ||
@@ -1748,6 +2189,10 @@ class StoryEngine {
       received: l.from != null && sp != 'player',
       photo: l.photo,
       surface: l.surface,
+      // Sin datos, lo que escribe el jugador espera con el reloj de "sin enviar" (script.md §2.7).
+      pending: state.offline && sp == 'player',
+      mintLink: l.mintLink,
+      voucher: l.photo != null ? l.voucher?.id : null,
     );
   }
 

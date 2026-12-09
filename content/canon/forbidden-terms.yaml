@@ -10,7 +10,7 @@ terms:
   - { term: elTOQUE, severity: error, notes: Usar elTope. En el manual se puede citar como fuente real. }
   - { term: toDus, severity: error, notes: Usar TeVeoTodus. }
   - { term: Apklis, severity: error, notes: Usar Apklisto. }
-  - { term: Zapya, severity: warning, notes: 'Solo como canal por el que NO instalar apps (excepción deliberada, 8 dic 2026).' }
+  - { term: Zapya, severity: warning, notes: 'Solo en manuales y en content/canon/apps.yaml, para advertir: no instalar un APK que llegue por ahí sin comprobarlo con lo que publica el propio proyecto (excepción deliberada, 8 dic 2026; matiz del 9 dic 2026).' }
   - { term: Telegram, severity: warning, notes: Permitido en manuales para hablar de la comunidad; no dentro de la historia. }
 
   # La película: no se usan sus nombres ni frases.

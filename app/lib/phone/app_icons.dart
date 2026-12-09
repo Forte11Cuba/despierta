@@ -108,6 +108,18 @@ class _PlaceholderIcon extends CustomPainter {
           ..close();
         canvas.drawPath(tower, p..color = DColors.orange);
         canvas.drawCircle(Offset(r, r * 0.6), r * 0.14, p..color = DColors.orange);
+      case 'maranon':
+        // Un marañón gris claro con su semilla (spec del capítulo 5): nunca naranja.
+        canvas.drawCircle(c, r, p..color = const Color(0xFF3A4046));
+        canvas.drawOval(
+          Rect.fromCenter(center: Offset(r, r * 1.15), width: r * 0.95, height: r * 0.8),
+          p..color = const Color(0xFFD5D8DB),
+        );
+        final seed = Path()
+          ..moveTo(r * 0.7, r * 0.75)
+          ..quadraticBezierTo(r * 0.9, r * 0.2, r * 1.35, r * 0.45)
+          ..quadraticBezierTo(r * 1.1, r * 0.7, r * 0.7, r * 0.75);
+        canvas.drawPath(seed, p..color = const Color(0xFF9AA1A7));
       default:
         canvas.drawCircle(c, r, p..color = Colors.grey);
     }

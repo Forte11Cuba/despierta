@@ -17,7 +17,7 @@ Es el día siguiente al capítulo 2. Faro cerró con *"Mañana, algo que no se d
 3. **El teléfono viejo** arranca casi vacío: sin Susurro, sin Naranjita, sin la conversación con Faro. El jugador reinstala Susurro, añade a *faro* y Faro comprueba que es quien dice ser. Le cuenta lo que pasó. Faro lo explica: **los sats no estaban en el teléfono**, estaban en la cadena; el teléfono tenía **la clave privada**, y esa clave salía de **12 palabras: la semilla**. Sin ellas, nadie puede moverlos. Nunca. Eso es la **autocustodia**: nadie te quita la llave, y nadie te la devuelve.
 4. **Naranjita 1.2.** La instala otra vez desde Apklisto. Ahora, **antes de recibir nada**, hace la copia: **minijuego "La hoja"** (plano "mesa"): escribe las 12 palabras **en papel, en orden**, resiste la tentación de hacer una captura, **comprueba la copia** leyendo de la hoja y elige **dónde guardarla**.
 5. **"Solo la palabra 3".** Mayra contó en el grupo del barrio lo del teléfono. Un falso "Soporte Naranjita" escribe por TeVeoTodus: puede recuperar los sats perdidos si le das *"solo la palabra 3"*. El jugador decide. Faro lo aclara: **nadie legítimo te pide las palabras, ni una**, y si alguien llega a verlas, esa wallet ya no es solo tuya.
-6. **Recuperar.** Faro manda **poquito primero** (1 000 sats) y propone la prueba: *"Haz como si este teléfono también se cayera."* El jugador borra la wallet del teléfono y la **recupera con su hoja**. Los 1 000 sats vuelven. Faro manda el resto.
+6. **Recuperar.** Faro manda **poquito primero** (1 000 sats) y propone la prueba: *"¿Y si este teléfono también se cae?"* El jugador borra la wallet del teléfono y la **recupera con su hoja**. Los 1 000 sats vuelven. Faro manda el resto.
 7. **Faro cierra:** *"Una wallet es tuya si las 12 palabras son tuyas. Solo tuyas."* Gancho del capítulo 4.
 
 **Duración:** objetivo 15 minutos; la estimación da unos 16:15–16:45 (ver §4), como el capítulo 2. Si las pruebas con personas pasan de 17, se recorta en el orden de §4.
@@ -168,7 +168,7 @@ Entero en la sección 6.
 
 ### 4.6 E6 — Recuperar
 
-Entero en la sección 7.4. Resumen: Faro manda 1 000 sats a la dirección nueva (copiar, pegar y enviar, como en el capítulo 1) → Pendiente y Confirmado → Faro: *"Haz como si este teléfono también se cayera."* → Ajustes → **Borrar la wallet de este teléfono** → **Recuperar una wallet** → las 12 palabras desde la hoja → *"Buscando tus movimientos…"* → **1 000 sats** de vuelta → el jugador se lo cuenta a Faro → le manda una **dirección nueva** → Faro manda **9 000** más.
+Entero en la sección 7.4. Resumen: Faro manda 1 000 sats a la dirección nueva (copiar, pegar y enviar, como en el capítulo 1) → Pendiente y Confirmado → Faro: *"¿Y si este teléfono también se cae?"* → Ajustes → **Borrar la wallet de este teléfono** → **Recuperar una wallet** → las 12 palabras desde la hoja → *"Buscando tus movimientos…"* → **1 000 sats** de vuelta → el jugador se lo cuenta a Faro → le manda una **dirección nueva** → Faro manda **9 000** más.
 
 ### 4.7 E7 — Cierre
 
@@ -177,8 +177,8 @@ Susurro (12:15, 22 %), con el indicador.
 1. Faro: *"Ayer perdiste 21 000 sats."* · *"Hoy sabes lo que valen 12 palabras."*
 2. Faro: *"Una wallet es tuya si las palabras son tuyas. Solo tuyas."*
 3. Banner de TeVeoTodus, *Familia* (sin `await`): *"Quisiera mandarte algo, pero por las vías de siempre tarda semanas y se queda un pedazo por el camino."* (gancho del capítulo 4: la remesa; la familia no sabe nada de Bitcoin, decidido el 9 de diciembre de 2026; sin cifras ni promesas)
-4. Jugador a Faro: *"Mi familia quiere mandarme algo y no tiene cómo. ¿Y con Bitcoin? ¿Hay que esperar un bloque cada vez?"* · Faro: *"Para eso hay otro camino. Más rápido. Mañana."*
-5. Pensamiento: *"Y el lápiz, a devolvérselo a Mayra. Ya no me hace falta."* (cambio del 9 de diciembre de 2026: antes iba en E4, y el lápiz seguía en la mesa del minijuego) · *"Este teléfono no aguanta nada. Pero la hoja, sí."* · *"El día que tenga una wallet de verdad, sus propias palabras irán a un papel. Y a un sitio que solo yo sepa."* (idea de la persona, 9 de diciembre de 2026: la lección para la vida real, sin copiar las palabras del juego) Objetivo oculto (`objective: null`).
+4. Jugador a Faro: *"Mi familia quiere mandarme algo, pero por donde siempre tarda y cobran. ¿Y con Bitcoin? ¿Hay que esperar un bloque cada vez?"* · Faro: *"Para eso hay otro camino. Más rápido. Mañana."*
+5. Pensamiento: *"Y el lápiz, a devolvérselo a Mayra. Ya no me hace falta."* (cambio del 9 de diciembre de 2026: antes iba en E4, y el lápiz seguía en la mesa del minijuego) · *"Este teléfono no aguanta nada. Pero la hoja, sí."* · *"Si algún día cambio de wallet, lo mejor es que la nueva me dé palabras nuevas, y pasar ahí los sats."* · *"Aunque con estas 12 también podría recuperarlos en otra wallet compatible."* · *"Las que sean, a un papel. Y a un sitio que solo sepa yo."* (decisión de la persona, 9 de diciembre de 2026, §16.18: la lección para la vida real, sin "de verdad" ni mención del juego) Objetivo oculto (`objective: null`).
 6. **"Fin del capítulo 3"** (`title_card`) → **portada del capítulo 4**: IMG-006 con *"Capítulo 4: El rayo"*. `next: end`.
 
 ### 4.8 Objetivos visibles
@@ -193,7 +193,7 @@ Susurro (12:15, 22 %), con el indicador.
 | E4, en la bienvenida | Crea una wallet y haz tu copia |
 | E5, al llegar el falso soporte | (sin cambio) |
 | E6, cuando Faro pide la dirección | Recibe tus primeros sats nuevos |
-| E6, tras "Haz como si…" | Borra la wallet y recupérala con tu hoja |
+| E6, tras "¿Y si este teléfono también se cae?" | Borra la wallet y recupérala con tu hoja |
 | E7, tras el último pensamiento | (se oculta) |
 
 ### 4.9 Pistas fuera del minijuego
@@ -264,7 +264,7 @@ Susurro (12:15, 22 %), con el indicador.
 
 ### 6.1 El mensaje
 
-**App en pantalla:** Naranjita → banner de TeVeoTodus (11:30, 31 %). El remitente es **Soporte Naranjita**, con un avatar de naranja parecido al de Naranjita pero no igual (se reutiliza el icono de Naranjita Max, sección 12). Speaker `agent` con `from: Soporte Naranjita` (pregunta 6).
+**App en pantalla:** Susurro → banner de TeVeoTodus (11:30, 31 %). El remitente es **Soporte Naranjita**, con un avatar de naranja parecido al de Naranjita pero no igual (se reutiliza el icono de Naranjita Max, sección 12). Speaker `agent` con `from: Soporte Naranjita` (pregunta 6).
 
 1. Banner (`await: notification`): *"Hola. Vimos en el grupo que perdiste tu teléfono."*
 2. *"Podemos recuperar tus sats de antes."*
@@ -279,20 +279,20 @@ Así se ven las dos formas de la estafa: pedirlo todo y, si no cuela, pedir "sol
 
 ### 6.2 Ramas
 
-- **Tampoco. Ni una.** (✔) Jugador: *"Tampoco. Ni una."* · soporte: *"Es solo una. Sin ella no podemos ayudarte."* · pensamiento: *"Mis sats de antes ya se perdieron. Y nadie de verdad pide esto."* · pensamiento: *"Se lo cuento a Faro."*
+- **Tampoco. Ni una.** (✔) Jugador: *"Tampoco. Ni una."* · soporte: *"Es solo una. Sin ella no podemos ayudarte."* · pensamiento: *"Mis sats de antes ya se perdieron. Y ningún soporte pide esto."* · pensamiento: *"Se lo cuento a Faro."*
 - **Preguntarle a Faro** (✔): pensamiento: *"Antes de nada, Faro."* Sin responder al soporte.
 - **Mandársela** (✗): el jugador envía la palabra 3 **de su semilla** (línea `seed_word: 3`, sección 13, punto 6: el motor pone la palabra real; el guion no la conoce). Soporte, enseguida: *"Perfecto. Ahora la 7 y la 11, para terminar."* · pensamiento: *"¿Y después? ¿Las doce?"* · pensamiento: *"Se lo cuento a Faro."* `set: { palabra3: 1 }`.
 
 **Todas las ramas terminan en la misma conversación con Faro** (decidido el 9 de diciembre de 2026): dé o no dé una palabra, el jugador se lo cuenta y Faro da la lección completa; solo cambia lo que el jugador cuenta y una línea de Faro según lo que hizo. El jugador cuenta lo que pasó: *"Primero me pidió las 12 palabras. Para recuperar mis sats de antes."* · *"Le dije que no."* o *"Le pregunté para qué tantas."* (según `doce`) · *"Entonces me pidió solo la palabra 3."* · *"Tampoco se la di."*, *"A eso ya no le contesté. Primero, tú."* o *"Y se la di."* · *"Después me pidió la 7 y la 11."* (según `soporte`). Faro:
 
-- *"Nadie de verdad te pide las palabras. Ni una."* · *"Ni el soporte, ni un técnico, ni tu familia. Ni yo."*
+- *"Nadie que quiera ayudarte te pide las palabras. Ni una."* · *"Ni el soporte, ni un técnico, ni tu familia. Ni yo."*
 - *"Y nadie recupera sats perdidos. Ya lo viste."*
 - Si dio la palabra (`soporte == 3`), antes que nada: *"Lo de tu palabra, ahora lo arreglamos."*
 - *"Primero las 12, luego una: así trabajan."*
 - *"Quien pide una, vuelve por las otras."*
 - *"Cada palabra que das les ahorra trabajo. Con nueve o diez, adivinan el resto."* (para todos)
 - Si no dio ninguna (`soporte` distinto de 3): *"Hiciste bien: ni las 12 ni una."*
-- *"No le contestes."*
+- *"No le contestes más."*
 - **P4** y **P5** (sección 9).
 
 ### 6.3 Si dio la palabra 3
@@ -391,7 +391,7 @@ No hay escena `quiz` ni `questions.yaml` en este capítulo: la prueba final ya m
 |---|---|---|---|---|
 | P1 | E3 | *"¿Se fueron? ¿Adónde?"* | Siguen en la cadena; el teléfono tenía la llave para moverlos ✔ · Estaban dentro del teléfono y se rompieron con él · Están en las computadoras de Naranjita | *"No estaban en el teléfono, ni en Naranjita. Están en la cadena, en su bloque."* · *"El teléfono tenía la llave."* |
 | P2 | E3 | *"¿Y ahora quién te los puede devolver?"* | Nadie: sin las 12 palabras, nadie puede moverlos ✔ · Equipo Naranjita, si les escribo · Tú, que me los mandaste | Naranjita: *"Naranjita nunca tuvo tus palabras. Solo estaban en tu teléfono."* · Faro: *"Yo no puedo deshacer un pago. Nadie puede."* |
-| P4 | E5 | *"Naranjita también te pidió palabras para comprobar la copia. ¿Qué diferencia hay?"* | Naranjita las comprobó en mi teléfono. No se las mandé a nadie ✔ · Ninguna: si es de Naranjita, se le dan · Que el soporte pedía solo una, y una sola no sirve de nada | *"Tus palabras solo se escriben en tu propia wallet, para comprobar la copia o recuperarla."* · *"Nunca se le dan a una persona. Ni una."* |
+| P4 | E5 | *"Naranjita también te pidió palabras para comprobar la copia. ¿Qué diferencia hay?"* | Naranjita las comprobó en mi teléfono. No se las mandé a nadie ✔ · Ninguna: si es de Naranjita, se le dan · Que una sola palabra no sirve de nada | *"Tus palabras solo se escriben en tu propia wallet, para comprobar la copia o recuperarla."* · *"Nunca se le dan a una persona. Ni una."* |
 | P5 | E5 | *"¿Y si un día alguien llega a ver tus 12 palabras?"* | Se lo puede llevar todo. Hay que pasarlo a otra wallet ✔ (Faro: *"Eso, y enseguida. Mejor en un teléfono limpio."* · *"Y la hoja vieja se destruye."*) · Nada, mientras no tenga mi teléfono · Cambio el PIN del teléfono y ya | *"Las palabras son la wallet. Con ellas, cualquiera la abre en su teléfono, sin el tuyo."* · *"Lo que se hace es crear otra wallet, mejor en un teléfono limpio, y pasar todo enseguida. Y la hoja vieja se destruye."* · *"Para pasar hace falta enviar. Eso viene más adelante."* |
 
 - **Respuesta correcta:** Faro contesta corto (*"Eso."*, *"Exacto."*) y sigue.
@@ -561,3 +561,4 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 15. **Recuperar: ¿teclado con sugerencias o elegir entre cuatro?** **Recomendación:** teclado con sugerencias de la lista BIP-39, como en las wallets reales; la versión mínima, cuatro opciones por casilla. **Decidido:** se sigue la recomendación.
 16. **El avatar del falso soporte** reutiliza el icono de Naranjita Max: una naranja copiada, casi igual a la buena. Enseña que un avatar se copia fácil, pero mete en un chat una imagen naranja que no es Bitcoin (el naranja es solo para Bitcoin) y adelanta el regreso de Naranjita Max del capítulo 7. Alternativas: un avatar gris con una naranja dibujada a trazo (copia torpe, sin naranja), o el avatar genérico. **Recomendación:** el icono de Naranjita Max, porque es exactamente lo que hace un estafador y ya es "la copia" para el jugador. **Decidido:** el icono de Naranjita Max.
 17. **El brillo naranja en la hoja en blanco de IMG-001.** La portada del capítulo 3 ya lo tiene en el borde del papel. Anticipa que esa hoja será la copia de la semilla, pero cuando Mayra la entrega todavía no tiene nada de Bitcoin, y en el minijuego el naranja llega solo cuando la copia queda comprobada. **Recomendación:** quitarlo de IMG-001 (sin naranja) y dejar que el primer naranja de la hoja sea el de la copia comprobada; la portada reutilizada en E1 ya lo insinúa. **Decidido:** sin brillo naranja en IMG-001.
+18. **El último pensamiento de E7.** La versión anterior (*"El día que tenga una wallet de verdad…"*) rompía la inmersión. **Decidido (9 de diciembre de 2026, por la persona):** tres globos (revisión del guion del capítulo 4: la primera frase, partida en dos). *"Si algún día cambio de wallet, lo mejor es que la nueva me dé palabras nuevas, y pasar ahí los sats."* · *"Aunque con estas 12 también podría recuperarlos en otra wallet compatible."* · *"Las que sean, a un papel. Y a un sitio que solo sepa yo."* Va primero lo recomendable (semilla nueva y mover los sats) para no animar a reutilizar una semilla que haya podido verse; cargar las 12 palabras en otra wallet compatible es la otra opción, y es exacta.

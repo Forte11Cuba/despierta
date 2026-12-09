@@ -20,7 +20,14 @@ const _answersName = 'answers';
 const _noticeName = 'notice';
 
 /// Capítulos que conoce la app si el manifiesto de assets no se puede leer (tests).
-const knownChapterFolders = ['00-prologue', '01-melting-money', '02-everyones-ledger', '03-twelve-words'];
+const knownChapterFolders = [
+  '00-prologue',
+  '01-melting-money',
+  '02-everyones-ledger',
+  '03-twelve-words',
+  '04-the-lightning',
+  '05-the-blackout',
+];
 
 /// Une el motor con la interfaz: reparte los eventos de animación, guarda la partida y pasa de
 /// un capítulo al siguiente (script.md §13).

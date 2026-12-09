@@ -24,9 +24,14 @@ class AddressText extends StatelessWidget {
     required this.highlight,
     this.fontSize = 17,
     this.textAlign = TextAlign.center,
+    this.startGroups = highlightedStart,
   });
 
   final String address;
+
+  /// Grupos destacados al principio. En una factura de Lightning, 0: el principio es igual en
+  /// todas las del mismo importe y lo que se compara es el final (script.md §6).
+  final int startGroups;
   final Color color;
   final Color highlight;
   final double fontSize;
@@ -49,10 +54,7 @@ class AddressText extends StatelessWidget {
         children: [
           for (var i = 0; i < groups.length; i++) ...[
             if (i > 0) TextSpan(text: ' ', style: base),
-            TextSpan(
-              text: groups[i],
-              style: i < highlightedStart || i >= groups.length - highlightedEnd ? strong : base,
-            ),
+            TextSpan(text: groups[i], style: i < startGroups || i >= groups.length - highlightedEnd ? strong : base),
           ],
         ],
       ),

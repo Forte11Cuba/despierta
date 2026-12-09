@@ -36,12 +36,15 @@ flutter:
     - assets/content/chapters/01-melting-money/
     - assets/content/chapters/02-everyones-ledger/   # Registrado para probarlo seguido; guion aún sin aprobar
     - assets/content/chapters/03-twelve-words/     # Registrado para probarlo seguido; guion en revisión
+    - assets/content/chapters/04-the-lightning/    # Guion aprobado el 9 dic 2026
+    - assets/content/chapters/05-the-blackout/     # Guion aprobado el 9 dic 2026
     - assets/images/00-prologue/
     - assets/images/01-melting-money/
     - assets/images/02-everyones-ledger/
     - assets/images/03-twelve-words/
     - assets/images/04-the-lightning/
     - assets/images/05-the-blackout/
+    - assets/images/06-the-plaza/
     - assets/images/kit/
     - assets/icons/
     - assets/fonts/PatrickHand-OFL.txt   # La OFL pide distribuir la licencia con la fuente

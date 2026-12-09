@@ -9,6 +9,10 @@ import 'package:yaml/yaml.dart';
 import '../minigames/barter/barter_game.dart';
 import '../minigames/auction/auction_game.dart';
 import '../minigames/backup/backup_game.dart';
+import '../minigames/blackout/blackout_game.dart';
+import '../minigames/channel/channel_game.dart';
+import '../minigames/vouchers/vouchers_game.dart';
+import '../minigames/route/route_game.dart';
 import '../minigames/dice/dice_game.dart';
 import '../minigames/ledger/ledger_game.dart';
 import 'card.dart';
@@ -62,6 +66,14 @@ Chapter parseChapter(String scriptYaml, {String? questionsYaml, Set<String>? spe
           minigames['${e.key}'] = DiceSpec.parse(m);
         case 'backup':
           minigames['${e.key}'] = BackupSpec.parse(m);
+        case 'channel':
+          minigames['${e.key}'] = ChannelSpec.parse(m);
+        case 'route':
+          minigames['${e.key}'] = RouteSpec.parse(m);
+        case 'blackout':
+          minigames['${e.key}'] = BlackoutSpec.parse(m);
+        case 'vouchers':
+          minigames['${e.key}'] = VouchersSpec.parse(m);
         default:
           errors.add('minigames/${e.key}: type no válido: ${m['type']}');
       }
@@ -82,6 +94,7 @@ Chapter parseChapter(String scriptYaml, {String? questionsYaml, Set<String>? spe
     folder: folder,
     inherit: [for (final v in (doc['inherit'] as List? ?? const [])) '$v'],
     naranjita: doc['naranjita'] == null ? null : _parseNaranjita(doc['naranjita'] as Map),
+    maranon: doc['maranon'] == null ? null : _parseMaranon(doc['maranon'] as Map),
     minigames: minigames,
   );
   _validate(chapter, speakers, errors);
@@ -179,6 +192,46 @@ Line _parseLine(String sceneId, Map l, List<String> errors) {
             for (final a in ((l['new_phone'] as Map)['installed'] as List)) '$a',
           ], look: (l['new_phone'] as Map)['look']?.toString()),
     seedWord: (l['seed_word'] as num?)?.toInt(),
+    receiveLn: (l['receive_ln'] as num?)?.toInt(),
+    receiveLnFail: (l['receive_ln_fail'] as num?)?.toInt(),
+    invoice: l['invoice'] == null ? null : _parseInvoice(l['invoice'] as Map),
+    network: l['network']?.toString(),
+    mintLink: l['mint_link']?.toString(),
+    voucher: switch (l['voucher']) {
+      final Map v => VoucherLine(
+        '${v['id']}',
+        screen: (v['screen'] as List?)?.map((x) => (x as num).toDouble()).toList(),
+      ),
+      final String v => VoucherLine(v),
+      _ => null,
+    },
+    mintDown: l['mint_down']?.toString(),
+  );
+}
+
+InvoiceLine _parseInvoice(Map i) => InvoiceLine(
+  amount: (i['amount'] as num).toInt(),
+  note: '${i['note'] ?? ''}',
+  from: '${i['from'] ?? ''}',
+  fee: (i['fee'] as num?)?.toInt() ?? 0,
+  screen: (i['screen'] as List?)?.map((x) => (x as num).toDouble()).toList(),
+);
+
+Object _lnAwait(String key, Map v) {
+  final sug = (v['suggest'] as Map?) ?? const {};
+  if (key == 'open_channel') {
+    return OpenChannelAwait(
+      amount: (sug['amount'] as num).toInt(),
+      fees: {for (final e in ((v['fees'] as Map?) ?? const {}).entries) '${e.key}': (e.value as num).toInt()},
+      expect: '${v['expect'] ?? 'normal'}',
+      otherAmount: _gtext(v['other_amount']),
+      thoughts: {for (final e in ((v['thoughts'] as Map?) ?? const {}).entries) '${e.key}': _gtext(e.value)!},
+    );
+  }
+  return CreateInvoiceAwait(
+    amount: (sug['amount'] as num).toInt(),
+    note: '${sug['note'] ?? ''}',
+    otherAmount: _gtext(v['other_amount']),
   );
 }
 
@@ -195,6 +248,40 @@ AwaitSpec? _parseAwait(String sceneId, String lineId, Object raw, List<String> e
     if (key == 'uninstall') return AwaitSpec(AwaitKind.uninstall, '${raw['uninstall']}');
     if (key == 'update') return AwaitSpec(AwaitKind.update, '${raw['update']}');
     if (key == 'barter') return AwaitSpec(AwaitKind.barter, '${raw['barter']}');
+    if (key == 'add_mint') return AwaitSpec(AwaitKind.addMint, '${raw['add_mint']}');
+    if (key == 'mint_tokens' && raw[key] is Map) {
+      final v = raw[key] as Map;
+      return AwaitSpec(
+        AwaitKind.mintTokens,
+        '${v['mint']}',
+        MintTokensAwait(
+          mint: '${v['mint']}',
+          amount: ((v['suggest'] as Map)['amount'] as num).toInt(),
+          note: '${v['note'] ?? ''}',
+          fee: (v['fee'] as num?)?.toInt() ?? 0,
+          tokens: [for (final t in (v['tokens'] as List? ?? const [])) (t as num).toInt()],
+          otherAmount: _gtext(v['other_amount']),
+        ),
+      );
+    }
+    if ((key == 'melt_quote' || key == 'melt') && raw[key] is Map) {
+      final v = raw[key] as Map;
+      return AwaitSpec(
+        key == 'melt' ? AwaitKind.melt : AwaitKind.meltQuote,
+        null,
+        MeltAwait(
+          amount: (v['amount'] as num).toInt(),
+          fee: (v['fee'] as num?)?.toInt() ?? 0,
+          tokens: [for (final t in (v['tokens'] as List? ?? const [])) (t as num).toInt()],
+        ),
+      );
+    }
+    if (key == 'open_channel' && raw[key] is Map) {
+      return AwaitSpec(AwaitKind.openChannel, null, _lnAwait('open_channel', raw[key] as Map));
+    }
+    if (key == 'create_invoice' && raw[key] is Map) {
+      return AwaitSpec(AwaitKind.createInvoice, null, _lnAwait('create_invoice', raw[key] as Map));
+    }
   }
   errors.add('$sceneId/$lineId: await no válido: $raw');
   return null;
@@ -209,6 +296,12 @@ const _awaitWithValue = {
   AwaitKind.update,
   AwaitKind.barter,
   AwaitKind.alias,
+  AwaitKind.openChannel,
+  AwaitKind.createInvoice,
+  AwaitKind.addMint,
+  AwaitKind.mintTokens,
+  AwaitKind.meltQuote,
+  AwaitKind.melt,
 };
 
 NaranjitaSpec _parseNaranjita(Map n) => NaranjitaSpec(
@@ -221,6 +314,29 @@ NaranjitaSpec _parseNaranjita(Map n) => NaranjitaSpec(
   thoughtLater: _gtext((n['thoughts'] as Map?)?['later']),
   thoughtRestoreWithoutWords: _gtext((n['thoughts'] as Map?)?['restore_without_words']),
   thoughtCreateWhileRestoring: _gtext((n['thoughts'] as Map?)?['create_while_restoring']),
+  lnPeer: (n['lightning'] as Map?)?['peer']?.toString(),
+  lnNoRoom: _gtext((n['lightning'] as Map?)?['no_room']),
+  lnFeeNote: _gtext((n['lightning'] as Map?)?['fee_note']),
+  fallbackVerified: (n['fallback'] as Map?)?['verified'] == true,
+  fallbackChannel: ((n['fallback'] as Map?)?['channel'] as num?)?.toInt(),
+);
+
+MaranonSpec _parseMaranon(Map m) => MaranonSpec(
+  version: '${m['version']}',
+  mints: [
+    for (final x in ((m['mints'] as List?) ?? const []).cast<Map>())
+      MintSpec('${x['id']}', '${x['name']}', '${x['url']}', [for (final u in (x['units'] as List? ?? const [])) '$u']),
+  ],
+  vouchers: [
+    for (final x in ((m['vouchers'] as List?) ?? const []).cast<Map>())
+      VoucherSpec(
+        '${x['id']}',
+        (x['amount'] as num).toInt(),
+        '${x['mint']}',
+        spentByOther: x['spent_by_other'] == true,
+        tokens: [for (final t in (x['tokens'] as List? ?? const [])) (t as num).toInt()],
+      ),
+  ],
 );
 
 // --- Teléfono -----------------------------------------------------------------

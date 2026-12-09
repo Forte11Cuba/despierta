@@ -1,0 +1,1139 @@
+# Capítulo 4: "El rayo".
+# Fuente: specs/04-the-lightning.md (aprobada el 9 de diciembre de 2026; rehecha el mismo día:
+# el jugador abre su propio canal y la metáfora son cubos de agua). Esquema: content/schema/script.md.
+# Reglas del capítulo:
+#   - Faro guía por Susurro (E2, E3 y E5) y ordena lo que el jugador vio. Guía local: Tomás, el
+#     rebobinador, solo en viñetas (`system` con raya), en el grupo del barrio (`from`) y en los
+#     minijuegos. No está en el canon de personajes (spec §3).
+#   - Faro solo sabe lo que el jugador le cuenta: el rayo, la turbina, Tomás, Rolando, la tía, el
+#     canal, la factura que no cabía. Sí sabe lo que hizo Faro (los 1 000 + 9 000 sats del
+#     capítulo 3 y "otro camino").
+#   - Quien nombra Lightning primero es Faro, en E3, cuando el jugador le pregunta por una forma
+#     más rápida de pagar. Tomás lo confirma y lo explica con cubos de agua.
+#   - LaChispa se nombra y no se muestra (sin logo ni diseño hasta comprobar su licencia). Nadie
+#     dice cómo se entra en ella ni cómo funciona por dentro: solo que a Mercy otro le guarda los
+#     sats (custodia, en general).
+#   - La tía vive fuera de Cuba (sin decir dónde), no sabe nada de Bitcoin y es el jugador quien
+#     se lo propone. El juego no recomienda ninguna app ni casa de cambio de fuera.
+#   - Nadie pide ni da palabras de la semilla.
+#   - Inmersión: nadie nombra el juego, el Simulador ni la práctica. Lo demás lo cuentan
+#     Naranjita › Ajustes › Acerca de (motor) y el manual.
+#   - Ningún precio de bitcoin. El precio del arreglo va en sats (8 000), no en pesos ni dólares.
+#   - LA METÁFORA SON CUBOS DE AGUA (decidido el 9 dic 2026): un canal es un cubo; el agua es lo
+#     que puedes mandar y lo vacío, lo que puedes recibir. El cubo no crece. La dibuja el motor en
+#     Naranjita y en los dos minijuegos. Agua naranja: representa sats.
+#
+# Campos nuevos de este capítulo (esquema, 9 de diciembre de 2026). Ya los comprueba lint-content
+# (10 dic 2026), con la cuenta del cubo:
+#   bloque `naranjita` 1.3: `lightning` y `fallback` con `version: "1.2"` y `verified` (§2.5) ·
+#   líneas `receive_ln`, `receive_ln_fail` e `invoice` (§2.5) · await `{open_channel: …}`,
+#   `{create_invoice: …}`, `scan`, `pay_invoice` y `ln_details` (§6) · `paste` después de
+#   `create_invoice` y en la conversación *Familia* (§6) · minijuegos `type: channel` (§12.8) y
+#   `type: route` (§12.9), con cubos.
+#
+# CIFRAS (escritas; spec §7.3):
+#   Antes:            en la cadena 10 000 (1 000 + 9 000, de Faro en el capítulo 3). Lightning: nada.
+#   Abrir canal:      10 000 de la cadena → canal de 9 800 con el nodo de Naranjita + 200 de comisión
+#                     de la cadena (comisión normal). Pendiente hasta el bloque siguiente.
+#                     Cadena: 0. Cubo: 9 800 lleno (puedes mandar 9 800; recibir 0).
+#   Factura a la tía: 8 000 → no cabe (puedes recibir 0).
+#   Pago a Tomás:     8 000, comisión 0 (el nodo de Naranjita hoy no cobra por pasar pagos).
+#                     Cubo: mandar 1 800 · recibir 8 000.
+#   Factura a la tía: 8 000 → cabe justo. Cubo: mandar 9 800 · recibir 0.
+#   Final:            cadena 0 · Lightning 9 800. (El capítulo 5 heredaba "unos 5 500": REVISAR cap. 5.)
+# REVISAR: en Lightning real, cada lado guarda una pequeña reserva del canal (en torno al 1 %) y
+#   no se puede vaciar ni llenar el cubo del todo: "cabe justo" simplifica. Lo cuenta el manual.
+# REVISAR: comisión de la cadena al abrir. Una apertura con dos entradas (1 000 y 9 000) ocupa
+#   unos 200 vB: 200 sats es ~1 sat/vB ("normal" en una cadena tranquila). Baja 100 y alta 600:
+#   cifras del juego.
+#
+# Duración estimada, contada paso a paso (lectura a ritmo normal, toques y escritura incluidos):
+#   E1 1:20 (s1-manana, 0:10) · E2 1:25 · E3 viñetas 0:45 + Faro (F) 0:25 · cubos 1:40 ·
+#   La ruta 2:35 (n1 0:40, n2 0:40, recibir 1:05, final 0:10) ·
+#   E4 4:25: actualizar y abrir canal 1:00 · propuesta a la tía 0:35 · "un rato después" 0:25 ·
+#     factura que no cabe 1:25 · pago a Tomás 0:40 · la tía reintenta 0:20 ·
+#   E5 2:15 · E6 0:40.   Total ≈ 15:30–15:50.
+# Recortado para caber (spec §4): el nivel "elegir ruta" de La ruta (a un capítulo posterior) y la
+# pregunta 4 (ahora la ve en Naranjita y la dice el jugador). Si en el teléfono pasa de 16:
+# s1-manana (IMG-001).
+
+chapter: 4
+id: el-rayo
+title: El rayo
+status: draft
+
+# El mes viene del capítulo 3 (y del Prólogo): 0 = marzo, 1 = junio, 2 = septiembre (esquema §13).
+inherit: [salto]
+
+state:
+  salto: 0          # Heredado. Aquí no cambia.
+
+# --- Teléfono (esquema §2.1 y §13) -------------------------------------------------
+# Llega como lo dejó el capítulo 3 (el teléfono viejo): Susurro con Faro y Naranjita 1.2 con
+# 10 000 sats en la cadena y la copia comprobada. Apklisto ofrece la 1.3: una actualización.
+phone:
+  installed: [teveotodus, tuzona, apklisto, settings, susurro, naranjita]
+  store:
+    - app: naranjita
+      publisher: Equipo Naranjita
+      version: "1.3"
+      text: Wallet de Bitcoin.
+  contacts:
+    - { name: Tomás, sign: tomas }       # Nuevo. Rollo de alambre de cobre · dedos manchados de barniz
+    - { name: Rolando, sign: rolando }   # Taza de peltre desconchada · manga de cuadros remangada
+    - { name: Mercy, sign: mercy }       # Jaba de malla · uñas pintadas de un color apagado
+    - { name: Mayra, sign: mayra }       # Libreta con elástico · pulsera de cuentas
+  # Solo rellenan los chats que falten (capítulo jugado suelto).
+  chats:
+    teveotodus:
+      - { name: Grupo del barrio, preview: "¿A alguien le llegó la corriente?", sender: Mayra }
+      - { name: Familia, preview: Avísame cuando tengas corriente. }
+
+# --- Naranjita 1.3: Lightning (esquema §2.5; spec §7) ------------------------------
+# Pantallas y textos del motor, salvo los de `lightning`. El canal se ve como un cubo (esquema §2.5).
+naranjita:
+  version: "1.3"
+  whats_new: "Lightning: abre un canal y paga al momento."
+  verify_words: 3            # Obligatorio desde la 1.2: Comprobar mi copia, en Ajustes
+  lightning:
+    peer: Nodo de Naranjita
+    # Bajo la factura que no se puede cobrar (línea `receive_ln_fail`).
+    no_room: "No cabe: tu canal está lleno de tu lado."
+    # Bajo "Comisión: 0 sats" en el Resumen de un pago (decidido el 9 dic 2026: hoy el nodo de
+    # Naranjita no cobra por pasar pagos; se dice que normalmente sí). Sin sonar a publicidad.
+    fee_note: "Hoy, el nodo de Naranjita no cobra por pasar tus pagos. Normalmente se paga una comisión pequeña."
+  # Capítulo jugado suelto: la 1.2 con 10 000 en la cadena y la copia comprobada.
+  fallback:
+    version: "1.2"
+    receive: 10000
+    verified: true
+
+# --- Indicador "Tu dinero" (spec §10) ----------------------------------------------
+# COPIA del bloque del capítulo 3 (content/chapters/03-twelve-words/script.yaml), que copia el
+# de los capítulos 2, 1 y el Prólogo. Si cambia un dato allí, hay que cambiarlo aquí también.
+# Mismo mes, días siguientes: el mismo momento. Se ve en E1 y E6. No cuenta los sats.
+# Regla de redondeo: USD = 7074 / tasa, hacia abajo al céntimo. Unidades = 7074 / precio, hacia abajo.
+#   Marzo:      7074 / 515 = 13,735… → 13,73 · 7074 / 140 = 50,5 → 50 · 7074 / 355 = 19,9 → 19
+#   Junio:      7074 / 590 = 11,989… → 11,98 · 7074 / 180 = 39,3 → 39 · 7074 / 460 = 15,3 → 15
+#   Septiembre: 7074 / 730 = 9,690…  → 9,69  · 7074 / 240 = 29,4 → 29 · 7074 / 620 = 11,4 → 11
+salary:
+  title: Tu dinero
+  rate_label: Tasa informal en elTope
+  usd_label: En dólares
+  buys_label: Alcanza para
+  source_note: "Cifras aproximadas, basadas en la tasa informal publicada y en la ONEI."
+  cup: 7074
+  products:
+    - { id: huevo, label: huevos }
+    - { id: arroz, label: lb de arroz }
+  sources:
+    cup:
+      value: 7074
+      unit: CUP (saldo del protagonista en TuZona)
+      source: "Estimación del juego: igual al salario medio mensual de abril de 2026 (ONEI). Igual que en el Prólogo"   # REVISAR: nombre exacto de la publicación de la ONEI
+      date: "abril de 2026"
+    rate:
+      value: 515
+      unit: CUP por 1 USD
+      source: elTOQUE, TRMI (en el juego, elTope). Interpolado entre 500 (10 feb 2026) y 545 (13 may 2026)
+      date: "marzo de 2026 (interpolado)"   # REVISAR: dato exacto de elTOQUE
+    huevo:
+      value: 127
+      unit: CUP la unidad
+      source: "Estimación del juego. Punto de partida: cartón de 30 huevos a unos 3800 CUP (fuente de 2026), dividido entre 30. Marzo usa el precio del final del día del Prólogo (140). Los meses siguientes, inventados"   # REVISAR: fuente concreta del punto de partida
+      date: "2026, sin fecha exacta; se toma como precio de marzo"   # REVISAR: fecha exacta
+    arroz:
+      value: 319
+      unit: CUP la libra
+      source: "Estimación del juego, sin dato fiable: 0,62 USD la libra a la tasa de marzo. Marzo usa el precio del final del día del Prólogo (355). Los meses siguientes, inventados"   # REVISAR: buscar dato real del punto de partida
+      date: "sin dato"   # REVISAR
+    points:
+      - { what: tasa, value: 500, date: "10 feb 2026", source: elTOQUE TRMI }
+      - { what: tasa, value: 545, date: "13 may 2026", source: elTOQUE TRMI }
+      - { what: tasa, value: "> 750", date: "finales de sep 2026 (promedios)", source: elTOQUE TRMI }
+      - { what: salario medio, value: 7074, date: "abril de 2026", source: ONEI }
+    months:
+      2026-03: { rate: interpolado }
+      2026-06: { rate: interpolado }
+      2026-09: { rate: "interpolado (entre 13 may y finales de sep)" }
+  moments:
+    - id: 2026-03
+      label: Marzo de 2026
+      rate: 515
+      usd: 13.73
+      prices: { huevo: 140, arroz: 355 }
+      units: { huevo: 50, arroz: 19 }
+    - id: 2026-06
+      label: Junio de 2026
+      rate: 590
+      usd: 11.98
+      prices: { huevo: 180, arroz: 460 }
+      units: { huevo: 39, arroz: 15 }
+    - id: 2026-09
+      label: Septiembre de 2026
+      rate: 730
+      usd: 9.69
+      prices: { huevo: 240, arroz: 620 }
+      units: { huevo: 29, arroz: 11 }
+
+# --- Minijuegos (esquema §12) ------------------------------------------------------
+minigames:
+
+  # Minijuego 1: "Dos cubos" (spec §5; esquema §12.8).
+  # Plano "mesa": el banco de Tomás (IMG-005), cenital, de día. Dos cubos unidos por un tubo, el
+  # del jugador y el de Tomás; el agua (naranja) pasa de uno a otro. Cubos, tubo y agua los
+  # dibuja el motor; la libreta de Tomás (kit/libreta-tomas) hace de "la cadena".
+  # Manos del jugador según su género; las de Tomás, con barniz. "Litros", nunca "sats". Sin Faro.
+  # Comprobación de las cifras, paso a paso (cada cubo es del tamaño del canal: 10):
+  #   start          jarra: Tú 10 · Tomás 0
+  #   Abrir 10       cubos: Tú 10 · Tomás 0   (total 10)   libreta: "Abrir canal: 10"
+  #   Pasar 3        cubos: Tú 7  · Tomás 3   (total 10)
+  #   Pasar 2        cubos: Tú 5  · Tomás 5   (total 10)
+  #   Pasar 6  ✗     en tu cubo hay 5: quedaría en −1. No pasa nada.
+  #   Tomás pasa 4   cubos: Tú 9  · Tomás 1   (total 10)
+  #   Cerrar         jarras: Tú 9 · Tomás 1   libreta: "Cerrar canal: 9 y 1"
+  # Versión mínima: sin el paso de Tomás y sin animar el agua (cambia de nivel de golpe).
+  cubos:
+    type: channel
+    images:
+      background: IMG-005
+    other: { id: tomas, name: Tomás }
+    labels:
+      you: Tú
+      chain: La cadena
+      unit: litros
+      open: Abrir
+      pay: Pasar
+      close: Cerrar
+      finish: Terminar
+    start: { tu: 10, tomas: 0 }
+    hints:
+      open: Toca Abrir.
+      pay: Toca Pasar.
+      ask: Mira el agua de los dos cubos.
+      close: Toca Cerrar.
+      finish: Toca Terminar.
+    steps:
+      - say: { name: tomas, text: "—Un canal es esto: dos cubos unidos por un tubo. El tuyo y el mío." }
+      - say: { name: tomas, text: "—Para abrirlo, llenas tu cubo. Eso se apunta en la cadena, una vez." }
+      - open: { amount: 10, line: "Abrir canal: 10", channel: { tu: 10, tomas: 0 } }
+      - say: { name: tomas, text: "—Pásame 3." }
+      - pay: { from: tu, to: tomas, amount: 3, valid: true, channel: { tu: 7, tomas: 3 } }
+      - say: { name: tu, text: "—¿Lo apuntamos en la cadena?" }
+      - say: { name: tomas, text: "—No. Solo lo sabemos tú y yo. Y es al momento." }
+      - say: { name: tomas, text: "—Ahora 2." }
+      - pay: { from: tu, to: tomas, amount: 2, valid: true, channel: { tu: 5, tomas: 5 } }
+      - ask:
+          name: tomas
+          text: "—¿Cuánta agua hay en los dos cubos, sumando?"
+          options:
+            - { text: "10", correct: true }
+            - { text: "8" }
+            - { text: "15" }
+          wrong: "—La misma que echaste: 10. Solo cambia de cubo."
+      - say: { name: tomas, text: "—Y ahora, pásame 6." }
+      - pay:
+          from: tu
+          to: tomas
+          amount: 6
+          valid: false
+          refuse: "—En tu cubo quedan 5. No me puedes pasar 6."
+      - say: { name: tomas, text: "—Ahora te paso yo 4." }
+      - pay: { from: tomas, to: tu, amount: 4, valid: true, channel: { tu: 9, tomas: 1 } }
+      # La lección del capítulo: para recibir hace falta hueco en tu cubo.
+      - say: { name: tomas, text: "—Para que te llegue agua, tiene que haber hueco en tu cubo. Lleno, no cabe nada." }
+      - say: { name: tomas, text: "—Si un día lo cerramos, cada uno se lleva su agua. Eso también va a la cadena." }
+      - close: { line: "Cerrar canal: 9 y 1", hands: { tu: 9, tomas: 1 } }
+      - say: { name: tomas, text: "—Dos líneas en la cadena. Y en medio, todos los pagos que quieras." }
+      - finish: true
+
+  # Minijuego 2: "La ruta", niveles 1, 2 y "recibir" (nivel 7 de la serie) (spec §6; esquema
+  # §12.9). El nivel "elegir ruta" se recortó por tiempo.
+  # El plano a bolígrafo lo dibuja entero el motor: casas con cubos, calles con tubos.
+  # Solo son casas con canales quienes los tienen de verdad: Tomás, Mayra y el nodo de Naranjita.
+  # SIN COMISIONES DE RUTA (decidido el 9 dic 2026): el agua que mandas es la que llega. Al final,
+  # Tomás dice que en la calle de verdad quien pasa un pago cobra una comisión pequeña.
+  # Comprobación de las cifras (tramo: agua que cruza / agua del lado que manda):
+  #   n1  tu→tomas 3 / 6 ✓
+  #   n2  tu→tomas 3 / 6 ✓ · tomas→mayra 3 / 4 ✓
+  #   r   recibir 5: tia→nodo 5 / 10 ✓ · nodo→tu 5 / 0 ✗ (tu cubo, lleno: falla en el tramo 2)
+  #       hacer hueco: tu→nodo 5 / 6 ✓ · nodo→tomas 5 / 6 ✓  → canal nodo–tu: tu 1 · nodo 5
+  #       otra vez:    tia→nodo 5 / 10 ✓ · nodo→tu 5 / 5 ✓   → canal nodo–tu: tu 6 · nodo 0
+  # Simplificación consciente: la wallet de la tía tiene canal directo con el nodo de Naranjita
+  # (en la realidad, el pago pasaría por más nodos). Lo cuenta el manual.
+  ruta:
+    type: route
+    labels:
+      you: Tú
+      unit: litros
+      pay: Pagar
+      receive: Recibir
+      clear: Borrar la ruta
+      next: Siguiente
+      finish: Terminar
+    nodes:
+      - { id: tu, player: true }
+      - { id: tomas, name: Tomás, sign: tomas }
+      - { id: mayra, name: Mayra, sign: mayra }
+      - { id: nodo, name: Nodo de Naranjita, icon: naranjita, big: true }
+      - { id: tia, name: Tía, edge: true }
+    levels:
+      - id: n1
+        title: Canal directo
+        say:
+          - { name: tomas, text: "—Este es el barrio. Cada calle con su tubo es un canal." }
+          - { name: tomas, text: "—Cada casa con canales es un nodo. En Lightning, un nodo es quien tiene canales y pasa pagos." }
+          - { name: tomas, text: "—Págame 3. Toca tu casa y después la mía." }
+        channels:
+          - { nodes: [tu, tomas], water: { tu: 6, tomas: 4 } }
+        payment: { from: tu, to: tomas, amount: 3 }
+        routes:
+          - path: [tu, tomas]
+            hops: [3]
+            valid: true
+            text: "—Como los cubos."
+        hint: Toca tu casa y después la de quien cobra.
+
+      - id: n2
+        title: Un salto
+        say:
+          - { name: tomas, text: "—Ahora págale 3 a Mayra." }
+        channels:
+          - { nodes: [tu, tomas], water: { tu: 6, tomas: 4 } }
+          - { nodes: [tomas, mayra], water: { tomas: 4, mayra: 4 } }
+        payment: { from: tu, to: mayra, amount: 3 }
+        routes:
+          - path: [tu, tomas, mayra]
+            hops: [3, 3]
+            valid: true
+            text: "—Pasó por mi casa. Tus 3 llegaron a Mayra."
+        after:
+          # REVISAR: simplifica los pagos con candado (HTLC). Es exacto en lo que dice: el
+          # intermediario no puede quedarse el pago; o lo pasa, o el pago no se completa.
+          - { name: tomas, text: "—Quien está en medio no puede quedarse tu agua: o la pasa, o vuelve a ti." }
+        hint: No tienes canal con Mayra. ¿Quién sí lo tiene?
+
+      # Nivel R: recibir. Lo mismo que le pasará con la factura de la tía en E4.
+      - id: r
+        title: Recibir
+        mode: receive
+        say:
+          - { name: tomas, text: "—Ahora al revés. Tu tía te manda 5." }
+          - { name: tomas, text: "—Ella está lejos. Te lo manda por el nodo de Naranjita, esa casa grande. Yo también tengo canal con él." }
+        channels:
+          - { nodes: [tia, nodo], water: { tia: 10, nodo: 0 } }
+          - { nodes: [nodo, tu], water: { nodo: 0, tu: 6 } }
+          - { nodes: [nodo, tomas], water: { nodo: 6, tomas: 0 } }
+        payment: { from: tia, to: tu, amount: 5 }
+        routes:
+          - path: [tia, nodo, tu]
+            hops: [5, 5]
+            valid: false
+            fails_at: 2
+            text: "—Tu cubo está lleno. Ahí no cabe nada."
+        make_room:
+          say:
+            - { name: tomas, text: "—Manda tú primero. Págame 5 por el nodo, y te queda hueco." }
+          payment: { from: tu, to: tomas, amount: 5 }
+          path: [tu, nodo, tomas]
+          hops: [5, 5]
+        retry:
+          hops: [5, 5]
+          text: "—Ahora sí. Lo que mandaste hizo sitio para lo que te llega."
+        hint: Para recibir, mira si hay hueco en tu cubo.
+    # Decidido el 9 dic 2026: en el dibujo nadie cobra por pasar; se dice que en la realidad sí.
+    finish:
+      name: tomas
+      text: "—En el dibujo nadie cobra por pasar. En la calle de verdad, quien pasa un pago suele cobrar una comisión pequeña."
+
+scenes:
+
+  # === E1. La tormenta (spec §4.1) ==================================================
+  # La portada del capítulo (03-twelve-words/IMG-006), ahora como escena (esquema §8.0): el rayo
+  # naranja sobre el transformador, de noche y con tormenta. Es el único rayo del capítulo.
+  - id: s1-tormenta
+    kind: comic
+    image: 03-twelve-words/IMG-006
+    lines:
+      - id: l1
+        speaker: system
+        text: Esa noche, otra vez sin corriente. Y una tormenta.
+      - id: l2
+        speaker: system
+        text: Un trueno que tumba el sueño. Y un chispazo en el poste de la esquina.
+      - id: l3
+        speaker: system
+        text: Y en el patio, un olor a quemado.
+    next: s1-manana
+
+  # IMG-001 (prescindible, primero en el orden de recorte): el patio sin agua, la turbina
+  # ennegrecida, cubos vacíos; las manos del jugador sostienen un cubo. Los cubos vacíos
+  # anuncian la metáfora del capítulo.
+  - id: s1-manana
+    kind: comic
+    image: IMG-001
+    lines:
+      - id: l1
+        speaker: system
+        text: Por la mañana, la pila seca. La turbina, negra. Ni corriente ni agua.
+    next: s1-grupo
+
+  # Anoche no hubo corriente para cargar el teléfono.
+  - id: s1-grupo
+    kind: phone
+    app: home
+    hud: salary
+    clock: "8:10"
+    battery: 41
+    lines:
+      # El indicador, el mismo momento que en los capítulos anteriores (spec §10). Sin `melt`.
+      - id: m1
+        if: "salto == 0"
+        salary: 2026-03
+      - id: m2
+        if: "salto == 1"
+        salary: 2026-06
+      - id: m3
+        if: "salto == 2"
+        salary: 2026-09
+
+      - id: l1
+        speaker: system
+        notify: teveotodus
+        from: Grupo del barrio
+        sender: Rolando
+        text: El rayo quemó el transformador. Y a mí, la turbina.
+        await: notification
+        hint: Toca el aviso de TeVeoTodus, arriba.
+      - id: l2
+        speaker: system
+        from: Grupo del barrio
+        sender: Mayra
+        text: La eléctrica dice que el transformador lo ponen cuando puedan.
+      - id: l3
+        speaker: system
+        from: Grupo del barrio
+        sender: Mercy
+        text: A mí me quemó el ventilador. ¿Tomás rebobina hoy?
+      # El precio en sats no es un precio de bitcoin (spec §4.1).
+      - id: l4
+        speaker: system
+        from: Grupo del barrio
+        sender: Tomás
+        text: "Hoy rebobino a quien pague antes. En sats: 8 000 la turbina. Ya me dejaron colgado una vez."
+      - id: l5
+        speaker: system
+        from: Grupo del barrio
+        sender: Mayra
+        text: Sin turbina, cuando vuelva la corriente no sube el agua. Yo que ustedes, corría.
+      - id: l6
+        speaker: player
+        thought: true
+        text: La mía también se quemó.
+      - id: l7
+        speaker: player
+        thought: true
+        text: 8 000. Tengo 10 000 en Naranjita. Pero en la cadena.
+        objective: Paga el rebobinado de tu turbina
+      - id: l9
+        await: { app: susurro }
+        hint: Vuelve al inicio con Atrás y abre Susurro.
+    next: s2-faro
+
+  # === E2. Faro: por qué no por la cadena (spec §4.2) ===============================
+  # El jugador escribe primero. Faro no sabe nada del rayo, de la turbina ni de Tomás.
+  - id: s2-faro
+    kind: phone
+    app: susurro
+    clock: "8:20"
+    battery: 39
+    lines:
+      - id: l1
+        speaker: player
+        text: Anoche cayó un rayo en el transformador. Sin corriente, y casi sin datos toda la noche.
+      - id: l3
+        speaker: player
+        text: "Se me quemó la turbina: sin agua. Tomás, el que rebobina, la arregla hoy si le pago antes. En sats: 8 000."
+      - id: l4
+        speaker: player
+        text: Tengo 10 000 en la cadena.
+
+      # P1 (spec §9). La correcta va en primer lugar.
+      - id: l5
+        speaker: guide
+        text: "¿Y cómo se los mandarías?"
+      - id: c1
+        choices:
+          - text: "Por la cadena no me conviene: la comisión no baja aunque el pago sea pequeño, y hay que esperar un bloque."
+            goto: p1a
+          - text: "Por la cadena: es al momento y no cuesta nada."
+            goto: p1b
+          - text: Por TuZona.
+            goto: p1c
+      - id: p1a
+        speaker: player
+        text: "Por la cadena no me conviene: la comisión no baja aunque el pago sea pequeño, y hay que esperar un bloque."
+      - id: p1a2
+        speaker: guide
+        text: Bien visto.
+        goto: x1
+      - id: p1b
+        speaker: player
+        text: "Por la cadena: es al momento y no cuesta nada."
+        goto: p1x
+      - id: p1c
+        speaker: player
+        text: Por TuZona.
+      - id: p1c2
+        speaker: guide
+        text: Y TuZona, ya sabes cómo anda.
+      - id: p1x
+        speaker: guide
+        text: "Por la cadena cuesta y tarda: comisión y, como poco, un bloque."
+
+      # Exacto (spec §4.2): la comisión va por el espacio que ocupa el pago (sat/vB), no por el
+      # importe; el tiempo, por lo que pagas y lo llena que va la cadena. Sin cifras.
+      - id: x1
+        speaker: guide
+        text: Por la cadena, la comisión no depende de cuánto mandas, sino del espacio que ocupa tu pago en el bloque.
+      - id: x3
+        speaker: guide
+        text: Y Tomás tendría que esperar a que entre en un bloque. Diez minutos, una hora, o más si pagaste poco.
+
+      # La tía (chat Familia): vive fuera, no sabe nada de Bitcoin.
+      - id: t1
+        speaker: system
+        notify: teveotodus
+        from: Familia
+        text:
+          m: "¿Cómo pasaron la tormenta, mi niño? Vi que por allá fue fuerte."
+          f: "¿Cómo pasaron la tormenta, mi niña? Vi que por allá fue fuerte."
+          n: "¿Cómo pasaron la tormenta, mi cielo? Vi que por allá fue fuerte."
+        await: notification
+        hint: Toca el aviso de TeVeoTodus, arriba.
+      - id: t2
+        speaker: player
+        from: Familia
+        text: Tía, se me quemó la turbina con un rayo. Sin agua.
+      # Repite a propósito el mensaje de Familia del final del capítulo 3 (s7-cierre/l5).
+      - id: t3
+        speaker: system
+        from: Familia
+        text: "Ay. Quisiera mandarte algo para eso, pero ya sabes: por las vías de siempre tarda semanas y se queda un pedazo por el camino."
+      - id: t4
+        await: { app: susurro }
+        hint: Vuelve al inicio con Atrás y abre Susurro.
+      - id: t5
+        speaker: player
+        text: Mi tía quiere ayudarme. Pero por donde siempre tarda y cobran.
+      - id: t6
+        speaker: guide
+        text: Ayer te dije que había otro camino.
+      # Faro no nombra Lightning todavía: lo hará en E3, cuando el jugador le pregunte.
+      - id: t7
+        speaker: guide
+        text: Ve al taller y mira cómo le pagan los demás.
+      - id: t8
+        speaker: guide
+        text: Y luego me cuentas.
+        objective: Lleva la turbina al taller de Tomás
+    next: s3-taller
+
+  # === E3. En el taller de Tomás (spec §4.3) ========================================
+  # IMG-002: la cola de motores quemados; en el banco, la turbina del jugador abierta; Rolando
+  # (manga de cuadros) y Mercy (uñas pintadas, jaba de malla, ventilador) con sus teléfonos; las
+  # manos de Tomás con barniz sujetan un teléfono con la pantalla en blanco.
+  # Tres formas de pagar: la cadena (Rolando, con la comisión más baja: pendiente), LaChispa
+  # (custodia, al momento) y, en E4, Naranjita por su propio canal.
+  - id: s3-taller
+    kind: comic
+    image: IMG-002
+    lines:
+      - id: l1
+        speaker: system
+        text: "Tomás: —Las rebobino por orden de pago. Pago primero, y empiezo."
+      - id: l2
+        speaker: system
+        text: "Rolando: —Lo mío lo mandé por la cadena. Pone «Pendiente»."
+      # Prepara el contraste de E4: él puso la comisión más baja; el jugador, la normal.
+      - id: l3
+        speaker: system
+        text: "Rolando: —Puse la comisión más baja, para ahorrar."
+      - id: l4
+        speaker: system
+        text: "Tomás: —Pendiente no es pagado. Tu turbina espera."
+      - id: l5
+        speaker: player
+        thought: true
+        text: Así no. Le pregunto a Faro.
+    next: s3-pregunta
+
+  # F (decidido el 9 dic 2026): el jugador le cuenta a Faro lo de Rolando y le pregunta por una
+  # forma más rápida. Faro nombra Lightning, breve, sin explicarlo: lo explicará Tomás.
+  # Faro solo sabe lo que le cuentan (Rolando, la cadena, el «Pendiente»; que Tomás cobra en
+  # sats lo sabe por E2).
+  - id: s3-pregunta
+    kind: phone
+    app: susurro
+    clock: "8:50"
+    battery: 37
+    lines:
+      - id: l1
+        speaker: player
+        text: "Estoy en el taller. Rolando le pagó a Tomás por la cadena y le sale «Pendiente». Tomás no empieza hasta ver el pago."
+      - id: l2
+        speaker: player
+        text: "¿Conoces una forma más rápida de pagar?"
+      - id: l3
+        speaker: guide
+        text: "Sí: Lightning. Pagos al momento, por encima de la cadena."
+      - id: l4
+        speaker: guide
+        text: "Si Tomás cobra en sats, a lo mejor ya lo usa. Pregúntale."
+    next: s3-mercy
+
+  - id: s3-mercy
+    kind: comic
+    image: IMG-002
+    lines:
+      - id: l1
+        speaker: system
+        text: "Mercy: —Lo del ventilador, con LaChispa. Ya está."
+      - id: l2
+        speaker: system
+        text: "Tomás: —Llegó. Al momento. Va primero."
+      - id: l3
+        speaker: system
+        text: —¿Eso fue por Lightning?
+      - id: l4
+        speaker: system
+        text: "Tomás: —Eso. Es otro camino, encima de la cadena."
+      - id: l5
+        speaker: system
+        text: —Mi tía quiere mandarme algo desde fuera, pero por donde siempre tarda y cobran. ¿Podría por ahí?
+      - id: l6
+        speaker: system
+        text: "Tomás: —Si se hace una wallet con Lightning, sí."
+      - id: l7
+        speaker: system
+        text: "Tomás: —Siéntate. Mientras Rolando espera, te lo enseño con dos cubos."
+    next: s3-cubos
+
+  # Datos y textos: minigames.cubos (fondo IMG-005, el banco de Tomás).
+  - id: s3-cubos
+    kind: minigame
+    minigame: cubos
+    next: s3-ruta
+
+  # Datos y textos: minigames.ruta. Tomás da la vuelta a una hoja y dibuja el barrio.
+  - id: s3-ruta
+    kind: minigame
+    minigame: ruta
+    next: s3-canal
+
+  - id: s3-canal
+    kind: comic
+    image: IMG-002
+    lines:
+      - id: l1
+        speaker: system
+        text: "Tomás: —Actualiza tu Naranjita. La nueva trae Lightning."
+      - id: l2
+        speaker: system
+        text: "Tomás: —Abre un canal con el nodo de Naranjita. Yo tengo uno con él: tu pago me llega por ahí."
+      # La factura, antes de que el jugador cree una (spec §6).
+      - id: l3
+        speaker: system
+        text: "Tomás: —Y para cobrar, haces una factura: dice cuánto y a quién. Sirve una vez."
+        objective: Abre un canal en Naranjita
+    next: s4-abrir
+
+  # === E4. Naranjita 1.3: el canal, la tía y el pago (spec §7.3) ====================
+  - id: s4-abrir
+    kind: phone
+    app: home
+    clock: "9:30"
+    battery: 34
+    skippable: false
+    lines:
+      - id: l1
+        speaker: system
+        notify: apklisto
+        text: "Naranjita: actualización disponible."
+        await: notification
+        hint: Toca el aviso de Apklisto, arriba.
+      # Mirar quién la publica antes de actualizar (hábito del Prólogo).
+      - id: l2
+        speaker: player
+        thought: true
+        text: Equipo Naranjita, como siempre. Y ahora con un rayito.
+      - id: l3
+        await: { update: naranjita }
+        hint: Toca Actualizar.
+      # Novedades de la 1.3 → Seguir.
+      - id: l4
+        await: { app: naranjita }
+        hint: Toca Abrir y después Seguir.
+
+      # Abrir canal (esquema §6): con el nodo de Naranjita; el jugador escribe el importe (el motor
+      # sugiere "10 000", todo lo que hay en la cadena) y elige la comisión de la cadena. Solo la
+      # normal sigue; con las otras sale un pensamiento. Canal: 10 000 − 200 = 9 800.
+      - id: l5
+        await:
+          open_channel:
+            suggest: { amount: 10000 }
+            fees: { low: 100, normal: 200, high: 600 }
+            expect: normal
+            other_amount: "Todo: los 10 000."
+            thoughts:
+              low: Como Rolando. Mejor la normal.
+              high: Tampoco hace falta pagar de más.
+        hint: Toca Abrir canal, escribe el importe y elige la comisión normal.
+      - id: l6
+        speaker: player
+        thought: true
+        text: "Los 10 000 de Faro, por la cadena una vez más. A esperar un bloque. Mientras, mi tía."
+
+      # La propuesta a la tía (decidido: es el jugador quien se lo propone). El juego no recomienda
+      # ninguna app ni casa de cambio de fuera de Cuba: lo cuenta el manual.
+      - id: l8
+        await: { app: teveotodus }
+        hint: Vuelve al inicio con Atrás y abre TeVeoTodus.
+      - id: f1
+        speaker: player
+        from: Familia
+        text: Tía, ¿y si me lo mandas en Bitcoin? Por Lightning llega en un segundo.
+      - id: f2
+        speaker: system
+        from: Familia
+        text: "¿Bitcoin? ¿Eso no es lo de las estafas?"
+      - id: f3
+        speaker: player
+        from: Familia
+        text: "Las estafas te prometen ganar. Esto no promete nada: es para mandar."
+      - id: f4
+        speaker: player
+        from: Familia
+        text: Bájate una wallet con Lightning de la tienda oficial de tu teléfono, y mira quién la publica. Compras unos sats y pagas la factura que te mando.
+      # No todas las wallets dan palabras (las de custodia, no).
+      - id: f5
+        speaker: player
+        from: Familia
+        text: Si te da unas palabras para guardar, en papel. No se las des a nadie. Ni a mí.
+      - id: f6
+        speaker: system
+        from: Familia
+        text: Déjame ver. Te aviso.
+    next: s4-espera
+
+  # Un rato después: el canal entra en el bloque siguiente; el pago de Rolando (comisión baja), no.
+  - id: s4-espera
+    kind: comic
+    image: IMG-002
+    skippable: false
+    lines:
+      - id: l1
+        block: 1
+        speaker: system
+        text: Un rato después, en el taller.
+      - id: l2
+        speaker: system
+        text: "Rolando: —Lo mío, todavía pendiente."
+      - id: l3
+        speaker: system
+        text: "—Mira: mi canal ya entró en un bloque. Puse la comisión normal."
+      - id: l4
+        speaker: system
+        text: "Rolando: —Y yo, la más baja. Lo barato sale caro."
+    next: s4-factura
+
+  # La tía, lista, insiste en pagar la turbina (revisión #1: por eso el jugador le pide antes de
+  # pagar él). Una sola factura, "De tu tía", que sirve para los dos intentos (sigue valiendo una
+  # hora). Primer intento: no cabe (canal lleno del lado del jugador).
+  - id: s4-factura
+    kind: phone
+    app: teveotodus
+    clock: "10:10"
+    battery: 33
+    skippable: false
+    lines:
+      - id: l1
+        speaker: system
+        notify: teveotodus
+        from: Familia
+        text: Ya la tengo. Me ayudó una compañera, y compré unos sats.
+        await: notification
+        hint: Toca el aviso de TeVeoTodus, arriba.
+      - id: l1b
+        speaker: system
+        from: Familia
+        text: Lo de la turbina lo pago yo, que te lo prometí. ¿Qué te pago?
+      - id: l1c
+        speaker: player
+        thought: true
+        text: Si llega al momento, le pago a Tomás igual de rápido. Y los de Faro se quedan.
+      - id: l2
+        await: { app: naranjita }
+        hint: Vuelve al inicio con Atrás y abre Naranjita.
+      # El jugador escribe importe y nota; al empezar, el motor sugiere "8 000" y "De tu tía" y
+      # basta tocarlos. En esta pantalla se ve el cubo, lleno: "Puedes recibir: 0 sats".
+      - id: l3
+        await:
+          create_invoice:
+            suggest: { amount: 8000, note: De tu tía }
+            other_amount: Lo de la turbina son 8 000.
+        hint: Toca Recibir y elige Por Lightning. Escribe el importe y la nota, y toca Crear factura. Después, Copiar.
+      - id: l4
+        await: { app: teveotodus }
+        hint: Vuelve al inicio con Atrás y abre TeVeoTodus.
+      # Pegar en Familia y comprobar EL FINAL: el principio es igual en todas las facturas del mismo
+      # importe; lo que la distingue es el final. El motor lo destaca.
+      - id: l5
+        await: paste   # Después de create_invoice, en una conversación de `from` (esquema §6)
+        hint: En el chat Familia, toca Pegar.
+      - id: l6
+        speaker: player
+        thought: true
+        text: "¿Termina igual que en Naranjita? Hay programas que cambian lo que copias."
+      - id: l7
+        await: send
+        hint: Mira el final, y toca Enviar.
+      - id: l8
+        speaker: player
+        from: Familia
+        text: Lo pegas en tu wallet, miras que diga 8 000 y pagas.
+
+      # No cabe: el cubo está lleno del lado del jugador (puede recibir 0). La factura queda
+      # "Sin cobrar" y Naranjita muestra `naranjita.lightning.no_room` bajo ella.
+      - id: n1
+        receive_ln_fail: 8000
+        speaker: system
+        notify: teveotodus
+        from: Familia
+        text: "Me dice que no se pudo. Que no encontró camino."
+        await: notification
+        hint: Toca el aviso de TeVeoTodus, arriba.
+      - id: n2
+        await: { app: naranjita }
+        hint: Vuelve al inicio con Atrás y abre Naranjita.
+      - id: n3
+        speaker: player
+        thought: true
+        text: "El cubo, lleno: puedo mandar 9 800 y recibir cero. Lo que dijo Tomás."
+      - id: n4
+        speaker: player
+        thought: true
+        text: Pues primero pago yo a Tomás, y hago hueco.
+        objective: Paga a Tomás por Lightning
+    next: s4-tomas
+
+  # IMG-002 de nuevo: el motor pone el QR de la factura sobre la pantalla en blanco del teléfono
+  # de Tomás. `screen`: fracciones de la imagen (x, y, ancho, alto), medidas a ojo sobre el WebP
+  # de 941 × 1672. REVISAR en el teléfono.
+  - id: s4-tomas
+    kind: comic
+    image: IMG-002
+    lines:
+      - id: l1
+        speaker: system
+        text: —Tomás, te pago yo, por mi canal.
+      - id: l2
+        speaker: system
+        text: "Tomás: —Pues aquí tienes mi factura."
+        # Comisión 0: hoy el nodo de Naranjita no cobra por pasar pagos.
+        invoice: { amount: 8000, note: Rebobinar turbina, from: Tomás, fee: 0, screen: [0.44, 0.55, 0.21, 0.21] }
+    next: s4-pagar
+
+  - id: s4-pagar
+    kind: phone
+    app: naranjita
+    clock: "10:15"
+    battery: 32
+    skippable: false
+    lines:
+      - id: l1
+        await: scan
+        hint: Toca Pagar y después Escanear.
+      # Resumen: 8 000 sats · Rebobinar turbina · Comisión: 0 sats, y debajo `lightning.fee_note`.
+      - id: l2
+        speaker: player
+        thought: true
+        text: "8 000, lo que dijo. Comisión: cero, hoy."
+      - id: l3
+        await: pay_invoice
+        hint: Mira el importe y la comisión, y toca Pagar.
+      # Cubo: mandar 1 800 · recibir 8 000.
+      - id: l4
+        speaker: player
+        thought: true
+        text: "Pagado, en un segundo. Y ahora el cubo tiene hueco: 8 000."
+    next: s4-pagado
+
+  - id: s4-pagado
+    kind: comic
+    image: IMG-002
+    lines:
+      - id: l1
+        speaker: system
+        text: "Tomás: —Llegó. Tu turbina va detrás del ventilador de Mercy."
+        objective: Recibe lo de tu tía
+    next: s4-remesa
+
+  # La tía vuelve a intentar LA MISMA factura (sigue valiendo: no se cobró y caduca en una hora).
+  # Ahora cabe justo: recibir 8 000 → el cubo vuelve a estar lleno, 9 800.
+  - id: s4-remesa
+    kind: phone
+    app: naranjita
+    clock: "10:20"
+    battery: 31
+    skippable: false
+    lines:
+      - id: l1
+        await: { app: teveotodus }
+        hint: Vuelve al inicio con Atrás y abre TeVeoTodus.
+      - id: l2
+        speaker: player
+        from: Familia
+        text: "Tía, la turbina ya la pagué yo. Prueba otra vez con la misma factura: lo tuyo, para lo que haga falta."
+      - id: r1
+        receive_ln: 8000
+        speaker: system
+        notify: naranjita
+        text: Recibidos 8 000 sats por Lightning
+        await: notification
+        hint: Toca el aviso de Naranjita, arriba.
+      - id: r2
+        speaker: system
+        notify: teveotodus
+        from: Familia
+        text:
+          m: "¿Ya? Si ni he soltado el teléfono. Que vuelva el agua, mi niño."
+          f: "¿Ya? Si ni he soltado el teléfono. Que vuelva el agua, mi niña."
+          n: "¿Ya? Si ni he soltado el teléfono. Que vuelva el agua, mi cielo."
+      - id: r5
+        speaker: player
+        thought: true
+        text: Se lo cuento a Faro.
+        objective: Cuéntaselo a Faro
+    next: s5-faro
+
+  # === E5. Faro lo ordena (spec §8) =================================================
+  - id: s5-faro
+    kind: phone
+    app: naranjita
+    clock: "10:30"
+    battery: 30
+    skippable: false
+    lines:
+      - id: a1
+        await: { app: susurro }
+        hint: Vuelve al inicio con Atrás y abre Susurro.
+      - id: l1
+        speaker: player
+        text: Abrí un canal con el nodo de Naranjita, con tus 10 000. Entró en el bloque siguiente.
+      - id: l2
+        speaker: player
+        text: Mi tía me quiso mandar 8 000 y no cabían. Pagué yo a Tomás, y entonces sí llegaron.
+      - id: l3
+        speaker: player
+        text: Mercy pagó con LaChispa, al momento. Rolando sigue esperando.
+      - id: l4
+        speaker: guide
+        text: "Eso es Lightning: una red de canales encima de la cadena."
+
+      # P2 (spec §9). La correcta va en segundo lugar.
+      - id: l8
+        speaker: guide
+        text: "Dime con tus palabras: ¿qué es un canal?"
+      - id: c2
+        choices:
+          - text: Una cuenta en el banco de Naranjita.
+            goto: p2b
+          - text: Sats que se bloquean una vez en la cadena para que dos se paguen muchas veces, al momento.
+            goto: p2a
+          - text: Una transacción que va más rápido por la cadena.
+            goto: p2c
+      - id: p2a
+        speaker: player
+        text: Sats que se bloquean una vez en la cadena para que dos se paguen muchas veces, al momento.
+      - id: p2a2
+        speaker: guide
+        text: Eso.
+        goto: v0
+      - id: p2b
+        speaker: player
+        text: Una cuenta en el banco de Naranjita.
+        goto: p2x
+      - id: p2c
+        speaker: player
+        text: Una transacción que va más rápido por la cadena.
+      - id: p2x
+        speaker: guide
+        text: "No es un banco ni un atajo de la cadena. Se abre una vez en la cadena y dentro se paga muchas veces."
+      # Revisión #2: abrir también costó comisión y un bloque; la diferencia es que fue una vez.
+      - id: v0
+        speaker: guide
+        text: "Hoy esperaste un bloque igual, para abrir. Pero solo una vez: lo de tu tía y lo que venga ya no espera."
+
+      # Sin vuelta atrás (spec §8). Tomás cobra antes, pero es del barrio.
+      - id: v1
+        speaker: guide
+        text: "Una cosa: un pago por Lightning no tiene vuelta atrás."
+      - id: v2
+        speaker: guide
+        text: Pagar antes, solo a quien conoces.
+
+      # P3 (spec §9): por qué no cabía. La correcta va en tercer lugar.
+      - id: l9
+        speaker: guide
+        text: "¿Y por qué no te cabía lo de tu tía la primera vez?"
+      - id: c3
+        choices:
+          - text: Porque Lightning no sirve para recibir de fuera.
+            goto: p3b
+          - text: Porque mi tía no tenía sats.
+            goto: p3c
+          - text: "Mi canal estaba lleno de mi lado: no había hueco para recibir."
+            goto: p3a
+      - id: p3a
+        speaker: player
+        text: "Mi canal estaba lleno de mi lado: no había hueco para recibir."
+        goto: k0
+      - id: p3b
+        speaker: player
+        text: Porque Lightning no sirve para recibir de fuera.
+      - id: p3b2
+        speaker: guide
+        text: Sí sirve. Te llegó la segunda vez, ¿no?
+        goto: p3x
+      - id: p3c
+        speaker: player
+        text: Porque mi tía no tenía sats.
+      - id: p3c2
+        speaker: guide
+        text: Los tenía. Te llegaron la segunda vez.
+      - id: p3x
+        speaker: guide
+        text: "Faltaba hueco en tu canal: estaba lleno de tu lado."
+      # El resumen del cubo (decidido el 9 dic 2026).
+      - id: k0
+        speaker: guide
+        text: Piensa en tu canal como un cubo.
+      - id: k0b
+        speaker: guide
+        text: Lo lleno es lo que puedes mandar. Lo vacío, lo que puedes recibir.
+      - id: k0c
+        speaker: guide
+        text: Y el cubo no crece. Lo que mandas hace sitio para lo que te llega.
+
+      # Lo que antes era P4: lo ve en Naranjita y lo dice el jugador (recorte por tiempo).
+      - id: b1
+        speaker: guide
+        text: Busca el pago a Tomás. ¿En qué bloque está?
+      - id: b2
+        await: { app: naranjita }
+        hint: Vuelve al inicio con Atrás y abre Naranjita.
+      - id: b4
+        await: ln_details
+        hint: Toca el pago a Tomás, el del rayito.
+      - id: b6
+        await: { app: susurro }
+        hint: Vuelve al inicio con Atrás y abre Susurro.
+      - id: b7
+        speaker: player
+        text: En ninguno. El de abrir el canal, sí.
+      - id: b8
+        speaker: guide
+        text: "Eso: lo de dentro del canal no va en ningún bloque. La cadena solo ve abrir y cerrar."
+
+      # P5 (spec §9): custodia y autocustodia. La correcta va en primer lugar. Redacción genérica
+      # de custodia (decidido el 9 dic 2026): no se afirma cómo funciona LaChispa por dentro ni se
+      # le atribuye ningún bloqueo; el riesgo es el de cualquier custodia.
+      - id: k1
+        speaker: guide
+        text: "¿Y los sats de Mercy, quién los tiene?"
+      - id: c5
+        choices:
+          - text: Quien le da el servicio de LaChispa. Se los guarda.
+            goto: p5a
+          - text: Mercy, con sus 12 palabras.
+            goto: p5b
+          - text: "Nadie: están en la cadena."
+            goto: p5c
+      - id: p5a
+        speaker: player
+        text: Quien le da el servicio de LaChispa. Se los guarda.
+        goto: k2
+      - id: p5b
+        speaker: player
+        text: Mercy, con sus 12 palabras.
+        goto: p5x
+      - id: p5c
+        speaker: player
+        text: "Nadie: están en la cadena."
+      - id: p5x
+        speaker: guide
+        text: Se los guarda quien le da el servicio de LaChispa. No salen de sus 12 palabras.
+      - id: k2
+        speaker: guide
+        text: "A eso se le llama custodia: otro guarda tus sats. Más fácil, sí."
+      - id: k3
+        speaker: guide
+        text: Pero si quien te los guarda cierra, o te bloquea la cuenta, tus sats se quedan dentro.
+      - id: k4
+        speaker: guide
+        text: Los tuyos salen de tus 12 palabras. Cada quien elige. Pero que sepa lo que elige.
+
+      # Gancho del capítulo 5. Faro sabe lo de anoche porque se lo contó el jugador (s2-faro/l1).
+      - id: g1
+        speaker: guide
+        text: Hoy pagaste sin esperar un bloque. Pero anoche no había corriente, y casi tampoco datos.
+      - id: g3
+        speaker: guide
+        text: "¿Y si un día no hay ni datos?"
+        objective: null
+    next: s6-agua
+
+  # === E6. Cierre (spec §8.1) =======================================================
+  # IMG-003: al anochecer, la turbina rebobinada funciona y el agua cae en el tanque; al fondo,
+  # las ventanas de la cuadra encendidas.
+  - id: s6-agua
+    kind: comic
+    image: IMG-003
+    hud: salary
+    lines:
+      - id: l1
+        speaker: system
+        text: "Al anochecer, Tomás trae la turbina. Y llega la brigada: hoy hubo suerte."
+      - id: l2
+        speaker: system
+        text: La cuadra se enciende. La turbina arranca. El agua sube al tanque.
+      # El pendiente de Rolando se cierra.
+      - id: l4
+        speaker: system
+        text: "Rolando, desde la cerca: —La mía también. Mi pago entró en un bloque a media tarde."
+      - id: l5
+        speaker: player
+        thought: true
+        text: "El tanque, lleno. Y mi cubo, también: para mandar."
+    next: s6-fin
+
+  - id: s6-fin
+    kind: comic
+    title_card: true
+    lines:
+      - id: l1
+        speaker: system
+        text: Fin del capítulo 4
+    next: s6-capitulo5
+
+  # Portada del capítulo 5 (IMG-004): mesa de noche en apagón, vela, vales de papel en blanco y
+  # un teléfono apagado. Sin texto en la imagen; el título va en el guion.
+  - id: s6-capitulo5
+    kind: comic
+    image: IMG-004
+    lines:
+      - id: l1
+        speaker: system
+        text: "Capítulo 5: El apagón"
+    next: end

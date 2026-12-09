@@ -27,9 +27,10 @@ String bech32Encode(String hrp, List<int> data) {
   return '${hrp}1${[...data, ...checksum].map((d) => _charset[d]).join()}';
 }
 
-/// Devuelve (hrp, datos sin checksum) o null si la cadena no es Bech32 válido.
-(String, List<int>)? bech32Decode(String s) {
-  if (s.length > 90) return null;
+/// Devuelve (hrp, datos sin checksum) o null si la cadena no es Bech32 válido. [maxLength]: 90 en
+/// las direcciones (BIP173); las facturas de Lightning (BOLT11) no tienen ese límite.
+(String, List<int>)? bech32Decode(String s, {int maxLength = 90}) {
+  if (s.length > maxLength) return null;
   if (s.codeUnits.any((c) => c < 33 || c > 126)) return null;
   if (s.toLowerCase() != s && s.toUpperCase() != s) return null; // mayúsculas y minúsculas mezcladas
   final lower = s.toLowerCase();

@@ -2,31 +2,319 @@
 # lint-content avisa (warning) si encuentra una variante de `avoid`.
 # Solo se listan variantes que nunca hacen falta; los textos con género se revisan a mano.
 # Las comparaciones no distinguen mayúsculas.
+#
+# Claves de cada término:
+#   term        La forma que usa el juego. Obligatoria (lint-content la usa en sus avisos).
+#   avoid       Variantes que no se usan (aviso del lint). Si falta, se toma como [].
+#   notes       Para quien escribe: cómo y cuándo se usa.
+#
+# Claves del diccionario dentro del juego (los términos se desbloquean al aprenderse).
+# lint-content todavía no las lee ni las valida. Un término sin `definition` no entra
+# en el diccionario (por ejemplo, Simulador).
+#   definition  1–2 frases, en el tono del juego y dentro de la ficción: sin mencionar
+#               el juego, el Simulador ni la práctica. Sin género del jugador.
+#   learned_in  Dónde se desbloquea: { chapter: N, scene: <id de escena del guion> }.
+#               Si el capítulo aún no tiene guion: { chapter: N, spec: <escena de la spec> }
+#               y, si la spec es borrador, draft: true. Se cambia por `scene` al escribir el guion.
+#   image_idea  Idea de imagen para la ficha (icono o mini-ilustración, sin texto).
+#               Si sirve algo que ya existe: kit/<pieza> o <carpeta-del-capítulo>/IMG-NNN.
+#               "Motor" = lo dibuja la app, no hace falta encargo.
+#   more        Amplía la ficha cuando se aprende otra parte del término más adelante:
+#               lista de { learned_in: {…}, text: <1 frase> }. Mismas reglas que `definition`.
 
 terms:
-  - term: wallet
-    avoid: [billetera, monedero, cartera digital]
-    notes: Así lo dicen las apps y la comunidad.
+  # --- Capítulo 1: El dinero que se derrite -------------------------------------
 
-  - term: semilla
-    avoid: [frase mnemotécnica, mnemónico]
-    notes: '"Las 12 palabras" también vale.'
-
-  - term: Lightning
-    avoid: [red relámpago, red del rayo]
-    notes: '"El rayo" es el nombre del capítulo, no del protocolo.'
-
-  - term: autocustodia
-    avoid: [auto-custodia, autocustodio]
-
-  - term: Simulador
-    avoid: [testnet]
-    notes: Para el jugador, la red regtest se llama "el Simulador".
+  - term: inflación
+    avoid: []
+    notes: 'Se dice cuando el jugador ya lo vio en el indicador. "El dinero que se derrite" es la imagen; "inflación", el nombre.'
+    definition: Cuando los precios suben porque cada peso vale menos. Pasa, sobre todo, cuando se imprime dinero de más.
+    learned_in: { chapter: 1, scene: s4-respuesta }
+    image_idea: 'kit/imprenta (o kit/imprenta-palanca): la imprenta que no para. Alternativa: un billete que se derrite como un helado.'
 
   - term: Bitcoin
     avoid: []
-    notes: 'Con mayúscula, el sistema y la red ("Bitcoin funciona sin bancos"). Con minúscula, la moneda ("medio bitcoin"). Decidido el 8 de diciembre de 2026.'
+    notes: 'Con mayúscula, el sistema y la red ("Bitcoin funciona sin bancos"). Con minúscula, la moneda ("medio bitcoin"). Decidido el 8 de diciembre de 2026. La moneda no lleva plural: "50 bitcoin", "los bitcoin nuevos", nunca "bitcoins"; para cantidades pequeñas, "sats".'
+    definition: Dinero digital que no emite ningún banco ni ningún gobierno. Sus reglas dicen cuántos habrá, y nadie puede cambiarlas por su cuenta.
+    learned_in: { chapter: 1, scene: s5-bitcoin }
+    image_idea: Una moneda naranja lisa, sin símbolo ni letras, sobre la mesa de madera.
 
   - term: sats
     avoid: [satoshis]
     notes: 'En pantalla, "sat" y "sats" (100 millones de sats = 1 bitcoin). "Satoshi" solo para hablar de quien creó Bitcoin.'
+    definition: Los pedacitos de un bitcoin. Hacen falta 100 millones de sats para un bitcoin.
+    learned_in: { chapter: 1, scene: s5-sat }
+    image_idea: 'Una moneda naranja lisa partida en muchos pedacitos. Alternativa: kit/lampara, la que no se podía partir, junto a la moneda partida.'
+
+  - term: wallet
+    avoid: [billetera, monedero, cartera digital]
+    notes: Así lo dicen las apps y la comunidad.
+    definition: La app con la que recibes y envías bitcoin. Antes de instalarla, mira siempre quién la publica.
+    learned_in: { chapter: 1, scene: s5-sat }
+    image_idea: 'Motor: el icono de Naranjita. Alternativa sin marca: kit/telefono-viejo con un brillo naranja en la pantalla.'
+
+  - term: dirección
+    avoid: [address]
+    notes: 'Analogía del juego: "como un número de cuenta, pero sin tu nombre". Se puede dar; la semilla, nunca.'
+    definition: Lo que das para que te envíen sats. Es como un número de cuenta, pero sin tu nombre. Con ella solo pueden enviarte.
+    learned_in: { chapter: 1, scene: s6-naranjita }
+    image_idea: 'Motor: una dirección cortada, con el principio y el final resaltados (sin legibilidad real), o un QR falso. Alternativa: un sobre abierto.'
+
+  - term: Pendiente
+    avoid: []
+    notes: 'Estado de un pago en la cadena que aún no está en un bloque. Con mayúscula cuando es la etiqueta de la app.'
+    definition: Un pago que ya salió, pero todavía no está apuntado en el libro de todos. Cuando se apunta, queda confirmado.
+    learned_in: { chapter: 1, scene: s6-naranjita }
+    image_idea: Un reloj de arena pequeño, o un relojito de manecillas sobre la mesa.
+
+  # --- Capítulo 2: El libro de todos ------------------------------------------
+
+  - term: cadena de bloques
+    avoid: [libro mayor]
+    notes: 'En la historia, "el libro de todos" y "la cadena". "Blockchain" solo en el manual, como traducción.'
+    definition: El libro de todos. Cada página es un bloque, y cada bloque guarda el sello del anterior, así que nadie puede cambiar una página vieja sin que se note.
+    learned_in: { chapter: 2, scene: s5-faro }
+    image_idea: 'Motor: la fila de páginas con sus sellos del minijuego de los dados. Alternativa: kit/cuaderno-abierto o 02-everyones-ledger/IMG-003.'
+
+  - term: bloque
+    avoid: []
+    notes: 'Equivale a "la página" del minijuego de los dados. Sale uno cada diez minutos, más o menos.'
+    definition: Una página del libro de todos, con muchos pagos dentro. Sale uno cada diez minutos, más o menos.
+    learned_in: { chapter: 2, scene: s5-faro }
+    image_idea: kit/pagina (una hoja suelta, como las del portal).
+
+  - term: huella
+    avoid: [resumen criptográfico]
+    notes: 'En inglés, hash. En la historia del capítulo 2 se llama "el sello" (cuatro símbolos de colores que dibuja el motor); "huella" y "hash" van en el manual. La entrada del diccionario es "huella" (decidido por la persona, 9 dic 2026).'
+    definition: 'Un código corto que sale de todo lo escrito en una página: si cambias una sola letra, cambia entero. En el portal de Rolando se le llamó «el sello»; en inglés, hash.'
+    learned_in: { chapter: 2, scene: s4-dados }
+    image_idea: 'Motor: el sello de cuatro círculos de colores del minijuego. Alternativa: una huella dactilar estilizada.'
+
+  - term: minar
+    avoid: [mining]
+    notes: '"Minero" es quien mina. Analogía: tirar los dados para ganarse el derecho a escribir la página siguiente.'
+    definition: Competir por escribir el bloque siguiente con un trabajo que cuesta electricidad. El minero que gana cobra el premio; no fabrica bitcoin cuando quiere.
+    learned_in: { chapter: 2, scene: s5-faro }
+    image_idea: kit/cubilete-pie (o kit/cubilete-volcado con dos dados al lado).
+
+  - term: premio
+    avoid: []
+    notes: 'El premio del bloque: los bitcoin nuevos que cobra el minero, más las comisiones. "Recompensa" vale en el manual, pero la historia dice "premio".'
+    definition: Lo que cobra el minero que gana un bloque. Es la única forma en que nacen bitcoin nuevos, y su tamaño lo fija la regla.
+    learned_in: { chapter: 2, scene: s5-faro }
+    image_idea: Una moneda naranja lisa junto a kit/cubilete-pie.
+
+  - term: halving
+    avoid: [halvening]
+    notes: 'En la historia no se dice "halving": "el premio se parte a la mitad". "Halving" va en el manual y es la entrada del diccionario (decidido por la persona, 9 dic 2026).'
+    definition: Cada 210 000 bloques, unos cuatro años, el premio se parte a la mitad. Por eso nunca habrá más de 21 millones de bitcoin. En inglés lo llaman halving.
+    learned_in: { chapter: 2, scene: s5-faro }
+    image_idea: Una moneda naranja lisa partida por la mitad, con una mitad apartada.
+
+  - term: nodo
+    avoid: [node]
+    notes: 'En el capítulo 2, quien comprueba cada página (Mercy). En el capítulo 4 se amplía (`more`): en Lightning, un nodo es quien tiene canales y pasa pagos. En el capítulo 6, el nodo de Mostrón ("La Plaza"): junta las órdenes y resuelve las disputas.'
+    definition: Una computadora que comprueba cada bloque con las reglas, por su cuenta, sin creerle a nadie.
+    learned_in: { chapter: 2, scene: s5-faro }
+    more:
+      - learned_in: { chapter: 4, scene: s3-ruta }
+        text: En Lightning, un nodo es también quien tiene canales y pasa pagos.
+      - learned_in: { chapter: 6, scene: s2-lata }
+        text: En una app de compraventa entre personas, el nodo junta las órdenes de todos y tiene la llave de lo bloqueado; si hay pelea, decide. Por eso se elige uno de confianza.
+    image_idea: kit/lupa sobre kit/pagina (comprobar), o la mano de Mercy con la lupa (kit/hands-mercy-lupa).
+
+  - term: confirmación
+    avoid: []
+    notes: 'Una confirmación por el bloque del pago y una más por cada bloque encima. En la app, "Confirmado".'
+    definition: Cuando tu pago entra en un bloque, tiene una confirmación. Cada bloque que se pone encima suma otra y lo hace más difícil de cambiar.
+    learned_in: { chapter: 2, scene: s6-naranjita }
+    image_idea: Una pila de páginas (kit/pagina repetida) con la de abajo marcada en naranja.
+
+  # --- Capítulo 3: Las 12 palabras ----------------------------------------------
+
+  - term: semilla
+    avoid: [frase mnemotécnica, mnemónico, frase de recuperación]
+    notes: '"Las 12 palabras" también vale, y es lo que más se dice en la historia.'
+    definition: Las 12 palabras de las que salen todas tus claves y direcciones. Con ellas, cualquiera abre tu wallet; no se le dan a nadie, ni una.
+    learned_in: { chapter: 3, scene: s3-telefono }
+    image_idea: kit/hoja-doblada (la hoja de Mayra, doblada, sin palabras visibles).
+
+  - term: clave privada
+    avoid: [llave privada, private key]
+    notes: 'En la historia, "la llave para moverlos" y luego "la clave privada". Sale de la semilla.'
+    definition: El secreto que permite mover tus sats. Vive en tu wallet y sale de tus 12 palabras.
+    learned_in: { chapter: 3, scene: s3-telefono }
+    image_idea: Una llave antigua de hierro sobre la mesa.
+
+  - term: autocustodia
+    avoid: [auto-custodia, autocustodio]
+    notes: 'Su contrario es "custodia" (capítulo 4).'
+    definition: Guardar tú la llave de tus sats, en tus 12 palabras. Nadie te los puede congelar, y si pierdes las palabras, nadie te los devuelve.
+    learned_in: { chapter: 3, scene: s3-telefono }
+    image_idea: Dos manos del jugador sujetando kit/hoja-doblada (kit/hands-jugador-*-sujeta, según el género).
+
+  - term: autocustodiar
+    avoid: [auto-custodiar, autocustodear]
+    notes: 'El verbo de "autocustodia". Sale en el lema de Happy Pay ("No autocustodies, es muy complicado", capítulo 5) y en la respuesta de Faro. Su contrario es dejar tus sats o tu dinero en una plataforma: un exchange de custodia (en la historia, "una app de cambio por internet"; "exchange de custodia" solo en el manual).'
+    definition: Guardar tú lo tuyo, con tus 12 palabras, en vez de dejárselo a una plataforma. Al principio cuesta un poco, pero nadie te lo puede congelar.
+    learned_in: { chapter: 5, scene: s6-faro }
+    image_idea: Dos manos del jugador sujetando kit/hoja-doblada (kit/hands-jugador-*-sujeta, según el género).
+
+  # --- Capítulo 4: El rayo --------------------------------------------------------
+
+  - term: comisión
+    avoid: [fee]
+    notes: 'Cubre la cadena y Lightning (opción B de la revisión, 9 dic 2026). En la cadena, la eliges tú y depende del espacio que ocupa el pago, no de cuánto mandas; la lección es la de Rolando, que pagó la más baja y se quedó en «Pendiente». En Lightning suele ser muy pequeña. Aparece en el manual del capítulo 2; en la historia, en el capítulo 4.'
+    definition: 'Lo que paga quien envía para mover sats. En la cadena la eliges tú y no depende de cuánto mandas, sino del espacio que ocupa el pago: si pagas poco, tarda en entrar en un bloque. En Lightning suele ser muy pequeña.'
+    learned_in: { chapter: 4, scene: s3-ruta }
+    image_idea: Una moneda naranja lisa pequeña, apartada de otra más grande.
+
+  - term: Lightning
+    avoid: [red relámpago, red del rayo]
+    notes: '"El rayo" es el nombre del capítulo, no del protocolo.'
+    definition: Una red de canales encima de la cadena. Los pagos llegan al momento y suelen costar muy poco.
+    learned_in: { chapter: 4, scene: s5-faro }
+    more:
+      - learned_in: { chapter: 5, scene: s1-naranjita }
+        text: Pero hace falta conexión, para quien paga y para quien cobra.
+    image_idea: Un rayo naranja sobre la cuadra de noche, o el "rayito" del icono de Naranjita 1.3 (motor).
+
+  - term: canal
+    avoid: [canal de pago]
+    notes: 'Analogía del juego: dos cubos de agua unidos por un tubo. Abrir y cerrar van a la cadena; lo de dentro, no.'
+    definition: Sats que se bloquean una vez en la cadena para que dos se paguen muchas veces, al momento. Abrir y cerrar se apuntan en un bloque; los pagos de dentro, no.
+    learned_in: { chapter: 4, scene: s3-cubos }
+    image_idea: 'Motor: dos cubos unidos por un tubo, con agua naranja.'
+
+  - term: liquidez
+    avoid: [liquidez entrante, liquidez saliente, inbound, outbound]
+    notes: 'En la historia no se dice "liquidez": "lo que puedes mandar" y "lo que puedes recibir" (el hueco), con el cubo. Naranjita: "mandar N · recibir N". "Liquidez" puede ser la entrada del diccionario y va en el manual.'
+    definition: 'Piensa en tu canal como un cubo: lo lleno es lo que puedes mandar; lo vacío, lo que puedes recibir. El cubo no crece: lo que mandas hace sitio para lo que te llega.'
+    learned_in: { chapter: 4, scene: s3-cubos }
+    image_idea: 'Motor: el cubo de agua de Naranjita, a medio llenar (el agua, naranja).'
+
+  - term: ruta
+    avoid: []
+    notes: 'Un pago puede pasar por varios canales. Quien está en medio no puede quedarse el pago. Elegir ruta y comisiones de ruta, más adelante.'
+    definition: El camino de canales por el que pasa un pago de Lightning. En cada tramo tiene que haber bastante del lado que manda.
+    learned_in: { chapter: 4, scene: s3-ruta }
+    image_idea: 'Motor: el plano del barrio de "La ruta", con casas unidas por tubos y un camino en naranja.'
+
+  - term: factura
+    avoid: [invoice]
+    notes: 'La factura de Lightning: dice cuánto y a quién, y sirve una vez. En el capítulo 6, la "retención" de Mostrón también se paga con una factura.'
+    # REVISAR: cuánto tarda en caducar depende de la wallet (a menudo una hora o un día). La historia del capítulo 4 no lo cuenta.
+    definition: Lo que haces para cobrar por Lightning. Dice cuánto y a quién, sirve una sola vez y caduca al rato.
+    learned_in: { chapter: 4, scene: s3-canal }
+    image_idea: 'Una tirita de papel de recibo en blanco, con un QR falso que dibuja el motor.'
+
+  - term: custodia
+    avoid: [custodial]
+    notes: 'Su contrario es autocustodia. Ejemplos de la historia: Mercy con LaChispa (capítulo 4), la mint de Kiko y Happy Pay, un exchange de custodia que congela los retiros de Rolando (capítulo 5). "Exchange de custodia" solo en el manual; en la historia, "una app de cambio por internet".'
+    definition: Cuando otro guarda tus sats por ti. Es más fácil, pero si quien los guarda cierra o te bloquea, tus sats se quedan dentro.
+    learned_in: { chapter: 4, scene: s5-faro }
+    image_idea: Una caja fuerte cerrada con candado, o una ventanilla con reja.
+
+  # --- Capítulo 5: El apagón (guion en borrador) ---------------------------------
+
+  - term: mint
+    avoid: [casa de moneda, acuñadora]
+    notes: 'Se dice "la mint" (femenino). En la historia: la mint La Esquina, de Kiko. Analogía de Faro: la caseta del parque de diversiones.'
+    definition: Quien guarda los sats y a cambio da fichas. Es como la caseta de un parque de diversiones; si la caseta cierra, las fichas son plástico.
+    learned_in: { chapter: 5, scene: s2-rayita }
+    image_idea: 'La ventana con luz de la casa de Kiko, con paneles solares, en la cuadra a oscuras (05-the-blackout/IMG-003 o una mini-ilustración a partir de ella). Alternativa: una caseta de feria cerrada.'
+
+  - term: fichas
+    avoid: [e-cash, tokens]
+    notes: 'En la historia se dice "fichas"; "ecash" solo una vez (Faro). Cashu es el protocolo y se nombra en el manual.'
+    definition: 'Vales digitales que da una mint a cambio de sats: una promesa de que te los devolverá. Pasan de un teléfono a otro sin internet, pero quien las cobra no sabe si valen hasta que la mint las comprueba. También se llaman ecash.'
+    learned_in: { chapter: 5, scene: s2-rayita }
+    image_idea: Unas fichas redondas de plástico, como las de feria, sin números ni letras.
+
+  - term: vale
+    avoid: []
+    notes: 'El vale de papel: fichas impresas como QR. Es al portador: quien tiene el papel, o una foto del QR, tiene las fichas. El QR del motor es siempre un token falso.'
+    definition: Fichas impresas en un papel con un QR. Quien tiene el papel, o una foto del QR, tiene las fichas; por eso se canjea en cuanto hay conexión y el QR no se enseña.
+    learned_in: { chapter: 5, scene: s4-vales }
+    image_idea: kit/vale (o kit/vale-doblado).
+
+  # "Dólares en fichas" se quitó el 9 de diciembre de 2026: en la historia ya solo es una mención de
+  # Kiko y nadie los usa (los stable sats los cuenta el manual). Lo sustituye "moneda estable".
+  - term: moneda estable
+    avoid: [stablecoin, stablecoins]
+    notes: 'En la historia no se dice: sale el HappyT, el "dólar" inventado de Happy Pay ("un HappyT, un dólar"). En el manual se explica qué es ("dólares digitales" vale como explicación) sin nombrar ninguna real (decidido el 9 de diciembre de 2026). No se presenta como inversión.'
+    definition: Una moneda que una empresa promete cambiar siempre por lo mismo, casi siempre por un dólar. No es un dólar en tu mano; vale lo que valga esa promesa, y quien la emite puede dejar de cumplirla.
+    learned_in: { chapter: 5, scene: s6-faro }
+    image_idea: Un billete del kit (kit/billete) desvaído, como impreso en papel fino.
+
+  # --- Capítulo 6: La plaza -------------------------------------------------------
+
+  - term: P2P
+    avoid: [peer-to-peer, de par a par]
+    notes: 'En la historia, "entre personas". "P2P" en el manual y como entrada del diccionario.'
+    definition: Comprar y vender directamente entre personas, sin un banco ni una casa de cambio en medio. El problema de siempre es quién paga primero.
+    learned_in: { chapter: 6, scene: s1-manana }
+    image_idea: Dos manos que se pasan a la vez un billete y una moneda naranja lisa (kit/hands-* con kit/billete).
+
+  - term: garantía
+    avoid: [escrow, depósito en garantía]
+    notes: 'Analogía de Mayra: la lata con candado (minijuego `lata`). En Mostrón, "Bloquear tus sats" y "Confirmar y liberar sats"; en Naranjita, el pago se ve como "Pendiente · retenido por Mostrón" hasta que se libera ("Pagado") o se cancela ("Cancelado · no salió de tu wallet"). Por debajo es una hold invoice (factura retenida).'
+    # "No salen de tu wallet" es lo que dicen la app y el manual de Mostro; técnicamente es un pago pendiente del canal (spec 06, §4.4).
+    definition: 'Quien vende bloquea sus sats antes de que le paguen: todavía no han salido de su wallet, pero ya no los puede gastar. Si el trato se cancela, se desbloquean; cuando le llegan los pesos, los libera y van a quien compra.'
+    learned_in: { chapter: 6, scene: s2-lata }
+    image_idea: Una lata con un candado sobre la mesa (06-the-plaza/IMG-004, la lámina de la lata).
+
+  - term: orden
+    avoid: []
+    notes: 'Una orden de compra o de venta publicada en Mostrón (la app P2P del juego, que imita a Mostro). Femenino: "la orden". Lleva el método de pago, nunca la tarjeta: los datos van por el chat.'
+    definition: Un anuncio para comprar o vender sats por pesos, con la cantidad, el precio y cómo se paga. Cualquiera puede tomarla.
+    learned_in: { chapter: 6, scene: s3-comprar }
+    image_idea: Una tarjeta de anuncio en blanco clavada en un tablón.
+
+  - term: libro
+    avoid: [order book, libro de órdenes]
+    notes: 'En Mostrón, la pestaña "Libro": la lista de órdenes. No confundir con "el libro de todos" del capítulo 2 (la cadena): por eso el diccionario lo explica con "de órdenes" en la definición.'
+    definition: En una app de compraventa entre personas, la lista de todas las órdenes publicadas. Ahí se elige a quién comprarle o venderle.
+    learned_in: { chapter: 6, scene: s3-comprar }
+    image_idea: Un tablón con varias tarjetas de anuncio en blanco.
+
+  - term: reputación
+    avoid: []
+    notes: 'En Mostrón: estrellas, número de calificaciones y "desde" ("★ 4,8 · 87 calificaciones · desde mar 2026"), o "★ Nuevo". No "operaciones y días". El primer voto cuenta la mitad: dos votos de 5 dan ★ 3,8.'
+    definition: Lo que dicen de alguien sus tratos cumplidos. Se mira por las estrellas, cuántas calificaciones tiene y desde cuándo; desconfía de cuentas nuevas con precios demasiado buenos.
+    learned_in: { chapter: 6, scene: s3-comprar }
+    image_idea: Tres estrellas grises con una rayita debajo.
+
+  - term: calificación
+    avoid: []
+    notes: 'Cada parte califica a la otra de 1 a 5 estrellas al terminar una operación completada. En la tarjeta del libro se cuentan las calificaciones, no las operaciones.'
+    definition: Las estrellas, de 1 a 5, que cada parte le da a la otra al terminar un trato. La primera cuenta la mitad, para que nadie parezca perfecto con un solo voto.
+    learned_in: { chapter: 6, scene: s3-recibido }
+    image_idea: Cinco estrellas grises, una rellena en lima.
+
+  - term: alias
+    avoid: []
+    notes: 'En Mostrón, el nombre que la app le da a cada parte en cada operación (un animal de Cuba con un adjetivo: "Tocororo Puntual"). Cambia en cada operación, también para la gente honrada, y no sale en el libro.'
+    definition: El nombre que la app le pone a cada uno en un trato. Cambia en cada trato, así que el nombre no vale nada; lo que pesa es la reputación.
+    learned_in: { chapter: 6, scene: s5-pruebas }
+    image_idea: Un avatar geométrico de un animal, en gris (lo dibuja el motor).
+
+  - term: disputa
+    avoid: []
+    notes: 'La abre cualquiera de las partes dentro de la app, con los sats bloqueados; la resuelve un árbitro del nodo con pruebas, en un chat aparte con cada parte. Si se cancela, la orden no vuelve al libro. El árbitro nunca pide las 12 palabras ni escribe fuera de la app.'
+    definition: Cuando el trato se tuerce, un árbitro decide a quién van los sats bloqueados, con pruebas de verdad. Una captura no es un pago, y las 12 palabras no son una prueba.
+    learned_in: { chapter: 6, scene: s5-pruebas }
+    image_idea: 'Una balanza gris, como el avatar del árbitro que pinta el motor.'
+
+  - term: árbitro
+    avoid: [solver]
+    notes: 'Quien resuelve las disputas en el nodo. En la app real de Mostro se llama "resolutor" (lo dice el manual). En el guion habla con `system` y `from: Árbitro`, de usted.'
+    definition: La persona del nodo que resuelve una disputa. Habla solo dentro de la app, pide pruebas y decide a quién van los sats bloqueados. Nunca pide tus 12 palabras.
+    learned_in: { chapter: 6, scene: s5-pruebas }
+    image_idea: 'Una balanza gris (motor).'
+
+  # --- Fuera del diccionario --------------------------------------------------------
+
+  - term: Simulador
+    avoid: [testnet]
+    notes: 'Para el jugador, la red regtest se llama "el Simulador". Solo en "Acerca de" y en el manual: no entra en el diccionario (la historia nunca menciona el juego ni el Simulador).'

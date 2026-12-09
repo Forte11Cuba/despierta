@@ -272,6 +272,10 @@ class _ShelfRow extends StatelessWidget {
     } else if (installed) {
       label = UiStrings.open;
       enabled = true;
+    } else if (e.offline) {
+      // Sin datos (script.md §2.7): Apklisto no descarga.
+      label = UiStrings.offline;
+      enabled = false;
     } else {
       label = UiStrings.install;
       enabled = e.installing == null && (item.copy || (e.awaits(AwaitKind.install) && e.pendingAwait!.value == app));
@@ -454,8 +458,8 @@ class _DetailState extends State<_Detail> with SingleTickerProviderStateMixin {
         child: FilledButton(
           key: const ValueKey('apklisto-install'),
           style: FilledButton.styleFrom(backgroundColor: _green, minimumSize: const Size.fromHeight(48)),
-          onPressed: canInstall ? _install : null,
-          child: const Text(UiStrings.install),
+          onPressed: canInstall && !e.offline ? _install : null,
+          child: Text(e.offline ? UiStrings.offline : UiStrings.install),
         ),
       );
     }

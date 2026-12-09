@@ -7,6 +7,9 @@
 // Simulador: el aviso está en Ajustes › Acerca de (script.md §2.5, 9 dic 2026). Sin equivalente en
 // dólares ni en CUP: los sats del Simulador no tienen precio.
 //
+// 1.3, Lightning (lightning/ln_screens.dart): con [NaranjitaApp.ln], el inicio lleva el cubo del
+// canal, Recibir elige cadena o Lightning, y aparecen Pagar, Abrir canal y los detalles sin bloque.
+//
 // El widget no conoce el motor: recibe el estado de la wallet y avisa de lo que toca el jugador.
 
 import 'package:flutter/material.dart';
@@ -17,6 +20,8 @@ import '../../phone/theme.dart';
 import '../../phone/ui_strings.dart';
 import '../../engine/model.dart' show compareVersions;
 import 'address_view.dart';
+import 'lightning/ln_screens.dart';
+import 'lightning/ln_state.dart';
 import 'naranjita_backup.dart';
 import 'naranjita_blocks.dart';
 import 'naranjita_state.dart';
@@ -31,7 +36,27 @@ abstract final class NjColors {
   static const ok = Color(0xFF7BC67E);
 }
 
-enum NjPage { home, receive, settings, details, block, warning, verify, restore }
+enum NjPage {
+  home,
+  receive,
+  settings,
+  details,
+  block,
+  warning,
+  verify,
+  restore,
+  // 1.3: Lightning.
+  receiveChoice,
+  receiveLn,
+  invoice,
+  openChannel,
+  pay,
+  scan,
+  summary,
+  paid,
+  lnDetails,
+  openDetails,
+}
 
 class NaranjitaApp extends StatefulWidget {
   const NaranjitaApp({
@@ -53,7 +78,20 @@ class NaranjitaApp extends StatefulWidget {
     this.guideFindTx = false,
     this.today,
     this.v12,
+    this.mempool = false,
+    this.ln,
+    this.offline = false,
+    this.onTryPay,
   });
+
+  /// Sin datos (script.md §2.7): Pagar y Recibir por Lightning dan "Sin conexión…".
+  final bool offline;
+
+  /// Se cerró el aviso "Sin conexión…" (cumple `try_pay`).
+  final VoidCallback? onTryPay;
+
+  /// Naranjita 1.3 (Lightning). Null antes de la 1.3.
+  final NjLnActions? ln;
 
   /// Naranjita 1.2 (copia de seguridad, borrar y recuperar). Null en la 1.0 y la 1.1.
   final Nj12Actions? v12;
@@ -93,6 +131,10 @@ class NaranjitaApp extends StatefulWidget {
   /// Día de hoy (número de capítulo), para la fecha de los Detalles ("Ayer, 1:55").
   final int? today;
 
+  /// 1.3: bloques en espera y comisiones en Ver el bloque. Desactivado hasta que el guion lo pida
+  /// (hoy nadie lo pone a true).
+  final bool mempool;
+
   bool get blocks => compareVersions(version, '1.1') >= 0;
 
   @override
@@ -105,9 +147,147 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
   /// Movimiento de los Detalles y de Ver el bloque.
   NaranjitaMovement? _movement;
 
+  // 1.3: la factura creada, la que se va a pagar, el último pago y lo que había antes de pagar.
+  LnInvoice? _invoice;
+  String? _payCode;
+  LnPayment? _payment;
+  int _paidBefore = 0;
+
+  /// "Sin conexión. Lightning necesita internet…" (motor); al cerrarlo, [NaranjitaApp.onTryPay].
+  Future<void> _offline() async {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        key: const ValueKey('nj-offline'),
+        backgroundColor: NjColors.card,
+        content: const Text(UiStrings.offlineLightning, style: TextStyle(color: NjColors.text, fontSize: 16)),
+        actions: [
+          TextButton(
+            key: const ValueKey('nj-offline-close'),
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(UiStrings.close, style: TextStyle(color: NjColors.bandText)),
+          ),
+        ],
+      ),
+    );
+    widget.onTryPay?.call();
+  }
+
+  void _showPayment(LnPayment p) {
+    _payment = p;
+    _go(NjPage.lnDetails);
+    widget.ln?.lnDetails?.call(p);
+  }
+
   void _go(NjPage p) {
     setState(() => _page = p);
     widget.onPage?.call(p);
+  }
+
+  /// Pantallas de la 1.3 (y su inicio). Null: la de siempre.
+  Widget? _lnPage(NaranjitaState w, NjLnActions a) {
+    final v12 = widget.v12;
+    Widget home() => LnHome(
+      wallet: w,
+      a: a,
+      noBackup: v12 != null && !w.verified ? () => _go(NjPage.verify) : null,
+      guideSettings: v12?.guideWipe ?? false,
+      guideReceive: widget.guideReceive,
+      guideTx: widget.guideTx,
+      onReceive: () => _go(NjPage.receiveChoice),
+      onPay: widget.offline ? _offline : () => _go(NjPage.pay),
+      onOpenChannel: () => _go(NjPage.openChannel),
+      onSettings: () => _go(NjPage.settings),
+      onMovement: (mv) {
+        _movement = mv;
+        _go(NjPage.details);
+        widget.onTxDetails?.call();
+      },
+      onOpenDetails: (mv) {
+        _movement = mv;
+        _go(NjPage.openDetails);
+      },
+      onPayment: _showPayment,
+    );
+    final m = _movement;
+    return switch (_page) {
+      NjPage.home || NjPage.warning || NjPage.restore => home(),
+      NjPage.receiveChoice => ReceiveChoice(
+        onBack: () => _go(NjPage.home),
+        onChain: () => _go(NjPage.receive),
+        onLightning: widget.offline ? _offline : () => _go(NjPage.receiveLn),
+        guideChain: widget.guideCopy,
+        guideLightning: a.guideReceiveLn || a.guideCreate,
+      ),
+      NjPage.receiveLn => CreateInvoiceScreen(
+        a: a,
+        channel: w.channel,
+        onBack: () => _go(NjPage.receiveChoice),
+        onCreated: (inv) {
+          _invoice = inv;
+          _go(NjPage.invoice);
+        },
+      ),
+      NjPage.invoice when _invoice != null => InvoiceScreen(invoice: _invoice!, a: a, onBack: () => _go(NjPage.home)),
+      NjPage.openChannel => OpenChannelScreen(
+        wallet: w,
+        a: a,
+        onBack: () => _go(NjPage.home),
+        onOpened: () => _go(NjPage.home),
+      ),
+      NjPage.pay => PayScreen(
+        a: a,
+        onBack: () => _go(NjPage.home),
+        onScan: () => _go(NjPage.scan),
+        onCode: (code) {
+          _payCode = code;
+          _go(NjPage.summary);
+          a.pasted?.call(code);
+        },
+      ),
+      NjPage.scan => ScanScreen(
+        wallet: w,
+        a: a,
+        onBack: () => _go(NjPage.pay),
+        onRead: (code) {
+          _payCode = code;
+          _go(NjPage.summary);
+        },
+      ),
+      NjPage.summary when _payCode != null => PaySummaryScreen(
+        wallet: w,
+        code: _payCode!,
+        a: a,
+        onBack: () => _go(NjPage.pay),
+        onPaid: (p, before) {
+          _payment = p;
+          _paidBefore = before;
+          _go(NjPage.paid);
+        },
+      ),
+      NjPage.paid when _payment != null => PaidScreen(
+        wallet: w,
+        payment: _payment!,
+        before: _paidBefore,
+        guideDetails: a.guideDetails,
+        onDone: () => _go(NjPage.home),
+        onDetails: () => _showPayment(_payment!),
+      ),
+      NjPage.lnDetails when _payment != null => LnPaymentDetails(
+        payment: _payment!,
+        today: widget.today,
+        onBack: () => _go(NjPage.home),
+      ),
+      NjPage.openDetails when m != null => OpenChannelDetails(
+        wallet: w,
+        peer: a.peer,
+        movement: m,
+        today: widget.today,
+        onBack: () => _go(NjPage.home),
+      ),
+      NjPage.details || NjPage.block || NjPage.verify || NjPage.receive || NjPage.settings => null,
+      _ => home(),
+    };
   }
 
   @override
@@ -149,6 +329,7 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
     } else if (w.whatsNewPending) {
       body = WhatsNewScreen(version: widget.version, text: widget.whatsNew ?? '', onContinue: widget.onContinue);
     } else {
+      final lnBody = widget.ln == null ? null : _lnPage(w, widget.ln!);
       body = switch (_page) {
         NjPage.details when m != null => TxDetailsScreen(
           wallet: w,
@@ -167,6 +348,7 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
           guide: widget.guideFindTx,
           onBack: () => _go(NjPage.details),
           onFindTx: widget.onFindTx,
+          mempool: widget.mempool,
         ),
         NjPage.verify when v12 != null && w.mnemonic != null => VerifyScreen(
           words: w.mnemonic!.split(' '),
@@ -174,6 +356,7 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
           onDone: v12.verified,
           onBack: () => _go(NjPage.home),
         ),
+        _ when lnBody != null => lnBody,
         NjPage.home || NjPage.details || NjPage.block || NjPage.warning || NjPage.restore || NjPage.verify => _Home(
           noBackup: v12 != null && !w.verified ? () => _go(NjPage.verify) : null,
           guideSettings: v12?.guideWipe ?? false,
@@ -189,6 +372,22 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
             widget.onTxDetails?.call();
           },
         ),
+        NjPage.receiveChoice ||
+        NjPage.receiveLn ||
+        NjPage.invoice ||
+        NjPage.openChannel ||
+        NjPage.pay ||
+        NjPage.scan ||
+        NjPage.summary ||
+        NjPage.paid ||
+        NjPage.lnDetails ||
+        NjPage.openDetails => _Home(
+          wallet: w,
+          guide: widget.guideReceive,
+          blocks: widget.blocks,
+          onReceive: () => _go(NjPage.receive),
+          onSettings: () => _go(NjPage.settings),
+        ),
         NjPage.receive => _Receive(
           address: w.address,
           guide: widget.guideCopy,
@@ -198,6 +397,8 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
         NjPage.settings => _Settings(
           version: widget.version,
           onBack: () => _go(NjPage.home),
+          channels: widget.ln == null ? null : ChannelsSection(wallet: w, peer: widget.ln!.peer),
+          lnBackup: widget.ln != null,
           v12: v12,
           verified: w.verified,
           onCheck: () => _go(NjPage.verify),
@@ -492,10 +693,18 @@ class _Settings extends StatelessWidget {
     this.verified = false,
     this.onCheck,
     this.onWipe,
+    this.channels,
+    this.lnBackup = false,
   });
+
+  /// 1.3: bajo el estado de la copia, "Tus 12 palabras recuperan también tu saldo de Lightning."
+  final bool lnBackup;
 
   final String version;
   final VoidCallback onBack;
+
+  /// 1.3: Canales (solo lectura).
+  final Widget? channels;
 
   /// 1.2: estado de la copia, Comprobar mi copia y Borrar la wallet de este teléfono.
   final Nj12Actions? v12;
@@ -517,6 +726,7 @@ class _Settings extends StatelessWidget {
             key: const ValueKey('nj-backup-status'),
             icon: verified ? Icons.verified_outlined : Icons.error_outline,
             title: verified ? UiStrings.njBackupOk : UiStrings.njBackupNo,
+            subtitle: lnBackup ? UiStrings.njLnBackup : null,
           ),
           _Row(
             key: const ValueKey('nj-check-backup'),
@@ -563,6 +773,7 @@ class _Settings extends StatelessWidget {
             ),
           ),
         ],
+        if (channels != null) ...[const _Section(UiStrings.njChannels), channels!],
         const _Section(UiStrings.njSecApp),
         _Row(
           key: const ValueKey('naranjita-version'),

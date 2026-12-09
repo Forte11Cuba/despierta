@@ -82,6 +82,19 @@ enum AwaitKind {
   createWallet,
   wipeWallet,
   restoreWallet,
+  // Naranjita 1.3: Lightning (script.md §6).
+  openChannel,
+  createInvoice,
+  scan,
+  payInvoice,
+  lnDetails,
+  // Capítulo 5: sin datos y Marañón (script.md §6).
+  tryPay,
+  pasteInvoice,
+  addMint,
+  mintTokens,
+  meltQuote,
+  melt,
 }
 
 /// Nombre de cada acción en el guion (script.md §6).
@@ -93,7 +106,127 @@ const awaitNames = {
   AwaitKind.createWallet: 'create_wallet',
   AwaitKind.wipeWallet: 'wipe_wallet',
   AwaitKind.restoreWallet: 'restore_wallet',
+  AwaitKind.openChannel: 'open_channel',
+  AwaitKind.createInvoice: 'create_invoice',
+  AwaitKind.payInvoice: 'pay_invoice',
+  AwaitKind.lnDetails: 'ln_details',
+  AwaitKind.tryPay: 'try_pay',
+  AwaitKind.pasteInvoice: 'paste_invoice',
+  AwaitKind.addMint: 'add_mint',
+  AwaitKind.mintTokens: 'mint_tokens',
+  AwaitKind.meltQuote: 'melt_quote',
 };
+
+/// `await: {open_channel: …}` (script.md §6): importe sugerido, las tres comisiones de la cadena,
+/// la que abre el canal y los pensamientos de las otras.
+class OpenChannelAwait {
+  const OpenChannelAwait({
+    required this.amount,
+    required this.fees,
+    required this.expect,
+    this.otherAmount,
+    this.thoughts = const {},
+  });
+
+  final int amount;
+
+  /// `low`, `normal`, `high` → sats.
+  final Map<String, int> fees;
+  final String expect;
+  final GText? otherAmount;
+  final Map<String, GText> thoughts;
+}
+
+/// `await: {create_invoice: …}` (script.md §6).
+class CreateInvoiceAwait {
+  const CreateInvoiceAwait({required this.amount, required this.note, this.otherAmount});
+
+  final int amount;
+  final String note;
+  final GText? otherAmount;
+}
+
+/// `await: {mint_tokens: …}` (script.md §6): cargar fichas pagando la factura de la mint.
+class MintTokensAwait {
+  const MintTokensAwait({
+    required this.mint,
+    required this.amount,
+    required this.note,
+    this.fee = 0,
+    this.tokens = const [],
+    this.otherAmount,
+  });
+
+  final String mint;
+  final int amount;
+  final String note;
+  final int fee;
+  final List<int> tokens;
+  final GText? otherAmount;
+}
+
+/// `await: {melt_quote: …}` y `{melt: …}` (script.md §6): pasar fichas a una wallet.
+class MeltAwait {
+  const MeltAwait({required this.amount, required this.fee, this.tokens = const []});
+
+  final int amount;
+  final int fee;
+  final List<int> tokens;
+}
+
+/// Una mint de `maranon.mints` (script.md §2.8).
+class MintSpec {
+  const MintSpec(this.id, this.name, this.url, this.units);
+
+  final String id;
+  final String name;
+  final String url;
+  final List<String> units;
+}
+
+/// Un vale de `maranon.vouchers`.
+class VoucherSpec {
+  const VoucherSpec(this.id, this.amount, this.mint, {this.spentByOther = false, this.tokens = const []});
+
+  final String id;
+  final int amount;
+  final String mint;
+  final bool spentByOther;
+  final List<int> tokens;
+}
+
+/// Bloque `maranon` (script.md §2.8).
+class MaranonSpec {
+  const MaranonSpec({required this.version, this.mints = const [], this.vouchers = const []});
+
+  final String version;
+  final List<MintSpec> mints;
+  final List<VoucherSpec> vouchers;
+
+  MintSpec? mint(String id) => mints.where((m) => m.id == id).firstOrNull;
+  VoucherSpec? voucher(String id) => vouchers.where((v) => v.id == id).firstOrNull;
+}
+
+/// `voucher` de una línea (script.md §7.2 y §8.4): el vale y, en una viñeta, dónde se dibuja.
+class VoucherLine {
+  const VoucherLine(this.id, {this.screen});
+
+  final String id;
+  final List<double>? screen;
+}
+
+/// Línea `invoice` (script.md §2.5): la factura de otra persona.
+class InvoiceLine {
+  const InvoiceLine({required this.amount, required this.note, required this.from, this.fee = 0, this.screen});
+
+  final int amount;
+  final String note;
+  final String from;
+  final int fee;
+
+  /// Dónde está la pantalla del teléfono en la viñeta: `[x, y, ancho, alto]`, fracciones.
+  final List<double>? screen;
+}
 
 /// `new_phone` (script.md §2.6): el teléfono de la historia cambia.
 class NewPhone {
@@ -110,9 +243,12 @@ extension AwaitKindName on AwaitKind {
 }
 
 class AwaitSpec {
-  const AwaitSpec(this.kind, [this.value]);
+  const AwaitSpec(this.kind, [this.value, this.data]);
 
   final AwaitKind kind;
+
+  /// Datos de `open_channel` ([OpenChannelAwait]) y `create_invoice` ([CreateInvoiceAwait]).
+  final Object? data;
 
   /// La app de `{app: …}`, `{install: …}` o `{update: …}`, o el alias de `{alias: …}`.
   final String? value;
@@ -155,6 +291,13 @@ class Line {
     this.surface,
     this.newPhone,
     this.seedWord,
+    this.receiveLn,
+    this.network,
+    this.mintLink,
+    this.voucher,
+    this.mintDown,
+    this.receiveLnFail,
+    this.invoice,
   });
 
   final String id;
@@ -208,6 +351,20 @@ class Line {
 
   /// `seed_word: N` (script.md §2.5): el globo del jugador muestra esa palabra de su semilla.
   final int? seedWord;
+
+  /// Naranjita 1.3 (script.md §2.5): se cobra la última factura del jugador (`receive_ln`), o no
+  /// cabe (`receive_ln_fail`); y la factura de otra persona (`invoice`).
+  final int? receiveLn;
+  final int? receiveLnFail;
+  final InvoiceLine? invoice;
+
+  /// Capítulo 5: `network` (`offline` | `online`, script.md §2.7), el enlace de una mint en un
+  /// mensaje (`mint_link`, §7.2), un vale en una foto o una viñeta (`voucher`, §7.2 y §8.4) y una
+  /// mint que deja de responder (`mint_down`, §2.8).
+  final String? network;
+  final String? mintLink;
+  final VoucherLine? voucher;
+  final String? mintDown;
 
   // Solo en escenas `setup`.
   final String? input;
@@ -436,7 +593,24 @@ class NaranjitaSpec {
     this.thoughtLater,
     this.thoughtRestoreWithoutWords,
     this.thoughtCreateWhileRestoring,
+    this.lnPeer,
+    this.lnNoRoom,
+    this.lnFeeNote,
+    this.fallbackVerified = false,
+    this.fallbackChannel,
   });
+
+  /// 1.3, `lightning` (script.md §2.5): con quién se abre el canal, el aviso bajo una factura que
+  /// no cabe y la nota bajo una comisión 0.
+  final String? lnPeer;
+  final GText? lnNoRoom;
+  final GText? lnFeeNote;
+
+  /// `fallback.verified`: la copia, comprobada en el capítulo suelto.
+  final bool fallbackVerified;
+
+  /// `fallback.channel` (1.3): un canal ya confirmado de esa capacidad, todo de tu lado.
+  final int? fallbackChannel;
 
   /// `fallback.version`: la versión del capítulo suelto ("1.0" por defecto).
   final String? fallbackVersion;
@@ -520,6 +694,7 @@ class Chapter {
     this.folder = '',
     this.inherit = const [],
     this.naranjita,
+    this.maranon,
     this.minigames = const {},
   }) : sceneIndex = {for (final s in scenes) s.id: s};
 
@@ -535,6 +710,9 @@ class Chapter {
 
   /// Bloque `naranjita` (script.md §2.5).
   final NaranjitaSpec? naranjita;
+
+  /// Bloque `maranon` (script.md §2.8).
+  final MaranonSpec? maranon;
 
   /// `naranjita.version` (script.md §2.5).
   String? get naranjitaVersion => naranjita?.version;

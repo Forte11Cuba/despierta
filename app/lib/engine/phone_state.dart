@@ -16,9 +16,21 @@ class ChatMessage {
     this.received = false,
     this.photo,
     this.surface,
+    this.pending = false,
+    this.mintLink,
+    this.voucher,
   });
 
   final int serial;
+
+  /// Sin datos (script.md §2.7): el mensaje del jugador espera con el reloj de "sin enviar" y sale
+  /// solo al volver los datos.
+  bool pending;
+
+  /// Capítulo 5 (script.md §7.2): el enlace de una mint debajo del texto (id de `maranon.mints`) y
+  /// el vale dibujado sobre la foto (id de `maranon.vouchers`).
+  final String? mintLink;
+  final String? voucher;
 
   /// Foto de un objeto del kit encima del texto (script.md §7.1) y su superficie, si la fuerza el
   /// guion.
@@ -52,6 +64,9 @@ class ChatMessage {
     if (received) 'r': true,
     'ph': ?photo,
     'sf': ?surface,
+    if (pending) 'pend': true,
+    'ml': ?mintLink,
+    'vc': ?voucher,
   };
 
   static ChatMessage fromJson(Map j) => ChatMessage(
@@ -63,6 +78,9 @@ class ChatMessage {
     received: (j['r'] as bool?) ?? false,
     photo: j['ph'] as String?,
     surface: j['sf'] as String?,
+    pending: (j['pend'] as bool?) ?? false,
+    mintLink: j['ml'] as String?,
+    voucher: j['vc'] as String?,
   );
 }
 

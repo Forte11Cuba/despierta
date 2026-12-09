@@ -838,7 +838,7 @@ scenes:
       - id: b3
         speaker: player
         thought: true
-        text: Mis sats de antes ya se perdieron. Y nadie de verdad pide esto.
+        text: Mis sats de antes ya se perdieron. Y ningún soporte pide esto.
         goto: z1
 
       # Rama ✔: no le contesta y va a Faro.
@@ -907,7 +907,7 @@ scenes:
 
       - id: l10
         speaker: guide
-        text: Nadie de verdad te pide las palabras. Ni una.
+        text: Nadie que quiera ayudarte te pide las palabras. Ni una.
       - id: l11
         speaker: guide
         text: Ni el soporte, ni un técnico, ni tu familia. Ni yo.
@@ -930,7 +930,7 @@ scenes:
         text: "Hiciste bien: ni las 12 ni una."
       - id: l14
         speaker: guide
-        text: No le contestes.
+        text: No le contestes más.
 
       # P4 (spec §9). La correcta va en primer lugar.
       - id: l20
@@ -942,7 +942,7 @@ scenes:
             goto: p4a
           - text: "Ninguna: si es de Naranjita, se le dan."
             goto: p4b
-          - text: Que el soporte pedía solo una, y una sola no sirve de nada.
+          - text: Que una sola palabra no sirve de nada.
             goto: p4c
       - id: p4a
         speaker: player
@@ -957,7 +957,7 @@ scenes:
         goto: p4x
       - id: p4c
         speaker: player
-        text: Que el soporte pedía solo una, y una sola no sirve de nada.
+        text: Que una sola palabra no sirve de nada.
       - id: p4x
         speaker: guide
         text: Tus palabras solo se escriben en tu propia wallet, para comprobar la copia o recuperarla.
@@ -1259,7 +1259,7 @@ scenes:
         text: Quisiera mandarte algo, pero por las vías de siempre tarda semanas y se queda un pedazo por el camino.
       - id: l6
         speaker: player
-        text: Mi familia quiere mandarme algo y no tiene cómo. ¿Y con Bitcoin? ¿Hay que esperar un bloque cada vez?
+        text: Mi familia quiere mandarme algo, pero por donde siempre tarda y cobran. ¿Y con Bitcoin? ¿Hay que esperar un bloque cada vez?
       - id: l7
         speaker: guide
         text: Para eso hay otro camino. Más rápido. Mañana.
@@ -1273,12 +1273,22 @@ scenes:
         thought: true
         text: Este teléfono no aguanta nada. Pero la hoja, sí.
         objective: null
-      # La lección para la vida real (idea de la persona), sin copiar las palabras del juego:
-      # una wallet real genera su propia semilla, y esa es la que va al papel.
+      # La lección para la vida real (decisión de la persona, 9 dic 2026): al cambiar de wallet,
+      # lo recomendable es que la nueva genere su propia semilla y pasar los sats; cargar estas 12
+      # en otra wallet compatible también los recupera. Primero lo recomendable, para no animar a
+      # reutilizar una semilla que haya podido verse. Sin "de verdad" ni mención del juego.
       - id: l9
         speaker: player
         thought: true
-        text: El día que tenga una wallet de verdad, sus propias palabras irán a un papel. Y a un sitio que solo yo sepa.
+        text: Si algún día cambio de wallet, lo mejor es que la nueva me dé palabras nuevas, y pasar ahí los sats.
+      - id: l9b
+        speaker: player
+        thought: true
+        text: Aunque con estas 12 también podría recuperarlos en otra wallet compatible.
+      - id: l10
+        speaker: player
+        thought: true
+        text: Las que sean, a un papel. Y a un sitio que solo sepa yo.
     next: s7-fin
 
   - id: s7-fin

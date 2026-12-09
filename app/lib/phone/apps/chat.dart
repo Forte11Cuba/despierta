@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../engine/model.dart';
 import '../../engine/story_engine.dart';
 
+import '../../bitcoin_apps/maranon/voucher_view.dart';
 import '../../bitcoin_apps/naranjita/address_view.dart';
 import '../app_icons.dart';
 import '../guide_ring.dart';
@@ -260,6 +261,19 @@ class _ConversationView extends StatelessWidget {
           owner: sender ?? conv.name ?? '',
           onTap: canOpen ? () => engine.openPrivate(sender) : null,
           guide: canOpen && b != null && !b.openedPrivate,
+          // Capítulo 5 (script.md §7.2): el enlace de una mint y el vale sobre la foto.
+          mintUrl: m.mintLink == null ? null : engine.chapter.maranon?.mint(m.mintLink!)?.url,
+          onMintLink: m.mintLink == null
+              ? null
+              : () {
+                  if (!engine.openMintLink(m.mintLink!)) {
+                    ScaffoldMessenger.maybeOf(context)
+                      ?..hideCurrentSnackBar()
+                      ..showSnackBar(const SnackBar(content: Text(UiStrings.mrInstallFirst)));
+                  }
+                },
+          guideLink: m.mintLink != null && engine.awaits(AwaitKind.addMint),
+          voucher: m.voucher == null ? null : engine.voucherDrawing(m.voucher!),
         );
       },
     );
@@ -350,12 +364,20 @@ class _Composer extends StatelessWidget {
                         style: TextButton.styleFrom(foregroundColor: dark ? DColors.susText : DColors.tvtText),
                       ),
                     )
-                  : AddressText(
-                      text,
-                      color: dark ? DColors.susMuted : DColors.tvtMuted,
-                      highlight: dark ? Colors.white : Colors.black,
-                      fontSize: 14,
-                      textAlign: TextAlign.left,
+                  : ConstrainedBox(
+                      // Una factura es larga: la caja enseña el final, que es lo que se compara.
+                      constraints: const BoxConstraints(maxHeight: 112),
+                      child: SingleChildScrollView(
+                        reverse: true,
+                        child: AddressText(
+                          text,
+                          color: dark ? DColors.susMuted : DColors.tvtMuted,
+                          highlight: dark ? Colors.white : Colors.black,
+                          fontSize: 14,
+                          textAlign: TextAlign.left,
+                          startGroups: text.startsWith('ln') ? 0 : highlightedStart,
+                        ),
+                      ),
                     ),
             ),
           ),
@@ -402,7 +424,23 @@ class _BarBack extends StatelessWidget {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.m, required this.style, this.sign, this.owner = '', this.onTap, this.guide = false});
+  const _Bubble({
+    required this.m,
+    required this.style,
+    this.sign,
+    this.owner = '',
+    this.onTap,
+    this.guide = false,
+    this.mintUrl,
+    this.onMintLink,
+    this.guideLink = false,
+    this.voucher,
+  });
+
+  final String? mintUrl;
+  final VoidCallback? onMintLink;
+  final bool guideLink;
+  final ({String id, String token, int amount, List<double>? screen})? voucher;
 
   final ChatMessage m;
   final ChatStyle style;
@@ -507,20 +545,55 @@ class _Bubble extends StatelessWidget {
                 if (m.photo != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4, top: 2),
-                    child: KitPhoto(item: m.photo!, surface: m.surface, owner: mine ? 'yo' : owner),
+                    child: voucher == null
+                        ? KitPhoto(item: m.photo!, surface: m.surface, owner: mine ? 'yo' : owner)
+                        : Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              KitPhoto(item: m.photo!, surface: m.surface, owner: mine ? 'yo' : owner),
+                              VoucherPaper(key: ValueKey('photo-voucher-${voucher!.id}'), voucher: voucher!, size: 120),
+                            ],
+                          ),
                   ),
                 Text(
                   m.text,
                   style: TextStyle(color: mine ? style.outgoingText : style.incomingText, fontSize: 15.5, height: 1.3),
                 ),
+                if (mintUrl != null)
+                  GuideRing(
+                    active: guideLink,
+                    shape: BoxShape.rectangle,
+                    radius: 6,
+                    child: InkWell(
+                      key: ValueKey('mint-link-${m.mintLink}'),
+                      onTap: onMintLink,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Text(
+                          mintUrl!,
+                          style: const TextStyle(
+                            color: Color(0xFF1565C0),
+                            decoration: TextDecoration.underline,
+                            fontSize: 14.5,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
           // Marca de enviado debajo de los mensajes propios (sin hora: el guion no la da).
+          // Sin datos, el reloj de "sin enviar" (script.md §2.7); al volver, la doble marca.
           if (mine)
             Padding(
               padding: const EdgeInsets.only(top: 2, right: 4),
-              child: Icon(Icons.done_all, size: 13, color: style.systemText),
+              child: Icon(
+                m.pending ? Icons.schedule : Icons.done_all,
+                key: ValueKey('msg-${m.pending ? 'pending' : 'sent'}-${m.serial}'),
+                size: 13,
+                color: style.systemText,
+              ),
             ),
         ],
       ),

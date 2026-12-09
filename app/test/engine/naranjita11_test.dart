@@ -138,7 +138,8 @@ void main() {
     final back = NaranjitaState.fromJson(w.toJson());
     expect(back.version, '1.1');
     expect(back.whatsNewPending, isTrue);
-    expect(back.tip, w.tip);
+    // La altura no va con la wallet: es de la partida (ver chain_test).
+    expect(back.tip, isNull);
     expect(back.movements.single.height, w.movements.single.height);
     expect(back.movements.single.clock, '1:55');
     final old = NaranjitaState.fromJson({
@@ -151,10 +152,11 @@ void main() {
     expect(old.tip, isNull);
   });
 
-  test('las transacciones de un bloque son de regtest y la del jugador está entre ellas', () {
-    final txs = blockTransactions(4321, mine: const BlockTx(21000, 'bcrt1qfaro…abcd', 'bcrt1qmine…abcd', mine: true));
-    expect(txs.where((t) => t.mine), hasLength(1));
-    expect(txs.length, inInclusiveRange(4, 6));
+  test('los pagos de ejemplo de un bloque son de regtest; el bloque cuenta miles', () {
+    final txs = blockTransactions(4321);
+    expect(txs.where((t) => t.mine), isEmpty);
+    expect(txs.length, inInclusiveRange(3, 5));
+    expect(blockTxCount(4321), inInclusiveRange(1500, 4000));
     for (final t in txs) {
       expect(t.from, startsWith('bcrt1q'));
       expect(t.to, startsWith('bcrt1q'));

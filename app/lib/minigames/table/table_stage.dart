@@ -53,6 +53,14 @@ final tableKit = <String>{
   for (final who in ['rolando', 'mayra', 'yosvany'])
     for (final pose in ['apoyadas', 'senala', 'escribe', 'tira']) 'hands-$who-$pose',
   for (final pose in ['apoyadas', 'senala', 'escribe', 'lupa']) 'hands-mercy-$pose',
+  // Capítulo 4: Tomás, su libreta (la cadena de "Dos cubos") y su seña.
+  'libreta-tomas',
+  'sign-tomas',
+  for (final pose in ['apoyadas', 'senala', 'sujeta', 'entrega', 'recibe']) 'hands-tomas-$pose',
+  // Capítulo 5: los vales, el carbón, la cafetera, el teléfono de los vecinos y la seña de Kiko.
+  for (final o in ['vale', 'vale-doblado', 'vale-arrugado', 'carbon', 'cafetera', 'telefono-vecino', 'sign-kiko']) o,
+  for (final pose in ['entrega', 'recibe', 'sujeta']) 'hands-mercy-$pose',
+  for (final pose in ['entrega', 'recibe', 'sujeta']) 'hands-rolando-$pose',
 };
 
 /// Manos del jugador en una postura (`apoyadas`, `senala`, `escribe`, `tira`, `sujeta`, `ofrece`),

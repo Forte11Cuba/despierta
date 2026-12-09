@@ -26,9 +26,9 @@ Personas sin conocimientos previos de Bitcoin, en Cuba o en cualquier lugar con 
 | 1 | **El dinero que se derrite** | Historia y funciones del dinero. Inflación del peso cubano. Por qué hace falta un dinero mejor | Trueque y "la imprenta" que dispara los precios. Recibir los primeros sats en el Simulador |
 | 2 | **El libro de todos** | Cómo funciona Bitcoin: cadena de bloques, minería, nodos, límite de 21 millones, halving | "El libro de todos": un registro compartido y un intento de doble gasto. Minar con dados. Ver tu transacción en un bloque |
 | 3 | **Las 12 palabras** | Clave privada, semilla y dirección. Autocustodia en el móvil. Nunca compartir la semilla | Crear una semilla. Un personaje te pide "solo la palabra 3". Recuperar la wallet tras "perder el móvil" |
-| 4 | **El rayo** | Lightning: canales, liquidez, rutas, comisiones, recibir remesas. Custodia frente a autocustodia (LaChispa) | Serie de 10 niveles "La ruta" sobre el mapa del barrio. Canales con frijoles. La caja con secreto. Retos con la wallet Lightning del juego (y con LaChispa en el Modo Simulador real) |
-| 5 | **El apagón** | Cashu y ElCaju: mints, ecash, pagos sin conexión, vales de papel con QR, stable sats. Riesgo de confiar en la mint | Pagar sin conexión. Canjear un vale. Giro: la mint desaparece |
-| 6 | **La plaza** ⭐ | P2P sin KYC con **Mostro**: cómo comprar y vender, cómo funciona la garantía, reputación, disputas. Tasa USD/CUP con tasaK. El caso lnp2pbot | Comprar y vender en el Mostro del juego contra contrapartes simuladas (y en Mostro real en los talleres). Jefe final: una disputa |
+| 4 | **El rayo** | Lightning: abrir un canal, liquidez para mandar y para recibir (cubos de agua), rutas, facturas, recibir remesas. Custodia frente a autocustodia | Abrir un canal propio en Naranjita, una factura que no cabe y un pago que hace hueco. "Dos cubos" (canales) y "La ruta" con cubos y tubos: niveles 1, 2 y "recibir" (sin comisiones de ruta). Más adelante: el resto de "La ruta" (elegir ruta, comisiones, pagos divididos…), la caja con secreto y los retos con LaChispa en el Modo Simulador real |
+| 5 | **El apagón** | Cashu y ElCaju: mints, ecash, pagos sin conexión, vales de papel con QR. Riesgo de confiar en la mint. Exchanges de custodia, monedas estables y monedas inventadas que prometen subir (en el manual) | Pagar sin conexión. Canjear un vale. Giro: Rolando no puede sacar de Happy Pay |
+| 6 | **La plaza** ⭐ | P2P sin KYC con **Mostrón** (el Mostro del juego): cómo comprar y vender, cómo funciona la garantía, reputación, disputas. Tasa USD/CUP con elTOQUE. El caso lnp2pbot | Comprar y vender en Mostrón contra contrapartes simuladas (y en Mostro real en los talleres). Jefe final: una disputa |
 | 7 | **Los Agentes** | Estafas, phishing, APKs falsas, privacidad y seguridad operativa | Agentes estafadores intentan engañarte por chat (personajes del juego, claramente etiquetados). Comprobar si un APK es auténtico |
 | 8 | **La fortaleza** | Transacciones on-chain, mempool, confirmaciones y comisiones. Hardware wallets (Jade, SeedSigner, Jade de bajo costo con ESP32). Respaldos | "La subasta de la mempool". Firmar con una hardware wallet en el Simulador |
 | 9 | **Fuera del Simulador** | Prueba final y graduación. Cómo dar el paso a la red real con seguridad | Juntar las 12 palabras, abrir la wallet del premio y moverlo a una wallet propia, porque esa semilla ya está comprometida |
@@ -42,7 +42,7 @@ Personas sin conocimientos previos de Bitcoin, en Cuba o en cualquier lugar con 
 2. Explicar qué es la cadena de bloques, qué hacen los mineros y por qué solo habrá 21 millones de bitcoin.
 3. Crear una wallet de autocustodia, guardar la semilla de forma segura y recuperarla.
 4. Pagar y recibir por Lightning, y entender por qué un pago encuentra o no encuentra ruta.
-5. Pagar sin internet con Cashu, y saber qué riesgos tiene confiar en una mint.
+5. Pagar sin internet con Cashu, y saber qué riesgos tiene dejarle tu dinero a otro: una mint o una plataforma de cambio.
 6. Comprar y vender bitcoin entre personas con Mostro, sin KYC, y saber qué hacer si hay una disputa.
 7. Detectar estafas comunes y proteger tu privacidad.
 8. Enviar una transacción on-chain, elegir la comisión y usar una hardware wallet.

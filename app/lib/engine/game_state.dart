@@ -1,3 +1,5 @@
+import '../bitcoin_apps/maranon/maranon_state.dart';
+import '../bitcoin_apps/naranjita/naranjita_chain.dart';
 import '../bitcoin_apps/naranjita/naranjita_state.dart';
 import 'model.dart';
 import 'phone_state.dart';
@@ -19,7 +21,8 @@ class GameState {
     this.battery = 23,
     this.objectiveLine,
     PhoneState? phone,
-    this.naranjita,
+    NaranjitaState? naranjita,
+    SimChain? chain,
     Map<String, int>? inherited,
     this.storeOpen = false,
     List<String>? objectiveLog,
@@ -28,11 +31,16 @@ class GameState {
     this.minigameScene,
     this.minigameLog,
     this.phoneLook,
+    this.maranon,
+    this.offline = false,
   }) : seen = seen ?? <String>{},
        phone = phone ?? PhoneState(),
        inherited = inherited ?? {},
        objectiveLog = objectiveLog ?? [],
-       notebook = notebook ?? [];
+       notebook = notebook ?? [],
+       chain = chain ?? SimChain() {
+    this.naranjita = naranjita;
+  }
 
   String chapterId;
   String sceneId;
@@ -84,8 +92,32 @@ class GameState {
   /// Aspecto del teléfono de la historia (`new_phone.look`: `old`). Null: el de siempre.
   String? phoneLook;
 
+  /// Marañón (script.md §2.8): mints, fichas y vales. Null hasta que se instala. Se hereda.
+  MaranonState? maranon;
+
+  /// La historia está sin datos (`network: offline`, script.md §2.7). No se hereda.
+  bool offline;
+
   /// Wallet de Naranjita (semilla, dirección, movimientos). Null hasta que se instala.
-  NaranjitaState? naranjita;
+  NaranjitaState? get naranjita => _naranjita;
+  NaranjitaState? _naranjita;
+
+  /// Al poner una wallet, se engancha a la cadena de la partida. Si traía altura propia (partida
+  /// guardada antes de la cadena global) o movimientos en bloques más altos, la cadena sube hasta
+  /// ahí: nunca baja.
+  set naranjita(NaranjitaState? w) {
+    _naranjita = w;
+    if (w == null || identical(w.chain, chain)) return;
+    chain
+      ..raiseTo(w.tip)
+      ..raiseTo(w.highestBlock);
+    w.chain = chain;
+    w.syncChain();
+  }
+
+  /// La cadena simulada de la partida (Naranjita 1.1 en adelante): una sola para todas las
+  /// semillas y teléfonos, y su altura solo crece (script.md §2.5).
+  final SimChain chain;
 
   /// Valores de `inherit` que llegaron del capítulo anterior (script.md §13). Tras `lose`, esas
   /// variables vuelven a estos valores y no a los de `state`.
@@ -126,8 +158,10 @@ class GameState {
       battery: ch.initialBattery,
       phone: PhoneState.continued(prev.phone, prevInstalled, ch.phone),
       naranjita: prev.naranjita?.copy(),
+      chain: prev.chain.copy(),
       notebook: [...prev.notebook, NotebookPage.close(prevChapter, prev.objectiveLog)],
       phoneLook: prev.phoneLook,
+      maranon: prev.maranon?.copy(),
     );
   }
 
@@ -146,6 +180,7 @@ class GameState {
     objectiveLine: objectiveLine,
     phone: phone.copy(),
     naranjita: naranjita?.copy(),
+    chain: chain.copy(),
     inherited: Map.of(inherited),
     storeOpen: storeOpen,
     objectiveLog: List.of(objectiveLog),
@@ -154,6 +189,8 @@ class GameState {
     minigameScene: minigameScene,
     minigameLog: minigameLog == null ? null : List.of(minigameLog!),
     phoneLook: phoneLook,
+    maranon: maranon?.copy(),
+    offline: offline,
   );
 
   Map<String, Object?> toJson() => {
@@ -172,6 +209,7 @@ class GameState {
     'objective': objectiveLine,
     'phone': phone.toJson(),
     'naranjita': naranjita?.toJson(),
+    'chain_tip': ?chain.tip,
     'inherited': inherited,
     'store_open': storeOpen,
     'objectives': objectiveLog,
@@ -180,6 +218,8 @@ class GameState {
     'minigame_scene': ?minigameScene,
     'minigame_log': ?minigameLog,
     'look': ?phoneLook,
+    'maranon': ?maranon?.toJson(),
+    if (offline) 'offline': true,
   };
 
   /// Devuelve null si el guardado no sirve para este capítulo (por ejemplo, la escena ya no existe).
@@ -213,6 +253,8 @@ class GameState {
         objectiveLine: _lineExists(ch, j['objective'] as String?) ? j['objective'] as String? : null,
         phone: p == null ? PhoneState.initial(ch.phone) : PhoneState.fromJson(p),
         naranjita: j['naranjita'] == null ? null : NaranjitaState.fromJson(j['naranjita'] as Map),
+        // Sin `chain_tip` (partidas anteriores): la de la wallet guardada, al engancharla.
+        chain: SimChain((j['chain_tip'] as num?)?.toInt()),
         inherited: inherited,
         storeOpen: (j['store_open'] as bool?) ?? false,
         objectiveLog: [
@@ -224,6 +266,8 @@ class GameState {
         minigameScene: j['minigame_scene'] as String?,
         minigameLog: (j['minigame_log'] as List?)?.cast<String>(),
         phoneLook: j['look'] as String?,
+        maranon: j['maranon'] == null ? null : MaranonState.fromJson(j['maranon'] as Map),
+        offline: (j['offline'] as bool?) ?? false,
       );
     } catch (_) {
       return null;

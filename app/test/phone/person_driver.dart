@@ -1,0 +1,141 @@
+// Ayudas para jugar un capítulo "como una persona" (toques en la pantalla) en los tests de
+// widgets: arrancar en una escena, esperar, tocar por clave y hacer lo de siempre (avisos, abrir
+// apps, instalar, pensamientos, viñetas, decisiones, pegar y enviar).
+
+import 'package:despierta/engine/model.dart';
+import 'package:despierta/engine/storage/save_store.dart';
+import 'package:despierta/main.dart';
+import 'package:despierta/phone/game_controller.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Teléfono de 360 × 640 dp.
+Future<GameController> bootAt(WidgetTester tester, String start) async {
+  tester.view.physicalSize = const Size(720, 1280);
+  tester.view.devicePixelRatio = 2;
+  addTearDown(tester.view.reset);
+  final c = (await tester.runAsync(() => GameController.load(store: MemorySaveStore(), start: start)))!;
+  await tester.pumpWidget(DespiertaApp(controller: c));
+  return c;
+}
+
+Future<void> wait(WidgetTester tester, [int ms = 400]) async {
+  for (var i = 0; i < ms ~/ 100; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+bool has(String key) => find.byKey(ValueKey(key)).evaluate().isNotEmpty;
+
+Future<void> dismissHint(WidgetTester tester) async {
+  if (has('hint-bubble')) {
+    await tester.tap(find.byKey(const ValueKey('hint-bubble')));
+    await tester.pump();
+  }
+}
+
+Future<void> tapKey(WidgetTester tester, String key) async {
+  await dismissHint(tester);
+  final f = find.byKey(ValueKey(key));
+  if (f.evaluate().isEmpty && find.byType(Scrollable).evaluate().isNotEmpty) {
+    await tester.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).last);
+  }
+  expect(f, findsWidgets, reason: key);
+  await tester.ensureVisible(f.first);
+  await tester.pump();
+  await tester.tap(f.first);
+  await wait(tester);
+}
+
+Future<void> tapCenter(WidgetTester tester) async {
+  await dismissHint(tester);
+  await tester.tapAt(const Offset(180, 330));
+  await wait(tester, 200);
+}
+
+Future<void> goHome(WidgetTester tester, GameController c) async {
+  for (var i = 0; i < 6 && c.engine.screenApp != 'home'; i++) {
+    await tapKey(tester, 'nav-back');
+  }
+}
+
+/// Lo que haría una persona con lo que ve, para las líneas de siempre. False si toca algo propio
+/// del capítulo (lo hace el test a mano).
+Future<bool> act(WidgetTester tester, GameController c) async {
+  final e = c.engine;
+  await dismissHint(tester);
+  if (has('thought-overlay')) {
+    await tapKey(tester, 'thought-overlay');
+    return true;
+  }
+  if (e.scene.kind == 'minigame') return false;
+  if (e.scene.kind == 'comic') {
+    if (has('comic-reveal')) {
+      await tapKey(tester, 'comic-reveal');
+    } else {
+      await tapCenter(tester);
+    }
+    return true;
+  }
+  final a = e.pendingAwait;
+  if (e.banner != null && a?.kind == AwaitKind.notification) {
+    final b = find.text(e.banner!.text);
+    if (b.evaluate().isNotEmpty) await tester.tap(b.last);
+    await wait(tester);
+    return true;
+  }
+  switch (a?.kind) {
+    case AwaitKind.app:
+      await goHome(tester, c);
+      await tapKey(tester, 'home-${a!.value}');
+      if (has('naranjita-continue')) await tapKey(tester, 'naranjita-continue');
+      // Marañón sin mints: el `await` se cumple en Añadir una mint.
+      if (has('mr-add-mint')) await tapKey(tester, 'mr-add-mint');
+      return true;
+    case AwaitKind.install:
+      await goHome(tester, c);
+      await tapKey(tester, 'home-apklisto');
+      await tapKey(tester, 'apklisto-row-action-${a!.value}');
+      await wait(tester, 3500);
+      return true;
+    case AwaitKind.update:
+      await tapKey(tester, 'apklisto-update');
+      await wait(tester, 3500);
+      return true;
+    case AwaitKind.paste:
+      if (e.openChatKey != e.pasteChat) {
+        if (e.openChatKey != null) await tapKey(tester, 'chat-back');
+        await tapKey(tester, 'chat-${e.pasteChat}');
+      }
+      await tapKey(tester, 'chat-paste');
+      return true;
+    case AwaitKind.send:
+      await tapKey(tester, 'chat-send');
+      return true;
+    case null || AwaitKind.tap:
+      if (has('choice-0')) {
+        await tapKey(tester, 'choice-0');
+        return true;
+      }
+      if (e.waitsForTap) {
+        await tapCenter(tester);
+        return true;
+      }
+      return false;
+    default:
+      return false;
+  }
+}
+
+/// Toques de siempre hasta [done].
+Future<void> until(WidgetTester tester, GameController c, bool Function() done) async {
+  for (var i = 0; i < 400 && !done(); i++) {
+    if (!await act(tester, c)) {
+      await wait(tester);
+      if (!done()) {
+        fail('Atascado en ${c.engine.scene.id}/${c.engine.currentLine?.id} (${c.engine.pendingAwait?.kind})');
+      }
+    }
+  }
+  expect(done(), isTrue, reason: '${c.engine.scene.id}/${c.engine.currentLine?.id}');
+}

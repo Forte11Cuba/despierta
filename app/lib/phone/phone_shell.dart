@@ -13,6 +13,16 @@ import '../minigames/auction/auction_game.dart';
 import '../minigames/auction/auction_rope_view.dart';
 import '../minigames/auction/auction_view.dart';
 import '../bitcoin_apps/naranjita/naranjita_backup.dart' show Nj12Actions;
+import '../bitcoin_apps/naranjita/lightning/ln_screens.dart' show NjLnActions;
+import '../bitcoin_apps/maranon/maranon_app.dart';
+import '../minigames/blackout/blackout_game.dart';
+import '../minigames/blackout/blackout_view.dart';
+import '../minigames/channel/channel_game.dart';
+import '../minigames/vouchers/vouchers_game.dart';
+import '../minigames/vouchers/vouchers_view.dart';
+import '../minigames/channel/channel_view.dart';
+import '../minigames/route/route_game.dart';
+import '../minigames/route/route_view.dart';
 import '../minigames/backup/backup_game.dart';
 import '../minigames/backup/backup_view.dart';
 import '../minigames/dice/dice_game.dart';
@@ -236,6 +246,7 @@ class PhoneShell extends StatelessWidget {
                     children: [
                       _StatusBar(
                         dark: dark,
+                        offline: e.offline,
                         clock: e.scene.kind == 'phone' && e.phase == Phase.story ? e.clock : null,
                         battery: e.battery,
                       ),
@@ -460,6 +471,66 @@ class PhoneShell extends StatelessWidget {
             onComplete: e.completeBackup,
           );
         }
+        if (mg is BlackoutSpec) {
+          final mint = e.chapter.maranon?.mint(mg.mint);
+          return BlackoutView(
+            key: ValueKey('blackout-${e.scene.id}'),
+            spec: mg,
+            text: e.text,
+            tokens: e.maranon?.of(mg.mint) ?? const [],
+            paper: e.maranon?.paper ?? const {},
+            mintName: mint?.name ?? mg.mint,
+            mintUrl: mint?.url ?? 'https://mint.invalid',
+            battery: e.battery,
+            folder: e.chapter.folder,
+            gender: e.gender.name,
+            voucher: e.voucherDrawing,
+            onComplete: e.completeMaranonMinigame,
+          );
+        }
+        if (mg is VouchersSpec) {
+          final mr = e.chapter.maranon;
+          return VouchersView(
+            key: ValueKey('vouchers-${e.scene.id}'),
+            spec: mg,
+            text: e.text,
+            tokens: e.maranon?.of(mg.mint) ?? const [],
+            paper: e.maranon?.paper ?? const {},
+            vars: e.state.vars,
+            voucherTokens: {for (final v in mr?.vouchers ?? const <VoucherSpec>[]) v.id: v.tokens},
+            spentByOther: {
+              for (final v in mr?.vouchers ?? const <VoucherSpec>[])
+                if (v.spentByOther) v.id,
+            },
+            mintName: mr?.mint(mg.mint)?.name ?? mg.mint,
+            voucher: e.voucherDrawing,
+            folder: e.chapter.folder,
+            gender: e.gender.name,
+            onComplete: e.completeMaranonMinigame,
+          );
+        }
+        if (mg is ChannelSpec) {
+          return ChannelView(
+            key: ValueKey('channel-${e.scene.id}'),
+            spec: mg,
+            text: e.text,
+            initialLog: e.minigameLog,
+            onLog: e.saveMinigame,
+            gender: e.gender.name,
+            folder: e.chapter.folder,
+            onComplete: e.completeMinigame,
+          );
+        }
+        if (mg is RouteSpec) {
+          return RouteView(
+            key: ValueKey('route-${e.scene.id}'),
+            spec: mg,
+            text: e.text,
+            initialLog: e.minigameLog,
+            onLog: e.saveMinigame,
+            onComplete: e.completeMinigame,
+          );
+        }
         if (mg is DiceSpec) {
           return DiceView(
             key: ValueKey('dice-${e.scene.id}'),
@@ -507,6 +578,39 @@ class PhoneShell extends StatelessWidget {
                     guideWipe: e.awaits(AwaitKind.wipeWallet),
                     guideRestore: e.awaits(AwaitKind.restoreWallet),
                   ),
+            // Naranjita 1.3: Lightning (script.md §2.5 y §6).
+            offline: e.offline,
+            onTryPay: e.naranjitaTryPay,
+            ln: compareVersions(wallet.version, '1.3') < 0
+                ? null
+                : NjLnActions(
+                    openChannel: e.naranjitaOpenChannel,
+                    createInvoice: e.naranjitaCreateInvoice,
+                    copyInvoice: (code) {
+                      e.naranjitaCopyInvoice(code);
+                      Clipboard.setData(ClipboardData(text: code));
+                    },
+                    scan: e.naranjitaScan,
+                    paste: () => e.clipboard,
+                    checkPay: e.naranjitaCheckPay,
+                    payInvoice: e.naranjitaPayInvoice,
+                    lnDetails: e.naranjitaLnDetails,
+                    pasted: e.naranjitaPasteInvoice,
+                    fees: e.lnFees,
+                    peer: e.chapter.naranjita?.lnPeer ?? '',
+                    noRoom: e.chapter.naranjita?.lnNoRoom == null ? null : e.text(e.chapter.naranjita!.lnNoRoom!),
+                    feeNote: e.chapter.naranjita?.lnFeeNote == null ? null : e.text(e.chapter.naranjita!.lnFeeNote!),
+                    suggestOpen: e.lnSuggestOpen,
+                    suggestAmount: e.lnSuggestAmount,
+                    suggestNote: e.lnSuggestNote,
+                    guideOpen: e.awaits(AwaitKind.openChannel),
+                    guideReceiveLn: e.awaits(AwaitKind.createInvoice),
+                    guideCreate: e.awaits(AwaitKind.createInvoice),
+                    guideCopy: e.awaits(AwaitKind.createInvoice),
+                    guideScan: e.awaits(AwaitKind.scan),
+                    guidePayConfirm: e.awaits(AwaitKind.payInvoice),
+                    guideDetails: e.awaits(AwaitKind.lnDetails),
+                  ),
             onCopy: (a) {
               e.copyAddress();
               Clipboard.setData(ClipboardData(text: a));
@@ -522,6 +626,7 @@ class PhoneShell extends StatelessWidget {
           'settings' => SettingsApp(c: c),
           'notes' => NotesApp(c: c),
           'tuzona' => TuZonaApp(engine: e, hintShown: c.hintShown),
+          'maranon' when e.maranon != null => MaranonApp(key: const ValueKey('maranon-app'), engine: e),
           final app? when chatApps.contains(app) => ChatApp(key: ValueKey(app), engine: e, app: app),
           // App sin pantalla todavía: vacía, nunca un id interno.
           _ => const ColoredBox(color: DColors.ink),
@@ -532,9 +637,12 @@ class PhoneShell extends StatelessWidget {
 
 /// Barra de estado (script.md §2.4): hora y batería de la escena, en las escenas `phone`.
 class _StatusBar extends StatelessWidget {
-  const _StatusBar({required this.dark, required this.clock, required this.battery});
+  const _StatusBar({required this.dark, required this.clock, required this.battery, this.offline = false});
 
   final bool dark;
+
+  /// Sin datos en la historia (script.md §2.7): sin rayitas.
+  final bool offline;
 
   /// Null fuera del teléfono (viñetas, configuración, pruebas): solo los iconos.
   final String? clock;
@@ -557,7 +665,12 @@ class _StatusBar extends StatelessWidget {
             ),
             const SizedBox(width: 8),
           ],
-          Icon(Icons.signal_cellular_off, size: 14, color: fg),
+          Icon(
+            offline ? Icons.signal_cellular_off : Icons.signal_cellular_alt,
+            key: ValueKey('status-${offline ? 'offline' : 'online'}'),
+            size: 14,
+            color: fg,
+          ),
           const SizedBox(width: 4),
           Icon(Icons.wifi_off, size: 14, color: fg),
           const Spacer(),

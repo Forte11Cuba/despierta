@@ -4,6 +4,7 @@
 // y "La hoja" con una sola columna fija.
 
 import 'package:despierta/bitcoin_apps/naranjita/naranjita_app.dart';
+import 'package:despierta/bitcoin_apps/naranjita/naranjita_chain.dart';
 import 'package:despierta/engine/model.dart';
 import 'package:despierta/engine/storage/save_store.dart';
 import 'package:despierta/minigames/table/table_stage.dart';
@@ -136,13 +137,16 @@ void main() {
       // Ahora la 9 (primera vacía). A medio escribir se toca la 10: lo tecleado no se pierde ni va
       // a otra casilla; si lleva a una sola palabra, queda escrita en la 9.
       expect(slot(tester, 9), '');
-      for (final ch in words[8].substring(0, 4).split('')) {
+      // La semilla es al azar: 103 palabras BIP-39 tienen solo 3 letras ("act", "add"…); esas se
+      // teclean enteras (la exacta también resuelve, aunque empiece otras).
+      final w9 = words[8];
+      for (final ch in w9.substring(0, w9.length < 4 ? w9.length : 4).split('')) {
         await tester.tap(find.byKey(ValueKey('nj-key-$ch')));
         await tester.pump(const Duration(milliseconds: 30));
       }
       await tester.tap(find.byKey(const ValueKey('nj-slot-10')));
       await tester.pump();
-      expect(slot(tester, 9), words[8], reason: 'Cuatro letras bastan en la lista BIP-39');
+      expect(slot(tester, 9), words[8], reason: 'Cuatro letras (o la palabra entera) bastan en la lista BIP-39');
       await fast(words[9]);
       for (var i = 0; i < 12; i++) {
         expect(slot(tester, i + 1), words[i], reason: 'casilla ${i + 1}');
@@ -190,7 +194,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(ValueKey('nj-chain-${h - 10}')),
-        matching: find.text(UiStrings.njAgo((w.tip! - h + 10) * 10)),
+        matching: find.text(UiStrings.njAgo(blockAges(w.tip!, w.tip! - h + 11)[w.tip! - h + 10])),
       ),
       findsOneWidget,
     );

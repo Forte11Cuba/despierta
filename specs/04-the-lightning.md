@@ -1,31 +1,32 @@
 # Spec del capítulo 4: "El rayo"
 
-> **Aprobada el 9 de diciembre de 2026** (borrador y revisión del 9 de diciembre de 2026). La sección 16 queda como historial de decisiones.
+> **Aprobada el 9 de diciembre de 2026** (borrador y revisión del 9 de diciembre de 2026). **Rehecha el mismo día por decisión de la persona** (§16.6 a §16.12): el jugador abre su propio canal, la factura de la tía primero no cabe, y la metáfora son **cubos de agua**. Desaparecen la apertura automática y la comisión de apertura de 1 500. La sección 16 queda como historial de decisiones.
 >
-> Spec de diseño. Describe qué se aprende, qué pasa en pantalla y qué hace falta para construirlo. El guion (`content/chapters/04-the-lightning/script.yaml`) se escribe después, a partir de esta spec. Los textos de ejemplo marcan la voz; no son el guion final. El formato y las reglas del teléfono están en las specs de los capítulos 0 a 3; aquí solo se repite lo que cambia o se añade. Lo técnico que falta confirmar va marcado con `# REVISAR`.
+> Spec de diseño. Describe qué se aprende, qué pasa en pantalla y qué hace falta para construirlo. El guion es `content/chapters/04-the-lightning/script.yaml`. Los textos citados son los del guion. El formato y las reglas del teléfono están en las specs de los capítulos 0 a 3; aquí solo se repite lo que cambia o se añade. Lo técnico que falta confirmar va marcado con `# REVISAR`.
 
 ## 1. Resumen
 
-Es la noche y el día siguientes al capítulo 3. El capítulo 3 cerró con la familia, que quiere mandar algo y no tiene cómo (*"por las vías de siempre tarda semanas y se queda un pedazo por el camino"*), el jugador preguntándose si con Bitcoin habría que esperar un bloque, y Faro: *"Para eso hay otro camino. Más rápido. Mañana."* Ese "mañana" llega con un problema que no espera.
+Es la noche y el día siguientes al capítulo 3. El capítulo 3 cerró con la familia, que quiere mandar algo (*"por las vías de siempre tarda semanas y se queda un pedazo por el camino"*), el jugador contándoselo a Faro (*"Mi familia quiere mandarme algo, pero por donde siempre tarda y cobran. ¿Y con Bitcoin? ¿Hay que esperar un bloque cada vez?"*), y Faro: *"Para eso hay otro camino. Más rápido. Mañana."* Ese "mañana" llega con un problema que no espera.
 
-1. **La tormenta.** Esa noche, en pleno apagón, **un rayo cae sobre el transformador del poste de la cuadra** (es la portada del capítulo, ahora como escena). La descarga quema también **la turbina** (la bomba de agua) del jugador. Por la mañana: sin corriente en la cuadra y **sin agua** en casa (decidido el 9 de diciembre de 2026).
-2. **La cuenta.** El transformador lo pondrá la eléctrica cuando pueda: el apagón queda de fondo. Lo urgente es **rebobinar el motor de la turbina**, para que cuando vuelva la corriente suba el agua. Tomás, el rebobinador, lo hace en el día, pero el rayo quemó media cuadra y tiene cola: **rebobina hoy a quien pague antes**, y **en sats**: 8 000. El jugador tiene 10 000 sats en la cadena. Se lo cuenta a Faro. Faro: por la cadena, **la comisión es la misma para un pago chico que para uno grande, y hay que esperar al menos un bloque**; y Tomás no empieza hasta ver el pago. La tía, que vive fuera de Cuba, quiere ayudar, pero no tiene cómo mandar nada.
-3. **En el taller de Tomás.** El jugador lleva la turbina. Rolando trae la suya y paga por la cadena: *"Pendiente"*, y la comisión le comió un pedazo; Tomás espera. Mercy trae el ventilador y paga con **LaChispa**: al momento. El jugador pregunta cómo; Tomás lo nombra: **Lightning**. Tomás lo explica en su banco de trabajo con frijoles: **minijuego 1, "Canales con frijoles"**. Después dibuja el barrio a bolígrafo y le enseña por dónde le llegará la remesa de la tía: **minijuego 2, "La ruta"** (niveles 1, 2, 3 y "recibir").
-4. **Naranjita 1.3: Lightning.** La actualiza desde Apklisto. **Le propone a su tía mandarlo en Bitcoin por Lightning** y le explica lo justo (una wallet con Lightning de la tienda oficial, comprar unos sats, pagar la factura, y que sus 12 palabras no se las dé a nadie). Crea una **factura** por Lightning, se la manda y **recibe la remesa al momento**; la primera vez, Naranjita **abre un canal** y cobra una comisión (liquidez entrante). Después **escanea la factura de Tomás y paga su parte**: *"Pagado"*, en un segundo. Tomás da la señal a la brigada. El pago de Rolando sigue pendiente.
-5. **Faro lo ordena:** qué es un canal, por qué un pago de Lightning **no va en ningún bloque**, qué es una ruta, por qué la primera vez cuesta recibir, y la diferencia entre **Naranjita (autocustodia) y LaChispa (custodia)**: los sats de Mercy los guarda un servidor.
-6. **Cierre.** Al anochecer, la brigada pone el transformador (hoy hubo suerte) y la cuadra se enciende; la turbina rebobinada arranca y **el agua sube al tanque**. A Rolando le confirmó a media tarde. Gancho del capítulo 5: *"¿Y si un día no hay ni datos?"*
+1. **La tormenta.** Esa noche, en pleno apagón, **un rayo cae sobre el transformador del poste de la cuadra** (la portada del capítulo, ahora como escena). La descarga quema también **la turbina** (la bomba de agua) del jugador. Por la mañana: sin corriente y **sin agua**.
+2. **La cuenta.** El transformador lo pondrá la eléctrica cuando pueda. Lo urgente es **rebobinar el motor de la turbina**. Tomás, el rebobinador, tiene cola: **rebobina hoy a quien pague antes**, y **en sats**: 8 000. El jugador tiene 10 000 en la cadena (los que Faro le mandó en el capítulo 3). Faro: por la cadena, **la comisión no depende del importe y hay que esperar un bloque**. La tía, que vive fuera de Cuba, quiere ayudar, pero por donde siempre tarda y cobran.
+3. **En el taller de Tomás.** Rolando pagó por la cadena **con la comisión más baja**: *"Pendiente"*; Tomás espera. El jugador le cuenta a Faro lo de Rolando y le pregunta si conoce algo más rápido: Faro nombra **Lightning**, breve. Mercy paga con **LaChispa**: al momento. Tomás lo confirma y lo explica con **dos cubos unidos por un tubo** (minijuego 1) y con el barrio dibujado, **casas con cubos y tubos** (minijuego 2, "La ruta"). Le dice que **abra un canal con el nodo de Naranjita**: Tomás tiene uno con ese nodo.
+4. **El canal y la tía.** Actualiza Naranjita a la 1.3 y **abre él mismo un canal** con sus 10 000: una transacción en la cadena, **comisión normal (200)**, canal de **9 800**, todo de su lado. Mientras espera el bloque, **le propone a su tía mandarlo por Lightning**. Un rato después el canal entra en el bloque siguiente; **el pago de Rolando, con la comisión más baja, sigue pendiente**. La tía ya tiene una wallet y unos sats e **insiste en pagar ella la turbina**, como prometió. El jugador le pasa una factura de 8 000 (*"De tu tía"*)… y **no llega**: *"No cabe: tu canal está lleno de tu lado."*
+5. **Pagar para hacer hueco.** Escanea la factura de Tomás y paga **8 000, al momento**, sin comisión: hoy el nodo de Naranjita no cobra por pasar pagos (Naranjita lo dice: normalmente se paga una comisión pequeña). Su cubo: 1 800 para mandar, **hueco de 8 000**. La tía **vuelve a intentar la misma factura** (sigue valiendo) y **ahora sí llega**: 8 000 "para lo que haga falta". Cubo lleno otra vez: 9 800.
+6. **Faro lo ordena:** qué es un canal (se paga la cadena una vez), por qué no cabía (**el cubo**: *"Lo lleno es lo que puedes mandar. Lo vacío, lo que puedes recibir. Y el cubo no crece."*), que el pago a Tomás **no está en ningún bloque** y la apertura sí, y **custodia frente a autocustodia** (a Mercy otro le guarda los sats).
+7. **Cierre.** Al anochecer, la brigada pone el transformador, la turbina rebobinada arranca y **el agua sube al tanque**. A Rolando, su pago le entró en un bloque a media tarde. Gancho del capítulo 5: *"¿Y si un día no hay ni datos?"*
 
-**Duración:** objetivo 15 minutos; la estimación da unos 15:45–16:45 (ver §4), como el capítulo 2.
+**Duración:** objetivo 15 minutos, máximo 16; la estimación, contada paso a paso, da unos 15:30–15:50 (§4).
 
 **El mes se hereda** (`salto`). Solo cambia el indicador.
 
-**Regla de ritmo:** la del Prólogo. Nada avanza solo por tiempo; los minijuegos no tienen cronómetro. Lo único que "llega solo" es de interfaz: el pago Lightning, que tarda un instante (≤ 1 s de animación).
+**Regla de ritmo:** la del Prólogo. Nada avanza solo por tiempo; los minijuegos no tienen cronómetro. Lo único que "llega solo" es de interfaz: el pago Lightning (≤ 1 s de animación). El bloque que confirma el canal llega con una viñeta ("Un rato después"), no con un temporizador.
 
 **Inmersión** (como en `tone.md`): nadie nombra el juego, el Simulador ni la práctica. "La ruta" es un dibujo de Tomás, no un tutorial. Naranjita › Ajustes › Acerca de y el manual cuentan que los sats no tienen valor real.
 
-**Faro solo sabe lo que el jugador le cuenta.** No sabe nada del rayo, de la turbina, de Tomás ni de la remesa hasta que se lo dicen. Sí sabe lo que hizo Faro (los 1 000 + 9 000 sats del capítulo 3 y la promesa de "otro camino").
+**Faro solo sabe lo que el jugador le cuenta.** Sí sabe lo que hizo Faro (los 1 000 + 9 000 sats del capítulo 3 y la promesa de "otro camino").
 
-**Al alumno no se le pide abrir canales.** Naranjita los abre sola cuando hace falta, como las wallets Lightning de autocustodia para móvil. Los canales se entienden con frijoles y en el plano, no se gestionan.
+**El jugador abre su canal** (decidido el 9 de diciembre de 2026, sustituye a la apertura automática). Es una sola transacción en la cadena, con su comisión y su bloque. El cubo se ve en Naranjita, igual que en los minijuegos.
 
 ## 2. Objetivos de aprendizaje
 
@@ -33,15 +34,15 @@ Objetivo del capítulo en [curriculum.md](../docs/curriculum.md): *pagar y recib
 
 Al terminar el capítulo, el jugador:
 
-1. **Explica por qué la cadena no sirve para todo:** cada pago on-chain paga una comisión que no depende del importe, sino del espacio que ocupa en el bloque, y hay que esperar al menos un bloque; para pagos pequeños y urgentes, sale caro y lento. *Se comprueba:* P1 (sección 9).
-2. **Explica qué es un canal:** dos personas bloquean sats en la cadena una vez y después se pagan entre ellas muchas veces, al momento, moviendo el saldo de un lado al otro; el total del canal no cambia. Abrir y cerrar el canal sí van a la cadena. *Se comprueba:* minijuego 1 y P2.
-3. **Explica qué es una ruta:** un pago puede pasar por varios canales; cada tramo necesita saldo suficiente del lado que paga, y cada intermediario puede cobrar una comisión pequeña. Los intermediarios no pueden quedarse el pago. *Se comprueba:* minijuego 2 (niveles 1–3).
-4. **Sabe por qué recibir puede costar la primera vez:** para recibir hace falta saldo del otro lado del canal (liquidez entrante); si no hay, la wallet abre un canal y cobra por ello. *Se comprueba:* minijuego 2 (nivel "recibir") y P3.
-5. **Crea una factura y paga una factura:** pone el importe y una nota, la comparte, y al pagar comprueba el importe y la comisión antes de tocar Pagar. Una factura se paga una vez y caduca. *Se comprueba:* sección 7 (recibir la remesa y pagar a Tomás).
-6. **Sabe que un pago Lightning no está en ningún bloque**, y que por eso es inmediato y más privado; solo abrir y cerrar canales quedan en la cadena. *Se comprueba:* lo ve en Naranjita (sección 7.4) y acierta P4.
-7. **Distingue custodia y autocustodia en Lightning:** en LaChispa, los sats los guarda un servidor (más fácil, pero dependes de él); en Naranjita, son tuyos y salen de tus 12 palabras. *Se comprueba:* P5. Pregunta 4 del diagnóstico en la prueba final.
+1. **Explica por qué la cadena no sirve para todo:** la comisión on-chain no depende del importe, sino del espacio que ocupa el pago en el bloque; y hay que esperar al menos un bloque, más si se paga poca comisión. *Se comprueba:* P1 y el contraste con Rolando.
+2. **Explica qué es un canal:** sats que se bloquean una vez en la cadena para que dos se paguen muchas veces, al momento; el total del canal no cambia; abrir y cerrar sí van a la cadena (con comisión y un bloque). *Se comprueba:* minijuego 1, abrir su canal y P2.
+3. **Explica qué es una ruta:** un pago puede pasar por varios canales; cada tramo necesita bastante del lado que manda; quien está en medio no puede quedarse el pago. *Se comprueba:* minijuego 2.
+4. **Sabe por qué un pago puede no caber:** lo que tienes de tu lado es lo que puedes mandar; lo del otro lado, lo que puedes recibir (liquidez entrante). Con el canal lleno de tu lado no puedes recibir: primero hay que mandar (u otro canal con hueco). *Se comprueba:* minijuego 2 (nivel "recibir"), la factura que no cabe y P3.
+5. **Crea una factura y paga una factura:** escribe el importe y una nota, la comparte, comprueba **el final** al pegarla, y al pagar mira el importe y la comisión antes de tocar Pagar. Una factura se paga una vez y caduca. *Se comprueba:* E4.
+6. **Sabe que un pago Lightning no está en ningún bloque**, y que solo abrir y cerrar canales quedan en la cadena. *Se comprueba:* lo ve en Naranjita y lo dice (E5).
+7. **Distingue custodia y autocustodia en Lightning:** en una wallet de custodia, otro te guarda los sats (más fácil, pero dependes de quien los guarda); en Naranjita, son tuyos y salen de tus 12 palabras. *Se comprueba:* P5. Pregunta 4 del diagnóstico en la prueba final.
 
-**Fuera del alcance:** abrir y cerrar canales a mano, rebalanceo, pagos divididos y el modo constructor ("La ruta", niveles 4–6 y 8–10: capítulos posteriores o modo libre); "La caja con secreto" (HTLC: basta una frase en "La ruta" y el manual); enviar on-chain (capítulo 8); Cashu y pagos sin conexión (capítulo 5). Ningún precio de bitcoin ni promesa de ganancias.
+**Fuera del alcance:** cerrar canales en Naranjita, rebalanceo, pagos divididos, comisiones de ruta en "La ruta" (se dice que existen), el nivel "elegir ruta" (recortado por tiempo) y el modo constructor; "La caja con secreto" (HTLC); enviar on-chain (capítulo 8); Cashu y pagos sin conexión (capítulo 5). Ningún precio de bitcoin ni promesa de ganancias.
 
 ## 3. Personajes y apps
 
@@ -50,217 +51,189 @@ Al terminar el capítulo, el jugador:
 | id | En el capítulo 4 |
 |---|---|
 | `player` | Respuestas en los chats y pensamientos. Nunca se dibuja. |
-| `guide` | **Faro**, en Susurro: E2 y E5. |
+| `guide` | **Faro**, en Susurro: E2, E3 (nombra Lightning) y E5. |
 | `system` | Narración de viñetas; voces con raya (*"Tomás: —…"*). Con `from`, los vecinos y la familia en TeVeoTodus. |
 
-**Tomás** (nuevo, guía local): rebobina motores en su taller del barrio: turbinas, ventiladores, lo que el rayo queme. Cobra en sats desde que el efectivo no aparece y TuZona se cae; usa Lightning a diario y lo explica con lo que tiene en el banco de trabajo. Práctico, cobra antes porque "ya me dejaron colgado una vez". No se le ve la cara de frente. **Seña:** un **rollo de alambre de cobre esmaltado** (objeto, avatar) y **dedos manchados de barniz** (mano). Habla en viñetas y minijuegos (`system` con raya y textos del minijuego) y escribe en el grupo del barrio (`from`): no hace falta añadirlo al canon.
+**Tomás** (nuevo, guía local): rebobina motores en su taller del barrio. Cobra en sats desde que el efectivo no aparece y TuZona se cae; usa Lightning a diario y **tiene canal con el nodo de Naranjita**. Práctico, cobra antes porque "ya me dejaron colgado una vez". No se le ve la cara. **Seña:** rollo de alambre de cobre (avatar) y dedos manchados de barniz (mano). Habla en viñetas, en el grupo del barrio y en los minijuegos: no hace falta añadirlo al canon.
 
-**Vecinos** (por su seña): **Rolando** también tiene la turbina quemada y paga por la cadena (su taza de peltre; manga de cuadros); **Mercy** trae a rebobinar el motor de su ventilador y paga con LaChispa (jaba de malla; uñas pintadas); **Mayra** avisa en el grupo. **Dayana** (la técnica del capítulo 3) sale solo como casa en "La ruta". **La tía** (en el chat *Familia*) vive fuera de Cuba, sin decir dónde (decidido). No sabe nada de Bitcoin: las vías de siempre le salen caras y lentas, y es el jugador quien se lo propone. No sale en imágenes.
-
-**Voz de Faro:** la de siempre. Hoy el jugador ve las cosas con Tomás y Faro las ordena y les pone nombre, como en el capítulo 2.
+**Vecinos** (por su seña): **Rolando** también tiene la turbina quemada y paga por la cadena **con la comisión más baja** (su taza de peltre; manga de cuadros); **Mercy** trae a rebobinar el motor de su ventilador y paga con LaChispa (jaba de malla; uñas pintadas); **Mayra** avisa en el grupo y sale como casa en "La ruta". **La tía** (chat *Familia*) vive fuera de Cuba, sin decir dónde. No sabe nada de Bitcoin; es el jugador quien se lo propone. No sale en imágenes.
 
 ### Apps
 
 | App | Estado | Qué hace |
 |---|---|---|
-| Susurro | Instalada (heredada) | E2 y E5. |
-| TeVeoTodus | Instalada | Grupo del barrio (E1–E2), *Familia* (E2 y E4). |
+| Susurro | Instalada (heredada) | E2, E3 y E5. |
+| TeVeoTodus | Instalada | Grupo del barrio (E1), *Familia* (E2 y E4). |
 | Apklisto | Instalada | E4: actualizar Naranjita a 1.3. |
-| **Naranjita** | **1.2**, 10 000 sats en la cadena, copia comprobada | E4: **1.3**, Lightning: factura, recibir, pagar escaneando. |
+| **Naranjita** | **1.2**, 10 000 sats en la cadena, copia comprobada | E4: **1.3**: abrir canal, el cubo, factura, recibir, pagar escaneando. |
 | Cámara de Naranjita | Nueva (dentro de Naranjita) | E4: escanear la factura de Tomás. |
 | TuZona, Ajustes | Instaladas | Sin uso. |
 
-**LaChispa** se nombra (es una app real) pero **no se muestra**: solo la usa Mercy, fuera de cámara. Su logo o diseño no salen en el juego mientras no se compruebe su licencia y su política de marca. El juego no dice cómo se entra en LaChispa; solo que los sats los guarda su servidor.
+**LaChispa** se nombra (es una app real) pero **no se muestra** ni se dice cómo funciona por dentro: solo que a Mercy otro le guarda los sats (custodia, en general). Su logo o diseño no salen mientras no se compruebe su licencia y su política de marca.
 
 ## 4. Flujo completo
 
 ```
-E1 La tormenta (03-twelve-words/IMG-006, la portada) → la mañana sin agua (IMG-001) → grupo del barrio: el transformador y las turbinas, Tomás, 8 000, se paga antes
-E2 Susurro: el jugador se lo cuenta a Faro → por qué no por la cadena (P1) → la tía quiere ayudar y no tiene cómo → "pregúntale a Tomás"
-E3 En el taller de Tomás (IMG-002): Rolando paga por la cadena (pendiente), Mercy con LaChispa (al momento) → minijuego 1 "Canales con frijoles" → minijuego 2 "La ruta"
-E4 Naranjita 1.3: actualizar → el jugador le propone Bitcoin a la tía y le explica lo justo → factura a la tía → remesa recibida (abre canal, comisión) → escanear la factura de Tomás → pagar → "Pagado"
-E5 Susurro: el jugador lo cuenta → Faro ordena: canal (P2), liquidez entrante (P3), ningún bloque (P4), LaChispa y custodia (P5)
-E6 Cierre (IMG-003): la cuadra se enciende → gancho del capítulo 5 → "Fin del capítulo 4" → portada del capítulo 5 (IMG-004)
+E1 La tormenta (03-twelve-words/IMG-006) → la mañana sin agua (IMG-001) → grupo del barrio: Tomás, 8 000, se paga antes
+E2 Susurro: por qué no por la cadena (P1) → la tía quiere ayudar → "ve al taller y mira cómo le pagan"
+E3 Taller (IMG-002): Rolando, comisión baja, pendiente → Susurro: "¿algo más rápido?", Faro: Lightning → Mercy con LaChispa, al momento → minijuego 1 "Dos cubos" → minijuego 2 "La ruta" → "abre un canal con el nodo de Naranjita"
+E4 Naranjita 1.3: actualizar → abrir canal (10 000, comisión normal 200 → 9 800) → propuesta a la tía → un rato después: el canal entra en un bloque, Rolando sigue pendiente → la tía quiere pagar la turbina: factura de 8 000, no cabe → pagar a Tomás 8 000 (hueco de 8 000) → la tía reintenta la misma factura: llega
+E5 Susurro: Faro ordena: canal (P2), sin vuelta atrás, por qué no cabía (P3) y el cubo, ningún bloque (lo ve en Naranjita), custodia (P5), gancho
+E6 Cierre (IMG-003) → "Fin del capítulo 4" → portada del capítulo 5 (IMG-004)
 ```
 
-Duración orientativa: E1 1:30 · E2 1:45 · E3 0:50 + minijuego 1 1:45 + minijuego 2 3:15 · E4 3:45 · E5 2:20 · E6 0:45. **Total ≈ 15:45–16:45** (la propuesta a la tía añade unos 45 s).
+Duración, contada paso a paso (toques y escritura incluidos): E1 1:20 · E2 1:25 · E3 0:45 + Faro 0:25 · minijuego 1 1:40 · minijuego 2 2:35 · **E4 4:25** (actualizar y abrir canal 1:00 · propuesta a la tía 0:35 · "un rato después" 0:25 · factura que no cabe 1:25 · pago a Tomás 0:40 · la tía reintenta 0:20) · E5 2:15 · E6 0:40. **Total ≈ 15:30–15:50.**
 
-**Orden de recorte** si las pruebas pasan de 16: (1) IMG-001 (la mañana empieza en el grupo); (2) el nivel 3 de "La ruta" (elegir ruta); (3) en E5, P4 pasa a un pensamiento en Naranjita. **No se recortan:** los pagos en el taller (las tres formas de pagar), los frijoles, el nivel "recibir", la factura y el pago.
+**Recortado para caber:** el nivel 3 de "La ruta" (elegir ruta, **pasa a un capítulo posterior**), la pregunta 4 (ahora la ve en Naranjita y la dice el jugador), la segunda factura (la tía reintenta la misma), el comentario de Rolando tras el pago a Tomás y el callback del café en E2. **Si las pruebas pasan de 16:** quitar `s1-manana` (IMG-001). **No se recortan:** los tres pagos del taller, abrir el canal, la factura que no cabe, el pago a Tomás, el nivel "recibir" y el resumen del cubo.
 
 No hay derrota ni bucle. Los minijuegos no se pierden.
 
 ### 4.1 E1 — La tormenta
 
-1. **Viñeta `03-twelve-words/IMG-006`** (la portada del capítulo, ahora como escena; esquema §8.0): el rayo naranja cae sobre el transformador del poste, de noche, con tormenta. Texto (`system`): *"Esa noche, otra vez sin corriente. Y una tormenta."* · *"Un trueno que tumba el sueño. Y un chispazo en el poste de la esquina."* · *"Y en el patio, un olor a quemado."*
-2. **Viñeta IMG-001**, por la mañana: *"Por la mañana, la pila seca."* · *"La turbina, negra. Ni corriente ni agua."*
-3. **Pantalla de inicio** (8:10, 41 %: anoche no hubo corriente para cargar). Indicador. Banners de TeVeoTodus, *Grupo del barrio* (sin `await` salvo el primero):
-   - Rolando: *"El rayo quemó el transformador. Y a mí, la turbina."*
-   - Mayra: *"La eléctrica dice que el transformador lo ponen cuando puedan."*
-   - Mercy: *"A mí me quemó el ventilador. ¿Tomás rebobina hoy?"*
-   - Tomás: *"Hoy rebobino a quien pague antes. En sats: 8 000 la turbina. Ya me dejaron colgado una vez."*
-   - Mayra: *"Sin turbina, cuando vuelva la corriente no sube el agua. Yo que ustedes, corría."*
-4. Pensamiento: *"La mía también se quemó."* · *"8 000. Tengo 10 000 en Naranjita. Pero en la cadena."* Objetivo: **Paga el rebobinado de tu turbina**.
+1. **Viñeta `03-twelve-words/IMG-006`**: *"Esa noche, otra vez sin corriente. Y una tormenta."* · *"Un trueno que tumba el sueño. Y un chispazo en el poste de la esquina."* · *"Y en el patio, un olor a quemado."*
+2. **Viñeta IMG-001**: *"Por la mañana, la pila seca. La turbina, negra. Ni corriente ni agua."* (Los cubos vacíos de la imagen anuncian la metáfora.)
+3. **Pantalla de inicio** (8:10, 41 %). Grupo del barrio: Rolando, Mayra, Mercy y Tomás (*"Hoy rebobino a quien pague antes. En sats: 8 000 la turbina. Ya me dejaron colgado una vez."*), Mayra (*"Yo que ustedes, corría."*).
+4. Pensamiento: *"8 000. Tengo 10 000 en Naranjita. Pero en la cadena."* Objetivo: **Paga el rebobinado de tu turbina**.
 
-> **La turbina** (decidido el 9 de diciembre de 2026): el rayo quema el transformador (el apagón de fondo, lo pone la eléctrica cuando puede) y, con la descarga, motores de la cuadra: la turbina del jugador y la de Rolando, el ventilador de Mercy. Rebobinar un motor en el día es un oficio de barrio real, y es un arreglo privado que se paga entre personas. La urgencia viene de la cola de Tomás (el rayo quemó media cuadra) y de que, sin turbina, no hay agua aunque vuelva la corriente.
-
-> **El precio en sats** de un servicio no es un precio de bitcoin: no dice cuánto vale un bitcoin en pesos ni en dólares. El juego sigue sin dar ninguno.
+> **El precio en sats** de un servicio no es un precio de bitcoin. El juego sigue sin dar ninguno.
 
 ### 4.2 E2 — Faro: por qué no por la cadena
 
-Susurro (8:20, 39 %). El jugador escribe primero.
+Susurro (8:20, 39 %). El jugador escribe primero: el rayo (*"Sin corriente, y casi sin datos toda la noche."*), la turbina, Tomás y los 8 000; *"Tengo 10 000 en la cadena."* → **P1**. Faro: la comisión depende del espacio que ocupa el pago, no del importe; hay que esperar un bloque, *"o más si pagaste poco"*. La tía escribe (*Familia*) y repite el mensaje del capítulo 3. El jugador se lo cuenta a Faro (sin el callback del café, recortado): *"Ayer te dije que había otro camino."* · *"Ve al taller y mira cómo le pagan los demás."* Objetivo: **Lleva la turbina al taller de Tomás**.
 
-1. Jugador: *"Anoche cayó un rayo en el transformador. Y se me quemó la turbina: sin agua."* · *"Tomás, el que rebobina, la arregla hoy si le pago antes. En sats: 8 000."* · *"Tengo 10 000 en la cadena."*
-2. Faro: *"¿Y cómo se los mandarías?"* → **P1** (sección 9).
-3. Faro, una idea por mensaje:
-   - *"Por la cadena, la comisión no depende de cuánto mandas. Depende del espacio que ocupa tu pago en el bloque."*
-   - *"Para 8 000 sats, puede comerse un buen pedazo. Y más cuando la cadena va llena."*
-   - *"Y Tomás tendría que esperar a que entre en un bloque. Diez minutos, una hora, o más si pagaste poco y la cadena va llena."*
-   - *"¿Te acuerdas? Un bloque cada diez minutos es lento para pagar un café."* (callback del capítulo 2)
-4. Banner de TeVeoTodus, *Familia* (tía): *"¿Cómo pasaron la tormenta? Vi que por allá fue fuerte."* · jugador (en *Familia*): *"Se me quemó la turbina con un rayo. Sin agua."* · tía: *"Ay. Quisiera mandarte algo para eso, pero ya sabes: por las vías de siempre tarda semanas y se queda un pedazo por el camino."* (La tía no habla de Bitcoin: no sabe nada de eso.)
-5. Jugador a Faro: *"Mi tía quiere ayudarme, pero no tiene cómo mandarme nada."* · Faro: *"Ayer te dije que había otro camino."* · *"Si Tomás cobra en sats, sabrá cómo hacerlo rápido. Pregúntale."* · *"Y luego me cuentas."* Objetivo: **Lleva la turbina al taller de Tomás**.
-
-> **Exactitud:** la comisión on-chain se paga por tamaño de la transacción (sat/vB), no por importe; con la cadena congestionada sube. Las cifras concretas no se dan. El tiempo hasta la primera confirmación depende de la comisión que se paga y de lo llena que va la cadena.
+> **Exactitud:** la comisión on-chain se paga por tamaño (sat/vB), no por importe; el tiempo hasta el primer bloque depende de la comisión y de lo llena que va la cadena.
 
 ### 4.3 E3 — En el taller de Tomás
 
-**Viñeta IMG-002:** el taller de Tomás, de día: turbinas y motores quemados en fila en el suelo (la cola del rayo); en el banco, la turbina del jugador abierta; las manos de los vecinos con sus teléfonos.
+**Viñeta IMG-002.**
+1. *"Tomás: —Las rebobino por orden de pago. Pago primero, y empiezo."* · *"Rolando: —Lo mío lo mandé por la cadena. Pone «Pendiente»."* · *"Rolando: —Puse la comisión más baja, para ahorrar."* · *"Tomás: —Pendiente no es pagado. Tu turbina espera."* · pensamiento: *"Así no. Le pregunto a Faro."*
+2. **Susurro** (decidido: quien nombra Lightning primero es Faro, y solo sabe lo que le cuentan): *"Estoy en el taller. Rolando le pagó a Tomás por la cadena y le sale «Pendiente». Tomás no empieza hasta ver el pago."* · *"¿Conoces una forma más rápida de pagar?"* · Faro: *"Sí: Lightning. Pagos al momento, por encima de la cadena."* · *"Si Tomás cobra en sats, a lo mejor ya lo usa. Pregúntale."*
+3. **Viñeta IMG-002:** *"Mercy: —Lo del ventilador, con LaChispa. Ya está."* · *"Tomás: —Llegó. Al momento. Va primero."* · *"—¿Eso fue por Lightning?"* · *"Tomás: —Eso. Es otro camino, encima de la cadena."* · la tía · *"Tomás: —Si se hace una wallet con Lightning, sí."* · *"—Siéntate. Mientras Rolando espera, te lo enseño con dos cubos."*
+4. → **Minijuego 1** (§5) → **Minijuego 2** (§6).
+5. **Viñeta IMG-002:** *"Tomás: —Actualiza tu Naranjita. La nueva trae Lightning."* · *"—Abre un canal con el nodo de Naranjita. Yo tengo uno con él: tu pago me llega por ahí."* · *"—Y para cobrar, haces una factura: dice cuánto y a quién. Sirve una vez."* Objetivo: **Abre un canal en Naranjita**.
 
-1. *"Tomás: —Las rebobino por orden de pago. Pago primero, y empiezo."*
-2. *"Rolando: —Lo mío lo mandé por la cadena. Pone «Pendiente»."* · *"Rolando: —Y la comisión me comió un pedazo."*
-3. *"Tomás: —Pendiente no es pagado. Tu turbina espera."*
-4. *"Mercy: —Lo del ventilador, con LaChispa. Ya está."* · *"Tomás: —Llegó. Al momento. Va primero."*
-5. *"Tomás: —¿Y tú?"* · *"—¿Cómo pagó Mercy tan rápido?"* · *"Tomás: —Por Lightning. Es otro camino, encima de la cadena."* · *"—Mi tía quiere mandarme algo desde fuera y no tiene cómo. ¿Podría por ahí?"* · *"Tomás: —Si se hace una wallet con Lightning, sí."* · *"Tomás: —Siéntate. Mientras Rolando espera, te lo enseño con frijoles."*
-6. → **Minijuego 1** (sección 5), en el banco de su taller. → **Minijuego 2** (sección 6).
-7. Al terminar: *"Tomás: —Actualiza tu Naranjita. La nueva trae Lightning."* Objetivo: **Actualiza Naranjita y recibe la remesa**.
+## 5. Minijuego 1: "Dos cubos"
 
-## 5. Minijuego 1: canales con frijoles
+**Qué enseña:** un canal; lo de cada lado; que pagar solo pasa agua de un cubo al otro y el total no cambia; que no se puede pasar más de lo que hay en tu cubo; que **para recibir hace falta hueco**; que abrir y cerrar pasan por la cadena.
 
-**Qué enseña:** un canal; el saldo de cada lado; que pagar solo mueve frijoles de un lado al otro y el total no cambia; que no se puede pagar más de lo que hay de tu lado; que abrir y cerrar el canal pasan por la cadena.
-
-**Plano "mesa":** el banco de trabajo de Tomás, cenital, de día. Entre las manos del jugador (según su género) y las de Tomás (dedos manchados de barniz), un **canuto de cartón** (el canal) con **frijoles** dentro. Una **libreta** a un lado hace de "la cadena" (el motor escribe en ella las líneas de abrir y cerrar).
-
-### 5.1 Pasos
+**Plano "mesa":** el banco de Tomás (IMG-005), cenital. **Dos cubos iguales unidos por un tubo**, uno delante de cada uno; el agua (naranja) la dibuja y anima el motor. Una **libreta** (`kit/libreta-tomas`) hace de "la cadena". Manos del jugador según su género; las de Tomás, con barniz.
 
 | # | Paso | Qué pasa |
 |---|---|---|
-| 1 | Tomás | *"—Esto es un canal: un canuto entre tú y yo."* · *"—Para abrirlo, pones frijoles dentro. Eso se apunta en la cadena, una vez."* |
-| 2 | **Abrir** | El jugador toca **Abrir**: 10 frijoles pasan de su mano al canuto, de su lado. En la libreta, una línea: *"Abrir canal: 10"*. |
-| 3 | **Pagar 3** | *"—Págame 3."* El jugador toca **Pagar 3**: tres frijoles ruedan al lado de Tomás. Contadores: Tú 7 · Tomás 3. *"—¿Lo apuntamos en la cadena?"* · *"—No. Solo lo sabemos tú y yo. Y es al momento."* |
-| 4 | **Pagar 2** | Tú 5 · Tomás 5. *"—¿Cuántos frijoles hay en el canuto?"* Opciones: 10 ✔ · 8 · 15. Falla: *"—Cuenta: los mismos 10. Solo cambian de lado."* |
-| 5 | **Pagar 6** | No se puede: el botón tiembla. *"—De tu lado quedan 5. No me puedes pagar 6."* |
-| 6 | Tomás te paga | *"—Ahora te pago yo 4."* Tú 9 · Tomás 1. *"—Para que yo te pague, tiene que haber frijoles de mi lado."* (siembra la liquidez entrante) |
-| 7 | **Cerrar** | *"—Si un día lo cerramos, cada uno se lleva lo suyo. Eso también va a la cadena."* El jugador toca **Cerrar**: 9 a su mano, 1 a la de Tomás. En la libreta: *"Cerrar canal: 9 y 1"*. |
+| 1 | Tomás | *"—Un canal es esto: dos cubos unidos por un tubo. El tuyo y el mío."* · *"—Para abrirlo, llenas tu cubo. Eso se apunta en la cadena, una vez."* |
+| 2 | **Abrir** | El jugador vierte 10 litros en su cubo. Libreta: *"Abrir canal: 10"*. |
+| 3 | **Pasar 3** | Tú 7 · Tomás 3. *"—¿Lo apuntamos en la cadena?"* · *"—No. Solo lo sabemos tú y yo. Y es al momento."* |
+| 4 | **Pasar 2** | Tú 5 · Tomás 5. *"—¿Cuánta agua hay en los dos cubos, sumando?"* 10 ✔ · 8 · 15. Falla: *"—La misma que echaste: 10. Solo cambia de cubo."* |
+| 5 | **Pasar 6** | No se puede: *"—En tu cubo quedan 5. No me puedes pasar 6."* |
+| 6 | Tomás te pasa 4 | Tú 9 · Tomás 1. *"—Para que te llegue agua, tiene que haber hueco en tu cubo. Lleno, no cabe nada."* |
+| 7 | **Cerrar** | *"—Si un día lo cerramos, cada uno se lleva su agua. Eso también va a la cadena."* Libreta: *"Cerrar canal: 9 y 1"*. |
 | 8 | Fin | *"—Dos líneas en la cadena. Y en medio, todos los pagos que quieras."* |
 
-- Los frijoles son "frijoles"; el minijuego no dice sats. Los contadores los pinta el motor.
-- **Duración:** 1:30–1:45. **Versión mínima:** pasos 1–5 y 7, sin animar los frijoles (saltan de lado).
-- **Pistas:** *"Toca Abrir."* · *"Toca Pagar."* · *"Cuenta los frijoles del canuto."* · *"Toca Cerrar."*
+- "Litros", nunca sats. **Duración:** 1:30–1:40. **Versión mínima:** sin el paso 6 y sin animar el agua.
 
 ## 6. Minijuego 2: "La ruta"
 
-**Qué enseña:** que un pago puede cruzar varios canales; que cada tramo necesita saldo del lado que paga; que hay que elegir una ruta que aguante; que para recibir hace falta saldo del otro lado.
+**Qué enseña:** que un pago puede cruzar varios canales; que cada tramo necesita bastante del lado que manda; que para recibir hace falta hueco, y que mandar lo crea.
 
-**Plano "el plano"** (variante de la mesa, del informe de estilo): Tomás da la vuelta a una hoja y dibuja **el barrio a bolígrafo** sobre papel cuadriculado. Las casas son cuadrados con la **seña** de cada vecino; las calles, canales; en cada calle, **frijoles** a los dos lados (la liquidez de cada uno). Lo dibuja casi todo el motor (0 fondos). Se toca casa a casa para trazar la ruta; sin arrastrar. La ruta que funciona se ilumina en **naranja**.
+**Plano "el plano":** Tomás dibuja el barrio a bolígrafo; las casas, con la seña de cada vecino; cada calle, **un tubo con un cubo en cada punta**. Lo dibuja todo el motor. Se toca casa a casa; la ruta que funciona se ilumina en naranja.
 
-### 6.1 Niveles de este capítulo
-
-Cuatro niveles de los diez de la serie. Cada uno, **un concepto**. **Solo son casas con canales quienes los tienen de verdad:** Tomás, Mayra, Dayana y **el nodo de Naranjita**. Mercy (usa LaChispa, custodia) y Rolando (paga por la cadena) no salen como intermediarios.
-
-Antes del nivel 1, Tomás explica la palabra: *"—Cada casa con canales es un nodo. En Lightning, un nodo es quien tiene canales y pasa pagos."*
+**Sin comisiones de ruta** (decidido el 9 de diciembre de 2026): el agua que mandas es la que llega. Al terminar, Tomás: *"—En el dibujo nadie cobra por pasar. En la calle de verdad, quien pasa un pago suele cobrar una comisión pequeña."*
 
 | Nivel | Concepto | Qué hay | Qué hace el jugador | Qué pasa |
 |---|---|---|---|---|
-| 1 | Canal directo | Tu casa y la de Tomás, con un canal: 6 de tu lado, 4 del suyo | Pagar 3 a Tomás: tocar tu casa y la suya | Los 3 frijoles cruzan. *"—Como el canuto."* |
-| 2 | Un salto | No tienes canal con Mayra; sí con Tomás, y Tomás con Mayra | Pagar a Mayra pasando por Tomás | Mandas 3 y le llegan 2: Tomás cobra 1 por pasarlo. *"—Quien está en medio no puede quedarse tus frijoles: o los pasa, o vuelven a ti."* |
-| 3 | Elegir ruta | Dos caminos a Dayana: por Tomás (le queda 1 de su lado hacia Dayana) y por Mayra (5) | Pagar 3 a Dayana | Por Tomás falla en el segundo tramo (*"—Ahí no caben 3."*); por Mayra, funciona y se ilumina. Tomás: *"—Tu Naranjita busca esto sola. Pero así sabes por qué a veces falla."* |
-| R | Recibir (nivel 7 de la serie) | La tía está fuera del barrio, conectada a **el nodo de Naranjita** (una casa en el borde del mapa). El canal del nodo de Naranjita contigo tiene todos los frijoles **de tu lado** | Intentar recibir 5 de la tía | Falla: *"—Para recibir, tiene que haber frijoles del otro lado."* Tomás: *"—Tu Naranjita lo arregla: el nodo de Naranjita abre un canal con tu wallet, con frijoles de su lado. Te cobra un poco por abrirlo."* Animación del canal nuevo; el pago llega. |
+| 1 | Canal directo | Tú y Tomás: 6 de tu lado, 4 del suyo | Pagar 3 a Tomás | *"—Como los cubos."* (Antes: *"—Cada casa con canales es un nodo. En Lightning, un nodo es quien tiene canales y pasa pagos."*) |
+| 2 | Un salto | Sin canal con Mayra; Tomás sí | Pagar 3 a Mayra por Tomás | *"—Pasó por mi casa. Tus 3 llegaron a Mayra."* · *"—Quien está en medio no puede quedarse tu agua: o la pasa, o vuelve a ti."* |
+| R | Recibir | La tía, en el borde, con canal al nodo de Naranjita (10 de su lado). Tu canal con el nodo: **lleno de tu lado** (6 · 0). El nodo, con canal a Tomás (6 de su lado) | Recibir 5 de la tía → falla. Pagar 5 a Tomás por el nodo → recibir otra vez | *"—Tu cubo está lleno. Ahí no cabe nada."* · *"—Manda tú primero. Págame 5 por el nodo, y te queda hueco."* · *"—Ahora sí. Lo que mandaste hizo sitio para lo que te llega."* Es lo que le pasará con la tía en E4. |
 
-- Fallar no castiga: el tramo que no aguanta se marca en gris y se vuelve a intentar.
-- **Comisiones:** en este capítulo se **muestran** (nivel 2: mandas 3, llegan 2), pero no se elige la ruta más barata (nivel 4 de la serie, más adelante).
-- **Al terminar, la factura** (antes de que el jugador cree una): *"—Para cobrar, haces una factura: dice cuánto y a quién. Sirve una vez."*
-- **Exactitud:** "no puede quedarse tus frijoles" simplifica cómo funcionan los pagos en Lightning (HTLC): un intermediario o pasa el pago o este no se completa y los fondos vuelven; no puede quedárselo. El manual lo cuenta sin entrar en detalle.
-- **Duración:** 3:00–3:15. **Versión mínima:** niveles 1, 2 y R.
-- **Pistas:** *"Toca tu casa y después la de quien cobra."* · *"No tienes canal con Mayra. ¿Quién sí lo tiene?"* · *"Mira los frijoles de cada lado. ¿Por dónde caben 3?"* · *"Para recibir, mira de qué lado están los frijoles."*
+- Fallar no castiga: el tramo que no aguanta se marca en gris, el agua vuelve y se vuelve a intentar.
+- **Exactitud:** "no puede quedarse tu agua" simplifica los pagos con candado (HTLC). La tía con canal directo al nodo también simplifica (en la realidad pasaría por más nodos). Lo cuenta el manual.
+- **Recortado:** el nivel 3 (elegir entre dos rutas): **pasa a un capítulo posterior**. **Duración:** 2:30–2:40.
+- **Pistas:** *"Toca tu casa y después la de quien cobra."* · *"No tienes canal con Mayra. ¿Quién sí lo tiene?"* · *"Para recibir, mira si hay hueco en tu cubo."*
 
 ## 7. Naranjita 1.3: Lightning
 
 ### 7.1 Actualizar
 
-Banner de Apklisto: *"Naranjita: actualización disponible."* Ficha: Equipo Naranjita · Versión 1.3 · Novedades: *"Lightning: paga y recibe al momento, con comisiones pequeñas."* · **Actualizar**. Actualizar no borra nada: los 10 000 sats en la cadena siguen ahí.
+Banner de Apklisto: *"Naranjita: actualización disponible."* Novedades: *"Lightning: abre un canal y paga al momento."* Actualizar no borra nada.
 
-### 7.2 Pantallas nuevas (textos del motor)
+### 7.2 Pantallas nuevas (motor; detalle en el esquema §2.5)
 
-1. **Inicio:** dos saldos: **En la cadena** (10 000 sats) y **Lightning** (0). Botones **Recibir** y **Pagar**. Los movimientos de Lightning llevan un rayito gris y **no** dicen "En el bloque N".
-2. **Recibir:** elegir **Por la cadena** (la dirección, como antes) o **Por Lightning**: importe y nota → **Crear factura**: QR, la factura escrita en grupos (empieza por `lnbcrt…` en el Simulador; en la red real, `lnbc…`), **Copiar** y *"Caduca en 1 hora."*
-3. **Primera vez que se recibe por Lightning:** aviso del motor: *"Para recibir por Lightning, el nodo de Naranjita abre un canal con tu wallet. La primera vez cuesta una comisión."* La comisión se descuenta de lo que llega y se ve en el movimiento.
-4. **Pagar:** **Escanear** (cámara de Naranjita) o **Pegar factura** → **Resumen**: importe, nota de la factura, **comisión** → **Pagar** → *"Pagado"* (animación de menos de un segundo).
-5. **Detalle de un pago Lightning:** importe, comisión, nota, fecha y *"Lightning: este pago no está en ningún bloque."* El movimiento **"Abrir canal"** sí va a la cadena: primero **Pendiente** y, cuando entra en un bloque, *"En el bloque N"* (el pago llega antes, al momento: el nodo de Naranjita confía en su propio canal sin esperar la confirmación).
-6. **Ajustes:** *"Versión 1.3 · Recibir, ver bloques, copia de seguridad y Lightning."* · **Canales** (solo lectura: el canal con "el nodo de Naranjita", con la barra de los dos lados, como el canuto) · Acerca de.
-7. **Copia de seguridad:** *"Tus 12 palabras recuperan también tu saldo de Lightning."* (sección 7.5).
-8. Sin equivalente en dólares ni en CUP; sin Enviar por la cadena.
+1. **Inicio:** **En la cadena** y **Lightning**, este como **un cubo**: el agua (naranja) es *"Puedes enviar"*; lo vacío, *"Puedes recibir"* y, en pequeño, *"(lo tiene el nodo de Naranjita)"*. El cubo no cambia de tamaño; el agua sube y baja al cobrar y pagar.
+2. **Abrir canal:** con el nodo de Naranjita; el jugador escribe el importe (autocompletado: *10 000*); **comisión de la cadena** Baja · Normal · Alta. Movimiento **Abrir canal · Pendiente** hasta el bloque siguiente.
+3. **Recibir › Por Lightning:** el cubo pequeño arriba, con *"Puedes recibir"* a la vista; importe y nota (los escribe el jugador, con autocompletado) → **Crear factura** → QR, `lnbcrt…` en grupos, **Copiar**, *"Caduca en 1 hora."*
+4. **Factura que no cabe:** estado *"Sin cobrar"* y debajo *"No cabe: tu canal está lleno de tu lado."* Sigue valiendo hasta que caduca. Sin aviso propio al crearla (decidido: el cubo lleno ya se ve; el manual dice que las wallets reales suelen avisar antes).
+5. **Pagar:** Escanear o Pegar → **Resumen** (importe, nota, comisión; con comisión 0, debajo: *"Hoy, el nodo de Naranjita no cobra por pasar tus pagos. Normalmente se paga una comisión pequeña."*) → **Pagar** → *"Pagado"*.
+6. **Detalle de un pago Lightning:** *"Lightning: este pago no está en ningún bloque."* **Abrir canal**, en cambio, *"En el bloque N"*.
+7. **Ajustes:** Canales (el cubo, solo lectura) y *"Tus 12 palabras recuperan también tu saldo de Lightning."* (§7.5).
 
-### 7.3 Flujo de E4
+### 7.3 Flujo de E4 y cifras
 
-App: TeVeoTodus → Apklisto → Naranjita (9:30, 34 %).
+1. **Actualizar** (9:30, 34 %). Pensamiento: *"Equipo Naranjita, como siempre. Y ahora con un rayito."*
+2. **Abrir canal:** importe **10 000** (todo lo de la cadena), comisión **normal: 200** (baja 100: *"Como Rolando. Mejor la normal."*; alta 600: *"Tampoco hace falta pagar de más."*). Canal: **9 800**, todo de su lado. Pendiente. Pensamiento: *"Los 10 000 de Faro, por la cadena una vez más. A esperar un bloque. Mientras, mi tía."* Con otro importe: *"Todo: los 10 000."*
+3. **La propuesta a la tía** (*Familia*): *"Tía, ¿y si me lo mandas en Bitcoin? Por Lightning llega en un segundo."* · tía: *"¿Bitcoin? ¿Eso no es lo de las estafas?"* · *"Las estafas te prometen ganar. Esto no promete nada: es para mandar."* · *"Bájate una wallet con Lightning de la tienda oficial de tu teléfono, y mira quién la publica. Compras unos sats y pagas la factura que te mando."* · *"Si te da unas palabras para guardar, en papel. No se las des a nadie. Ni a mí."* · tía: *"Déjame ver. Te aviso."* El juego no recomienda ninguna app ni casa de cambio de fuera.
+4. **Un rato después** (viñeta IMG-002, línea `block`): el canal entra en el bloque. *"Rolando: —Lo mío, todavía pendiente."* · *"—Mira: mi canal ya entró en un bloque. Puse la comisión normal."* · *"Rolando: —Y yo, la más baja. Lo barato sale caro."*
+5. **La factura** (10:10). Tía: *"Ya la tengo. Me ayudó una compañera, y compré unos sats."* · *"Lo de la turbina lo pago yo, que te lo prometí. ¿Qué te pago?"* Pensamiento (el motivo de pedírselo antes de pagar él): *"Si llega al momento, le pago a Tomás igual de rápido. Y los de Faro se quedan."* → el jugador escribe 8 000 y *"De tu tía"* (la nota sirve para los dos intentos) → Copiar → pega en *Familia* y **comprueba el final** (*"¿Termina igual que en Naranjita? Hay programas que cambian lo que copias."*) → Enviar · *"Lo pegas en tu wallet, miras que diga 8 000 y pagas."*
+6. **No cabe:** tía: *"Me dice que no se pudo. Que no encontró camino."* Naranjita: la factura *"Sin cobrar"*, *"No cabe: tu canal está lleno de tu lado."* Pensamientos: *"El cubo, lleno: puedo mandar 9 800 y recibir cero. Lo que dijo Tomás."* · *"Pues primero pago yo a Tomás, y hago hueco."*
+7. **Pagar a Tomás:** viñeta (*"—Tomás, te pago yo, por mi canal."* · *"Tomás: —Pues aquí tienes mi factura."*, el QR en su pantalla) → Escanear → Resumen: 8 000 · Rebobinar turbina · Comisión 0 (y la nota del nodo) → *"8 000, lo que dijo. Comisión: cero, hoy."* → Pagar → *"Pagado, en un segundo. Y ahora el cubo tiene hueco: 8 000."* Viñeta: *"Tomás: —Llegó. Tu turbina va detrás del ventilador de Mercy."*
+8. **La tía reintenta la misma factura** (sigue valiendo: no se cobró y caduca en una hora): *"Tía, la turbina ya la pagué yo. Prueba otra vez con la misma factura: lo tuyo, para lo que haga falta."* → **llega**: *"Recibidos 8 000 sats por Lightning"* · tía: *"¿Ya? Si ni he soltado el teléfono. Que vuelva el agua, mi niño / mi niña / mi cielo."*
 
-1. Actualizar a 1.3 (`await: {update: naranjita}`). Pensamiento: *"Equipo Naranjita. Y ahora con un rayito."*
-1b. **La propuesta a la tía** (decidido: es el jugador quien le propone Bitcoin). TeVeoTodus, *Familia*, el jugador escribe primero:
-   - Jugador: *"Tía, ¿y si me lo mandas en Bitcoin? Por Lightning llega en un segundo."*
-   - Tía: *"¿Bitcoin? ¿Eso no es lo de las estafas?"*
-   - Jugador: *"Las estafas te prometen ganar. Esto no promete nada: es para mandar."*
-   - Jugador: *"Bájate una wallet con Lightning de la tienda oficial de tu teléfono. Compras unos sats y pagas la factura que te mando."*
-   - Jugador: *"Y las 12 palabras que te salgan, en papel. No se las des a nadie. Ni a mí."*
-   - Tía: *"Déjame ver. Te aviso."* · pensamiento: *"Mientras, la factura."* (Más tarde, tía: *"Ya la tengo, y unos sats. ¿Qué te pago?"*, antes del paso 3.)
-   - **El juego no recomienda ninguna app ni casa de cambio** de fuera de Cuba: el manual cuenta cómo se compran sats y con qué cuidados.
-2. Recibir → Por Lightning → importe **15 000**, nota *"Para la turbina"* → **Crear factura** → aviso de la primera vez → **Copiar**.
-3. TeVeoTodus, *Familia*: **Pegar**, comprobar que **empieza y termina igual** que en Naranjita (el mismo gesto que con la dirección: hay programas que cambian lo que copias) y **Enviar**. Tía: *"¿Esto es todo? ¿Ese chorizo de letras?"* · jugador: *"Eso. Lo pegas en tu wallet, miras que diga 15 000 y pagas."*
-4. **Llega la remesa** (línea `receive_ln`, sección 13): banner *"Recibidos 15 000 sats por Lightning"* → Naranjita: el movimiento de 15 000 y, debajo, *"Abrir canal · comisión 1 500 sats · Pendiente"*, que más tarde pasa a *"En el bloque N"* (línea `block`). La comisión es razonable; en wallets reales con apertura automática varía (un porcentaje más la comisión de la cadena). Saldo Lightning: 13 500. Pensamiento: *"Lo que dijo Tomás: la primera vez, cobran por abrir."*
-5. Tía: *"¿Ya? Si ni he soltado el teléfono."*
-6. Pensamiento: *"A pagarle a Tomás."* → viñeta breve (IMG-002 de nuevo): *"Tomás: —Aquí tienes mi factura."* (su teléfono con un QR, que dibuja el motor sobre la pantalla en blanco de la imagen).
-7. Naranjita → **Pagar** → **Escanear** (`await: scan`) → Resumen: *"8 000 sats · Rebobinar turbina · Comisión: 8 sats"* (razonable; en la red real varía) → pensamiento: *"8 000, lo que dijo. Comisión: casi nada."* → **Pagar** (`await: pay_invoice`) → *"Pagado"*.
-8. Viñeta: *"Tomás: —Llegó. Tu turbina va detrás del ventilador de Mercy."* · *"Rolando: —La mía sigue pendiente."* · *"Tomás: —Pues tu turbina espera."* (humor, sin burla)
-9. Pensamiento: *"Se lo cuento a Faro."*
+**Cifras paso a paso:**
+
+| Paso | En la cadena | Canal (cubo de 9 800): puedes enviar · puedes recibir |
+|---|---|---|
+| Antes | 10 000 | sin canal |
+| Abrir canal (comisión 200) | 0 | 9 800 · 0 (pendiente) |
+| Entra en un bloque | 0 | 9 800 · 0 |
+| Factura de la tía (8 000) | 0 | no cabe: 9 800 · 0 |
+| Pago a Tomás (8 000, comisión 0) | 0 | 1 800 · 8 000 |
+| La tía reintenta (8 000) | 0 | 9 800 · 0 |
+
+**Final:** en la cadena, 0; en Lightning, **9 800**.
+
+> **# REVISAR cap. 5:** la spec del capítulo 5 hereda "unos 5 500 sats en Lightning y 10 000 en la cadena". Con este cambio hereda **9 800 en Lightning y 0 en la cadena**, y un canal **lleno de su lado** (no puede recibir sin mandar antes). Lo ajusta el director con el capítulo 5.
+
+> **# REVISAR:** (a) en Lightning real cada lado guarda una pequeña **reserva** del canal (en torno al 1 %) y, con un canal tan pequeño (9 800), la reserva, la comisión de cierre comprometida y las salidas ancla se comen en torno al 10 %; además, muchos nodos no aceptan canales tan pequeños. "Cabe justo" simplifica; lo cuenta el manual; (b) la comisión de apertura (200 sats por una transacción de unos 200 vB, ~1 sat/vB) es razonable en una cadena tranquila; baja 100 y alta 600 son cifras del juego; (c) cuántas confirmaciones exige el nodo para usar el canal varía (aquí, una); (d) que el nodo no cobre por pasar pagos es una decisión del juego, dicha en pantalla.
 
 ### 7.4 Lo que se ve y por qué
 
-- El pago a Tomás **no aparece en ningún bloque**. La apertura del canal, sí. Es la prueba de que Lightning paga **fuera de la cadena** y solo usa la cadena para abrir y cerrar.
-- **Una factura se paga una vez** y caduca; si la tía tarda más de una hora, se crea otra.
-- **Mirar el importe antes de pagar**: el resumen muestra importe y comisión; el pensamiento lo refuerza. (Gancho del capítulo 7: facturas falsas.)
+- La apertura del canal **sí** está en un bloque; el pago a Tomás y la remesa, **no**. Lightning solo usa la cadena para abrir y cerrar.
+- **El cubo:** con el canal lleno de tu lado puedes mandar todo y recibir nada; al pagar se hace hueco.
+- **Mirar el importe y la comisión antes de pagar** (gancho del capítulo 7: facturas falsas). **Comprobar el final** de una factura al pegarla: el principio es igual en todas las del mismo importe.
+- **Una factura se paga una vez** y caduca; mientras no se cobra, sigue valiendo (la tía la reintenta).
 
 ### 7.5 Lightning y las 12 palabras
 
-Naranjita 1.3 es **autocustodia**: el canal es del jugador y sus claves salen de la misma semilla. *"Tus 12 palabras recuperan también tu saldo de Lightning"* es cierto en Naranjita porque el nodo de Naranjita guarda una copia cifrada del estado de tus canales, como hacen algunas wallets reales; **no todas las wallets Lightning lo hacen** (lo dice el manual, sección 11).
+Naranjita 1.3 es **autocustodia**: el canal es del jugador y sus claves salen de la misma semilla. *"Tus 12 palabras recuperan también tu saldo de Lightning"* es cierto en Naranjita porque el nodo de Naranjita guarda una copia cifrada del estado de tus canales, como hacen algunas wallets reales; **no todas las wallets Lightning lo hacen** (lo dice el manual, §11).
 
-> **Modo Simulador real:** la remesa y el pago a Tomás pueden ir por canales reales de regtest, y en talleres se puede repetir con LaChispa contra el LNbits del curso. # REVISAR cuando exista.
+> **Modo Simulador real:** el canal, el pago a Tomás y la remesa pueden ir por canales reales de regtest. # REVISAR cuando exista.
 
 ## 8. E5 — Faro lo ordena
 
-Susurro (10:15, 31 %). El jugador escribe primero: *"Ya pagué a Tomás."* · *"Mi tía me mandó 15 000 por Lightning. Llegó al momento."* · *"Y a Tomás le pagué escaneando su factura. Un segundo."* · *"Rolando pagó por la cadena y sigue esperando."* · *"Mercy pagó con LaChispa, también al momento."*
+Susurro (10:30, 30 %). El jugador escribe primero: *"Abrí un canal con el nodo de Naranjita, con tus 10 000. Entró en el bloque siguiente."* · *"Mi tía me quiso mandar 8 000 y no cabían. Pagué yo a Tomás, y entonces sí llegaron."* · *"Mercy pagó con LaChispa, al momento. Rolando sigue esperando."*
 
-1. Faro: *"Lo que usaste es Lightning."* · *"Una red de canales encima de la cadena."* → **P2**.
-1b. Faro: *"Una cosa: un pago por Lightning no tiene vuelta atrás."* · *"Pagar antes, solo a quien conoces."* (Tomás cobra antes; es del barrio.)
-2. Faro: *"¿Te cobraron algo por recibir?"* · jugador: *"1 500, la primera vez. Para abrir un canal."* → **P3**.
-3. Faro: *"Busca el pago a Tomás. ¿En qué bloque está?"* · jugador: *"En ninguno."* → **P4**.
-4. Faro: *"¿Y los sats de Mercy, quién los tiene?"* → **P5** → Faro: *"A eso se le llama custodia: otro guarda tus sats."* · *"Más fácil, sí. Pero si ese servidor cierra, o la bloquea, sus sats se quedan dentro."* · *"Los tuyos salen de tus 12 palabras."* · *"Cada quien elige. Pero que sepa lo que elige."*
-5. Faro: *"Hoy aprendiste a pagar sin esperar un bloque."* · *"Pero anoche no había corriente, y casi tampoco datos."* · *"¿Y si un día no hay ni datos?"* (gancho del capítulo 5)
+1. Faro: *"Eso es Lightning: una red de canales encima de la cadena."* → **P2** → *"Hoy esperaste un bloque igual, para abrir. Pero solo una vez: lo de tu tía y lo que venga ya no espera."* (que no parezca que Lightning no ahorra nada).
+2. *"Una cosa: un pago por Lightning no tiene vuelta atrás."* · *"Pagar antes, solo a quien conoces."*
+3. **P3** → **el cubo:** *"Piensa en tu canal como un cubo."* · *"Lo lleno es lo que puedes mandar. Lo vacío, lo que puedes recibir."* · *"Y el cubo no crece. Lo que mandas hace sitio para lo que te llega."*
+4. *"Busca el pago a Tomás. ¿En qué bloque está?"* → Naranjita, Detalle → *"En ninguno. El de abrir el canal, sí."* · Faro: *"Eso: lo de dentro del canal no va en ningún bloque. La cadena solo ve abrir y cerrar."* (Antes P4, recortada a esto.)
+5. **P5** → *"A eso se le llama custodia: otro guarda tus sats. Más fácil, sí."* · *"Pero si quien te los guarda cierra, o te bloquea la cuenta, tus sats se quedan dentro."* · *"Los tuyos salen de tus 12 palabras. Cada quien elige. Pero que sepa lo que elige."* (Redacción genérica: no se afirma cómo funciona LaChispa por dentro.)
+6. *"Hoy pagaste sin esperar un bloque. Pero anoche no había corriente, y casi tampoco datos."* · *"¿Y si un día no hay ni datos?"*
 
 ### 8.1 E6 — Cierre
 
-1. **Viñeta IMG-003**, al anochecer: *"Al anochecer, Tomás trae la turbina. Y llega la brigada: hoy hubo suerte."* · *"La cuadra se enciende. La turbina arranca."* · *"El agua sube al tanque."* · *"Rolando: —La mía también. Me confirmó a media tarde."* (el pendiente de Rolando se cierra)
-2. Pensamiento, con el indicador: *"Agua y corriente. Y la remesa, en un segundo."*
-3. **"Fin del capítulo 4"** → **portada del capítulo 5** (IMG-004) con *"Capítulo 5: El apagón"*.
+**Viñeta IMG-003:** *"Al anochecer, Tomás trae la turbina. Y llega la brigada: hoy hubo suerte."* · *"La cuadra se enciende. La turbina arranca. El agua sube al tanque."* · *"Rolando, desde la cerca: —La mía también. Mi pago entró en un bloque a media tarde."* · pensamiento: *"El tanque, lleno. Y mi cubo, también: para mandar."* → **"Fin del capítulo 4"** → portada del capítulo 5 (IMG-004), *"Capítulo 5: El apagón"*.
 
 ## 9. Preguntas de Faro (comprobación dentro de la historia)
 
-Sin escena `quiz` ni `questions.yaml`: la prueba final mide el capítulo 4 con la pregunta 4 del diagnóstico, que estas no copian. Decisiones en el chat, sin nota.
+Sin escena `quiz` ni `questions.yaml`. Decisiones en el chat, sin nota.
 
 | # | Cuándo | Pregunta | Opciones (✔ = correcta) | Si falla |
 |---|---|---|---|---|
-| P1 | E2 | *"¿Y cómo se los mandarías?"* | Por la cadena no me conviene: la comisión no baja aunque el pago sea pequeño, y hay que esperar un bloque ✔ · Por la cadena: es al momento y no cuesta nada · Por TuZona | *"Por la cadena cuesta y tarda: comisión y, como poco, un bloque."* · *"Y TuZona, ya sabes cómo anda."* |
-| P2 | E5 | *"Dime con tus palabras: ¿qué es un canal?"* | Sats que dos bloquean una vez en la cadena para pagarse muchas veces, al momento ✔ · Una cuenta en el banco de Naranjita · Una transacción que va más rápido por la cadena | *"No es un banco ni un atajo de la cadena. Es el canuto de Tomás: se abre una vez y dentro se paga muchas veces."* |
-| P3 | E5 | *"¿Por qué te cobraron la primera vez que recibiste?"* | Para recibir hacía falta saldo del otro lado, y abrieron un canal nuevo para eso ✔ · Porque Lightning cobra un impuesto por recibir · Porque mi tía pagó poco | *"Acuérdate de los frijoles: para que te paguen, tiene que haber frijoles del otro lado. Abrir ese canal cuesta, una vez."* |
-| P4 | E5 | *"¿Por qué el pago a Tomás no está en ningún bloque?"* | Porque se pagó dentro de los canales; solo abrir y cerrar van a la cadena ✔ · Porque todavía no ha confirmado · Porque Tomás lo borró | *"Ya está pagado, y nadie lo puede borrar. Se pagó dentro de los canales; la cadena solo ve abrir y cerrar."* |
-| P5 | E5 | *"¿Quién tiene los sats de Mercy?"* | Un servidor, el de su LaChispa ✔ · Mercy, con sus 12 palabras · Nadie: están en la cadena | *"Los sats los guarda el servidor de LaChispa, no sus 12 palabras."* |
+| P1 | E2 | *"¿Y cómo se los mandarías?"* | Por la cadena no me conviene: la comisión no baja aunque el pago sea pequeño, y hay que esperar un bloque ✔ · Por la cadena: es al momento y no cuesta nada · Por TuZona | *"Por la cadena cuesta y tarda: comisión y, como poco, un bloque."* |
+| P2 | E5 | *"Dime con tus palabras: ¿qué es un canal?"* | Sats que se bloquean una vez en la cadena para que dos se paguen muchas veces, al momento ✔ · Una cuenta en el banco de Naranjita · Una transacción que va más rápido por la cadena | *"No es un banco ni un atajo de la cadena. Se abre una vez en la cadena y dentro se paga muchas veces."* |
+| P3 | E5 | *"¿Y por qué no te cabía lo de tu tía la primera vez?"* | Mi canal estaba lleno de mi lado: no había hueco para recibir ✔ · Porque Lightning no sirve para recibir de fuera · Porque mi tía no tenía sats | *"Sí sirve / Los tenía: te llegó la segunda vez."* · *"Faltaba hueco en tu canal: estaba lleno de tu lado."* |
+| P5 | E5 | *"¿Y los sats de Mercy, quién los tiene?"* | Quien le da el servicio de LaChispa. Se los guarda ✔ · Mercy, con sus 12 palabras · Nadie: están en la cadena | *"Se los guarda quien le da el servicio de LaChispa. No salen de sus 12 palabras."* |
+
+(P4, "¿por qué el pago no está en ningún bloque?", se recortó: el jugador lo ve en Naranjita y lo dice.)
 
 ## 10. El mes y el indicador
 
@@ -269,82 +242,94 @@ Sin escena `quiz` ni `questions.yaml`: la prueba final mide el capítulo 4 con l
 ## 11. Lo que cuenta el manual del alumno (no la historia)
 
 - Lightning: red de canales de pago encima de Bitcoin; pagos que no van en bloques; por qué son baratos y rápidos.
-- Comisión on-chain: por tamaño (sat/vB), no por importe; cuándo sube.
-- Canal: apertura y cierre en la cadena; capacidad; liquidez de salida y de entrada; por qué recibir la primera vez cuesta en wallets con apertura automática.
-- Rutas y comisiones de enrutamiento; que un intermediario no puede quedarse el pago: o lo pasa, o el pago no se completa y los fondos vuelven (HTLC, sin entrar en detalle). La wallet busca la ruta sola.
-- Facturas: se pagan una vez, caducan, llevan el importe y a quién se paga; al pegarlas, se comprueba el principio y el final, como con una dirección; `lnbc` en la red real (`lnbcrt` en el Simulador); comprobar importe antes de pagar. La dirección Lightning (tipo correo) existe y se menciona.
-- Custodia y autocustodia en Lightning: en LaChispa, los sats los guarda su servidor (custodia); en una wallet de autocustodia, son tuyos. **Las 12 palabras y los canales:** en muchas wallets Lightning de autocustodia, las 12 palabras solas no bastan para recuperar el saldo de los canales: hace falta también una copia del estado de los canales. Algunas, como Naranjita en el juego, guardan esa copia cifrada en su nodo y la recuperan con las 12 palabras; si ese nodo desapareciera, la recuperación sería más difícil. Lo de la cadena siempre se recupera con las 12 palabras.
-- Pagos sin vuelta atrás: un pago Lightning no se puede deshacer; pagar por adelantado, solo a quien conoces.
+- Comisión on-chain: por tamaño (sat/vB), no por importe; con poca comisión, el pago puede tardar mucho (Rolando).
+- **Canal:** se abre con una transacción en la cadena (comisión y un bloque) y se cierra con otra; capacidad; **liquidez de salida y de entrada, con la imagen del cubo**; por qué un canal recién abierto con tus sats no puede recibir; cómo se consigue hueco (pagar, o canales que abre otro hacia ti; algunas wallets los abren solas y cobran por ello). La **reserva** del canal (no se vacía ni se llena del todo) y, en canales pequeños, la comisión de cierre comprometida y las salidas ancla (con un canal como el del juego, en torno al 10 %); muchos nodos no aceptan canales tan pequeños. **Las wallets reales suelen avisar antes** de crear una factura que no cabe. **Quien sobre todo recibe** (un vendedor, un taller) necesita hueco: canales que otros abren hacia él, servicios que se lo venden o wallets que lo abren solas y cobran por ello.
+- Rutas y **comisiones de enrutamiento**: quien pasa un pago suele cobrar una comisión pequeña, que pone quien paga; en el juego, el nodo de Naranjita no cobra por ahora y "La ruta" va sin comisiones. Un intermediario no puede quedarse el pago (HTLC, sin entrar en detalle). La wallet busca la ruta sola.
+- Facturas: se pagan una vez, caducan, llevan el importe y a quién se paga; al pegarlas, se comprueba **el final** (el principio es igual en todas las del mismo importe: `lnbc` + importe + `1p…`); `lnbc` en la red real (`lnbcrt` en el Simulador); comprobar importe y comisión antes de pagar. La dirección Lightning (tipo correo) existe y se menciona.
+- Custodia y autocustodia en Lightning: en una wallet de custodia, otro te guarda los sats (sin afirmar cómo funciona LaChispa por dentro); en una de autocustodia, son tuyos. **Las 12 palabras y los canales:** en muchas wallets de autocustodia, las 12 palabras solas no bastan para recuperar el saldo de los canales; algunas, como Naranjita en el juego, guardan una copia cifrada del estado. Lo de la cadena siempre se recupera con las 12 palabras.
+- Pagos sin vuelta atrás; pagar por adelantado, solo a quien conoces.
 - Privacidad: Lightning deja menos rastro que la cadena, pero no es anónimo.
-- Remesas: Lightning para recibir de fuera; cómo empieza quien manda (una wallet con Lightning de la tienda oficial, comprar sats donde vive con los cuidados de cada sitio; el juego no recomienda ninguna casa de cambio), y con qué riesgos (dónde se cambian a pesos se ve en el capítulo 6).
-- Lo que el juego simplificó: frijoles, el nodo de Naranjita como única puerta, comisiones redondas.
+- Remesas: cómo empieza quien manda (una wallet con Lightning de la tienda oficial, mirar quién la publica, comprar sats donde vive con los cuidados de cada sitio; el juego no recomienda ninguna casa de cambio). Dónde se cambian a pesos: capítulo 6.
+- Lo que el juego simplificó: cubos de agua, el nodo de Naranjita como única puerta, un canal pequeño sin reserva ni costes de cierre comprometidos (en la realidad se comerían en torno al 10 %), sin comisiones de ruta, una sola confirmación para usar el canal, sin aviso al crear una factura que no cabe.
 
 ## 12. Imágenes necesarias
 
-Reglas de siempre (las del capítulo 3): cómic plano con contorno negro, primera persona, el protagonista nunca se dibuja (como mucho, sus manos, según su género en los minijuegos), **sin texto**, fiat desaturado y lo que es Bitcoin en naranja, **ninguna cara de frente**, vecinos por su seña, vertical 9:16, WebP ligero. Numeración propia del capítulo, desde IMG-001. **El rayo de la tormenta** solo sale en la portada reutilizada, donde es **naranja** a propósito (decidido): anuncia el rayo que paga.
+Reglas de siempre (las del capítulo 3). Numeración propia del capítulo. **El rayo** solo sale en la portada reutilizada, naranja a propósito.
 
-**Reutilizada (sin encargo):** `03-twelve-words/IMG-006`, la portada del capítulo 4: un rayo imponente y naranja cae sobre el transformador de un poste de la cuadra, de noche y con tormenta. En E1 hace de escena. Ya está hecha y vale.
+| Id | Escena | Estado tras el cambio a cubos |
+|---|---|---|
+| `03-twelve-words/IMG-006` | E1 · la tormenta | Hecha. Vale. |
+| IMG-001 *(prescindible)* | E1 · la mañana sin agua | Hecha. Vale (sus cubos vacíos anuncian la metáfora). |
+| IMG-002 | E3 y E4 · el taller de Tomás | Hecha. Vale: también para "Un rato después" y para el QR de Tomás. |
+| IMG-003 | E6 · vuelve el agua | Hecha. Vale. |
+| IMG-004 | E6 · portada del capítulo 5 | Hecha. Vale. |
+| IMG-005 *(kit)* | Minijuego 1 · banco de Tomás | Hecha. Vale como fondo de los dos cubos. |
+| Kit: `canuto`, `frijol-1/2/3`, `alambre` | Minijuegos (antes) | **Ya no se usan** (los cubos, el tubo y el agua los dibuja el motor). No se borran. |
+| Kit: `libreta-tomas`, `hands-tomas-*`, `sign-tomas` | Minijuegos y chats | Se usan. |
 
-| Id | Escena | Qué muestra | Naranja |
-|---|---|---|---|
-| IMG-001 *(prescindible)* | E1 · la mañana sin agua | En primera persona, de día gris, en un patio de casa: **la turbina ennegrecida** junto al tanque o la cisterna, con la carcasa chamuscada; **cubos vacíos** al lado; una pila abierta sin una gota. Las manos del jugador (gris, sin rasgos de género) sostienen un cubo vacío. | Ninguno |
-| IMG-002 | E3 y E4 · el taller de Tomás | De día, el taller de rebobinado: en el suelo, una **fila de turbinas y motores quemados** (la cola del rayo); en el banco, **la turbina del jugador abierta**, con el bobinado ennegrecido; un rollo de alambre de cobre. **Manos de vecinos** con su seña (la manga de cuadros de Rolando con un teléfono, las uñas pintadas de Mercy con otro, su jaba y un ventilador en el suelo) y **las manos de Tomás**, dedos manchados de barniz, sujetando un teléfono con la **pantalla en blanco** (el motor pone ahí el QR en E4). Nadie de frente. | Un brillo tenue en la pantalla del teléfono de Tomás |
-| IMG-003 | E6 · vuelve el agua | Al anochecer, en el patio: la **turbina rebobinada** (alambre de cobre nuevo a la vista) funcionando junto al tanque, y el **agua cayendo dentro** desde un tubo; al fondo, las ventanas de la cuadra encendidas. Luz cálida suave, sin colores vivos. | Ninguno |
-| IMG-004 | E6 · portada del capítulo 5 ("El apagón") | Una mesa de noche en apagón, alumbrada por una vela o un mechero; sobre la mesa, **unos vales de papel en blanco** (sin texto ni códigos) y un teléfono con la pantalla apagada. | Ninguno (los vales nunca son naranjas: son promesas de la mint, capítulo 5) |
-| IMG-005 *(kit)* | Minijuego 1 · banco de Tomás | **Fondo:** el banco de trabajo del taller de Tomás visto desde arriba, de día: madera gastada con marcas, vacío (sin objetos ni manos). 9:16, 720×1280. Centro con poco detalle. | Ninguno |
-| IMG-006 *(kit)* | Minijuegos 1 y 2 · piezas | **Lámina cenital**, fondo transparente: un **canuto de cartón** abierto por los dos extremos (`canuto`); **frijoles negros sueltos**, tres variantes (`frijol-1`, `frijol-2`, `frijol-3`); un **rollo de alambre de cobre esmaltado** (`alambre`); una **libreta pequeña cerrada** (`libreta-tomas`). Misma escala y luz que el kit. | Ninguno |
-| IMG-007 *(kit común)* | Tomás: manos y avatar | **Manos de Tomás** en su gris propio, **dedos manchados de barniz**, en las posturas del kit (apoyadas, señalando, sujetando, entregando, recibiendo), cenitales; y su **avatar-seña**: un rollo de alambre de cobre como icono plano gris, para los chats. | Ninguno |
-
-**Lo que no se encarga (lo hace el motor):** el plano a bolígrafo de "La ruta" entero (papel cuadriculado, casas, calles, frijoles colocados, la ruta en naranja), los contadores, lo escrito en la libreta, las pantallas de Naranjita 1.3, el QR de la factura, el rayito de los movimientos.
-
-**Prescindible:** IMG-001. **Presupuesto:** 3 viñetas nuevas y una reutilizada (≈ 600–800 KB) más el kit (≈ 120–180 KB) y 0 KB para "La ruta".
+**Lo que dibuja el motor:** los cubos, el tubo y el agua (minijuegos y Naranjita), el plano de "La ruta", los contadores, lo escrito en la libreta, las pantallas de Naranjita 1.3, el QR, el rayito. Ninguna imagen nueva hace falta para este cambio.
 
 ## 13. Cambios necesarios en el esquema
 
-1. **Bloque `naranjita` 1.3:** `version: "1.3"`, `whats_new`, `lightning: { open_fee: 1500 }` (comisión de la primera apertura, escrita) y `fallback` para jugar suelto (1.2 con 10 000 en la cadena y copia comprobada).
-2. **Líneas nuevas:** `receive_ln: <sats>` (cobro de una factura por Lightning: movimiento sin bloque; si es la primera vez, añade "Abrir canal" con `open_fee`, **Pendiente**, que pasa a un bloque con la línea `block`) e `invoice: { amount, note, from }` en una línea de viñeta o chat (una factura de otra persona, que el motor dibuja como QR sobre la pantalla en blanco de la imagen o como texto en el chat).
-3. **Acciones nuevas (`await`):** `create_invoice` (Recibir › Por Lightning › Crear factura, con el importe y la nota que fija el guion), `scan` (escanear con la cámara de Naranjita la última `invoice`), `pay_invoice` (Pagar en el resumen) y, en mensajerías, `paste` y `send` ya existen y sirven para la factura.
-4. **Minijuego `type: channel`** ("Canales con frijoles"): `labels`, `start` (frijoles de cada lado), `steps` (`say`, `open`, `pay` con `from`, `to`, `amount` y `valid`, `ask` con opciones, `close`) y `hints`. Lint: los contadores cuadran paso a paso; un `pay` con `valid: false` dejaría un lado en negativo; el total del canal no cambia entre abrir y cerrar.
-5. **Minijuego `type: route`** ("La ruta"): `nodes` (id, nombre, seña o `big: true`), `channels` (dos nodos y los frijoles de cada lado), `levels` (pago `from`, `to`, `amount`, rutas válidas escritas, textos de acierto y fallo, `fee` opcional, `inbound_open` para el nivel R) y `hints`. Lint: cada ruta marcada como válida aguanta el importe en todos sus tramos; cada ruta inválida falla en al menos uno; en el nivel R, sin `inbound_open` el pago no cabe.
-6. **Contacto nuevo:** `phone.contacts` con `{name: Tomás, sign: tomas}`.
+Todo en `content/schema/script.md` (§2.5, §6, §12.8, §12.9 y "Capítulo 4" en las reglas). **Pendiente en `lint-content`.**
 
-Todo **pendiente en `lint-content`** hasta que se implemente.
+1. **Bloque `naranjita` 1.3:** `lightning: {peer, no_room, fee_note}` y `fallback` (1.2 con 10 000 y `verified`). Sin apertura automática ni `open_fee`.
+2. **Acciones:** `{open_channel: {suggest: {amount}, fees: {low, normal, high}, expect, thoughts}}`, `{create_invoice: {suggest: {amount, note}, other_amount}}` (el jugador escribe, con autocompletado), `scan`, `pay_invoice`, `ln_details`; `paste` de una factura en una conversación de `from`.
+3. **Líneas:** `receive_ln`, `receive_ln_fail` (la factura que no cabe), `invoice: {amount, note, from, fee, screen}`; `block` confirma la apertura del canal y vale en una viñeta.
+4. **El cubo** en Naranjita (motor).
+5. **Minijuegos** `type: channel` (dos cubos) y `type: route` (cubos y tubos; `water`, sin comisiones en este capítulo; nivel `receive` con `make_room` y `retry`).
 
 ## 14. Criterios de aceptación
 
 - [ ] Unos 15–16 minutos para una persona a ritmo normal; nada avanza por tiempo.
-- [ ] El rayo solo sale en la portada reutilizada (naranja, decidido); en el resto, el naranja solo marca lo que es Bitcoin (la ruta que funciona, la pantalla de Tomás).
-- [ ] Se ven tres formas de pagar a Tomás: la cadena (pendiente, comisión), LaChispa (custodia, al momento) y Naranjita Lightning (autocustodia, al momento).
-- [ ] Al alumno no se le pide abrir ni cerrar canales en Naranjita; el canal se abre solo al recibir, con un aviso y su comisión.
-- [ ] El pago a Tomás no tiene bloque; la apertura del canal, primero Pendiente y después en un bloque.
-- [ ] Al pegar la factura se comprueba el principio y el final; Faro dice que un pago Lightning no tiene vuelta atrás.
-- [ ] En "La ruta", solo hacen de intermediarios quienes tienen canales (Tomás, Mayra, Dayana, el nodo de Naranjita).
-- [ ] Nadie nombra Lightning antes que Tomás; nadie dice cómo se entra en LaChispa.
-- [ ] El resumen de pago muestra importe y comisión antes de Pagar.
-- [ ] Canales con frijoles: el total del canuto no cambia; no se puede pagar más de lo que hay de tu lado.
-- [ ] La ruta: niveles 1, 2, 3 y R; las rutas que fallan lo hacen en un tramo visible; ninguna se pierde.
-- [ ] LaChispa se nombra y no se muestra su logo ni su diseño (hasta comprobar la licencia).
+- [ ] El rayo solo sale en la portada reutilizada; en el resto, el naranja marca lo que es Bitcoin (el agua de los cubos, la ruta que funciona).
+- [ ] Se ven tres formas de pagar: la cadena (Rolando, comisión baja, pendiente), LaChispa (custodia, al momento) y Naranjita por su canal (autocustodia, al momento).
+- [ ] El jugador abre su canal con una comisión de cadena y espera un bloque; su canal entra antes que el pago de Rolando.
+- [ ] La factura de la tía no cabe; tras pagar a Tomás, la tía reintenta la misma y sí cabe.
+- [ ] El pago a Tomás no tiene bloque; la apertura del canal, sí.
+- [ ] Al pegar la factura se comprueba el final; Faro dice que un pago Lightning no tiene vuelta atrás.
+- [ ] Quien nombra Lightning primero es Faro (E3); nadie dice cómo se entra en LaChispa ni cómo funciona por dentro.
+- [ ] El Resumen muestra importe y comisión antes de Pagar; con comisión 0, se dice que normalmente se paga.
+- [ ] Dos cubos: el total no cambia; no se puede pasar más de lo que hay en tu cubo.
+- [ ] La ruta: niveles 1, 2 y "recibir"; sin comisiones, y se dice que en la realidad existen.
+- [ ] LaChispa se nombra y no se muestra.
 - [ ] Faro solo sabe lo que le cuentan; nadie nombra el juego ni el Simulador.
-- [ ] Manos del jugador según su género; vecinos por su seña; ninguna cara de frente.
 - [ ] Ningún precio de bitcoin; el precio del arreglo va en sats.
 - [ ] Todo texto con género tiene `m`, `f` y `n`.
 - [ ] `lint-content` pasa sin errores (salvo los campos nuevos, pendientes).
 
 ## 15. Ganchos para capítulos futuros
 
-- **Capítulo 5 (El apagón):** *"¿Y si un día no hay ni datos?"* La custodia de LaChispa prepara la mint que desaparece.
+- **Capítulo 5 (El apagón):** *"¿Y si un día no hay ni datos?"* La custodia prepara la mint que desaparece. Hereda un canal de 9 800 lleno de su lado (# REVISAR cap. 5, §7.3).
 - **Capítulo 6 (La plaza):** dónde cambiar sats por pesos.
 - **Capítulo 7 (Los Agentes):** facturas falsas y "comprueba el importe antes de pagar".
-- **Capítulo 8 (La fortaleza):** comisiones on-chain y mempool en detalle; Rolando y su pago pendiente pueden volver.
-- **"La ruta", niveles 4–6 y 8–10:** comisiones, canales que se gastan, pagos divididos, nodo caído, rebalanceo y modo constructor, en capítulos posteriores o como modo libre desde el mapa del barrio.
-- **Hoja de ruta de Naranjita:** 1.3, Lightning.
-- **Glosario (propuesta, no se añade sin decisión):** *factura* (preferido frente a "invoice"), *canal*, *nodo* (en Lightning, quien tiene canales y pasa pagos), *custodia*.
+- **Capítulo 8 (La fortaleza):** comisiones on-chain y mempool en detalle; Rolando y su comisión baja pueden volver.
+- **"La ruta", niveles 3–6 y 8–10:** elegir ruta, comisiones, canales que se gastan, pagos divididos, nodo caído, rebalanceo y modo constructor.
+- **Glosario (propuesta, no se añade sin decisión):** *factura*, *canal*, *nodo*, *custodia*.
 
 ## 16. Decisiones
 
 **Decidido (9 de diciembre de 2026, con la aprobación):**
-1. **Lo que se rompe:** el rayo quema el transformador (de fondo: lo pone la eléctrica) y la turbina del jugador (lo urgente, lo que se paga a Tomás).
-2. **El agua vuelve esa misma tarde:** la brigada pone el transformador ("hoy hubo suerte"), la cuadra se enciende y la turbina rebobinada sube el agua.
-3. **La tía vive fuera de Cuba,** sin decir dónde. No sabe nada de Bitcoin: las vías de siempre le salen caras y lentas, y es el jugador quien le propone mandarlo por Lightning y le explica lo justo. (El gancho del capítulo 3 se ajustó para que la familia no hable de Bitcoin.)
-4. **El rayo naranja que quema el transformador** se acepta a propósito, como imagen de portada que anuncia "el rayo" que paga. Dentro del capítulo, el naranja sigue marcando solo lo que es Bitcoin.
-5. **Se siguen las demás propuestas del borrador,** revisadas: Tomás como guía local, el precio en sats, Naranjita 1.3, los niveles 1, 2, 3 y "recibir" de "La ruta", "La caja con secreto" fuera del capítulo, las cifras, la factura por TeVeoTodus, las 12 palabras y Lightning, LaChispa solo de nombre, sin cifra para la comisión de Rolando.
+1. **Lo que se rompe:** el rayo quema el transformador (de fondo) y la turbina del jugador (lo urgente).
+2. **El agua vuelve esa misma tarde.**
+3. **La tía vive fuera de Cuba,** sin decir dónde. No sabe nada de Bitcoin; es el jugador quien se lo propone y le explica lo justo.
+4. **El rayo naranja** de la portada se acepta a propósito.
+5. **Se siguieron las demás propuestas del borrador** (Tomás, el precio en sats, Naranjita 1.3, "La caja con secreto" fuera, la factura por TeVeoTodus, LaChispa solo de nombre).
+
+**Decidido el 9 de diciembre de 2026, tras la revisión del guion:**
+6. **"La ruta" sin comisiones de ruta;** se dice que en la realidad existen.
+7. **Crear la factura:** el jugador la escribe, con autocompletado.
+8. **Faro nombra Lightning primero,** cuando el jugador le pregunta por algo más rápido (E3).
+9. **Redacción genérica de custodia** para LaChispa.
+
+**Decidido el 9 de diciembre de 2026, rehaciendo el capítulo:**
+10. **El jugador abre su propio canal** con sus 10 000 de la cadena, con el nodo de Naranjita (con el que también tiene canal Tomás); comisión de cadena normal (200), un bloque de espera; canal de 9 800. Desaparecen la apertura automática y la comisión de 1 500. Contraste con Rolando, que puso la comisión más baja.
+11. **La factura de la tía primero no cabe** (canal lleno de su lado); paga a Tomás y entonces sí cabe. La tía manda 8 000 "para lo que haga falta".
+12. **El pago a Tomás va sin comisión:** el nodo de Naranjita no cobra hoy por pasar pagos, y Naranjita dice que normalmente se paga una comisión pequeña.
+13. **La metáfora son cubos de agua** en todo el capítulo (Naranjita y los dos minijuegos). Los frijoles y el canuto del kit ya no se usan.
+14. **Recortes por tiempo:** el nivel "elegir ruta" y la pregunta 4 (queda como algo que el jugador ve y dice).
+
+**Decidido el 9 de diciembre de 2026, tras la revisión del capítulo rehecho:**
+15. **Por qué pide antes a la tía:** ella insiste en pagar la turbina, como prometió; el jugador piensa que, si llega al momento, le paga a Tomás igual de rápido y guarda los de Faro.
+16. **Una sola factura,** "De tu tía": la tía la reintenta cuando hay hueco (sigue valiendo).
+17. **Se mantienen:** "No cabe" como estado de la factura tras el fallo (el cubo lleno se ve al crearla; el manual dice que las wallets reales suelen avisar antes); comisiones de cadena 100/200/600; los recortes de "elegir ruta" (a un capítulo posterior) y de la pregunta 4; lo de quien sobre todo recibe, solo en el manual.

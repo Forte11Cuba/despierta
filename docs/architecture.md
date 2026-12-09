@@ -135,7 +135,7 @@ En el curso queremos que el alumno practique flujos concretos de herramientas re
 1. **Wallet on-chain / autocustodia** (estilo *BlueWallet* o *Blockstream App*): crear semilla de 12 palabras, recibir, enviar, elegir comisión, recuperar wallet tras perder el móvil.
 2. **Wallet Lightning** (estilo *LaChispa* / custodial vs. autocustodia): pagar y crear facturas, entender canales y liquidez.
 3. **Hardware wallet** (estilo *Blockstream Jade* o *SeedSigner*): flujo *air-gapped* con códigos QR (crear PSBT en el móvil → escanear en la Jade → firmar → devolver QR firmado → transmitir).
-4. **Cashu / Ecash** (estilo *ElCaju*): recibir/pagar tokens offline por QR o texto, ver el riesgo cuando la *mint* desaparece.
+4. **Cashu / Ecash** (estilo *ElCaju*): recibir/pagar tokens offline por QR o texto, ver el riesgo de confiar en una *mint* (la custodia).
 5. **P2P sin KYC con Mostro** (*Mostro APK*): publicar/tomar orden de compra/venta, entender *hold invoices* / garantía, chat con contraparte, calificar reputación y resolver una disputa.
 
 ### Estrategia 1: Usar las apps reales conectadas a `regtest`
@@ -151,7 +151,7 @@ En el curso queremos que el alumno practique flujos concretos de herramientas re
 - **Cómo:** dentro del propio juego (que ya es un teléfono ficticio), el jugador abre apps simuladas con flujos fieles a las reales:
   - **Wallet móvil simulada** (inspirada en BlueWallet / Blockstream App): genera semillas BIP-39 reales, direcciones `bcrt1`, construye y valida transacciones y PSBT localmente.
   - **Simulador de Hardware Wallet (tipo Jade / SeedSigner):** modo pantalla dividida o "segundo dispositivo" en pantalla para practicar el flujo exacto de PSBT por QR paso a paso (sin necesitar comprar una Jade).
-  - **Simulador de Cashu:** mint local en el teléfono que puede "desaparecer" de forma controlada en el giro narrativo del Cap. 5.
+  - **Simulador de Cashu:** mint local en el teléfono que puede dejar de responder de forma controlada (el capítulo 5 no lo usa: su giro es Happy Pay, una plataforma de custodia inventada que congela los retiros).
   - **Simulador de Mostro P2P:** replica el flujo exacto de Mostro (libro de órdenes, tomar orden, pagar garantía, esperar confirmación fiat de una contraparte simulada, abrir disputa y recibir fallo del árbitro), **100 % offline**.
 - **Pros:**
   - **100 % offline** desde el día 1.

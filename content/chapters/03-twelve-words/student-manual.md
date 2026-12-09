@@ -12,7 +12,7 @@ Este es el capítulo más importante del curso en seguridad. Si te quedas con un
 2. Esa clave sale de 12 palabras: la semilla. De la semilla salen tus claves privadas, y de ellas, tus direcciones. La dirección se da; la semilla, nunca.
 3. Si pierdes el teléfono y no tienes las 12 palabras, pierdes tus sats para siempre. Nadie te los devuelve.
 4. La copia se hace en papel, en orden y numerada. Sin foto, sin captura, sin nube y sin chat. Se comprueba y se guarda lejos del teléfono.
-5. Nadie de verdad te pide las palabras. Ni una. Ni el soporte, ni un técnico, ni tu familia.
+5. Nadie que quiera ayudarte te pide las palabras. Ni una. Ni el soporte, ni un técnico, ni tu familia.
 6. Si alguien ve tus palabras, esa wallet ya no es solo tuya: semilla nueva y pasar todo enseguida.
 7. Antes de guardar mucho en una wallet nueva, se prueba la copia recuperándola, con poco o con nada dentro.
 
@@ -25,6 +25,8 @@ En el juego, el teléfono se cayó en un charco y no volvió a encender. Con él
 **Qué es la clave privada.** Es un número enorme y secreto. Con él, tu wallet **firma** cada pago que envías: es la prueba de que ese dinero es tuyo. Los nodos comprueban esa firma (lo viste en el capítulo 2: "que cada pago lleva la firma de quien es dueño de ese dinero"). Quien tiene la clave privada puede gastar. Quien no la tiene, no.
 
 **De dónde sale.** Cuando creas una wallet, la app genera al azar **12 palabras**. Eso es la **semilla**. Las palabras las elige la wallet, nunca tú: ni una frase que te guste, ni la letra de una canción, ni palabras "fáciles de recordar". Lo que inventa una persona, otra lo puede adivinar. De la semilla salen, siempre de la misma forma, todas tus claves privadas. Y de cada clave privada sale una dirección.
+
+En las wallets reales verás también frase de recuperación, frase semilla, seed phrase o recovery phrase. Es lo mismo, y vale la misma regla: ni una.
 
 ```
 12 palabras (semilla)  →  claves privadas  →  direcciones
@@ -159,7 +161,7 @@ Hay dos formas de hacerlo con una wallet real. Las dos se hacen **antes de guard
 
 En el juego, un "Soporte Naranjita" te escribió por TeVeoTodus. Había leído en el grupo del barrio que perdiste el teléfono, y te ofrecía recuperar tus sats a cambio de *"solo la palabra 3"*. Ese soporte es un personaje del juego: un estafador, como los que verás en el capítulo 7. En la vida real hay muchos así.
 
-**La regla: nadie de verdad te pide la semilla. Ni una palabra.**
+**La regla: nadie que quiera ayudarte te pide la semilla. Ni una palabra.**
 
 - Ni el soporte de una wallet. Las apps no tienen tus palabras y no las necesitan para nada.
 - Ni un técnico que te arregla el teléfono. Dayana lo dijo: *"Yo no las pido nunca."*
@@ -279,7 +281,7 @@ En el juego, la hoja de Mayra la dibuja el juego y vive dentro del juego. Tu hoj
 - **Nunca** foto, captura, nube, correo, notas del teléfono, chat (tampoco contigo), web ni app desconocida. No las digas en voz alta.
 - **Guárdala lejos del teléfono,** en un sitio seco que solo tú conozcas. Ni en la funda ni en la jaba.
 - **Comprueba la copia recuperando la wallet,** con la wallet vacía o con poco, antes de guardar más.
-- **Nadie de verdad te pide las palabras. Ni una.** Ni el soporte, ni un técnico, ni un banco, ni tu familia, ni quien te enseña.
+- **Nadie que quiera ayudarte te pide las palabras. Ni una.** Ni el soporte, ni un técnico, ni un banco, ni tu familia, ni quien te enseña.
 - **Nadie recupera sats perdidos.** Quien te lo ofrece, te quiere robar.
 - **Si alguien vio tus palabras:** semilla nueva en un dispositivo limpio, mover todo enseguida, no reutilizar las direcciones viejas y destruir la copia vieja.
 - **No uses nunca una semilla que te dé otra persona** o que encuentres escrita en un papel, una web o un vídeo. Una semilla que otro conoce no es tuya: lo que pongas en ella se lo puede llevar quien te la dio. Es una estafa conocida: te enseñan una wallet "con dinero" y te piden que mandes unos sats para la comisión, o que la uses como tuya. Esos sats no vuelven.
