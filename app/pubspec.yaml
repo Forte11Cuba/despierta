@@ -34,8 +34,15 @@ flutter:
     - assets/content/canon/characters.yaml
     - assets/content/chapters/00-prologue/
     - assets/content/chapters/01-melting-money/
+    - assets/content/chapters/02-everyones-ledger/   # Registrado para probarlo seguido; guion aún sin aprobar
+    - assets/content/chapters/03-twelve-words/     # Registrado para probarlo seguido; guion en revisión
     - assets/images/00-prologue/
     - assets/images/01-melting-money/
+    - assets/images/02-everyones-ledger/
+    - assets/images/03-twelve-words/
+    - assets/images/04-the-lightning/
+    - assets/images/05-the-blackout/
+    - assets/images/kit/
     - assets/icons/
     - assets/fonts/PatrickHand-OFL.txt   # La OFL pide distribuir la licencia con la fuente
 

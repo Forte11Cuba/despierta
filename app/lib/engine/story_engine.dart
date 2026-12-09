@@ -7,6 +7,11 @@
 
 import '../bitcoin_apps/naranjita/naranjita_state.dart';
 import '../bitcoin_apps/naranjita/wallet/naranjita_wallet.dart';
+import '../minigames/backup/backup_game.dart';
+import '../bitcoin_apps/naranjita/wallet/bip39.dart' show validateMnemonic;
+import '../minigames/barter/barter_chat.dart';
+import '../phone/ui_strings.dart';
+import '../minigames/barter/barter_game.dart';
 import 'card.dart';
 import 'game_state.dart';
 import 'model.dart';
@@ -28,7 +33,11 @@ class NotificationBanner {
     required this.text,
     required this.opensApp,
     this.chatKey,
+    this.photo,
   });
+
+  /// Miniatura de la foto del mensaje (script.md §7.1).
+  final String? photo;
 
   final String app;
   final String sender;
@@ -46,6 +55,11 @@ sealed class EngineEvent {
 }
 
 /// Destello naranja. Su tamaño crece con `salto`.
+/// `effect: crack` (script.md §5): el teléfono se cae, se raja y se apaga (unos 1,5 s).
+class CrackEvent extends EngineEvent {
+  const CrackEvent();
+}
+
 class GlitchEvent extends EngineEvent {
   const GlitchEvent(this.salto);
   final int salto;
@@ -67,6 +81,7 @@ class StoryEngine {
     this.onSave,
     this.onQuizSave,
     this.onWalletCreated,
+    this.pastStore = const [],
   }) : state = state ?? GameState.start(chapter),
        quizRecords = quizRecords ?? QuizRecords();
 
@@ -82,7 +97,10 @@ class StoryEngine {
   /// Se llama al crear la wallet de Naranjita (y al retomar una sin dirección). Debe derivar la
   /// dirección fuera del hilo de la interfaz y llamar a [setNaranjitaAddress]. Sin él, se deriva
   /// aquí mismo (tests).
-  final void Function(String mnemonic)? onWalletCreated;
+  final void Function(String mnemonic, String path)? onWalletCreated;
+
+  /// Apps que ofrecía Apklisto en los capítulos anteriores (`phone.store`): siguen en la tienda.
+  final List<StoreItem> pastStore;
 
   /// Se llama después de cada cambio visible.
   void Function()? onChange;
@@ -148,6 +166,9 @@ class StoryEngine {
   /// App que se está descargando e instalando en Apklisto (null: ninguna).
   String? installing;
 
+  /// La descarga en curso es una actualización (**Actualizar**), no una instalación.
+  bool updating = false;
+
   /// Lo que tarda en instalarse una app: "Descargando…" y "Instalando…" (decisión de la persona,
   /// 8 dic 2026). La interfaz llama a [installDone] al acabar, como con la ruedita de TuZona.
   static const installTime = Duration(milliseconds: 3000);
@@ -156,8 +177,9 @@ class StoryEngine {
 
   /// Empieza (o retoma) la partida en la escena guardada.
   void start() {
+    _prepareNaranjita();
     final w = state.naranjita;
-    if (w != null && w.address == null) _requestAddress(w.mnemonic);
+    if (w != null && w.address == null) _requestAddress(w);
     if (state.ended) {
       scene = chapter.sceneIndex[state.sceneId]!;
       phase = Phase.ended;
@@ -171,6 +193,7 @@ class StoryEngine {
   /// Borra la partida y empieza desde la configuración del teléfono.
   void newGame() {
     state = GameState.start(chapter);
+    _prepareNaranjita();
     _events.add(const MomentEvent(null, melt: false));
     _enterScene(state.sceneId, markSeen: false);
   }
@@ -213,9 +236,21 @@ class StoryEngine {
   /// Pensamiento del protagonista en espera (script.md §11). En el teléfono sale como nube
   /// encima de cualquier pantalla; en una viñeta, el recuadro tiene forma de nube.
   String? get thought {
+    final f = flashThought;
+    if (f != null && phase == Phase.story) return f;
     final l = currentLine;
     if (phase != Phase.story || l == null || !l.thought || l.text == null) return null;
     return text(l.text!);
+  }
+
+  /// Pensamiento que sale por un botón (Naranjita 1.2: `thoughts.later`…), sin ser una línea del
+  /// guion: se cierra con un toque y la historia sigue donde estaba.
+  String? flashThought;
+
+  void _flash(GText? t) {
+    if (t == null) return;
+    flashThought = text(t);
+    _changed();
   }
 
   /// El jugador está mirando el sitio donde sigue la historia.
@@ -249,7 +284,7 @@ class StoryEngine {
   /// Último mensaje (o el `preview` de un chat de ambiente).
   /// En los grupos lleva delante quién lo escribió (`sender`), como en una mensajería real.
   String conversationPreview(Conversation c) {
-    final last = c.messages.lastOrNull;
+    final last = c.messages.where((m) => !m.isSeparator).lastOrNull;
     final text = last?.text ?? c.preview ?? '';
     final sender = last != null ? last.sender : c.previewSender;
     return sender == null ? text : '$sender: $text';
@@ -304,6 +339,13 @@ class StoryEngine {
     final a = pendingAwait;
     if (a == null || scene.kind == 'setup') return null;
     final l = currentLine!;
+    final b = barter;
+    if (b != null) {
+      // Pistas según la jaba (script.md §12.3.1); la de la línea, solo antes del primer cambio.
+      final h = b.hint;
+      if (h != null) return text(h);
+      return b.game.trades == 0 && l.hint != null ? text(l.hint!) : null;
+    }
     final screens = l.hintScreens;
     if (screens != null) {
       if (screenApp != 'tuzona') return null;
@@ -313,9 +355,26 @@ class StoryEngine {
     return l.hint == null ? null : text(l.hint!);
   }
 
+  /// Pista del botón "?" cuando la línea no trae la suya (escenas del teléfono): dónde sigue la
+  /// historia o que basta un toque. No sale sola: solo con el "?".
+  String? get fallbackHint {
+    if (phase != Phase.story || scene.kind != 'phone' || hint != null) return null;
+    final app = awaitApp[pendingAwait?.kind] ?? storyApp;
+    if (!atStory && app != null && currentLine?.thought != true) {
+      return UiStrings.hintGoTo(UiStrings.appNames[app] ?? app);
+    }
+    if (waitsForTap) return UiStrings.hintTap;
+    return null;
+  }
+
   /// Cambia cuando hay progreso: otra línea o, con una pista por pantalla, otra pantalla de TuZona.
   /// El contador del globo de ayuda se reinicia con él.
   String get hintKey {
+    final b = barter;
+    if (b != null) {
+      final bag = (b.game.bag.entries.map((e) => '${e.key}${e.value}').toList()..sort()).join(',');
+      return '${scene.id}/${currentLine?.id}/barter/$bag/${b.hintLevel}';
+    }
     final l = currentLine;
     final page = l?.hintScreens != null && screenApp == 'tuzona' ? tuzonaPage.name : '';
     return '${scene.id}/${l?.id}/$page';
@@ -327,6 +386,8 @@ class StoryEngine {
   /// Mientras se espera una acción concreta, el toque genérico no hace nada.
   bool get waitsForTap {
     if (phase != Phase.story) return phase == Phase.quizDone;
+    if (flashThought != null) return true;
+    if (crackPending) return false;
     final l = currentLine;
     // La ruedita de TuZona se para sola (script.md §2.3): el toque no la acorta.
     if (_loading) return false;
@@ -338,6 +399,27 @@ class StoryEngine {
     final a = l.awaitSpec;
     return a == null || a.kind == AwaitKind.tap || _awaitDone;
   }
+
+  /// Pausa antes de que llegue solo el mensaje siguiente de un chat: lo que se tarda en leer este
+  /// (0,7 s más 30 ms por carácter, entre 0,9 y 3,5 s).
+  static Duration incomingPause(String text) => Duration(milliseconds: (700 + 30 * text.runes.length).clamp(900, 3500));
+
+  /// En un chat, los mensajes llegan solos (pedido por la persona tras jugar el capítulo 1, 9 dic
+  /// 2026): si la línea en curso es un mensaje ya a la vista en la conversación donde está la
+  /// historia, devuelve la pausa hasta pasar a la siguiente. Un toque también la pasa. No se
+  /// aplica a pensamientos, decisiones, banners sin abrir ni líneas que esperan una acción.
+  Duration? get autoAdvanceIn {
+    if (phase != Phase.story || scene.kind != 'phone' || _loading || !waitsForTap) return null;
+    final l = currentLine;
+    if (l == null || l.text == null || l.thought || l.choices != null) return null;
+    if (l.awaitSpec != null && !_awaitDone) return null;
+    if (l.notify != null && !_awaitDone) return null;
+    if (!chatApps.contains(storyApp) || !atStory || storyChat == null) return null;
+    return incomingPause(text(l.text!));
+  }
+
+  /// Identifica la línea en curso (para no pasar otra por error con un temporizador viejo).
+  String get lineKey => '${scene.id}/$_index/$_awaitDone';
 
   bool get canSkip =>
       phase == Phase.story &&
@@ -368,7 +450,23 @@ class StoryEngine {
   /// de salir cuando la buena ya está instalada.
   List<StoreItem> get storeItems => state.storeOpen ? chapter.phone.store : const [];
 
-  bool copyOffered(StoreItem item, StoreCopy c) => !isInstalled(item.app) || isInstalled(c.id);
+  /// La lista de la pantalla de inicio de Apklisto: lo que ofrece ahora el capítulo y lo que
+  /// ofrecían los anteriores (sin repetir; las copias de los capítulos anteriores ya no salen).
+  List<StoreItem> get shelfItems {
+    final now = storeItems;
+    final past = <String, StoreItem>{};
+    for (final i in pastStore) {
+      if (!now.any((n) => n.app == i.app)) {
+        past[i.app] = StoreItem(i.app, i.text, publisher: i.publisher, version: i.version);
+      }
+    }
+    return [...now, ...past.values];
+  }
+
+  /// La copia sale en Apklisto mientras no esté instalada la buena; y una copia desinstalada no
+  /// vuelve a salir ni se puede reinstalar (script.md §2.1, 9 dic 2026).
+  bool copyOffered(StoreItem item, StoreCopy c) =>
+      isInstalled(c.id) || (!isInstalled(item.app) && !state.phone.removed.contains(c.id));
 
   /// Nombre visible de un personaje. Nunca el id interno: si falta, vacío.
   String speakerName(String speaker) => speaker == 'player' ? (state.name ?? '') : (characterNames[speaker] ?? '');
@@ -388,8 +486,29 @@ class StoryEngine {
       _finishQuiz();
       return;
     }
+    if (flashThought != null && phase == Phase.story) {
+      flashThought = null;
+      _changed();
+      return;
+    }
+    if (crackPending) return;
     if (phase != Phase.story || !waitsForTap) return;
     _finishLine();
+  }
+
+  // --- El teléfono se cae (`effect: crack`) ---
+
+  /// La animación de la caída está en curso: la historia sigue en [crackDone].
+  bool crackPending = false;
+
+  /// Lo que dura la caída (la interfaz llama a [crackDone]).
+  static const crackTime = Duration(milliseconds: 1500);
+
+  void crackDone() {
+    if (!crackPending) return;
+    crackPending = false;
+    _index++;
+    _run();
   }
 
   /// Duración de la ruedita de TuZona (propiedad `loading`, script.md §2.3).
@@ -422,6 +541,24 @@ class StoryEngine {
     if (!awaits(AwaitKind.notification)) return;
     banner = null;
     _moveStory(b.app, b.chatKey);
+    // En una app que no es mensajería (Apklisto, Naranjita…), el aviso ya se leyó en el banner:
+    // la línea se cumple al tocarlo. Si no, la historia esperaría un toque que el contenido de la
+    // app se queda (bug del 9 dic 2026: la historia se quedaba en Apklisto).
+    if (!chatApps.contains(b.app)) {
+      if (b.app == 'apklisto') {
+        final upd = storeItems.where(updateAvailable).firstOrNull;
+        apklistoQuery = '';
+        apklistoSelected = upd?.app;
+      }
+      _finishLine();
+      return;
+    }
+    if (b.app == 'apklisto') {
+      // El aviso de una actualización abre su ficha (script.md §2.1).
+      final upd = storeItems.where(updateAvailable).firstOrNull;
+      apklistoQuery = '';
+      apklistoSelected = upd?.app;
+    }
     _awaitDone = true; // El mensaje ya está en el chat: se lee y se toca para seguir.
     _changed();
   }
@@ -431,6 +568,12 @@ class StoryEngine {
   /// - desde la lista o desde cualquier otra app, vuelve a la pantalla de inicio.
   void goBack() {
     if (!canGoBack || screenApp == 'home') return;
+    // En Apklisto, Atrás primero cierra la ficha y vuelve a la lista o a la búsqueda.
+    if (screenApp == 'apklisto' && apklistoSelected != null) {
+      apklistoSelected = null;
+      _changed();
+      return;
+    }
     if (chatApps.contains(screenApp) && (openChatKey != null || aliasFormOpen)) {
       openChatKey = null;
       aliasFormOpen = false;
@@ -458,8 +601,10 @@ class StoryEngine {
     if (phase != Phase.story || scene.kind != 'phone') return;
     if (awaitedApp == app) {
       _moveStory(app, null);
-      // Naranjita la primera vez: el `await` se cumple al tocar Empezar (script.md §2.5).
-      if (app == 'naranjita' && state.naranjita?.welcomed != true) {
+      // Naranjita la primera vez: el `await` se cumple al tocar Empezar (script.md §2.5). Tras
+      // actualizarla, al tocar Seguir en las Novedades (script.md §2.1).
+      final w = state.naranjita;
+      if (app == 'naranjita' && _naranjitaGate(w)) {
         _changed();
         return;
       }
@@ -498,7 +643,185 @@ class StoryEngine {
     if (c == null || c.app != screenApp) return;
     openChatKey = key;
     aliasFormOpen = false;
+    _barterOpened(c);
     _changed();
+  }
+
+  // --- El trueque en el teléfono (`view: chat`, script.md §12.3.1) ---
+
+  BarterChat? _barterChat;
+
+  /// El trueque `view: chat` que espera la línea en curso (`await: {barter: …}`).
+  BarterSpec? get barterSpec {
+    final a = pendingAwait;
+    if (a?.kind != AwaitKind.barter) return null;
+    final mg = chapter.minigames[a!.value];
+    return mg is BarterSpec && mg.chat ? mg : null;
+  }
+
+  /// Partida del trueque en curso (se retoma del guardado si se cerró la app a mitad).
+  BarterChat? get barter {
+    final s = barterSpec;
+    if (s == null) return null;
+    return _barterChat ??= state.barter == null ? BarterChat(s) : BarterChat.fromJson(s, state.barter!);
+  }
+
+  /// Nombre visible de un vecino del trueque (el de su chat privado).
+  String barterName(BarterNeighbor n) => text(n.name);
+
+  /// El vecino del trueque cuyo privado es [c], si lo es.
+  BarterNeighbor? barterNeighborIn(Conversation? c) {
+    final s = barterSpec;
+    if (c == null || s == null || c.app != s.app || c.name == null) return null;
+    return s.neighbors.where((n) => barterName(n) == c.name).firstOrNull;
+  }
+
+  /// Seña de un vecino (`phone.contacts`), por su nombre.
+  String? signOf(String? name) => name == null ? null : state.phone.signs[name];
+
+  /// Avatar de un contacto que es el icono de una app (`phone.contacts[].icon`).
+  String? iconOf(String? name) => name == null ? null : state.phone.icons[name];
+
+  /// [name] es un vecino del trueque en el teléfono de [app] (su publicación abre su privado).
+  bool isBarterNeighborName(String name, String app) =>
+      (barterSpec?.app == app) &&
+      chapter.minigames.values.any(
+        (m) => m is BarterSpec && m.chat && m.app == app && m.neighbors.any((n) => barterName(n) == name),
+      );
+
+  /// Tocar una publicación de un grupo de [sender]: abre su privado si es un vecino del trueque
+  /// (script.md §7.1). Devuelve false si no lo es.
+  bool openPrivate(String sender) {
+    final app = screenApp;
+    if (app == null || !chatApps.contains(app) || barterSpec == null) return false;
+    final isNeighbor = chapter.minigames.values.any(
+      (m) => m is BarterSpec && m.chat && m.app == app && m.neighbors.any((n) => barterName(n) == sender),
+    );
+    if (!isNeighbor) return false;
+    final c = _named(app, sender);
+    openChatKey = c.key;
+    aliasFormOpen = false;
+    _barterOpened(c);
+    _changed();
+    return true;
+  }
+
+  void _barterOpened(Conversation c) {
+    final b = barter;
+    final n = barterNeighborIn(c);
+    if (b == null || n == null) return;
+    _barterPost(n, b.open(n.id));
+    _saveBarter();
+  }
+
+  void _barterPost(BarterNeighbor n, List<BarterMsg> msgs) {
+    final s = barterSpec!;
+    final c = _named(s.app!, barterName(n));
+    for (final m in msgs) {
+      final String body;
+      if (m.caption != null) {
+        final it = s.items[m.caption!.item];
+        final label = it == null ? '' : text(it.label);
+        body = it != null && it.divisible ? '${m.caption!.qty} $label' : label;
+      } else {
+        body = m.text == null ? '' : text(m.text!);
+      }
+      final msg = ChatMessage(
+        serial: state.phone.serial++,
+        speaker: m.player ? 'player' : 'system',
+        speakerName: m.player ? speakerName('player') : barterName(n),
+        text: body,
+        received: !m.player,
+        photo: m.photo,
+      );
+      c.messages.add(msg);
+      c.updated = msg.serial;
+    }
+  }
+
+  /// **Preguntar** en el privado de [id].
+  void barterAsk(String id) => _barterDo(id, (b) => b.ask(id));
+
+  /// **Ofrecer…** → **Enviar**: [qty] de [item] a [id].
+  void barterOffer(String id, String item, int qty) => _barterDo(id, (b) => b.offer(id, item, qty));
+
+  /// Respuesta rápida al trato con `offer` (Aceptar el trato / Mejor no).
+  void barterConfirm(bool accept) {
+    final b = barter;
+    final c = b?.confirming;
+    if (b == null || c == null) return;
+    _barterDo(c.neighbor, (b) => b.confirm(accept));
+  }
+
+  void _barterDo(String id, List<BarterMsg> Function(BarterChat b) f) {
+    final b = barter;
+    if (b == null || phase != Phase.story) return;
+    final n = b.neighbor(id);
+    _barterPost(n, f(b));
+    _saveBarter();
+    _changed();
+  }
+
+  /// Fin de la mini viñeta de entrega: el cambio se aplica. Con el `goal` en la jaba, la línea que
+  /// esperaba el trueque se cumple.
+  void barterHandoverDone() {
+    final b = barter;
+    if (b == null || b.handover == null) return;
+    b.handoverDone();
+    if (b.won) {
+      state.barter = null;
+      _barterChat = null;
+      _finishLine();
+      return;
+    }
+    _saveBarter();
+    _changed();
+  }
+
+  /// **Empezar el trueque otra vez** (callejón sin salida): jaba, vecinos y contador vuelven al
+  /// principio; los mensajes de los privados se quedan, con una línea de separación.
+  void barterRestart() {
+    final b = barter;
+    if (b == null || !b.deadEnd) return;
+    b.restart();
+    final s = barterSpec!;
+    for (final n in s.neighbors) {
+      final c = state.phone.chats.where((c) => c.app == s.app && c.name == barterName(n)).firstOrNull;
+      if (c == null || c.messages.isEmpty) continue;
+      c.messages.add(ChatMessage(serial: state.phone.serial++, speaker: 'system', speakerName: '', text: ''));
+    }
+    _saveBarter();
+    _changed();
+  }
+
+  /// El globo de pista se cerró: la próxima vez, la pista siguiente.
+  void hintClosed() {
+    final b = barter;
+    if (b == null) return;
+    b.hintSeen();
+    _changed();
+  }
+
+  /// Espera hasta la pista: 25–30 s en el trueque (leer chats lleva su tiempo), 15 s en el resto.
+  Duration get hintDelay => barter != null ? const Duration(seconds: 27) : const Duration(seconds: 15);
+
+  /// Guarda el trueque a mitad: la partida de la entrada de la escena, con el estado del trueque y
+  /// los privados de los vecinos tal como están (script.md §12.3.1).
+  void _saveBarter() {
+    final b = barter;
+    final s = barterSpec;
+    if (b == null || s == null) return;
+    state.barter = b.toJson();
+    final saved = _entry.copy()..barter = state.barter;
+    saved.phone.serial = state.phone.serial;
+    for (final n in s.neighbors) {
+      final live = state.phone.chats.where((c) => c.app == s.app && c.name == barterName(n)).firstOrNull;
+      if (live == null) continue;
+      saved.phone.chats
+        ..removeWhere((c) => c.key == live.key)
+        ..add(live.copy());
+    }
+    onSave?.call(saved);
   }
 
   /// Apklisto: **Instalar**. Solo instala lo que el guion espera (`await: {install: …}`).
@@ -506,11 +829,43 @@ class StoryEngine {
   bool install(String app) {
     if (installing != null || phase != Phase.story || screenApp != 'apklisto' || isInstalled(app)) return false;
     // Las copias se instalan siempre; la app buena, solo cuando el guion la espera.
-    final ok = chapter.phone.copy(app) != null || (awaits(AwaitKind.install) && pendingAwait!.value == app);
+    final ok =
+        (chapter.phone.copy(app) != null && !state.phone.removed.contains(app)) ||
+        (awaits(AwaitKind.install) && pendingAwait!.value == app);
     if (!ok) return false;
     installing = app;
     _changed();
     return true;
+  }
+
+  /// Versión instalada de una app con versiones (hoy, solo Naranjita). Null: sin versiones.
+  String? installedVersion(String app) => app == 'naranjita' && isInstalled(app) ? state.naranjita?.version : null;
+
+  /// [item] es una actualización: la app está instalada y la tienda trae una versión mayor.
+  bool updateAvailable(StoreItem item) {
+    final have = installedVersion(item.app);
+    final offer = item.version;
+    return have != null && offer != null && compareVersions(offer, have) > 0;
+  }
+
+  /// Apklisto: **Actualizar** (script.md §2.1). Como instalar: "Descargando…", "Instalando…" y
+  /// la historia sigue en [installDone]. Actualizar no borra nada.
+  bool update(String app) {
+    if (installing != null || phase != Phase.story || screenApp != 'apklisto') return false;
+    final item = storeItems.where((i) => i.app == app).firstOrNull;
+    if (item == null || !updateAvailable(item)) return false;
+    installing = app;
+    updating = true;
+    _changed();
+    return true;
+  }
+
+  void _applyUpdate(String app) {
+    final item = chapter.phone.store.where((i) => i.app == app).firstOrNull;
+    final w = state.naranjita;
+    if (app != 'naranjita' || item?.version == null || w == null) return;
+    w.version = item!.version!;
+    w.whatsNewPending = true;
   }
 
   /// Fin de la descarga y la instalación (la interfaz lo llama a los [installTime]).
@@ -518,8 +873,20 @@ class StoryEngine {
     final app = installing;
     if (app == null) return;
     installing = null;
+    if (updating) {
+      updating = false;
+      _applyUpdate(app);
+      if (awaits(AwaitKind.update) && pendingAwait!.value == app) {
+        if (screenApp == 'apklisto') _storyHere();
+        _finishLine();
+      } else {
+        _changed();
+      }
+      return;
+    }
     _addApp(app);
     if (awaits(AwaitKind.install) && pendingAwait!.value == app) {
+      if (screenApp == 'apklisto') _storyHere();
       _finishLine();
     } else {
       _changed();
@@ -532,9 +899,13 @@ class StoryEngine {
     state.phone.removed.remove(app);
     if (!state.phone.installedExtra.contains(app)) state.phone.installedExtra.add(app);
     if (app == 'naranjita' && state.naranjita == null) {
-      final w = NaranjitaState(mnemonic: newGameMnemonic());
+      final version = chapter.naranjitaVersion ?? '1.0';
+      // Desde la 1.2, instalar no crea la wallet: la Bienvenida ofrece crear o recuperar.
+      final w = compareVersions(version, '1.2') >= 0
+          ? NaranjitaState(version: version)
+          : NaranjitaState(mnemonic: newGameMnemonic(), version: version);
       state.naranjita = w;
-      _requestAddress(w.mnemonic);
+      _requestAddress(w);
     }
   }
 
@@ -585,22 +956,27 @@ class StoryEngine {
 
   NaranjitaState? get naranjita => state.naranjita;
 
-  void _requestAddress(String mnemonic) {
+  void _requestAddress(NaranjitaState w) {
+    final m = w.mnemonic;
+    if (m == null) return;
+    final path = w.receivePathNow;
     final cb = onWalletCreated;
     if (cb != null) {
-      cb(mnemonic);
+      cb(m, path);
     } else {
-      setNaranjitaAddress(mnemonic, deriveRegtestAddress(mnemonic));
+      setNaranjitaAddress(m, deriveRegtestAddress(m, path: path), path: path);
     }
   }
 
-  /// La dirección derivada de [mnemonic] ya está lista (si la wallet sigue siendo esa).
-  void setNaranjitaAddress(String mnemonic, String address) {
+  /// La dirección derivada de [mnemonic] en [path] ya está lista (si la wallet y la dirección que
+  /// toca siguen siendo esas).
+  void setNaranjitaAddress(String mnemonic, String address, {String path = receivePath}) {
     final w = state.naranjita;
-    if (w == null || w.mnemonic != mnemonic || !isGameAddress(address)) return;
+    if (w == null || w.mnemonic != mnemonic || w.receivePathNow != path || !isGameAddress(address)) return;
     w.address = address;
     // También en el guardado de la escena: la dirección es una caché de la semilla.
-    if (_entryReady && _entry.naranjita?.mnemonic == mnemonic) _entry.naranjita!.address = address;
+    final saved = _entryReady ? _entry.naranjita : null;
+    if (saved != null && saved.mnemonic == mnemonic && saved.receivePathNow == path) saved.address = address;
     _changed();
   }
 
@@ -619,10 +995,254 @@ class StoryEngine {
     if (w == null || w.welcomed || screenApp != 'naranjita') return;
     w.welcomed = true;
     if (awaitedApp == 'naranjita') {
+      _storyHere();
       _finishLine();
     } else {
       _changed();
     }
+  }
+
+  /// La historia pasa a la app que está en pantalla (el jugador acaba de hacer en ella lo que
+  /// esperaba el guion), para que las pistas no le manden a otro sitio.
+  void _storyHere() {
+    final app = screenApp;
+    if (app == null || app == 'home' || app == 'lockscreen') return;
+    storyApp = app;
+    storyChat = chatApps.contains(app) ? openChatKey : null;
+  }
+
+  /// Novedades tras actualizar → **Seguir**.
+  void naranjitaContinue() {
+    final w = state.naranjita;
+    if (w == null || !w.whatsNewPending || screenApp != 'naranjita') return;
+    w.whatsNewPending = false;
+    if (awaitedApp == 'naranjita') {
+      _storyHere();
+      _finishLine();
+    } else {
+      _changed();
+    }
+  }
+
+  /// Naranjita 1.1: tocar un movimiento (Detalles), **Ver el bloque** y la transacción del jugador
+  /// dentro de su bloque (script.md §6). Fuera de su `await`, solo navegan (lo hace la interfaz).
+  void naranjitaTxDetails() => _naranjitaAction(AwaitKind.txDetails);
+  void naranjitaViewBlock() => _naranjitaAction(AwaitKind.viewBlock);
+  void naranjitaFindTx() => _naranjitaAction(AwaitKind.findTx);
+
+  /// Acciones de Naranjita que el jugador ya hizo antes de que el guion las pidiera en esta escena
+  /// (por ejemplo, abrir el bloque mientras aún se espera otra cosa): cuando llega su línea, se
+  /// cumple sola, como un `install` ya hecho.
+  final Set<AwaitKind> _doneAhead = {};
+
+  /// La app en la que se cumple cada acción del jugador (para que la historia y las pistas sepan
+  /// dónde está).
+  static const awaitApp = {
+    AwaitKind.txDetails: 'naranjita',
+    AwaitKind.viewBlock: 'naranjita',
+    AwaitKind.findTx: 'naranjita',
+    AwaitKind.copyAddress: 'naranjita',
+    AwaitKind.createWallet: 'naranjita',
+    AwaitKind.wipeWallet: 'naranjita',
+    AwaitKind.restoreWallet: 'naranjita',
+    AwaitKind.install: 'apklisto',
+    AwaitKind.update: 'apklisto',
+    AwaitKind.pay: 'tuzona',
+    AwaitKind.retry: 'tuzona',
+  };
+
+  void _naranjitaAction(AwaitKind k) {
+    if (phase != Phase.story || screenApp != 'naranjita') return;
+    // Encontrar la transacción implica haber visto el bloque, y ver el bloque, el detalle.
+    final implied = {
+      k,
+      if (k == AwaitKind.findTx) AwaitKind.viewBlock,
+      if (k == AwaitKind.findTx || k == AwaitKind.viewBlock) AwaitKind.txDetails,
+    };
+    final pending = pendingAwait?.kind;
+    if (pending == null || !implied.contains(pending)) {
+      // Hecho por adelantado: cuando llegue su línea, se cumplirá sola.
+      _doneAhead.addAll(implied);
+      return;
+    }
+    // Lo que se esperaba (o algo que lo implica): la línea se cumple, y las siguientes que ya
+    // están hechas pasan solas.
+    _doneAhead.addAll(implied.difference({pending}));
+    _storyHere();
+    _finishLine();
+  }
+
+  /// Capítulo jugado suelto (`naranjita.fallback`) y cadena de la 1.1 (`chain.confirmations`),
+  /// script.md §2.5. No hace nada si ya están.
+  void _prepareNaranjita() {
+    final spec = chapter.naranjita;
+    if (spec == null) return;
+    // Solo al empezar el capítulo suelto: tras `new_phone` (o al retomar más adelante) no hay
+    // Naranjita y no se vuelve a poner.
+    if (spec.fallbackReceive != null && state.naranjita == null && state.seen.isEmpty && state.phoneLook == null) {
+      final w = NaranjitaState(
+        mnemonic: newGameMnemonic(),
+        welcomed: true,
+        version: spec.fallbackVersion ?? '1.0',
+        movements: [NaranjitaMovement(spec.fallbackReceive!, confirmed: true, day: chapter.number - 1)],
+      );
+      state.naranjita = w;
+      if (!isInstalled('naranjita')) state.phone.installedExtra.add('naranjita');
+      _requestAddress(w);
+    }
+    final c = spec.confirmations;
+    if (c != null && compareVersions(spec.version, '1.1') >= 0) state.naranjita?.ensureChain(c);
+  }
+
+  /// Naranjita tiene una pantalla que hay que tocar antes de cumplir `await: {app: naranjita}`:
+  /// la bienvenida de la 1.0 y la 1.1 (Empezar) o las Novedades tras actualizar (Seguir). En la
+  /// 1.2 se cumple al llegar a la Bienvenida.
+  bool _naranjitaGate(NaranjitaState? w) {
+    if (w == null) return false;
+    if (w.whatsNewPending) return true;
+    return compareVersions(w.version, '1.2') < 0 && !w.welcomed;
+  }
+
+  // --- Naranjita 1.2: copia de seguridad, borrar y recuperar (script.md §2.5) ---
+
+  /// La palabra [n] (1–12) de la semilla actual (`seed_word`). Null sin wallet.
+  String? seedWordAt(int n) {
+    final words = state.naranjita?.mnemonic?.split(' ');
+    return words == null || n < 1 || n > words.length ? null : words[n - 1];
+  }
+
+  /// Pantalla de Naranjita a la vista (la publica la interfaz): `verify` y `restore` sacan "Tu hoja".
+  String? naranjitaPage;
+
+  /// "Tu hoja" a la vista, fuera del marco del teléfono: en Comprueba tu copia y en Recuperar,
+  /// solo con Naranjita en pantalla y si ya hay hoja.
+  bool get sheetVisible =>
+      phase == Phase.story &&
+      scene.kind == 'phone' &&
+      screenApp == 'naranjita' &&
+      state.naranjita?.sheet != null &&
+      (naranjitaPage == 'verify' || naranjitaPage == 'restore');
+
+  void setNaranjitaPage(String? page) {
+    if (naranjitaPage == page) return;
+    naranjitaPage = page;
+    _changed();
+  }
+
+  /// Bienvenida → **Crear una wallet nueva** → **Ver mis 12 palabras**: semilla nueva y, con
+  /// `await: create_wallet`, la línea se cumple (sigue el minijuego `backup`). Mientras se espera
+  /// `restore_wallet`, no crea nada: sale `thoughts.create_while_restoring`. Devuelve true si creó.
+  bool naranjitaCreate() {
+    final w = state.naranjita;
+    if (phase != Phase.story || screenApp != 'naranjita' || w == null || w.hasWallet) return false;
+    if (awaits(AwaitKind.restoreWallet)) {
+      _flash(chapter.naranjita?.thoughtCreateWhileRestoring);
+      return false;
+    }
+    w.create(newGameMnemonic());
+    _requestAddress(w);
+    if (awaits(AwaitKind.createWallet)) {
+      _storyHere();
+      _finishLine();
+    } else {
+      _changed();
+    }
+    return true;
+  }
+
+  /// **Crear una wallet nueva** en la Bienvenida: mientras se espera `restore_wallet` no se crea
+  /// nada (pensamiento `create_while_restoring`) y se queda en la Bienvenida. True si se puede
+  /// seguir al aviso de la copia.
+  bool naranjitaCreateTap() {
+    if (awaits(AwaitKind.restoreWallet)) {
+      _flash(chapter.naranjita?.thoughtCreateWhileRestoring);
+      return false;
+    }
+    return true;
+  }
+
+  /// **Más tarde** en "Antes de recibir, tu copia de seguridad": el pensamiento y la pantalla vuelve.
+  void naranjitaLater() => _flash(chapter.naranjita?.thoughtLater);
+
+  /// **Recuperar una wallet** mientras se espera crear una: sin palabras que poner (pensamiento).
+  /// Devuelve true si se puede abrir Recuperar.
+  bool naranjitaRestoreTap() {
+    if (awaits(AwaitKind.createWallet)) {
+      _flash(chapter.naranjita?.thoughtRestoreWithoutWords);
+      return false;
+    }
+    return true;
+  }
+
+  /// **Borrar la wallet de este teléfono** (tras las dos confirmaciones).
+  void naranjitaWipe() {
+    final w = state.naranjita;
+    if (phase != Phase.story || screenApp != 'naranjita' || w == null || !w.hasWallet) return;
+    w.wipe();
+    if (awaits(AwaitKind.wipeWallet)) {
+      _storyHere();
+      _finishLine();
+    } else {
+      _changed();
+    }
+  }
+
+  /// **Recuperar** con [words]. Solo acepta una semilla que generó el juego en este teléfono;
+  /// `restore_wallet` se cumple con la última semilla respaldada.
+  RestoreResult naranjitaRestore(List<String> words) {
+    final w = state.naranjita;
+    if (w == null || w.hasWallet) return RestoreResult.invalid;
+    final r = w.restore(words, validateMnemonic);
+    if (r != RestoreResult.ok) return r;
+    _requestAddress(w);
+    if (awaits(AwaitKind.restoreWallet) && seedPrint(w.mnemonic!) == w.backupPrint) {
+      _storyHere();
+      _finishLine();
+    } else {
+      _changed();
+    }
+    return r;
+  }
+
+  /// "Comprueba tu copia" desde Naranjita (Ajustes o la franja "Sin copia de seguridad").
+  void naranjitaVerified() {
+    final w = state.naranjita;
+    if (w == null || !w.hasWallet) return;
+    w.verified = true;
+    w.backupPrint = seedPrint(w.mnemonic!);
+    _changed();
+  }
+
+  /// Fin del minijuego `backup`: la hoja queda escrita y la copia, comprobada.
+  void completeBackup() {
+    final mg = minigame;
+    final w = state.naranjita;
+    if (mg is! BackupSpec || w?.mnemonic == null) return;
+    w!.backedUp(w.mnemonic!.split(' '), short: mg.short);
+    completeMinigame();
+  }
+
+  /// `new_phone` (script.md §2.6): el teléfono de la historia cambia. Se vacían mensajes,
+  /// contactos por alias y Naranjita entera (la semilla vieja se borra de verdad, sin huella). Se
+  /// conservan nombre, género, variables, el indicador y las señas de los vecinos.
+  void _newPhone(NewPhone np) {
+    final old = state.phone;
+    state.phone = PhoneState(
+      chats: PhoneState.ambientChats(chapter.phone),
+      serial: old.serial,
+      inherited: List.of(np.installed),
+      signs: Map.of(old.signs),
+      icons: Map.of(old.icons),
+    );
+    // Las apps de `phone.installed` del capítulo ya no están: se quitan hasta que se instalen.
+    for (final a in chapter.phone.installed) {
+      if (!np.installed.contains(a)) state.phone.removed.add(a);
+    }
+    state.naranjita = null;
+    state.phoneLook = np.look;
+    state.storeOpen = false;
+    storyChat = null;
+    openChatKey = null;
   }
 
   /// Recibir → **Copiar**: la dirección pasa al portapapeles del juego.
@@ -631,6 +1251,7 @@ class StoryEngine {
     if (phase != Phase.story || screenApp != 'naranjita' || a == null) return;
     clipboard = a;
     if (awaits(AwaitKind.copyAddress)) {
+      _storyHere();
       _finishLine();
     } else {
       _changed();
@@ -708,9 +1329,28 @@ class StoryEngine {
   /// Datos del minijuego de la escena en curso (`BarterSpec` o `AuctionSpec`).
   Object? get minigame => scene.kind == 'minigame' && phase == Phase.story ? chapter.minigames[scene.minigame] : null;
 
+  /// Acciones ya hechas en el minijuego en curso (para retomarlo a mitad).
+  List<String> get minigameLog => state.minigameScene == scene.id ? List.of(state.minigameLog ?? const []) : const [];
+
+  /// El jugador hizo algo en el minijuego: se guarda la partida con sus acciones.
+  void saveMinigame(List<String> log) {
+    if (minigame == null) return;
+    state
+      ..minigameScene = scene.id
+      ..minigameLog = List.of(log);
+    onSave?.call(
+      _entry.copy()
+        ..minigameScene = scene.id
+        ..minigameLog = List.of(log),
+    );
+  }
+
   /// El minijuego se completó: la escena sigue por `next`.
   void completeMinigame() {
     if (minigame == null) return;
+    state
+      ..minigameScene = null
+      ..minigameLog = null;
     _go(scene.next ?? 'end');
   }
 
@@ -928,8 +1568,19 @@ class StoryEngine {
     tuzonaVia = null;
     tuzonaCard = null;
     composer = null;
-    if (installing != null) _addApp(installing!);
+    _barterChat = null;
+    _doneAhead.clear();
+    flashThought = null;
+    crackPending = false;
+    if (installing != null) {
+      if (updating) {
+        _applyUpdate(installing!);
+      } else {
+        _addApp(installing!);
+      }
+    }
     installing = null;
+    updating = false;
     if (scene.kind == 'phone') {
       if (scene.clock != null) state.clock = scene.clock!;
       if (scene.battery != null) state.battery = scene.battery!;
@@ -975,15 +1626,53 @@ class StoryEngine {
         _events.add(MomentEvent(l.salary, melt: l.effect == 'melt'));
       }
       if (l.effect == 'glitch') _events.add(GlitchEvent(salto));
+      // `new_phone` (script.md §2.6): se aplica como `receive`, antes del texto.
+      if (l.newPhone != null) _newPhone(l.newPhone!);
+      // `effect: crack`: la historia espera a que acabe la caída.
+      if (l.effect == 'crack') {
+        crackPending = true;
+        banner = null;
+        _events.add(const CrackEvent());
+        _changed();
+        return;
+      }
       if (l.hasObjective) _applyObjective(l);
       final w = state.naranjita;
-      if (l.receive != null && w != null) w.movements.add(NaranjitaMovement(l.receive!));
-      if (l.confirm && w != null) w.lastPending?.confirmed = true;
+      if (l.receive != null && w != null) {
+        if (w.receive(l.receive!, day: chapter.number, clock: state.clock)) _requestAddress(w);
+      }
+      if (l.confirm && w != null) w.confirmLast();
+      if (l.block != null && w != null) w.addBlocks(l.block!);
       final a = l.awaitSpec;
-      if (a?.kind == AwaitKind.install || (a?.kind == AwaitKind.app && a?.value == 'apklisto')) state.storeOpen = true;
-      // Un `install` o `uninstall` que ya se cumplió pasa solo.
+      if (a?.kind == AwaitKind.install ||
+          a?.kind == AwaitKind.update ||
+          l.notify == 'apklisto' ||
+          (a?.kind == AwaitKind.app && a?.value == 'apklisto')) {
+        state.storeOpen = true;
+      }
+      // `await: {app: X}` con X ya en pantalla: el jugador ya está ahí (la abrió antes de que el
+      // guion lo pidiera). La historia pasa a X y la línea se cumple, salvo Naranjita con su
+      // bienvenida o sus Novedades por tocar (se cumple al tocar Empezar o Seguir).
+      if (a?.kind == AwaitKind.app && l.text == null && scene.kind == 'phone' && screenApp == a!.value) {
+        _storyHere();
+        final w = state.naranjita;
+        final pendingScreen = a.value == 'naranjita' && _naranjitaGate(w);
+        if (!pendingScreen) {
+          if (!_applySetAndGoto(l)) return;
+          continue;
+        }
+      }
+      // Una acción de Naranjita que el jugador ya hizo en esta escena pasa sola.
+      if (a != null && l.text == null && _doneAhead.remove(a.kind)) {
+        storyApp = awaitApp[a.kind] ?? storyApp;
+        storyChat = null;
+        if (!_applySetAndGoto(l)) return;
+        continue;
+      }
+      // Un `install`, `update` o `uninstall` que ya se cumplió pasa solo.
       if (l.text == null &&
           ((a?.kind == AwaitKind.install && isInstalled(a!.value!)) ||
+              (a?.kind == AwaitKind.update && _updated(a!.value!)) ||
               (a?.kind == AwaitKind.uninstall && !isInstalled(a!.value!)))) {
         if (!_applySetAndGoto(l)) return;
         continue;
@@ -998,8 +1687,14 @@ class StoryEngine {
     throw StateError('Bucle sin fin en ${scene.id}');
   }
 
+  /// La app ya está en la versión que ofrece la tienda (o no hay nada que actualizar).
+  bool _updated(String app) {
+    final item = chapter.phone.store.where((i) => i.app == app).firstOrNull;
+    return item == null || !updateAvailable(item) && !(installing == app && updating);
+  }
+
   void _present(Line l) {
-    if (l.text == null) return;
+    if (l.text == null && l.seedWord == null) return;
     _lastShown = '${scene.id}/${l.id}';
     // Un pensamiento no va a ningún chat ni a ninguna pantalla (script.md §11).
     if (l.thought) return;
@@ -1013,6 +1708,7 @@ class StoryEngine {
         text: l.sender == null ? text(l.text!) : '${l.sender}: ${text(l.text!)}',
         opensApp: l.awaitSpec?.kind == AwaitKind.notification,
         chatKey: c?.key,
+        photo: l.photo,
       );
       return;
     }
@@ -1044,11 +1740,14 @@ class StoryEngine {
       serial: state.phone.serial++,
       speaker: sp,
       speakerName: speakerName(sp),
-      text: text(l.text!),
+      // `seed_word` (script.md §2.5): la palabra la pone el motor, de la semilla actual.
+      text: l.seedWord != null ? (seedWordAt(l.seedWord!) ?? '') : text(l.text!),
       sender: l.sender,
       // Con `from` (script.md §2.2) es un globo: recibido salvo que hable `player`, aunque el
       // `speaker` sea `system`.
       received: l.from != null && sp != 'player',
+      photo: l.photo,
+      surface: l.surface,
     );
   }
 

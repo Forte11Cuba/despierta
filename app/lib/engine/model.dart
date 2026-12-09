@@ -61,10 +61,49 @@ class Condition {
   }
 }
 
-enum AwaitKind { tap, notification, app, install, uninstall, alias, pay, retry, card, copyAddress, paste, send }
+enum AwaitKind {
+  tap,
+  notification,
+  app,
+  install,
+  uninstall,
+  update,
+  barter,
+  alias,
+  pay,
+  retry,
+  card,
+  copyAddress,
+  paste,
+  send,
+  txDetails,
+  viewBlock,
+  findTx,
+  createWallet,
+  wipeWallet,
+  restoreWallet,
+}
 
 /// Nombre de cada acción en el guion (script.md §6).
-const awaitNames = {AwaitKind.copyAddress: 'copy_address'};
+const awaitNames = {
+  AwaitKind.copyAddress: 'copy_address',
+  AwaitKind.txDetails: 'tx_details',
+  AwaitKind.viewBlock: 'view_block',
+  AwaitKind.findTx: 'find_tx',
+  AwaitKind.createWallet: 'create_wallet',
+  AwaitKind.wipeWallet: 'wipe_wallet',
+  AwaitKind.restoreWallet: 'restore_wallet',
+};
+
+/// `new_phone` (script.md §2.6): el teléfono de la historia cambia.
+class NewPhone {
+  const NewPhone(this.installed, {this.look});
+
+  final List<String> installed;
+
+  /// `old`: el teléfono viejo (otro fondo, más gris).
+  final String? look;
+}
 
 extension AwaitKindName on AwaitKind {
   String get yamlName => awaitNames[this] ?? name;
@@ -75,7 +114,7 @@ class AwaitSpec {
 
   final AwaitKind kind;
 
-  /// La app de `{app: …}` o `{install: …}`, o el alias de `{alias: …}`.
+  /// La app de `{app: …}`, `{install: …}` o `{update: …}`, o el alias de `{alias: …}`.
   final String? value;
 }
 
@@ -111,6 +150,11 @@ class Line {
     this.thought = false,
     this.receive,
     this.confirm = false,
+    this.block,
+    this.photo,
+    this.surface,
+    this.newPhone,
+    this.seedWord,
   });
 
   final String id;
@@ -151,13 +195,27 @@ class Line {
   final int? receive;
   final bool confirm;
 
+  /// Naranjita 1.1 (script.md §2.5): `block: N` añade N bloques encima de la cadena.
+  final int? block;
+
+  /// Foto de un objeto del kit encima del texto (script.md §7.1) y la superficie (`hule`, `mesa`,
+  /// `losa`) sobre la que la compone el motor.
+  final String? photo;
+  final String? surface;
+
+  /// `new_phone` (script.md §2.6).
+  final NewPhone? newPhone;
+
+  /// `seed_word: N` (script.md §2.5): el globo del jugador muestra esa palabra de su semilla.
+  final int? seedWord;
+
   // Solo en escenas `setup`.
   final String? input;
   final String? title;
   final Map<Gender, String> options;
 
   /// La línea detiene la historia hasta que el jugador haga algo.
-  bool get waits => text != null || choices != null || awaitSpec != null;
+  bool get waits => text != null || choices != null || awaitSpec != null || seedWord != null;
 }
 
 class OverlayCard {
@@ -366,6 +424,57 @@ class StoreCopy {
   final String? onOpen;
 }
 
+/// Bloque `naranjita` del guion (script.md §2.5).
+class NaranjitaSpec {
+  const NaranjitaSpec({
+    required this.version,
+    this.whatsNew,
+    this.confirmations,
+    this.fallbackReceive,
+    this.fallbackVersion,
+    this.verifyWords,
+    this.thoughtLater,
+    this.thoughtRestoreWithoutWords,
+    this.thoughtCreateWhileRestoring,
+  });
+
+  /// `fallback.version`: la versión del capítulo suelto ("1.0" por defecto).
+  final String? fallbackVersion;
+
+  /// 1.2: cuántas palabras pregunta "Comprueba tu copia".
+  final int? verifyWords;
+
+  /// 1.2: `thoughts.later` y `thoughts.restore_without_words`.
+  final GText? thoughtLater;
+  final GText? thoughtRestoreWithoutWords;
+
+  /// `thoughts.create_while_restoring`: Crear mientras se espera `restore_wallet` (no crea nada).
+  final GText? thoughtCreateWhileRestoring;
+
+  /// Versión a la que llega el capítulo ("1.1").
+  final String version;
+
+  /// Novedades de la versión (ficha de Apklisto y pantalla tras actualizar).
+  final GText? whatsNew;
+
+  /// `chain.confirmations`: las del último movimiento confirmado al abrir su detalle.
+  final int? confirmations;
+
+  /// `fallback.receive`: capítulo jugado suelto, sin Naranjita heredada.
+  final int? fallbackReceive;
+}
+
+/// Compara versiones "1.0" < "1.1" < "1.10". Lo que no es número cuenta como 0.
+int compareVersions(String a, String b) {
+  final x = a.split('.').map((e) => int.tryParse(e.trim()) ?? 0).toList();
+  final y = b.split('.').map((e) => int.tryParse(e.trim()) ?? 0).toList();
+  for (var i = 0; i < x.length || i < y.length; i++) {
+    final d = (i < x.length ? x[i] : 0) - (i < y.length ? y[i] : 0);
+    if (d != 0) return d.sign;
+  }
+  return 0;
+}
+
 /// Chat de ambiente (`phone.chats`).
 class AmbientChat {
   const AmbientChat(this.name, this.preview, {this.sender});
@@ -379,9 +488,21 @@ class AmbientChat {
 
 /// Cómo está el teléfono al empezar el capítulo (`phone`, script.md §2.1).
 class PhoneSpec {
-  const PhoneSpec({this.installed = const [], this.store = const [], this.chats = const {}});
+  const PhoneSpec({
+    this.installed = const [],
+    this.store = const [],
+    this.chats = const {},
+    this.contacts = const {},
+    this.contactIcons = const {},
+  });
+
+  /// `phone.contacts[].icon`: el avatar de un contacto que es el icono de una app (nombre → icono).
+  final Map<String, String> contactIcons;
 
   final List<String> installed;
+
+  /// La seña de cada vecino (`phone.contacts`, script.md §2.1.1): nombre → seña.
+  final Map<String, String> contacts;
   final List<StoreItem> store;
   final Map<String, List<AmbientChat>> chats;
 }
@@ -398,7 +519,7 @@ class Chapter {
     this.quizzes = const {},
     this.folder = '',
     this.inherit = const [],
-    this.naranjitaVersion,
+    this.naranjita,
     this.minigames = const {},
   }) : sceneIndex = {for (final s in scenes) s.id: s};
 
@@ -412,8 +533,11 @@ class Chapter {
   /// Variables que toman el valor final del capítulo anterior (script.md §13).
   final List<String> inherit;
 
+  /// Bloque `naranjita` (script.md §2.5).
+  final NaranjitaSpec? naranjita;
+
   /// `naranjita.version` (script.md §2.5).
-  final String? naranjitaVersion;
+  String? get naranjitaVersion => naranjita?.version;
 
   /// Bloque `minigames` (script.md §12), ya leído: `BarterSpec` o `AuctionSpec`.
   final Map<String, Object> minigames;

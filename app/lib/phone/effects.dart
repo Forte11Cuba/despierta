@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'game_controller.dart';
@@ -126,4 +127,99 @@ class _GlitchOverlayState extends State<GlitchOverlay> with SingleTickerProvider
       ),
     );
   }
+}
+
+/// `effect: crack` (script.md §5): el teléfono se cae. La pantalla se inclina, se raja, parpadea y
+/// se apaga en unos 1,5 s. Sin texto. Con animaciones reducidas, corte directo a negro. Mientras la
+/// historia espera ([active]), la pantalla queda negra.
+class CrackOverlay extends StatefulWidget {
+  const CrackOverlay({super.key, required this.controller, required this.active});
+
+  final ValueListenable<int> controller;
+  final bool active;
+
+  @override
+  State<CrackOverlay> createState() => _CrackOverlayState();
+}
+
+class _CrackOverlayState extends State<CrackOverlay> with SingleTickerProviderStateMixin {
+  late final _t = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_fire);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_fire);
+    _t.dispose();
+    super.dispose();
+  }
+
+  void _fire() {
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (still) {
+      _t.value = 1;
+    } else {
+      _t.forward(from: 0);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.active && !_t.isAnimating) return const SizedBox.shrink();
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _t,
+        builder: (_, _) {
+          final v = widget.active && !_t.isAnimating ? 1.0 : _t.value;
+          // 0–0,3: se inclina · 0,3–0,6: se raja · 0,6–0,85: parpadea · 0,85–1: negro.
+          final tilt = (v.clamp(0.0, 0.3) / 0.3) * 0.12;
+          final cracks = v >= 0.3;
+          final flicker = v > 0.6 && v < 0.85 && ((v * 40).floor().isEven);
+          final dark = v >= 0.85 ? 1.0 : (flicker ? 0.7 : (v > 0.6 ? 0.35 : 0.0));
+          return Transform.rotate(
+            angle: tilt,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (cracks) CustomPaint(key: const ValueKey('crack'), painter: _CrackPainter()),
+                ColoredBox(color: Color.fromRGBO(0, 0, 0, dark)),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _CrackPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = const Color(0xCCFFFFFF)
+      ..strokeWidth = 1.6
+      ..style = PaintingStyle.stroke;
+    final c = Offset(size.width * 0.62, size.height * 0.38);
+    const rays = [
+      [Offset(0.1, 0.05), Offset(0.3, 0.1), Offset(0.45, 0.32)],
+      [Offset(0.95, 0.2), Offset(0.8, 0.28)],
+      [Offset(0.9, 0.85), Offset(0.75, 0.6)],
+      [Offset(0.2, 0.9), Offset(0.4, 0.62), Offset(0.52, 0.5)],
+      [Offset(0.05, 0.5), Offset(0.35, 0.45)],
+    ];
+    for (final ray in rays) {
+      final path = Path()..moveTo(c.dx, c.dy);
+      for (final o in ray.reversed) {
+        path.lineTo(o.dx * size.width, o.dy * size.height);
+      }
+      canvas.drawPath(path, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CrackPainter old) => false;
 }

@@ -1,8 +1,11 @@
-// Naranjita 1.0: la wallet propia del juego, solo recibir (specs/01-melting-money.md §7).
+// Naranjita: la wallet propia del juego (specs/01-melting-money.md §7 y 02-everyones-ledger.md §7).
 //
-// Pantallas: bienvenida (la primera vez), inicio (saldo en sats, Recibir, movimientos), Recibir
-// (QR, dirección en grupos de 4 y Copiar) y Ajustes de la app (la versión). La banda del Simulador
-// va abajo en todas, pequeña y discreta (script.md §2.5). Sin equivalente en dólares ni en CUP: los sats del Simulador no tienen precio.
+// 1.0, solo recibir. Pantallas: bienvenida (la primera vez), inicio (saldo en sats, Recibir,
+// movimientos), Recibir (QR, dirección en grupos de 4 y Copiar) y Ajustes de la app (la versión).
+// 1.1, ver bloques: Novedades al abrirla tras actualizar, "En el bloque N" en cada movimiento
+// confirmado, Detalles del movimiento y Ver el bloque (naranjita_blocks.dart). Sin banda del
+// Simulador: el aviso está en Ajustes › Acerca de (script.md §2.5, 9 dic 2026). Sin equivalente en
+// dólares ni en CUP: los sats del Simulador no tienen precio.
 //
 // El widget no conoce el motor: recibe el estado de la wallet y avisa de lo que toca el jugador.
 
@@ -12,7 +15,10 @@ import '../../phone/app_icons.dart';
 import '../../phone/guide_ring.dart';
 import '../../phone/theme.dart';
 import '../../phone/ui_strings.dart';
+import '../../engine/model.dart' show compareVersions;
 import 'address_view.dart';
+import 'naranjita_backup.dart';
+import 'naranjita_blocks.dart';
 import 'naranjita_state.dart';
 
 /// Colores de Naranjita: fondo oscuro y el naranja de la marca (es la única app naranja).
@@ -25,7 +31,7 @@ abstract final class NjColors {
   static const ok = Color(0xFF7BC67E);
 }
 
-enum NjPage { home, receive, settings }
+enum NjPage { home, receive, settings, details, block, warning, verify, restore }
 
 class NaranjitaApp extends StatefulWidget {
   const NaranjitaApp({
@@ -37,11 +43,24 @@ class NaranjitaApp extends StatefulWidget {
     this.guideReceive = false,
     this.guideCopy = false,
     this.onPage,
+    this.whatsNew,
+    this.onContinue,
+    this.onTxDetails,
+    this.onViewBlock,
+    this.onFindTx,
+    this.guideTx = false,
+    this.guideViewBlock = false,
+    this.guideFindTx = false,
+    this.today,
+    this.v12,
   });
+
+  /// Naranjita 1.2 (copia de seguridad, borrar y recuperar). Null en la 1.0 y la 1.1.
+  final Nj12Actions? v12;
 
   final NaranjitaState wallet;
 
-  /// `naranjita.version` del guion ("1.0").
+  /// Versión instalada ("1.0", "1.1").
   final String version;
 
   /// Bienvenida → **Empezar**.
@@ -57,12 +76,34 @@ class NaranjitaApp extends StatefulWidget {
   /// Avisa al cambiar de pantalla (para las pistas).
   final void Function(NjPage page)? onPage;
 
+  /// 1.1: texto de las Novedades (`naranjita.whats_new`) y **Seguir**.
+  final String? whatsNew;
+  final VoidCallback? onContinue;
+
+  /// 1.1: tocar un movimiento, **Ver el bloque** y la transacción propia dentro del bloque.
+  final VoidCallback? onTxDetails;
+  final VoidCallback? onViewBlock;
+  final VoidCallback? onFindTx;
+
+  /// El guion espera cada una de esas acciones: aro naranja en lo que hay que tocar.
+  final bool guideTx;
+  final bool guideViewBlock;
+  final bool guideFindTx;
+
+  /// Día de hoy (número de capítulo), para la fecha de los Detalles ("Ayer, 1:55").
+  final int? today;
+
+  bool get blocks => compareVersions(version, '1.1') >= 0;
+
   @override
   State<NaranjitaApp> createState() => _NaranjitaAppState();
 }
 
 class _NaranjitaAppState extends State<NaranjitaApp> {
   NjPage _page = NjPage.home;
+
+  /// Movimiento de los Detalles y de Ver el bloque.
+  NaranjitaMovement? _movement;
 
   void _go(NjPage p) {
     setState(() => _page = p);
@@ -73,15 +114,80 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
   Widget build(BuildContext context) {
     final w = widget.wallet;
     final Widget body;
-    if (!w.welcomed) {
+    final m = _movement;
+    final v12 = widget.v12;
+    if (v12 != null && (!w.hasWallet || _page == NjPage.restore || _page == NjPage.warning)) {
+      // 1.2 sin wallet: Bienvenida (Crear / Recuperar), el aviso de la copia y Recuperar.
+      body = switch (_page) {
+        NjPage.warning => BackupWarning(
+          guide: v12.guideCreate,
+          onShow: () {
+            if (v12.create()) _go(NjPage.home);
+          },
+          onLater: v12.later,
+          onBack: () => _go(NjPage.home),
+        ),
+        NjPage.restore => RestoreScreen(
+          guide: v12.guideRestore,
+          onRestore: v12.restore,
+          onBack: () => _go(NjPage.home),
+          onRestored: () => _go(NjPage.home),
+        ),
+        _ => Welcome12(
+          version: widget.version,
+          a: v12,
+          onCreate: () {
+            if (v12.createTap()) _go(NjPage.warning);
+          },
+          onRestore: () {
+            if (v12.restoreTap()) _go(NjPage.restore);
+          },
+        ),
+      };
+    } else if (!w.welcomed && v12 == null) {
       body = _Welcome(version: widget.version, onStart: widget.onStart);
+    } else if (w.whatsNewPending) {
+      body = WhatsNewScreen(version: widget.version, text: widget.whatsNew ?? '', onContinue: widget.onContinue);
     } else {
       body = switch (_page) {
-        NjPage.home => _Home(
+        NjPage.details when m != null => TxDetailsScreen(
+          wallet: w,
+          movement: m,
+          today: widget.today,
+          guide: widget.guideViewBlock,
+          onBack: () => _go(NjPage.home),
+          onViewBlock: () {
+            _go(NjPage.block);
+            widget.onViewBlock?.call();
+          },
+        ),
+        NjPage.block when m != null => BlockScreen(
+          wallet: w,
+          movement: m,
+          guide: widget.guideFindTx,
+          onBack: () => _go(NjPage.details),
+          onFindTx: widget.onFindTx,
+        ),
+        NjPage.verify when v12 != null && w.mnemonic != null => VerifyScreen(
+          words: w.mnemonic!.split(' '),
+          count: v12.verifyWords,
+          onDone: v12.verified,
+          onBack: () => _go(NjPage.home),
+        ),
+        NjPage.home || NjPage.details || NjPage.block || NjPage.warning || NjPage.restore || NjPage.verify => _Home(
+          noBackup: v12 != null && !w.verified ? () => _go(NjPage.verify) : null,
+          guideSettings: v12?.guideWipe ?? false,
           wallet: w,
           guide: widget.guideReceive,
+          blocks: widget.blocks,
+          guideTx: widget.guideTx,
           onReceive: () => _go(NjPage.receive),
           onSettings: () => _go(NjPage.settings),
+          onMovement: (mv) {
+            _movement = mv;
+            _go(NjPage.details);
+            widget.onTxDetails?.call();
+          },
         ),
         NjPage.receive => _Receive(
           address: w.address,
@@ -89,7 +195,18 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
           onBack: () => _go(NjPage.home),
           onCopy: widget.onCopy,
         ),
-        NjPage.settings => _Settings(version: widget.version, onBack: () => _go(NjPage.home)),
+        NjPage.settings => _Settings(
+          version: widget.version,
+          onBack: () => _go(NjPage.home),
+          v12: v12,
+          verified: w.verified,
+          onCheck: () => _go(NjPage.verify),
+          onWipe: () async {
+            if (v12 == null || !await confirmWipe(context)) return;
+            v12.wipe();
+            _go(NjPage.home);
+          },
+        ),
       };
     }
     return Material(
@@ -98,39 +215,8 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Sin banda del Simulador (9 dic 2026): el aviso está en Ajustes › Acerca de.
           Expanded(child: body),
-          const SimulatorBand(text: UiStrings.njBand),
-        ],
-      ),
-    );
-  }
-}
-
-/// Banda fija "Simulador: estos sats no tienen valor real.", abajo, pequeña y discreta: no compite con
-/// el contenido de la pantalla (script.md §2.5, decidido el 8 de diciembre de 2026).
-class SimulatorBand extends StatelessWidget {
-  const SimulatorBand({super.key, required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      key: const ValueKey('naranjita-band'),
-      color: NjColors.card,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.science_outlined, size: 12, color: NjColors.muted),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              text,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: NjColors.muted, fontSize: 11),
-            ),
-          ),
         ],
       ),
     );
@@ -174,12 +260,33 @@ class _Welcome extends StatelessWidget {
 }
 
 class _Home extends StatelessWidget {
-  const _Home({required this.wallet, required this.guide, required this.onReceive, required this.onSettings});
+  const _Home({
+    required this.wallet,
+    required this.guide,
+    required this.onReceive,
+    required this.onSettings,
+    this.blocks = false,
+    this.guideTx = false,
+    this.onMovement,
+    this.noBackup,
+    this.guideSettings = false,
+  });
+
+  /// 1.2 sin copia comprobada: la franja "Sin copia de seguridad" con Hacerla.
+  final VoidCallback? noBackup;
+
+  /// El guion espera borrar la wallet: aro en el engranaje.
+  final bool guideSettings;
 
   final NaranjitaState wallet;
   final bool guide;
   final VoidCallback onReceive;
   final VoidCallback onSettings;
+
+  /// 1.1: "En el bloque N" y los movimientos confirmados se tocan para ver sus Detalles.
+  final bool blocks;
+  final bool guideTx;
+  final void Function(NaranjitaMovement)? onMovement;
 
   @override
   Widget build(BuildContext context) {
@@ -187,6 +294,7 @@ class _Home extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (noBackup != null) NoBackupStrip(onTap: noBackup!),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 4, 0),
           child: Row(
@@ -199,11 +307,16 @@ class _Home extends StatelessWidget {
                   style: const TextStyle(color: NjColors.text, fontSize: 18, fontWeight: FontWeight.w600),
                 ),
               ),
-              IconButton(
-                key: const ValueKey('naranjita-settings'),
-                tooltip: UiStrings.njSettings,
-                icon: const Icon(Icons.settings_outlined, color: NjColors.muted),
-                onPressed: onSettings,
+              GuideRing(
+                color: NjColors.bandText,
+                active: guideSettings,
+                padding: const EdgeInsets.all(2),
+                child: IconButton(
+                  key: const ValueKey('naranjita-settings'),
+                  tooltip: UiStrings.njSettings,
+                  icon: const Icon(Icons.settings_outlined, color: NjColors.muted),
+                  onPressed: onSettings,
+                ),
               ),
             ],
           ),
@@ -222,6 +335,7 @@ class _Home extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 48),
           child: GuideRing(
+            color: NjColors.bandText,
             active: guide,
             shape: BoxShape.rectangle,
             radius: 28,
@@ -242,7 +356,22 @@ class _Home extends StatelessWidget {
         Expanded(
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            children: [for (final m in moves) _MovementRow(m)],
+            children: [
+              for (final m in moves)
+                blocks && m.confirmed && m.height != null
+                    ? GuideRing(
+                        color: NjColors.bandText,
+                        active: guideTx && m == wallet.lastConfirmed,
+                        shape: BoxShape.rectangle,
+                        radius: 12,
+                        child: _MovementRow(
+                          m,
+                          block: m.height,
+                          onTap: onMovement == null ? null : () => onMovement!(m),
+                        ),
+                      )
+                    : _MovementRow(m),
+            ],
           ),
         ),
       ],
@@ -251,9 +380,13 @@ class _Home extends StatelessWidget {
 }
 
 class _MovementRow extends StatelessWidget {
-  const _MovementRow(this.m);
+  const _MovementRow(this.m, {this.block, this.onTap});
 
   final NaranjitaMovement m;
+
+  /// 1.1: bloque del movimiento ("En el bloque N").
+  final int? block;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -261,11 +394,16 @@ class _MovementRow extends StatelessWidget {
       color: NjColors.card,
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
+        key: block == null ? null : ValueKey('naranjita-movement-$block'),
+        onTap: onTap,
         leading: const Icon(Icons.south_west, color: DColors.orange),
         title: Text(
           '${UiStrings.njReceived} · ${UiStrings.sats(m.sats)}',
           style: const TextStyle(color: NjColors.text, fontSize: 15),
         ),
+        subtitle: block == null
+            ? null
+            : Text(UiStrings.njInBlock(block!), style: const TextStyle(color: NjColors.muted, fontSize: 13)),
         trailing: AnimatedSwitcher(
           duration: const Duration(milliseconds: 350),
           child: Text(
@@ -298,7 +436,7 @@ class _Receive extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Bar(title: UiStrings.njReceive, onBack: onBack),
+        NjBar(title: UiStrings.njReceive, onBack: onBack),
         Expanded(
           child: a == null
               ? const Center(child: CircularProgressIndicator(color: DColors.orange))
@@ -312,6 +450,7 @@ class _Receive extends StatelessWidget {
                     AddressText(a, color: NjColors.muted, highlight: NjColors.text),
                     const SizedBox(height: 22),
                     GuideRing(
+                      color: NjColors.bandText,
                       active: guide,
                       shape: BoxShape.rectangle,
                       radius: 28,
@@ -346,23 +485,99 @@ class _Receive extends StatelessWidget {
 }
 
 class _Settings extends StatelessWidget {
-  const _Settings({required this.version, required this.onBack});
+  const _Settings({
+    required this.version,
+    required this.onBack,
+    this.v12,
+    this.verified = false,
+    this.onCheck,
+    this.onWipe,
+  });
 
   final String version;
   final VoidCallback onBack;
 
+  /// 1.2: estado de la copia, Comprobar mi copia y Borrar la wallet de este teléfono.
+  final Nj12Actions? v12;
+  final bool verified;
+  final VoidCallback? onCheck;
+  final VoidCallback? onWipe;
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    // Como los ajustes de Android: secciones con título, filas, lo peligroso aparte y en rojo
+    // apagado, y Acerca de al final.
+    return ListView(
+      padding: EdgeInsets.zero,
       children: [
-        _Bar(title: UiStrings.njSettings, onBack: onBack),
-        Padding(
-          padding: const EdgeInsets.all(20),
+        NjBar(title: UiStrings.njSettings, onBack: onBack),
+        if (v12 != null) ...[
+          const _Section(UiStrings.njSecBackup),
+          _Row(
+            key: const ValueKey('nj-backup-status'),
+            icon: verified ? Icons.verified_outlined : Icons.error_outline,
+            title: verified ? UiStrings.njBackupOk : UiStrings.njBackupNo,
+          ),
+          _Row(
+            key: const ValueKey('nj-check-backup'),
+            icon: Icons.fact_check_outlined,
+            title: UiStrings.njCheckBackup,
+            onTap: onCheck,
+          ),
+          const _Section(UiStrings.njSecPhone),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            child: GuideRing(
+              color: NjColors.bandText,
+              active: v12!.guideWipe,
+              shape: BoxShape.rectangle,
+              radius: 12,
+              child: Material(
+                color: const Color(0x22C26A62),
+                borderRadius: BorderRadius.circular(12),
+                child: InkWell(
+                  key: const ValueKey('nj-wipe'),
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: onWipe,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    child: Row(
+                      children: [
+                        Icon(Icons.delete_outline, color: _danger, size: 22),
+                        SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(UiStrings.njWipe, style: TextStyle(color: _danger, fontSize: 15)),
+                              SizedBox(height: 2),
+                              Text(UiStrings.njWipeNote, style: TextStyle(color: NjColors.muted, fontSize: 12.5)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+        const _Section(UiStrings.njSecApp),
+        _Row(
+          key: const ValueKey('naranjita-version'),
+          icon: Icons.system_update_outlined,
+          title: UiStrings.njVersion(version),
+          subtitle: UiStrings.njSettingsNote,
+        ),
+        // Acerca de (script.md §2.5): lo que cuenta que los sats no tienen valor real.
+        const _Section(UiStrings.njAboutTitle),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(20, 2, 20, 24),
           child: Text(
-            '${UiStrings.njVersion(version)} ${UiStrings.njSettingsNote}',
-            key: const ValueKey('naranjita-version'),
-            style: const TextStyle(color: NjColors.text, fontSize: 15.5, height: 1.4),
+            UiStrings.njAbout,
+            key: ValueKey('naranjita-about'),
+            style: TextStyle(color: NjColors.text, fontSize: 14.5, height: 1.4),
           ),
         ),
       ],
@@ -370,9 +585,63 @@ class _Settings extends StatelessWidget {
   }
 }
 
+/// Rojo apagado: lo que borra (no es el naranja de Bitcoin).
+const _danger = Color(0xFFD9897F);
+
+class _Section extends StatelessWidget {
+  const _Section(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
+    child: Text(
+      title,
+      style: const TextStyle(color: NjColors.bandText, fontSize: 13, fontWeight: FontWeight.w600),
+    ),
+  );
+}
+
+class _Row extends StatelessWidget {
+  const _Row({super.key, required this.icon, required this.title, this.subtitle, this.onTap});
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      child: Row(
+        children: [
+          Icon(icon, color: NjColors.muted, size: 22),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(color: NjColors.text, fontSize: 15)),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(subtitle!, style: const TextStyle(color: NjColors.muted, fontSize: 12.5)),
+                ],
+              ],
+            ),
+          ),
+          if (onTap != null) const Icon(Icons.chevron_right, color: NjColors.muted, size: 20),
+        ],
+      ),
+    ),
+  );
+}
+
 /// Barra con la flecha de volver dentro de la app (como la de TuZona).
-class _Bar extends StatelessWidget {
-  const _Bar({required this.title, required this.onBack});
+class NjBar extends StatelessWidget {
+  const NjBar({super.key, required this.title, required this.onBack});
 
   final String title;
   final VoidCallback onBack;
@@ -386,9 +655,13 @@ class _Bar extends StatelessWidget {
           icon: const Icon(Icons.arrow_back, color: NjColors.text),
           onPressed: onBack,
         ),
-        Text(
-          title,
-          style: const TextStyle(color: NjColors.text, fontSize: 18, fontWeight: FontWeight.w600),
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: NjColors.text, fontSize: 18, fontWeight: FontWeight.w600),
+          ),
         ),
       ],
     );

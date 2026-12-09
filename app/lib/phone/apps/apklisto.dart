@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../engine/model.dart';
 import '../../engine/story_engine.dart';
 import '../app_icons.dart';
+import '../guide_ring.dart';
 import '../ui_strings.dart';
 import 'home.dart' show confirmUninstall;
 
@@ -20,6 +21,8 @@ class StoreEntry {
     this.publisher,
     this.version,
     this.copy = false,
+    this.update = false,
+    this.whatsNew,
   });
 
   final String app;
@@ -31,12 +34,16 @@ class StoreEntry {
 
   /// Copia: sale arriba, como un anuncio (decisión de la persona, 8 dic 2026).
   final bool copy;
+
+  /// Actualización de una app instalada: **Actualizar** y Novedades (script.md §2.1).
+  final bool update;
+  final String? whatsNew;
 }
 
 /// Lo que ofrece Apklisto ahora, en el orden de la búsqueda: las copias arriba, como anuncios, y
 /// la app buena debajo.
-List<StoreEntry> storeEntries(StoryEngine e) => [
-  for (final i in e.storeItems) ...[
+List<StoreEntry> storeEntries(StoryEngine e, {bool shelf = false}) => [
+  for (final i in shelf ? e.shelfItems : e.storeItems) ...[
     for (final c in i.copies)
       if (e.copyOffered(i, c))
         StoreEntry(
@@ -55,6 +62,10 @@ List<StoreEntry> storeEntries(StoryEngine e) => [
       text: i.text,
       publisher: i.publisher,
       version: i.version,
+      update: e.updateAvailable(i),
+      whatsNew: i.app == 'naranjita' && e.chapter.naranjita?.whatsNew != null
+          ? e.text(e.chapter.naranjita!.whatsNew!)
+          : null,
     ),
   ],
 ];
@@ -106,12 +117,30 @@ class _ApklistoAppState extends State<ApklistoApp> {
     setState(() => _selected = i.app);
   }
 
+  /// Botón de una fila de la lista: Instalar o Actualizar abren la ficha y empiezan la descarga;
+  /// Abrir abre la app.
+  void _rowAction(StoreEntry i) {
+    final e = widget.engine;
+    if (e.isInstalled(i.app) && !i.update) {
+      e.openApp(i.app);
+      return;
+    }
+    _pick(i);
+    if (i.update) {
+      e.update(i.app);
+    } else {
+      e.install(i.app);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final entries = storeEntries(widget.engine);
+    final e = widget.engine;
+    final entries = storeEntries(e, shelf: true);
     final selected = entries.where((i) => i.app == _selected).firstOrNull;
     final searching = selected == null;
     final showSuggestions = searching && (_focus.hasFocus || _ctl.text.isNotEmpty);
+    final showShelf = searching && !showSuggestions;
     return Material(
       color: Colors.white,
       child: Column(
@@ -178,12 +207,106 @@ class _ApklistoAppState extends State<ApklistoApp> {
                 ),
               ),
             ),
+          if (showShelf)
+            Expanded(
+              child: ListView(
+                key: const ValueKey('apklisto-shelf'),
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 14, 16, 6),
+                    child: Text(
+                      UiStrings.storeShelf,
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: _text),
+                    ),
+                  ),
+                  for (final i in entries)
+                    _ShelfRow(engine: e, item: i, onTap: () => _pick(i), onAction: () => _rowAction(i)),
+                ],
+              ),
+            ),
           if (selected != null)
             Expanded(
-              child: _Detail(key: ValueKey('detail-${selected.app}'), engine: widget.engine, item: selected),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: IconButton(
+                      key: const ValueKey('apklisto-detail-back'),
+                      tooltip: UiStrings.back,
+                      icon: const Icon(Icons.arrow_back, color: _text),
+                      onPressed: e.goBack,
+                    ),
+                  ),
+                  Expanded(
+                    child: _Detail(key: ValueKey('detail-${selected.app}'), engine: e, item: selected),
+                  ),
+                ],
+              ),
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Una fila de "Apps del barrio": icono, nombre, desarrollador y Instalar / Abrir / Actualizar.
+class _ShelfRow extends StatelessWidget {
+  const _ShelfRow({required this.engine, required this.item, required this.onTap, required this.onAction});
+
+  final StoryEngine engine;
+  final StoreEntry item;
+  final VoidCallback onTap;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = engine;
+    final app = item.app;
+    final installed = e.isInstalled(app);
+    final String label;
+    final bool enabled;
+    if (item.update) {
+      label = UiStrings.update;
+      enabled = e.installing == null;
+    } else if (installed) {
+      label = UiStrings.open;
+      enabled = true;
+    } else {
+      label = UiStrings.install;
+      enabled = e.installing == null && (item.copy || (e.awaits(AwaitKind.install) && e.pendingAwait!.value == app));
+    }
+    return ListTile(
+      key: ValueKey('apklisto-row-$app'),
+      leading: AppIcon(item.icon, size: 40),
+      title: Wrap(
+        spacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(item.name, style: const TextStyle(color: _text)),
+          if (item.copy) const _AdTag(),
+        ],
+      ),
+      subtitle: item.publisher == null
+          ? null
+          : Text(item.publisher!, style: const TextStyle(color: _muted, fontSize: 12.5)),
+      trailing: e.installing == app
+          ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5, color: _green))
+          : SizedBox(
+              width: 108,
+              child: FilledButton(
+                key: ValueKey('apklisto-row-action-$app'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: _green,
+                  visualDensity: VisualDensity.compact,
+                  minimumSize: const Size(0, 40),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                onPressed: enabled ? onAction : null,
+                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+            ),
+      onTap: onTap,
     );
   }
 }
@@ -236,6 +359,10 @@ class _DetailState extends State<_Detail> with SingleTickerProviderStateMixin {
     if (widget.engine.install(widget.item.app)) _progress.forward(from: 0);
   }
 
+  void _update() {
+    if (widget.engine.update(widget.item.app)) _progress.forward(from: 0);
+  }
+
   /// Avance de la barra: la descarga va hasta el 100 % con una pausa a mitad; la instalación,
   /// otra barra.
   (String, double) get _stage {
@@ -281,15 +408,32 @@ class _DetailState extends State<_Detail> with SingleTickerProviderStateMixin {
           ],
         ),
       );
+    } else if (item.update) {
+      action = GuideRing(
+        active: e.awaits(AwaitKind.update) && e.pendingAwait!.value == app,
+        shape: BoxShape.rectangle,
+        radius: 26,
+        child: FilledButton(
+          key: const ValueKey('apklisto-update'),
+          style: FilledButton.styleFrom(backgroundColor: _green, minimumSize: const Size.fromHeight(48)),
+          onPressed: e.installing == null ? _update : null,
+          child: const Text(UiStrings.update),
+        ),
+      );
     } else if (installed) {
       action = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          FilledButton(
-            key: const ValueKey('apklisto-open'),
-            style: FilledButton.styleFrom(backgroundColor: _green, minimumSize: const Size.fromHeight(48)),
-            onPressed: () => e.openApp(app),
-            child: const Text(UiStrings.open),
+          GuideRing(
+            active: e.awaitedApp == app,
+            shape: BoxShape.rectangle,
+            radius: 26,
+            child: FilledButton(
+              key: const ValueKey('apklisto-open'),
+              style: FilledButton.styleFrom(backgroundColor: _green, minimumSize: const Size.fromHeight(48)),
+              onPressed: () => e.openApp(app),
+              child: const Text(UiStrings.open),
+            ),
           ),
           if (e.canUninstall(app)) ...[
             const SizedBox(height: 8),
@@ -303,11 +447,16 @@ class _DetailState extends State<_Detail> with SingleTickerProviderStateMixin {
         ],
       );
     } else {
-      action = FilledButton(
-        key: const ValueKey('apklisto-install'),
-        style: FilledButton.styleFrom(backgroundColor: _green, minimumSize: const Size.fromHeight(48)),
-        onPressed: canInstall ? _install : null,
-        child: const Text(UiStrings.install),
+      action = GuideRing(
+        active: e.awaits(AwaitKind.install) && e.pendingAwait!.value == app,
+        shape: BoxShape.rectangle,
+        radius: 26,
+        child: FilledButton(
+          key: const ValueKey('apklisto-install'),
+          style: FilledButton.styleFrom(backgroundColor: _green, minimumSize: const Size.fromHeight(48)),
+          onPressed: canInstall ? _install : null,
+          child: const Text(UiStrings.install),
+        ),
       );
     }
 
@@ -347,6 +496,19 @@ class _DetailState extends State<_Detail> with SingleTickerProviderStateMixin {
         action,
         const SizedBox(height: 20),
         Text(item.text, style: const TextStyle(fontSize: 15.5, height: 1.4, color: _text)),
+        if (item.whatsNew != null && (item.update || installing)) ...[
+          const SizedBox(height: 18),
+          const Text(
+            UiStrings.whatsNew,
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: _text),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            item.whatsNew!,
+            key: const ValueKey('apklisto-whats-new'),
+            style: const TextStyle(fontSize: 15.5, height: 1.4, color: _text),
+          ),
+        ],
       ],
     );
   }

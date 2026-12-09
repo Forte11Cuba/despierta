@@ -8,6 +8,9 @@ import 'package:yaml/yaml.dart';
 
 import '../minigames/barter/barter_game.dart';
 import '../minigames/auction/auction_game.dart';
+import '../minigames/backup/backup_game.dart';
+import '../minigames/dice/dice_game.dart';
+import '../minigames/ledger/ledger_game.dart';
 import 'card.dart';
 import 'model.dart';
 
@@ -53,6 +56,12 @@ Chapter parseChapter(String scriptYaml, {String? questionsYaml, Set<String>? spe
           minigames['${e.key}'] = BarterSpec.parse(m);
         case 'auction':
           minigames['${e.key}'] = AuctionSpec.parse(m);
+        case 'ledger':
+          minigames['${e.key}'] = LedgerSpec.parse(m);
+        case 'dice':
+          minigames['${e.key}'] = DiceSpec.parse(m);
+        case 'backup':
+          minigames['${e.key}'] = BackupSpec.parse(m);
         default:
           errors.add('minigames/${e.key}: type no válido: ${m['type']}');
       }
@@ -72,7 +81,7 @@ Chapter parseChapter(String scriptYaml, {String? questionsYaml, Set<String>? spe
     quizzes: quizzes,
     folder: folder,
     inherit: [for (final v in (doc['inherit'] as List? ?? const [])) '$v'],
-    naranjitaVersion: (doc['naranjita'] as Map?)?['version']?.toString(),
+    naranjita: doc['naranjita'] == null ? null : _parseNaranjita(doc['naranjita'] as Map),
     minigames: minigames,
   );
   _validate(chapter, speakers, errors);
@@ -161,6 +170,15 @@ Line _parseLine(String sceneId, Map l, List<String> errors) {
     thought: (l['thought'] as bool?) ?? false,
     receive: (l['receive'] as num?)?.toInt(),
     confirm: (l['confirm'] as bool?) ?? false,
+    block: (l['block'] as num?)?.toInt(),
+    photo: l['photo']?.toString(),
+    surface: l['surface']?.toString(),
+    newPhone: l['new_phone'] == null
+        ? null
+        : NewPhone([
+            for (final a in ((l['new_phone'] as Map)['installed'] as List)) '$a',
+          ], look: (l['new_phone'] as Map)['look']?.toString()),
+    seedWord: (l['seed_word'] as num?)?.toInt(),
   );
 }
 
@@ -175,6 +193,8 @@ AwaitSpec? _parseAwait(String sceneId, String lineId, Object raw, List<String> e
     if (key == 'install') return AwaitSpec(AwaitKind.install, '${raw['install']}');
     if (key == 'alias') return AwaitSpec(AwaitKind.alias, '${raw['alias']}');
     if (key == 'uninstall') return AwaitSpec(AwaitKind.uninstall, '${raw['uninstall']}');
+    if (key == 'update') return AwaitSpec(AwaitKind.update, '${raw['update']}');
+    if (key == 'barter') return AwaitSpec(AwaitKind.barter, '${raw['barter']}');
   }
   errors.add('$sceneId/$lineId: await no válido: $raw');
   return null;
@@ -182,13 +202,40 @@ AwaitSpec? _parseAwait(String sceneId, String lineId, Object raw, List<String> e
 
 Map<String, int> _ints(Object? raw) => {for (final e in ((raw as Map?) ?? {}).entries) '${e.key}': e.value as int};
 
-const _awaitWithValue = {AwaitKind.app, AwaitKind.install, AwaitKind.uninstall, AwaitKind.alias};
+const _awaitWithValue = {
+  AwaitKind.app,
+  AwaitKind.install,
+  AwaitKind.uninstall,
+  AwaitKind.update,
+  AwaitKind.barter,
+  AwaitKind.alias,
+};
+
+NaranjitaSpec _parseNaranjita(Map n) => NaranjitaSpec(
+  version: '${n['version']}',
+  whatsNew: _gtext(n['whats_new']),
+  confirmations: ((n['chain'] as Map?)?['confirmations'] as num?)?.toInt(),
+  fallbackReceive: ((n['fallback'] as Map?)?['receive'] as num?)?.toInt(),
+  fallbackVersion: (n['fallback'] as Map?)?['version']?.toString(),
+  verifyWords: (n['verify_words'] as num?)?.toInt(),
+  thoughtLater: _gtext((n['thoughts'] as Map?)?['later']),
+  thoughtRestoreWithoutWords: _gtext((n['thoughts'] as Map?)?['restore_without_words']),
+  thoughtCreateWhileRestoring: _gtext((n['thoughts'] as Map?)?['create_while_restoring']),
+);
 
 // --- Teléfono -----------------------------------------------------------------
 
 PhoneSpec _parsePhone(Map p) {
   return PhoneSpec(
     installed: [for (final a in (p['installed'] as List? ?? const [])) '$a'],
+    contacts: {
+      for (final c in ((p['contacts'] as List?) ?? const []).cast<Map>())
+        if (c['sign'] != null) '${c['name']}': '${c['sign']}',
+    },
+    contactIcons: {
+      for (final c in ((p['contacts'] as List?) ?? const []).cast<Map>())
+        if (c['icon'] != null) '${c['name']}': '${c['icon']}',
+    },
     store: [
       for (final s in (p['store'] as List? ?? const []).cast<Map>())
         StoreItem(
@@ -331,6 +378,13 @@ void _validate(Chapter ch, Set<String>? speakers, List<String> errors) {
       }
       if (a?.kind == AwaitKind.install && !ch.phone.store.any((i) => i.app == a!.value)) {
         errors.add('$lw: ${a!.value} no está en phone.store');
+      }
+      if (a?.kind == AwaitKind.barter) {
+        final mg = ch.minigames[a!.value];
+        if (mg is! BarterSpec || !mg.chat) errors.add('$lw: ${a.value} no es un trueque con view: chat');
+      }
+      if (a?.kind == AwaitKind.update && !ch.phone.store.any((i) => i.app == a!.value && i.version != null)) {
+        errors.add('$lw: ${a!.value} no está en phone.store con version');
       }
       if (a?.kind == AwaitKind.uninstall && ch.phone.copy(a!.value!) == null) {
         errors.add('$lw: ${a.value} no es una copia de phone.store');

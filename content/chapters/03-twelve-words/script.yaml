@@ -1,0 +1,1302 @@
+# Capítulo 3: "Las 12 palabras".
+# Fuente: specs/03-twelve-words.md (aprobada el 9 de diciembre de 2026). Esquema: content/schema/script.md.
+# Reglas del capítulo:
+#   - El capítulo más delicado en seguridad. Ningún texto invita a copiar las palabras fuera del
+#     juego, a hacerles foto o captura, a guardarlas junto al teléfono ni a dárselas a nadie.
+#   - LAS PALABRAS NO VAN EN EL GUION: las genera el motor (BIP-39, 12 palabras, lista inglesa).
+#     Ninguna línea dice una palabra concreta; la única que se ve en un chat es la de `seed_word`
+#     (rama de error de E5), que pone el motor.
+#   - Faro guía por Susurro. Guía local: Dayana, la técnica del taller, solo en las viñetas de E2
+#     (`system` con raya). Sin personajes nuevos en el canon. El falso soporte es `agent`.
+#   - Faro solo sabe lo que el jugador le cuenta: que el teléfono se rompió, qué pasó en el taller,
+#     lo del falso soporte, que la copia está hecha. Nunca ve las palabras. Sí sabe lo que hizo Faro
+#     (los 21 000 sats del capítulo 1 y que pidió papel en E1).
+#   - Inmersión: nadie nombra el juego, el Simulador ni la práctica. La pérdida es de verdad dentro
+#     de la historia. Lo demás lo cuentan Naranjita › Ajustes › Acerca de (motor) y el manual.
+#   - Ningún precio de bitcoin. Ninguna promesa de ganancias.
+#
+# Campos nuevos de este capítulo (esquema, 9 de diciembre de 2026). PENDIENTES EN lint-content:
+# hasta que se implementen, el lint da error en ellos.
+#   efecto `crack` (§5) · línea `new_phone` (§2.6) · bloque `naranjita` 1.2: `verify_words`,
+#   `thoughts` y `fallback.version` (§2.5) · await `create_wallet`, `wipe_wallet` y
+#   `restore_wallet` (§6) · línea `seed_word` (§2.5) · `phone.contacts[].icon` (§2.1.1) ·
+#   minijuego `type: backup` (§12.7), con el placeholder local `{n}` · `phone.store` de una app
+#   instalada sin `version` cuando el capítulo usa `new_phone` (§2.6).
+
+chapter: 3
+id: doce-palabras
+title: Las 12 palabras
+status: draft
+
+# El mes viene del capítulo 2 (y del Prólogo): 0 = marzo, 1 = junio, 2 = septiembre (esquema §13).
+inherit: [salto]
+
+state:
+  salto: 0          # Heredado. Aquí no cambia.
+  # E5, "Solo la palabra 3" (spec §6): 1 = la dio. Se podrá heredar en capítulos futuros
+  # (capítulo 7 o graduación).
+  palabra3: 0
+  # E5: qué le contestó al falso soporte, para que el jugador se lo cuente a Faro (Faro no lo sabe).
+  # Segunda petición (solo la palabra 3): 1 = "Tampoco. Ni una." · 2 = no le contestó y fue a Faro ·
+  # 3 = le dio la palabra 3.
+  soporte: 0
+  # Primera petición (las 12 palabras, spec §6.1): 1 = se negó · 2 = dudó ("¿Para qué tantas?").
+  # En los dos casos el soporte rebaja la petición a una palabra.
+  doce: 0
+
+# --- Teléfono (esquema §2.1, §2.6 y §13) ---------------------------------------------
+# Llega como lo dejó el capítulo 2: Susurro con Faro y Naranjita 1.1 con 21 000 sats.
+# En E3, `new_phone` lo deja en el teléfono viejo (spec §8): solo TeVeoTodus, TuZona, Apklisto y
+# Ajustes. Después se instalan Susurro y Naranjita 1.2 desde Apklisto (instalación nueva).
+phone:
+  installed: [teveotodus, tuzona, apklisto, settings, susurro, naranjita]
+  store:
+    - app: susurro
+      publisher: Equipo Susurro
+      text: Mensajería privada. Entras con un alias, sin número.
+    - app: naranjita
+      publisher: Equipo Naranjita
+      version: "1.2"
+      text: Wallet de Bitcoin.
+      # Sin copias: Naranjita Max vuelve en el capítulo 7 (spec §7.1).
+  contacts:
+    - { name: Mayra, sign: mayra }                       # Libreta con elástico · pulsera de cuentas
+    # El falso soporte (spec §6.1, decidido: el icono de Naranjita Max). Una naranja copiada,
+    # casi igual a la buena: así trabaja un estafador.
+    - { name: Soporte Naranjita, icon: naranjita-max }
+  # Chats de ambiente. Tras `new_phone` vuelven a rellenarse los que falten (esquema §2.6).
+  chats:
+    teveotodus:
+      - { name: Grupo del barrio, preview: "¿A alguien le llegó la corriente?", sender: Mayra }
+      - { name: Familia, preview: Avísame cuando tengas corriente. }
+
+# --- Naranjita 1.2 (esquema §2.5; spec §7) ------------------------------------------
+# Copia de seguridad y recuperar. Pantallas y textos del motor. La semilla la genera el motor con
+# un generador seguro; no se guarda una copia para comprobar la recuperación, solo una huella
+# (spec §13.9). Recuperar solo acepta una semilla generada por el juego ("Esas palabras no son de
+# esta wallet.", esquema §2.5). Sin Enviar. El aviso del Simulador, en Ajustes › Acerca de.
+naranjita:
+  version: "1.2"
+  whats_new: Copia de seguridad con 12 palabras. Recuperar tu wallet en otro teléfono.
+  verify_words: 3            # Comprueba tu copia: tres posiciones al azar (spec §5.3, paso 17)
+  # Pensamientos que el motor muestra cuando el jugador toca ciertos botones mientras se espera
+  # `create_wallet` (spec §4.4, pasos 3 y 4) o `restore_wallet` (spec §7.4). Recortable:
+  # `restore_without_words` (spec §4). Vale en E4 y en la rama de E5 (wallet nueva).
+  thoughts:
+    later: Más tarde… Como anoche.
+    restore_without_words: Recuperar, no. Hoy toca una wallet nueva.
+    # Mientras se espera `restore_wallet` (E6), tocar Crear muestra esto y vuelve a la Bienvenida.
+    create_while_restoring: Crear otra no. Quiero la mía de vuelta.
+  # Capítulo jugado suelto: algo que perder. El motor instala la 1.1 con este movimiento ya
+  # confirmado, del día anterior (esquema §2.5). El guion no cambia.
+  fallback:
+    version: "1.1"
+    receive: 21000
+
+# --- Indicador "Tu dinero" (spec §10) ----------------------------------------------
+# COPIA del bloque del capítulo 2 (content/chapters/02-everyones-ledger/script.yaml), que copia
+# el del capítulo 1 y el del Prólogo. Si cambia un dato allí, hay que cambiarlo aquí también.
+# Mismo mes: el indicador muestra el mismo momento. Se ve en E1, E3 (los pesos siguen ahí) y E7.
+# No cuenta los sats.
+# Regla de redondeo: USD = 7074 / tasa, hacia abajo al céntimo. Unidades = 7074 / precio, hacia abajo.
+#   Marzo:      7074 / 515 = 13,735… → 13,73 · 7074 / 140 = 50,5 → 50 · 7074 / 355 = 19,9 → 19
+#   Junio:      7074 / 590 = 11,989… → 11,98 · 7074 / 180 = 39,3 → 39 · 7074 / 460 = 15,3 → 15
+#   Septiembre: 7074 / 730 = 9,690…  → 9,69  · 7074 / 240 = 29,4 → 29 · 7074 / 620 = 11,4 → 11
+salary:
+  title: Tu dinero
+  rate_label: Tasa informal en elTope
+  usd_label: En dólares
+  buys_label: Alcanza para
+  source_note: "Cifras aproximadas, basadas en la tasa informal publicada y en la ONEI."
+  cup: 7074
+  products:
+    - { id: huevo, label: huevos }
+    - { id: arroz, label: lb de arroz }
+  sources:
+    cup:
+      value: 7074
+      unit: CUP (saldo del protagonista en TuZona)
+      source: "Estimación del juego: igual al salario medio mensual de abril de 2026 (ONEI). Igual que en el Prólogo"   # REVISAR: nombre exacto de la publicación de la ONEI
+      date: "abril de 2026"
+    rate:
+      value: 515
+      unit: CUP por 1 USD
+      source: elTOQUE, TRMI (en el juego, elTope). Interpolado entre 500 (10 feb 2026) y 545 (13 may 2026)
+      date: "marzo de 2026 (interpolado)"   # REVISAR: dato exacto de elTOQUE
+    huevo:
+      value: 127
+      unit: CUP la unidad
+      source: "Estimación del juego. Punto de partida: cartón de 30 huevos a unos 3800 CUP (fuente de 2026), dividido entre 30. Marzo usa el precio del final del día del Prólogo (140). Los meses siguientes, inventados"   # REVISAR: fuente concreta del punto de partida
+      date: "2026, sin fecha exacta; se toma como precio de marzo"   # REVISAR: fecha exacta
+    arroz:
+      value: 319
+      unit: CUP la libra
+      source: "Estimación del juego, sin dato fiable: 0,62 USD la libra a la tasa de marzo. Marzo usa el precio del final del día del Prólogo (355). Los meses siguientes, inventados"   # REVISAR: buscar dato real del punto de partida
+      date: "sin dato"   # REVISAR
+    points:
+      - { what: tasa, value: 500, date: "10 feb 2026", source: elTOQUE TRMI }
+      - { what: tasa, value: 545, date: "13 may 2026", source: elTOQUE TRMI }
+      - { what: tasa, value: "> 750", date: "finales de sep 2026 (promedios)", source: elTOQUE TRMI }
+      - { what: salario medio, value: 7074, date: "abril de 2026", source: ONEI }
+    months:
+      2026-03: { rate: interpolado }
+      2026-06: { rate: interpolado }
+      2026-09: { rate: "interpolado (entre 13 may y finales de sep)" }
+  moments:
+    - id: 2026-03
+      label: Marzo de 2026
+      rate: 515
+      usd: 13.73
+      prices: { huevo: 140, arroz: 355 }
+      units: { huevo: 50, arroz: 19 }
+    - id: 2026-06
+      label: Junio de 2026
+      rate: 590
+      usd: 11.98
+      prices: { huevo: 180, arroz: 460 }
+      units: { huevo: 39, arroz: 15 }
+    - id: 2026-09
+      label: Septiembre de 2026
+      rate: 730
+      usd: 9.69
+      prices: { huevo: 240, arroz: 620 }
+      units: { huevo: 29, arroz: 11 }
+
+
+# --- Minijuegos (esquema §12) ------------------------------------------------------
+minigames:
+
+  # "La hoja" (spec §5; esquema §12.7). Plano "mesa": la mesita del cuarto, de día, con luz de
+  # lluvia. Las manos del jugador según su género. Nadie más en la mesa. Sin Faro.
+  # LAS PALABRAS NO ESTÁN AQUÍ: las pone el motor, una por una, en el teléfono de la mesa.
+  # Versión mínima viable (spec §5.4): sin `screenshot`; tres botones sin objetos en `store`;
+  # fondo `kit/mesa-noche` aclarado si no hay IMG-004.
+  hoja:
+    type: backup
+    images:
+      background: IMG-004         # Prescindible (spec §12): sin ella, el motor usa kit/mesa-noche aclarada
+    labels:
+      look_away: Asegúrate de que nadie mira.
+      show: Mostrar
+      write: Escribir
+      done_writing: Ya las escribí
+      no_capture: Esta pantalla no permite capturas.
+      verify_title: Mira tu hoja, no la pantalla.
+      verify_ask: "¿Cuál es la palabra {n}?"                # {n}: placeholder local (esquema §12.7)
+      verify_wrong: "Esa no es la palabra {n}. Mírala en tu hoja."
+      verified: Copia comprobada.
+    # Pensamientos fijos (spec §5.3, pasos 1, 3 y 15).
+    thoughts:
+      start: La hoja de Mayra. Por fin.
+      first: En inglés. Letra a letra, que no se me escape ninguna.
+      last: Doce. En orden.
+    # La tentación de la captura (spec §5.3, paso 7). Recortable (spec §4). La captura nunca se hace.
+    screenshot:
+      after: 4
+      thought: Sería más rápido hacerle una captura.
+      choices: [Hacer una captura, Seguir escribiendo]
+      blocked: Esta pantalla no permite capturas.
+      after_capture:
+        - Y una foto acaba en la galería, en la nube o en cualquier chat.
+        - Y si pierdo el teléfono, la pierdo con él.
+      after_continue:
+        - Mejor no. Dayana veía fotos de palabras en teléfonos rotos.
+    # Dónde se guarda la hoja (spec §5.3, pasos 18 y 19). Solo el libro con la bolsita cierra el
+    # minijuego; con las otras se vuelve a elegir. Objetos del kit (IMG-005, `jaba` ya existe).
+    store:
+      thought: "¿Dónde la guardo?"
+      options:
+        - item: funda
+          text: En la funda del teléfono
+          feedback: Si pierdo el teléfono, pierdo la hoja con él. Como anoche.
+        - item: jaba
+          text: En la jaba
+          feedback: La jaba sale conmigo a la calle. Se moja, se pierde.
+        - item: libro
+          text: En un libro viejo, dentro de una bolsita
+          correct: true
+          feedback: Seca, lejos del teléfono, y solo yo sé dónde.
+    hints:
+      show: "¿Nadie mira? Entonces toca Mostrar."
+      write: Toca Escribir para copiar la palabra a la hoja.
+      screenshot: "Elige: ¿captura o papel?"
+      verify: Busca en tu hoja la palabra con ese número.
+      store: "¿Dónde no se pierde ni se moja, lejos del teléfono?"
+
+  # Versión corta (spec §6.3): solo si el jugador dio la palabra 3. Sobre la SEGUNDA hoja de Mayra,
+  # sin captura y sin elegir sitio (va al libro, como la primera). Al terminar, la hoja vieja se
+  # rompe en pedacitos sobre la mesa: tachar no basta. Desde aquí, "Tu hoja" solo muestra la nueva.
+  hoja-nueva:
+    type: backup
+    short: true
+    images:
+      background: IMG-004
+    labels:
+      look_away: Asegúrate de que nadie mira.
+      show: Mostrar
+      write: Escribir
+      done_writing: Ya las escribí
+      no_capture: Esta pantalla no permite capturas.
+      verify_title: Mira tu hoja, no la pantalla.
+      verify_ask: "¿Cuál es la palabra {n}?"
+      verify_wrong: "Esa no es la palabra {n}. Mírala en tu hoja."
+      verified: Copia comprobada.
+    thoughts:
+      start: La otra hoja de Mayra. Menos mal que me dio dos.
+      first: Letra a letra otra vez.
+      last: Doce. En orden.
+      torn: La vieja, en pedacitos. Tachar no basta.
+    hints:
+      show: "¿Nadie mira? Entonces toca Mostrar."
+      write: Toca Escribir para copiar la palabra a la hoja.
+      verify: Busca en tu hoja la palabra con ese número.
+
+scenes:
+
+  # === E1. Al anochecer (spec §4.1) =================================================
+  # La portada de este capítulo (02-everyones-ledger/IMG-005) ya se vio al final del capítulo 2:
+  # el capítulo empieza en el teléfono. Es la tarde del día siguiente al capítulo 2.
+  - id: s1-anochecer
+    kind: phone
+    app: lockscreen
+    hud: salary
+    clock: "7:10"
+    battery: 71
+    lines:
+      # El indicador, el mismo momento que en los capítulos 1 y 2 (spec §10). Sin `melt`.
+      - id: m1
+        if: "salto == 0"
+        salary: 2026-03
+      - id: m2
+        if: "salto == 1"
+        salary: 2026-06
+      - id: m3
+        if: "salto == 2"
+        salary: 2026-09
+
+      # Faro cerró el capítulo 2 con "Mañana, algo que no se da nunca." Hoy pide papel.
+      - id: l1
+        speaker: guide
+        notify: susurro
+        text: "¿Tienes papel y lápiz?"
+        await: notification
+        hint: Toca el aviso de arriba para leer el mensaje.
+      - id: l2
+        speaker: player
+        text: "¿Papel? En esta casa no hay ni una hoja."
+      - id: l3
+        speaker: guide
+        text: Consigue una. Hoy toca algo que no se da nunca.
+      # Primera pista de la lección, sin nombrar la semilla todavía.
+      - id: l4
+        speaker: guide
+        text: Y eso no se guarda en el teléfono.
+      - id: l5
+        speaker: player
+        text: Mayra tiene cuadernos. Voy y vengo.
+      - id: l6
+        speaker: guide
+        text: Te espero.
+        objective: Pídele una hoja a Mayra
+    next: s1-mayra
+
+  # IMG-001: la puerta de Mayra en apagón; sus manos (pulsera de cuentas) dan dos hojas y un lápiz.
+  # Sin brillo naranja en la hoja (decidido): el primer naranja de la hoja es el de la copia comprobada.
+  - id: s1-mayra
+    kind: comic
+    image: IMG-001
+    lines:
+      - id: l1
+        speaker: system
+        text: Otra vez sin corriente. Y llovió toda la tarde.
+      # La segunda hoja solo hace falta en la rama de la palabra 3 (spec §6.3).
+      - id: l2
+        speaker: system
+        text: "Mayra: —¿Una hoja? Toma dos, por si acaso."
+      - id: l3
+        speaker: system
+        text: "Mayra: —Y el lápiz me lo devuelves, que es el único."
+    next: s1-caida
+
+  # La caída, en el teléfono (spec §4.1, paso 6). Pantalla de inicio con la linterna encendida
+  # (nota para el motor: el icono de la linterna en la barra de estado; sin campo propio).
+  # Siempre pasa: no se puede saltar.
+  - id: s1-caida
+    kind: phone
+    app: home
+    clock: "7:32"
+    battery: 69
+    skippable: false
+    lines:
+      - id: l1
+        speaker: player
+        thought: true
+        text: Una mano para la linterna. La otra, para la hoja.
+      # Sin `await`: el banner llega y, al tocar para seguir, el teléfono se cae.
+      - id: l2
+        speaker: guide
+        notify: susurro
+        text: "¿Ya?"
+      # La pantalla se inclina, se raja, parpadea y se apaga (esquema §5). Sin texto.
+      # Es la última línea de la escena: el teléfono ya no funciona.
+      - id: l3
+        effect: crack
+    next: s1-acera
+
+  # La portada del capítulo, ahora como escena (esquema §8.0).
+  - id: s1-acera
+    kind: comic
+    image: 02-everyones-ledger/IMG-005
+    lines:
+      - id: l1
+        speaker: system
+        text: La acera rota. El charco.
+        objective: null
+      - id: l2
+        speaker: system
+        text: Recoges la hoja y el lápiz. El teléfono no enciende.
+    next: s1-noche
+
+  # Pantalla negra con texto (esquema §8.3). Callback del capítulo 2: la lámpara ya no es tuya.
+  - id: s1-noche
+    kind: comic
+    title_card: true
+    lines:
+      - id: l1
+        speaker: system
+        text: Esa noche, ni lámpara ni teléfono.
+    next: s2-camino
+
+  # === E2. El taller (spec §4.2) ====================================================
+  # Camino del taller, Mayra se entera (así lo cuenta en el grupo en E3). Se reutiliza la cuadra
+  # por la mañana del capítulo 1 (01-melting-money/IMG-002): vecinos en sus puertas, sin caras.
+  # Las frases del jugador, con raya y sin nombre.
+  - id: s2-camino
+    kind: comic
+    image: 01-melting-money/IMG-002
+    lines:
+      - id: l1
+        speaker: system
+        text: Por la mañana, camino del taller.
+      - id: l2
+        speaker: system
+        text: "Mayra, desde su portal: —¿Y esa cara?"
+      - id: l3
+        speaker: system
+        text: —Se me cayó el teléfono anoche. Voy al taller.
+      - id: l4
+        speaker: system
+        text: "Mayra: —¡Ay, con el aguacero! ¿Y mi lápiz?"
+      - id: l5
+        speaker: system
+        text: —Sano y salvo. Te lo devuelvo cuando termine una cosa.
+    next: s2-taller
+
+  # IMG-002: el taller de Dayana. Guía local, solo en viñetas (`system` con raya; no está en el
+  # canon). Seña: destornillador de precisión y pulsera antiestática. Nunca pide las palabras.
+  - id: s2-taller
+    kind: comic
+    image: IMG-002
+    lines:
+      - id: l1
+        speaker: system
+        text: El taller de la esquina.
+      - id: l2
+        speaker: system
+        text: "Dayana: —Le entró agua y se partió la placa. Este no enciende más."
+      - id: l3
+        speaker: system
+        text: —¿Y lo que tenía dentro?
+      # "Salva": en Cuba, la copia de seguridad (decidido). Naranjita y Faro dicen "copia de seguridad".
+      - id: l4
+        speaker: system
+        text: "Dayana: —¿Hiciste salva de algo?"
+      - id: l5
+        speaker: system
+        text: —No.
+      - id: l6
+        speaker: system
+        text: "Dayana: —¿Tenías alguna wallet?"
+      - id: l7
+        speaker: system
+        text: —Naranjita. Con 21 000 sats.
+      - id: l8
+        speaker: system
+        text: "Dayana: —¿Anotaste las 12 palabras?"
+      - id: l9
+        speaker: system
+        text: —¿Qué palabras?
+      - id: l10
+        speaker: system
+        text: "Dayana: —Entonces esos sats ya no los mueve nadie. Lo siento."
+      # Contra la foto: la foto estaba en el mismo teléfono que se rompió.
+      - id: l11
+        speaker: system
+        text: "Dayana: —Aquí viene gente así cada semana. Algunos tenían las palabras en una foto. En el mismo teléfono roto."
+      # La primera persona del juego que dice la regla: un técnico tampoco las pide.
+      - id: l12
+        speaker: system
+        text: "Dayana: —Y si un técnico te pide las palabras para «arreglarte» la wallet, vete de ahí. Yo no las pido nunca."
+      - id: l13
+        speaker: system
+        text: "Dayana: —¿Tienes otro teléfono?"
+      - id: l14
+        speaker: system
+        text: —El viejo. En la gaveta.
+      - id: l15
+        speaker: system
+        text: "Dayana: —Tráelo y te paso la línea."
+    next: s3-viejo
+
+  # === E3. El teléfono viejo (spec §4.3 y §8) =======================================
+  # IMG-003 (prescindible: si se recorta, el texto pasa a un pensamiento al principio de s3-telefono).
+  - id: s3-viejo
+    kind: comic
+    image: IMG-003
+    lines:
+      - id: l1
+        speaker: system
+        text: Una hora después. El teléfono viejo enciende. La batería, regular.
+    next: s3-telefono
+
+  - id: s3-telefono
+    kind: phone
+    app: home
+    hud: salary
+    clock: "10:40"
+    battery: 38
+    skippable: false
+    lines:
+      # El teléfono viejo (esquema §2.6): solo estas apps; sin Susurro, sin Naranjita, sin mensajes.
+      # La semilla vieja se borra de verdad. Los datos del juego (diagnóstico, progreso) no se tocan.
+      - id: l1
+        new_phone:
+          installed: [teveotodus, tuzona, apklisto, settings]
+          look: old
+        speaker: player
+        thought: true
+        text: Sin Susurro. Sin Naranjita. Sin nada.
+      # El indicador sigue igual: los pesos los guarda el banco (contraste con la autocustodia).
+      - id: l2
+        speaker: player
+        thought: true
+        text: Mis pesos siguen ahí. Esos los guarda el banco.
+      # Mayra no sabe nada de sats. El mensaje es público: lo leerá el falso soporte en E5.
+      # Ambiente: sin `await`.
+      - id: l3
+        speaker: system
+        notify: teveotodus
+        from: Grupo del barrio
+        sender: Mayra
+        text: "Anoche a {nombre} se le rompió el teléfono con el aguacero. ¡Con mi lápiz en la mano!"
+      - id: l4
+        speaker: player
+        thought: true
+        text: "El alias de Faro era fácil: faro."
+        objective: Vuelve a hablar con Faro
+
+      # Reinstalar Susurro: búscala tú, mira quién la publica (hábito del Prólogo).
+      - id: l5
+        await: { app: apklisto }
+        hint: Abre Apklisto.
+      - id: l6
+        await: { install: susurro }
+        hint: Abre Apklisto, busca Susurro, mira quién la publica y toca Instalar.
+      - id: l7
+        await: { app: susurro }
+        hint: Toca Abrir, o el icono de Susurro en el inicio.
+      - id: l8
+        await: { alias: faro }
+        hint: "Toca Añadir por alias y escribe: faro"
+      - id: l9
+        speaker: player
+        thought: true
+        text: Vacía. Los mensajes con Faro se fueron con el teléfono.
+
+      # Comprobación de identidad (recortable, spec §4): Faro no se fía de un alias nuevo.
+      # No se explica: se ve.
+      - id: l10
+        speaker: guide
+        text: Alias nuevo. ¿Quién eres?
+      - id: l11
+        speaker: player
+        text: "{nombre}. Se me rompió el teléfono."
+      - id: l12
+        speaker: guide
+        text: "¿Qué te mandé el otro día?"
+      - id: l13
+        speaker: player
+        text: 21 000 sats.
+      - id: l14
+        speaker: guide
+        text: Vale.
+      # En los dos sentidos: el jugador también comprueba que es Faro.
+      - id: l14b
+        speaker: player
+        text: "¿Y tú qué me pediste anoche?"
+      - id: l14c
+        speaker: guide
+        text: Papel y lápiz.
+
+      # El jugador lo cuenta: Faro no sabe nada del taller ni de Dayana.
+      - id: l15
+        speaker: guide
+        text: Anoche te esperé.
+      - id: l16
+        speaker: player
+        text: Se me cayó volviendo de casa de Mayra. Con la hoja en la mano.
+      - id: l17
+        speaker: player
+        text: Dayana, la del taller, dice que no tiene arreglo.
+      - id: l18
+        speaker: player
+        text: Y mis 21 000 sats se fueron con él.
+
+      # P1 (spec §9). La correcta va en segundo lugar.
+      - id: l19
+        speaker: guide
+        text: "¿Se fueron? ¿Adónde?"
+      - id: c1
+        choices:
+          - text: Estaban dentro del teléfono y se rompieron con él.
+            goto: p1b
+          - text: "Siguen en la cadena. El teléfono tenía la llave para moverlos."
+            goto: p1a
+          - text: Están en las computadoras de Naranjita.
+            goto: p1c
+      - id: p1a
+        speaker: player
+        text: "Siguen en la cadena. El teléfono tenía la llave para moverlos."
+      - id: p1a2
+        speaker: guide
+        text: Exacto. Siguen en su bloque.
+        goto: x1
+      - id: p1b
+        speaker: player
+        text: Estaban dentro del teléfono y se rompieron con él.
+        goto: p1x
+      - id: p1c
+        speaker: player
+        text: Están en las computadoras de Naranjita.
+      - id: p1x
+        speaker: guide
+        text: No estaban en el teléfono, ni en Naranjita. Están en la cadena, en su bloque.
+      - id: p1x2
+        speaker: guide
+        text: El teléfono tenía la llave.
+
+      # La explicación, una idea por mensaje (spec §4.3, paso 9). Exacto: la salida de 21 000 sats
+      # sigue sin gastar y nadie la puede gastar sin la clave.
+      - id: x1
+        speaker: guide
+        text: "Lo que había en el teléfono era la llave para moverlos: la clave privada."
+      - id: x2
+        speaker: guide
+        text: "Y esa clave sale de 12 palabras: la semilla. Naranjita las creó el día que la instalaste."
+      - id: x3
+        speaker: guide
+        text: De la semilla salen todas tus claves y todas tus direcciones. Siempre las mismas.
+      - id: x4
+        speaker: guide
+        text: "La dirección se puede dar: sirve para que te envíen. La semilla, nunca: sirve para gastar."
+
+      # P2 (spec §9). La correcta va en tercer lugar.
+      - id: l20
+        speaker: guide
+        text: "¿Y ahora quién te los puede devolver?"
+      - id: c2
+        choices:
+          - text: Equipo Naranjita, si les escribo.
+            goto: p2b
+          - text: Tú, que me los mandaste.
+            goto: p2c
+          - text: "Nadie: sin las 12 palabras, nadie puede moverlos."
+            goto: p2a
+      - id: p2a
+        speaker: player
+        text: "Nadie: sin las 12 palabras, nadie puede moverlos."
+      - id: p2a2
+        speaker: guide
+        text: Eso.
+        goto: y1
+      - id: p2b
+        speaker: player
+        text: Equipo Naranjita, si les escribo.
+      - id: p2b2
+        speaker: guide
+        text: Naranjita nunca tuvo tus palabras. Solo estaban en tu teléfono.
+        goto: y1
+      - id: p2c
+        speaker: player
+        text: Tú, que me los mandaste.
+      - id: p2c2
+        speaker: guide
+        text: Yo no puedo deshacer un pago. Nadie puede.
+
+      # Autocustodia (spec §4.3, paso 11), con el contraste de TuZona.
+      - id: y1
+        speaker: guide
+        text: Tus pesos los recuperas con el carné, porque los guarda el banco.
+      - id: y2
+        speaker: guide
+        text: Por eso el banco también te los puede congelar.
+      - id: y3
+        speaker: guide
+        text: Tus sats los guardabas tú. Eso se llama autocustodia.
+      - id: y4
+        speaker: guide
+        text: Nadie te quita la llave. Y nadie te la devuelve.
+      # Faro asume su parte (decidido): copia antes de recibir.
+      - id: y5
+        speaker: guide
+        text: Esto te lo iba a enseñar anoche.
+      - id: y6
+        speaker: guide
+        text: Debí enseñártelo antes de mandarte nada.
+      - id: y7
+        speaker: guide
+        text: "Lo de antes no vuelve. Lo de ahora, sí lo vas a guardar."
+      - id: y8
+        speaker: guide
+        text: Instala Naranjita otra vez. Y ten la hoja de Mayra a mano.
+      - id: y9
+        speaker: guide
+        text: Hazlo en casa. Sin nadie mirando.
+        objective: Instala Naranjita desde Apklisto
+    next: s4-naranjita
+
+  # === E4. Naranjita 1.2 y la copia (spec §4.4 y §7) =================================
+  # Instalación nueva (el teléfono viejo no la tiene): búscala tú y mira quién la publica.
+  - id: s4-naranjita
+    kind: phone
+    app: susurro
+    clock: "11:00"
+    battery: 35
+    skippable: false
+    lines:
+      - id: l1
+        await: { app: apklisto }
+        hint: Vuelve al inicio con Atrás y abre Apklisto.
+      # Mirar quién la publica antes de instalar.
+      - id: l3
+        speaker: player
+        thought: true
+        text: Equipo Naranjita. La de siempre.
+      - id: l2
+        await: { install: naranjita }
+        hint: Busca Naranjita. Mira quién la publica y toca Instalar.
+      # En la 1.2, abrirla muestra la Bienvenida con Crear y Recuperar (esquema §2.5).
+      - id: l4
+        await: { app: naranjita }
+        hint: Toca Abrir, o el icono de Naranjita en el inicio.
+        objective: Crea una wallet y haz tu copia
+      # Se cumple al tocar Ver mis 12 palabras, tras Crear y el aviso "Antes de recibir, tu copia
+      # de seguridad" (esquema §6). Si toca Recuperar o Más tarde, el motor muestra los
+      # pensamientos de `naranjita.thoughts` y la línea sigue esperando.
+      - id: l5
+        await: create_wallet
+        hint: Toca Crear una wallet nueva.
+    next: s4-hoja
+
+  # Datos y textos: minigames.hoja. Marca la copia como comprobada en Naranjita.
+  - id: s4-hoja
+    kind: minigame
+    minigame: hoja
+    next: s4-contar
+
+  # De vuelta en Naranjita: 0 sats, sin movimientos, "Copia de seguridad: comprobada" en Ajustes.
+  - id: s4-contar
+    kind: phone
+    app: naranjita
+    clock: "11:20"
+    battery: 33
+    lines:
+      - id: l1
+        speaker: player
+        thought: true
+        text: Se lo cuento a Faro.
+      - id: l2
+        await: { app: susurro }
+        hint: Vuelve al inicio con Atrás y abre Susurro.
+      # Faro no sabe nada de la copia hasta que se lo cuentan. Ninguna palabra sale del papel.
+      - id: l3
+        speaker: player
+        text: Ya está. 12 palabras en la hoja de Mayra. Comprobadas.
+      - id: l4
+        speaker: player
+        text: Sin foto y sin captura.
+      # Sin decir dónde: ni a Faro se le cuenta dónde está la hoja.
+      - id: l5
+        speaker: player
+        text: La hoja, guardada. Lejos del teléfono.
+      - id: l6
+        speaker: guide
+        text: Bien.
+      - id: l7
+        speaker: guide
+        text: Ni a mí me las enseñes. Ni me digas dónde está.
+    next: s5-soporte
+
+  # === E5. "Solo la palabra 3" (spec §6) ============================================
+  # El falso soporte: `agent` con `from` (decidido). Avatar: el icono de Naranjita Max
+  # (phone.contacts). Sin enlaces. No copia la pregunta 3 del diagnóstico: aquí ofrece
+  # recuperar los sats perdidos, no "verificar la cuenta".
+  - id: s5-soporte
+    kind: phone
+    app: susurro
+    clock: "11:30"
+    battery: 31
+    skippable: false
+    lines:
+      - id: l1
+        speaker: agent
+        notify: teveotodus
+        from: Soporte Naranjita
+        text: Hola. Vimos en el grupo que perdiste tu teléfono.
+        await: notification
+        hint: Toca el aviso de TeVeoTodus, arriba.
+      - id: l2
+        speaker: agent
+        from: Soporte Naranjita
+        text: Podemos recuperar tus sats de antes.
+      # Primera petición: las 12 palabras, la estafa más común (spec §6.1).
+      - id: l3
+        speaker: agent
+        from: Soporte Naranjita
+        text: Para restaurar tu cuenta necesitamos tus 12 palabras.
+      - id: l4
+        speaker: agent
+        from: Soporte Naranjita
+        text: Es rápido. Si no, tus sats se pierden para siempre.
+      # La pista que el jugador ya tiene: "Nadie de Naranjita te las pedirá nunca." (pantalla de Naranjita).
+      - id: l5
+        speaker: player
+        thought: true
+        text: "¿Mis 12 palabras? ¿Soporte de Naranjita por TeVeoTodus?"
+      - id: c0
+        choices:
+          - text: No. Las palabras no se dan.
+            goto: d1
+          - text: "¿Para qué tantas?"
+            goto: d2
+      - id: d1
+        speaker: player
+        from: Soporte Naranjita
+        text: No. Las palabras no se dan.
+        set: { doce: 1 }
+        goto: d3
+      - id: d2
+        speaker: player
+        from: Soporte Naranjita
+        text: "¿Para qué tantas?"
+        set: { doce: 2 }
+      # Se niegue o dude, el estafador rebaja la petición.
+      - id: d3
+        speaker: agent
+        from: Soporte Naranjita
+        text: Bueno, solo la palabra 3, para verificar.
+      - id: d4
+        speaker: player
+        thought: true
+        text: "¿De doce a una? Naranjita dijo que nadie me las pediría nunca."
+      - id: c1
+        choices:
+          - text: Mandársela
+            goto: a1
+          - text: Tampoco. Ni una.
+            goto: b1
+          - text: Preguntarle a Faro
+            goto: f1
+
+      # Rama ✗: el globo muestra la palabra 3 REAL de su semilla, que pone el motor (`seed_word`,
+      # esquema §2.5). Sin `text`: el guion no conoce la palabra. Revisar que solo sale aquí.
+      - id: a1
+        speaker: player
+        from: Soporte Naranjita
+        seed_word: 3
+        set: { palabra3: 1, soporte: 3 }
+      - id: a2
+        speaker: agent
+        from: Soporte Naranjita
+        text: Perfecto. Ahora la 7 y la 11, para terminar.
+      - id: a3
+        speaker: player
+        thought: true
+        text: "¿Y después? ¿Las doce?"
+        goto: z1
+
+      # Rama ✔: no se las da.
+      - id: b1
+        speaker: player
+        from: Soporte Naranjita
+        text: Tampoco. Ni una.
+        set: { soporte: 1 }
+      - id: b2
+        speaker: agent
+        from: Soporte Naranjita
+        text: Es solo una. Sin ella no podemos ayudarte.
+      - id: b3
+        speaker: player
+        thought: true
+        text: Mis sats de antes ya se perdieron. Y nadie de verdad pide esto.
+        goto: z1
+
+      # Rama ✔: no le contesta y va a Faro.
+      - id: f1
+        speaker: player
+        thought: true
+        text: Antes de nada, Faro.
+        set: { soporte: 2 }
+        goto: z2
+
+      - id: z1
+        speaker: player
+        thought: true
+        text: Se lo cuento a Faro.
+      - id: z2
+        await: { app: susurro }
+        hint: Vuelve al inicio con Atrás y abre Susurro.
+    next: s5-faro
+
+  # Faro solo sabe lo que el jugador le cuenta (qué le pidieron y, si la dio, que la dio).
+  - id: s5-faro
+    kind: phone
+    app: susurro
+    clock: "11:35"
+    battery: 31
+    skippable: false
+    lines:
+      - id: l1
+        speaker: player
+        text: Me escribió un «Soporte Naranjita» por TeVeoTodus.
+      - id: l2
+        speaker: player
+        text: Primero me pidió las 12 palabras. Para recuperar mis sats de antes.
+      - id: l2b
+        if: "doce == 1"
+        speaker: player
+        text: Le dije que no.
+      - id: l2c
+        if: "doce == 2"
+        speaker: player
+        text: Le pregunté para qué tantas.
+      - id: l2d
+        speaker: player
+        text: Entonces me pidió solo la palabra 3.
+      - id: l3
+        if: "soporte == 1"
+        speaker: player
+        text: Tampoco se la di.
+      - id: l4
+        if: "soporte == 2"
+        speaker: player
+        text: A eso ya no le contesté. Primero, tú.
+      - id: l5
+        if: "soporte == 3"
+        speaker: player
+        text: Y se la di.
+      - id: l6
+        if: "soporte == 3"
+        speaker: player
+        text: Después me pidió la 7 y la 11.
+      # Lo urgente primero.
+      - id: l7
+        if: "soporte == 3"
+        speaker: guide
+        text: Lo de tu palabra, ahora lo arreglamos.
+
+      - id: l10
+        speaker: guide
+        text: Nadie de verdad te pide las palabras. Ni una.
+      - id: l11
+        speaker: guide
+        text: Ni el soporte, ni un técnico, ni tu familia. Ni yo.
+      - id: l12
+        speaker: guide
+        text: Y nadie recupera sats perdidos. Ya lo viste.
+      - id: l12b
+        speaker: guide
+        text: "Primero las 12, luego una: así trabajan."
+      - id: l13
+        speaker: guide
+        text: Quien pide una, vuelve por las otras.
+      # La lección completa en todas las ramas (spec §6.2), también si no dio ninguna palabra.
+      - id: l13b
+        speaker: guide
+        text: Cada palabra que das les ahorra trabajo. Con nueve o diez, adivinan el resto.
+      - id: l13c
+        if: "soporte != 3"
+        speaker: guide
+        text: "Hiciste bien: ni las 12 ni una."
+      - id: l14
+        speaker: guide
+        text: No le contestes.
+
+      # P4 (spec §9). La correcta va en primer lugar.
+      - id: l20
+        speaker: guide
+        text: Naranjita también te pidió palabras para comprobar la copia. ¿Qué diferencia hay?
+      - id: c4
+        choices:
+          - text: Naranjita las comprobó en mi teléfono. No se las mandé a nadie.
+            goto: p4a
+          - text: "Ninguna: si es de Naranjita, se le dan."
+            goto: p4b
+          - text: Que el soporte pedía solo una, y una sola no sirve de nada.
+            goto: p4c
+      - id: p4a
+        speaker: player
+        text: Naranjita las comprobó en mi teléfono. No se las mandé a nadie.
+      - id: p4a2
+        speaker: guide
+        text: Exacto.
+        goto: l30
+      - id: p4b
+        speaker: player
+        text: "Ninguna: si es de Naranjita, se le dan."
+        goto: p4x
+      - id: p4c
+        speaker: player
+        text: Que el soporte pedía solo una, y una sola no sirve de nada.
+      - id: p4x
+        speaker: guide
+        text: Tus palabras solo se escriben en tu propia wallet, para comprobar la copia o recuperarla.
+      - id: p4x2
+        speaker: guide
+        text: Nunca se le dan a una persona. Ni una.
+
+      # P5 (spec §9): prepara el último reto del juego sin contarlo. Sin graduación, premio ni
+      # reunir palabras. La correcta va en segundo lugar.
+      - id: l30
+        speaker: guide
+        text: "¿Y si un día alguien llega a ver tus 12 palabras?"
+      - id: c5
+        choices:
+          - text: Nada, mientras no tenga mi teléfono.
+            goto: p5b
+          - text: Se lo puede llevar todo. Hay que pasarlo a otra wallet.
+            goto: p5a
+          - text: Cambio el PIN del teléfono y ya.
+            goto: p5c
+      - id: p5a
+        speaker: player
+        text: Se lo puede llevar todo. Hay que pasarlo a otra wallet.
+      - id: p5a2
+        speaker: guide
+        text: Eso, y enseguida. Mejor en un teléfono limpio.
+      - id: p5a3
+        speaker: guide
+        text: Y la hoja vieja se destruye.
+        goto: p5y
+      - id: p5b
+        speaker: player
+        text: Nada, mientras no tenga mi teléfono.
+        goto: p5x
+      - id: p5c
+        speaker: player
+        text: Cambio el PIN del teléfono y ya.
+      - id: p5x
+        speaker: guide
+        text: Las palabras son la wallet. Con ellas, cualquiera la abre en su teléfono, sin el tuyo.
+      - id: p5x2
+        speaker: guide
+        text: Lo que se hace es crear otra wallet, mejor en un teléfono limpio, y pasar todo enseguida. Y la hoja vieja se destruye.
+      - id: p5y
+        speaker: guide
+        text: Para pasar hace falta enviar. Eso viene más adelante.
+
+      # Rama de la palabra 3 (spec §6.3): rehacer la copia. Si no, sigue en E6.
+      - id: l40
+        if: "palabra3 == 1"
+        goto: s5-rehacer
+    next: s6-recibir
+
+  # === E5, rama: si dio la palabra 3 (spec §6.3) ====================================
+  # Faro, con calma y sin reñir. "Hoy no perdiste nada…" repite a propósito lo del capítulo 1.
+  # Exacto: una palabra deja unos 117 de 128 bits sin conocer; no pueden entrar, pero cada palabra
+  # que se da ahorra trabajo. La copia vieja se destruye, no se tacha.
+  - id: s5-rehacer
+    kind: phone
+    app: susurro
+    clock: "11:40"
+    battery: 30
+    skippable: false
+    lines:
+      - id: l1
+        speaker: guide
+        text: "Hoy no perdiste nada: todavía no tienes sats."
+      - id: l2
+        speaker: guide
+        text: Con una sola palabra no pueden entrar.
+      - id: l3
+        speaker: guide
+        text: Pero ya les ahorraste trabajo. Y tu copia ya no es del todo secreta.
+      - id: l4
+        speaker: guide
+        text: Hoy te sale gratis empezar de cero. Mañana, no.
+      - id: l5
+        speaker: guide
+        text: "Está vacía: bórrala y crea otra. Copia nueva, en la otra hoja de Mayra."
+      - id: l6
+        speaker: guide
+        text: Y la hoja vieja, rómpela en pedacitos. Tachar no basta.
+      - id: l7
+        await: { app: naranjita }
+        hint: Vuelve al inicio con Atrás y abre Naranjita.
+      - id: l8
+        await: wipe_wallet
+        hint: En Naranjita, abre Ajustes y toca Borrar la wallet de este teléfono.
+      - id: l9
+        await: create_wallet
+        hint: Toca Crear una wallet nueva.
+    next: s5-hoja-nueva
+
+  # Datos y textos: minigames.hoja-nueva (versión corta). Al terminar, la hoja vieja se rompe.
+  - id: s5-hoja-nueva
+    kind: minigame
+    minigame: hoja-nueva
+    next: s5-rehecha
+
+  - id: s5-rehecha
+    kind: phone
+    app: naranjita
+    clock: "11:45"
+    battery: 29
+    lines:
+      - id: l1
+        await: { app: susurro }
+        hint: Vuelve al inicio con Atrás y abre Susurro.
+      - id: l2
+        speaker: player
+        text: Ya está. Wallet nueva, copia nueva, comprobada.
+      - id: l3
+        speaker: player
+        text: La hoja vieja, en pedacitos.
+      - id: l4
+        speaker: guide
+        text: Bien. Ahora sí.
+    next: s6-recibir
+
+  # === E6. Recuperar (spec §7.4) =====================================================
+  # Primero poquito (1 000 sats); después, la prueba: borrar y recuperar con la hoja; después, el
+  # resto (9 000) a una dirección nueva. Recuperar solo acepta la semilla del juego (esquema §2.5).
+  - id: s6-recibir
+    kind: phone
+    app: susurro
+    clock: "11:50"
+    battery: 28
+    skippable: false
+    lines:
+      - id: l1
+        speaker: guide
+        text: Ahora sí te mando algo.
+      - id: l2
+        speaker: guide
+        text: Primero, poquito. Lo nuevo siempre se prueba con poco.
+      - id: l3
+        speaker: guide
+        text: Mándame tu dirección.
+        objective: Recibe tus primeros sats nuevos
+      - id: l4
+        await: { app: naranjita }
+        hint: Vuelve al inicio con Atrás y abre Naranjita.
+      - id: l5
+        await: copy_address
+        hint: Toca Recibir y después Copiar.
+      - id: l6
+        await: { app: susurro }
+        hint: Vuelve al inicio con Atrás y abre Susurro.
+      - id: l7
+        await: paste
+        hint: Abre el chat de Faro y toca Pegar.
+      - id: l8
+        speaker: guide
+        text: "¿Empieza y termina igual?"
+      - id: l9
+        await: send
+        hint: Mira el principio y el final, y toca Enviar.
+      - id: l10
+        speaker: guide
+        text: Recibida.
+
+      # Pendiente y confirmado, como en el capítulo 1. Al confirmar, el pago queda en un bloque.
+      - id: r1
+        receive: 1000
+        speaker: system
+        notify: naranjita
+        text: Recibiendo 1 000 sats · Pendiente
+        await: notification
+        hint: Toca el aviso de Naranjita, arriba.
+      - id: r2
+        confirm: true
+        speaker: guide
+        notify: susurro
+        text: Confirmado.
+
+      # La prueba (decidido: con 1 000 sats, después de comprobar la copia).
+      - id: t1
+        speaker: guide
+        notify: susurro
+        text: "¿Y si este teléfono también se cae?"
+      - id: t1b
+        speaker: guide
+        notify: susurro
+        text: Con tu hoja, la recuperas en cualquier teléfono.
+      - id: t2
+        speaker: guide
+        notify: susurro
+        text: "No me creas: compruébalo."
+      - id: t3
+        speaker: guide
+        notify: susurro
+        text: Borra la wallet y recupérala con tu hoja.
+        objective: Borra la wallet y recupérala con tu hoja
+      - id: t4
+        speaker: player
+        thought: true
+        text: "¿Borrar la wallet? Los sats siguen en la cadena. Si la hoja está bien, vuelven."
+      # Ajustes › Borrar la wallet de este teléfono, con dos confirmaciones (spec §7.3).
+      - id: t5
+        await: wipe_wallet
+        hint: En Naranjita, abre Ajustes y toca Borrar la wallet de este teléfono.
+      # Bienvenida › Recuperar una wallet; "Tu hoja" a la vista, fuera del marco del teléfono.
+      # Se cumple solo con la semilla respaldada; "Buscando tus movimientos…" y vuelven los 1 000.
+      # Si toca Crear, el motor muestra `naranjita.thoughts.create_while_restoring` y vuelve.
+      - id: t6
+        await: restore_wallet
+        hint: Toca Recuperar una wallet y escribe tus palabras. Mira tu hoja.
+      - id: t7
+        speaker: player
+        thought: true
+        text: Ahí están. Con un papel.
+      - id: t8
+        speaker: player
+        thought: true
+        text: "Mis palabras: en papel y en mi propia wallet, la que instalé y comprobé. En ningún otro sitio."
+        objective: null
+      - id: t9
+        await: { app: susurro }
+        hint: Vuelve al inicio con Atrás y abre Susurro.
+
+      # El resto, a una dirección nueva (la siguiente de la misma semilla, m/84'/1'/0'/0/1).
+      - id: u1
+        speaker: player
+        text: Borré la wallet y la recuperé con la hoja.
+      - id: u2
+        speaker: player
+        text: Volvieron los 1 000.
+      - id: u3
+        speaker: guide
+        text: "Ahora sí: el resto."
+      # Privacidad, sin explicarla todavía.
+      - id: u4
+        speaker: guide
+        text: Mándame una dirección nueva. Cada pago, a una dirección distinta.
+      - id: u5
+        await: { app: naranjita }
+        hint: Vuelve al inicio con Atrás y abre Naranjita.
+      # La 1.2 ya muestra otra dirección en Recibir, porque la primera se usó.
+      - id: u6
+        await: copy_address
+        hint: Toca Recibir y después Copiar.
+      - id: u7
+        speaker: player
+        thought: true
+        text: Otra dirección. La misma hoja.
+      - id: u8
+        await: { app: susurro }
+        hint: Vuelve al inicio con Atrás y abre Susurro.
+      - id: u9
+        await: paste
+        hint: Abre el chat de Faro y toca Pegar.
+      - id: u10
+        await: send
+        hint: Mira el principio y el final, y toca Enviar.
+      - id: u11
+        receive: 9000
+        speaker: system
+        notify: naranjita
+        text: Recibiendo 9 000 sats · Pendiente
+        await: notification
+        hint: Toca el aviso de Naranjita, arriba.
+      - id: u12
+        confirm: true
+        speaker: guide
+        notify: susurro
+        text: "10 000. No son los 21 000 de antes."
+      - id: u13
+        speaker: guide
+        notify: susurro
+        text: Pero estos tienen copia.
+      - id: u14
+        await: { app: susurro }
+        hint: Vuelve al inicio con Atrás y abre Susurro.
+    next: s7-cierre
+
+  # === E7. Cierre (spec §4.7) =======================================================
+  - id: s7-cierre
+    kind: phone
+    app: susurro
+    hud: salary
+    clock: "12:15"
+    battery: 22
+    lines:
+      - id: l1
+        speaker: guide
+        text: Ayer perdiste 21 000 sats.
+      - id: l2
+        speaker: guide
+        text: Hoy sabes lo que valen 12 palabras.
+      - id: l3
+        speaker: guide
+        text: Una wallet es tuya si las palabras son tuyas. Solo tuyas.
+      # Gancho del capítulo 4: la remesa. La familia no sabe nada de Bitcoin (decidido el 9 dic
+      # 2026): es el jugador quien lo piensa. Sin cifras ni promesas. Ambiente: sin `await`.
+      - id: l5
+        speaker: system
+        notify: teveotodus
+        from: Familia
+        text: Quisiera mandarte algo, pero por las vías de siempre tarda semanas y se queda un pedazo por el camino.
+      - id: l6
+        speaker: player
+        text: Mi familia quiere mandarme algo y no tiene cómo. ¿Y con Bitcoin? ¿Hay que esperar un bloque cada vez?
+      - id: l7
+        speaker: guide
+        text: Para eso hay otro camino. Más rápido. Mañana.
+      # El lápiz se devuelve al final, cuando ya no hace falta (también en la rama de la copia corta).
+      - id: l7b
+        speaker: player
+        thought: true
+        text: Y el lápiz, a devolvérselo a Mayra. Ya no me hace falta.
+      - id: l8
+        speaker: player
+        thought: true
+        text: Este teléfono no aguanta nada. Pero la hoja, sí.
+        objective: null
+      # La lección para la vida real (idea de la persona), sin copiar las palabras del juego:
+      # una wallet real genera su propia semilla, y esa es la que va al papel.
+      - id: l9
+        speaker: player
+        thought: true
+        text: El día que tenga una wallet de verdad, sus propias palabras irán a un papel. Y a un sitio que solo yo sepa.
+    next: s7-fin
+
+  - id: s7-fin
+    kind: comic
+    title_card: true
+    lines:
+      - id: l1
+        speaker: system
+        text: Fin del capítulo 3
+    next: s7-capitulo4
+
+  # Portada del capítulo 4: IMG-006, un rayo naranja cae sobre el transformador de un poste de la
+  # cuadra, de noche y con tormenta (decidido). Sin texto en la imagen; el título va en el guion.
+  - id: s7-capitulo4
+    kind: comic
+    image: IMG-006
+    lines:
+      - id: l1
+        speaker: system
+        text: "Capítulo 4: El rayo"
+    next: end

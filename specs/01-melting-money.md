@@ -6,12 +6,12 @@
 
 A la mañana siguiente de seguir la luz, la corriente volvió de madrugada y el teléfono cargó un poco. Faro retoma la pregunta del Prólogo: *¿quién decide cuánto vale tu dinero?* Antes de responderla, el día te pone delante otra: ¿para qué sirve el dinero?
 
-1. **Sin pesos que sirvan**, Yunior te ofrece el pollo a cambio de algo. Consigues el pollo **por trueque**, de vecino en vecino (minijuego 1). Descubres por qué la gente usa dinero: cambiar, medir y guardar.
-2. Faro te da **el control de una imprenta** de billetes (minijuego 2). En la placita hay pocos pollos y los vecinos pujan: imprimes y las pujas suben; llegan menos pollos y el precio salta más; imprimes para ti y compras primero, mientras Mayra se queda sin nada. Respuesta a la pregunta: **decide, sobre todo, quien decide cuántos pesos hay**, y tú no.
+1. **Sin pesos que sirvan**, Yunior te ofrece el pollo a cambio de algo. Consigues el pollo **por trueque**, por el grupo de compraventa del barrio y por privado, de vecino en vecino (minijuego 1, en el teléfono). Descubres por qué la gente usa dinero: cambiar, medir y guardar.
+2. Faro te da **el control de una imprenta** de billetes (minijuego 2). En la placita hay pocos pollos y los vecinos pujan: imprimes, los fajos crecen y la cuerda del precio sube; llegan menos pollos y el precio salta más; imprimes para ti y compras primero, mientras Mayra se queda sin nada. Respuesta a la pregunta: **decide, sobre todo, quien decide cuántos pesos hay**, y tú no.
 3. Faro te pregunta si existiría un dinero que nadie puede imprimir a su antojo. Aparece por primera vez la palabra **Bitcoin**, explicada en pocas frases y sin promesas.
-4. **Primeros sats:** instalas **Naranjita** desde Apklisto (búscala tú, mira quién la publica), copias tu dirección, la compruebas, se la pasas a Faro y recibes **21 000 sats**. Son del Simulador y no tienen valor real, pero **eso no lo dice ningún personaje** (decidido el 8 de diciembre de 2026, por inmersión): lo dicen la banda discreta de Naranjita y el manual. La semilla se crea en el teléfono al instalar Naranjita, pero en este capítulo no se muestra ni se nombra.
+4. **Primeros sats:** instalas **Naranjita** desde Apklisto (búscala tú, mira quién la publica), copias tu dirección, la compruebas, se la pasas a Faro y recibes **21 000 sats**. Son del Simulador y no tienen valor real, pero **eso no lo dice ningún personaje** (decidido el 8 de diciembre de 2026, por inmersión): lo dicen **Naranjita › Ajustes › Acerca de** y el manual. La semilla se crea en el teléfono al instalar Naranjita, pero en este capítulo no se muestra ni se nombra.
 
-**Duración:** 10–15 minutos (estimación: unos 14; ver §4).
+**Duración:** 15–16 minutos (revisada el 9 de diciembre de 2026, con el trueque en el teléfono; ver §4). Pasa del objetivo general de 10–15: el trueque por chats pide leer más.
 
 **El mes depende del Prólogo.** El capítulo pasa al día siguiente de seguir la luz, en el mismo mes: **marzo**, **junio** o **septiembre de 2026**, con su precio del dólar y lo que alcanza a comprar tu dinero (sección 8). El indicador "Tu dinero" sigue.
 
@@ -29,7 +29,7 @@ Al terminar el capítulo, el jugador:
 4. **Dice quién decide cuántos pesos hay y quién gana cuando se imprimen:** quien controla la imprenta, que además compra primero, al precio viejo. *Se comprueba:* completa la fase 2 de la imprenta, donde lo ve pasar, y lo oye resumido por Faro en E4. No se pregunta aparte: es lo que se ve, no una respuesta medida.
 5. **Describe Bitcoin en una frase:** dinero digital que nadie puede imprimir a su antojo; su precio en dólares sube y baja, a veces mucho. *Se comprueba:* elige la descripción correcta (P4).
 6. **Instala una wallet sin quedarse con una copia y recibe sats:** la busca en Apklisto, comprueba el desarrollador, desinstala la copia si cayó en ella, copia su dirección y la comparte. *Se comprueba:* completa el flujo de la sección 7 (instala la buena, copia, pega y envía la dirección). Si instaló la copia se registra (`copia`), pero no se puntúa.
-7. **Sabe qué es un sat** (la cienmillonésima parte de un bitcoin). *Se comprueba:* P5. **Que los sats del juego no tienen valor real** no es un objetivo del diálogo: lo garantizan la banda fija, pequeña y discreta, abajo en todas las pantallas de Naranjita (*"Simulador: estos sats no tienen valor real."*, texto del motor) y el manual. Ni Faro ni la historia nombran el Simulador ni la práctica (decidido el 8 de diciembre de 2026).
+7. **Sabe qué es un sat** (la cienmillonésima parte de un bitcoin). *Se comprueba:* P5. **Que los sats del juego no tienen valor real** no es un objetivo del diálogo: lo garantizan **Naranjita › Ajustes › Acerca de** (texto del motor) y el manual. Ni Faro ni la historia nombran el Simulador ni la práctica (decidido el 8 de diciembre de 2026).
 
 **Fuera del alcance:** cómo funciona Bitcoin por dentro (cadena de bloques, minería, nodos, 21 millones), que es el capítulo 2; claves, semilla y 12 palabras, que son el capítulo 3 (**en este capítulo no se nombran**); enviar sats; Lightning; precios de bitcoin en dólares. El juego **no da ningún precio de bitcoin** ni dice que vaya a subir.
 
@@ -43,7 +43,16 @@ Al terminar el capítulo, el jugador:
 | `guide` | **Faro**, en Susurro, todo el capítulo. **No hay guía local.** El Prólogo cierra con *"Mañana seguimos."* (decidido el 8 de diciembre de 2026), así que no hay promesa pendiente. |
 | `system` | Narración de viñetas y avisos. Con `from`, los vecinos: **Yunior**, **Mercy**, **Mayra**, **Rolando** (nuevo, vecino de la cuadra). |
 
-Dentro de los minijuegos, los vecinos hablan con textos del bloque del minijuego (sección 13), no como `speaker`.
+Dentro de los minijuegos, los vecinos hablan con textos del bloque del minijuego (sección 13), no como `speaker`. En el trueque, esos textos son mensajes de sus chats privados.
+
+**La seña de cada vecino** (decidido el 9 de diciembre de 2026): a los vecinos no se les ve la cara; se les reconoce por un objeto propio y un detalle en la mano o la manga. En los chats, su avatar es esa seña dibujada como icono plano gris sobre fondo apagado (`phone.contacts`, esquema §2.1.1); en las entregas del trueque, sus manos llevan el detalle. Yoandri, que solo hace ruido en el grupo, lleva el avatar genérico.
+
+| Vecino | Seña (objeto, avatar) | Mano / manga |
+|---|---|---|
+| Yunior | gorra de visera doblada | reloj de pulsera barato |
+| Mayra | libreta con elástico | pulsera de cuentas |
+| Rolando | taza de peltre desconchada | manga de camisa de cuadros remangada |
+| Mercy | jaba de malla | uñas pintadas de un color apagado |
 
 **Voz de Faro:** la del Prólogo. Frases cortas, humor seco, más preguntas que respuestas, nunca habla de sí con género. En este capítulo explica más que en el Prólogo, pero siempre en mensajes de una idea. Su lección sigue siendo *"No me creas: compruébalo."*
 
@@ -51,7 +60,7 @@ Dentro de los minijuegos, los vecinos hablan con textos del bloque del minijuego
 
 | App | Estado al empezar | Qué hace en el capítulo |
 |---|---|---|
-| TeVeoTodus | Instalada | Yunior ofrece el pollo a cambio de algo; Mercy anuncia un cambio en *Compra y venta del barrio*. |
+| TeVeoTodus | Instalada | Yunior ofrece el pollo a cambio de algo. **El trueque** se juega aquí: *Compra y venta del barrio* (publicaciones con foto) y los privados de cada vecino (sección 5). |
 | Susurro | Instalada, con Faro | El hilo del capítulo. En E6 el jugador **pega** ahí su dirección. |
 | TuZona | Instalada | No hace falta abrirla. Si se abre, el mismo saldo (7074 CUP). |
 | Apklisto | Instalada | Ofrece **Naranjita** y una copia, **Naranjita Max** (sección 7.2). |
@@ -60,21 +69,21 @@ Dentro de los minijuegos, los vecinos hablan con textos del bloque del minijuego
 
 El teléfono llega como lo dejó el Prólogo: mismas apps, mismos contactos, mismos mensajes (sección 13, punto 1).
 
-**Chats de ambiente nuevos** (TeVeoTodus, `phone.chats`): *Compra y venta del barrio* cambia su vista previa a la de Mercy (*"Cambio ventilador recargable por un pomo de aceite."*). Así se ve que el trueque no es cosa del pasado: en el barrio se hace hoy.
+**Chats de ambiente** (TeVeoTodus, `phone.chats`): los del Prólogo, sin cambios. La primera publicación del trueque, la de Mercy (*"Cambio jabón por lámpara recargable."*, con foto), llega como banner en E1: así se ve que el trueque no es cosa del pasado, en el barrio se hace hoy.
 
 ## 4. Flujo completo
 
 ```
 E1 La mañana siguiente (IMG-001) → Susurro: Faro retoma la pregunta → TeVeoTodus: Yunior ("¿qué me das a cambio?")
-E2 El trueque (minijuego 1, fondo IMG-002) → el pollo en la cazuela (IMG-003)
+E2 La cuadra (IMG-002) → el trueque en TeVeoTodus: grupo + privados + entregas (minijuego 1, IMG-007) → el pollo en la cazuela (IMG-003)
 E3 Para qué sirve el dinero (Susurro + viñeta IMG-004, del trueque al billete) → P1, P2
-E4 La imprenta (portada 00-prologue/IMG-010 → minijuego 2, imprenta y subasta) → Faro responde: ¿quién decide? (indicador) → P3
+E4 La imprenta (portada 00-prologue/IMG-010 → minijuego 2, "la raya del precio", IMG-010 del capítulo) → Faro responde: ¿quién decide? (indicador) → P3
 E5 Bitcoin (Susurro) → P4
 E6 Naranjita: instalar (Apklisto, con la copia) → Recibir → pegar y comprobar la dirección en Susurro → 21 000 sats → P5
 E7 Cierre: Faro, "Fin del capítulo 1", portada del capítulo 2 (IMG-005)
 ```
 
-Duración orientativa: E1 1:30 · E2 3:00 · E3 1:45 · E4 3:00 · E5 1:15 · E6 3:00 · E7 0:30. Total ≈ 14 minutos; con la trampa de Mercy, unos 15. Si las pruebas con personas pasan de 15, se recorta primero la viñeta IMG-004 (la subasta ya no tiene impresiones repetidas que quitar).
+Duración orientativa (revisada el 9 de diciembre de 2026, con el trueque en el teléfono): E1 1:30 · E2 4:00 · E3 1:45 · E4 3:15 · E5 1:15 · E6 3:30 · E7 0:30. Total ≈ 15:45 (15–16 minutos); con la trampa de Mercy, unos 17. Ya se quitaron las frases repetidas (*"Y si encima llega menos comida, el precio salta más."* en la respuesta de E4 y *"Cada semana, cada uno trae lo mismo."* en la subasta). Si las pruebas con personas pasan de 16, se recorta después la viñeta IMG-004.
 
 No hay derrota ni bucle en este capítulo. Los minijuegos no se pierden: se repiten por dentro si hace falta (secciones 5 y 6).
 
@@ -92,7 +101,7 @@ No hay derrota ni bucle en este capítulo. Los minijuegos no se pierden: se repi
 4. Banner de TeVeoTodus, chat de **Yunior** (`from: Yunior`, `await: notification`): *"¿Al final qué con el pollo?"* · *"Efectivo no tienes y TuZona no sirve. ¿Qué me das a cambio?"* · *"Si tienes café, te lo cambio ahora mismo."*
 5. El jugador (`from: Yunior`): *"Café no tengo. Déjame ver qué consigo."*
 6. Pensamiento (nube): *"Lo que tengo es la lámpara recargable."* · *"Total, la corriente ya volvió. Por ahora."*
-7. Objetivo: **Consigue el pollo de Yunior sin pesos**. Banner de *Compra y venta del barrio*, de Mercy (sin `await`, se puede ignorar): *"Cambio ventilador recargable por un pomo de aceite."*
+7. Objetivo: **Consigue el pollo de Yunior sin pesos**. Banner de *Compra y venta del barrio*, de Mercy, con la foto de un jabón (sin `await`, se puede ignorar): *"Cambio jabón por lámpara recargable."* Es la primera publicación del trueque, y la trampa (sección 5.2).
 
 | Pista (E1) | Texto |
 |---|---|
@@ -101,15 +110,15 @@ No hay derrota ni bucle en este capítulo. Los minijuegos no se pierden: se repi
 
 ### 4.2 E2 — El trueque
 
-Minijuego 1, entero en la sección 5. Empieza en cuanto el jugador cierra el pensamiento de la lámpara; el fondo es IMG-002 (la cuadra con los vecinos en sus portales).
+Viñeta IMG-002 (la cuadra con los vecinos en sus portales): *"En la cuadra, todo el mundo tiene algo que cambiar."* Después, el trueque en TeVeoTodus (8:15, 68 %), entero en la sección 5: llegan al grupo las publicaciones de Rolando, Yoandri y Mayra, el pensamiento *"Yunior quiere café. Y yo tengo una lámpara."* y el jugador juega por los privados hasta tener el pollo.
 
-**Al terminar:** Yunior (`from: Yunior`): *"Trato hecho. Está fresquito."* Viñeta IMG-003 (12:30, el pollo en la cazuela): *"Hay corriente. A cocinar antes de que se vaya."* · pensamiento: *"Tres cambios para un pollo. Y me sobraron unos huevos."* · *"A la una, se va la corriente."* (Desde aquí la batería baja; en la mañana, con corriente, subió.) Objetivo: **Averigua quién manda en tu dinero**.
+**Al terminar:** Yunior, en su privado: *"Trato hecho. Está fresquito. Te espero en el portal."* y la entrega. Viñeta IMG-003 (12:30, el pollo en la cazuela): *"Hay corriente. A cocinar antes de que se vaya."* · pensamiento: *"Tres cambios para un pollo. Y me sobraron unos huevos."* · *"A la una, se va la corriente."* (Desde aquí la batería baja; en la mañana, con corriente, subió.) Objetivo: **Averigua quién manda en tu dinero**.
 
 ### 4.3 E3 — Para qué sirve el dinero
 
 **App en pantalla:** Susurro (1:10, 81 %). Faro, en mensajes de una idea:
 
-1. **Faro no sabe nada del pollo** (cambio del 8 de diciembre de 2026): es el jugador quien se lo cuenta. Faro: *"¿Ya almorzaste?"* · jugador: *"Conseguí un pollo. Me hicieron falta tres cambios."* · Faro: *"¿Tres cambios? ¿Qué tenías tú?"* · jugador: *"Una lámpara. La cambié por huevos, los huevos por café y el café por el pollo de Yunior."* (así Faro puede nombrar después los huevos, el café y la lámpara) → **P1** (sección 9).
+1. **Faro no sabe nada del pollo** (cambio del 8 de diciembre de 2026): es el jugador quien se lo cuenta. Faro: *"¿Ya almorzaste?"* · jugador: *"Conseguí un pollo. Me hicieron falta tres cambios."* · Faro: *"¿Tres cambios? ¿Qué tenías tú?"* · jugador: *"Una lámpara. La cambié por huevos, los huevos por café y el café por el pollo de Yunior."* · *"La lámpara no se podía partir. Los huevos, sí."* (así Faro puede nombrar después los huevos, el café y la lámpara, y en E5 recordar que la lámpara no se podía partir) → **P1** (sección 9).
 2. **Medio de cambio:** *"Con dinero habría sido un cambio. Le das algo que todo el mundo acepta y ya."*
 3. **Unidad de cuenta:** *"Otra pregunta: ¿cuánto vale el pollo?"* · *"¿En huevos? ¿En café? ¿En lámparas?"* · *"Sin dinero, cada cosa tiene veinte precios. Con dinero, uno."*
 4. **Reserva de valor:** *"¿Te sobró algo de los cambios?"* · jugador: *"Unos huevos."* · Faro: *"Con estos apagones, las neveras casi no enfrían. ¿Cuánto te duran?"* · *"El dinero también sirve para eso: guardar lo que vale tu trabajo para usarlo después."*
@@ -127,7 +136,7 @@ Minijuego 1, entero en la sección 5. Empieza en cuanto el jugador cierra el pen
    - *"Y no eres tú. Ni te preguntan."*
    - *"Los pesos los emite el banco central de tu país."* (decidido: sin nombre propio en el juego; el manual concreta que en Cuba es el Banco Central de Cuba)
    - *"Y hoy casi ni hace falta papel: el dinero nuevo son números en cuentas. Como tu saldo en TuZona."*
-   - *"Cuando se imprimen pesos y en la placita no hay más comida, pasa lo que acabas de ver."* · *"Y si encima llega menos comida, el precio salta más."*
+   - *"Cuando se imprimen pesos y en la placita no hay más comida, pasa lo que acabas de ver."*
    - Según el mes (sección 8): marzo: *"Mira la tasa: 1 USD = 515 CUP. Apúntalo."*; junio: *"Tú ya lo viste: de marzo a junio, el dólar pasó de unos 515 a unos 590."*; septiembre: *"Tú ya lo viste: de marzo a septiembre, el dólar pasó de unos 515 a unos 730."*
    - *"Nadie te quitó pesos. Se llevaron lo que valían."*
    - **P3** (sección 9).
@@ -202,72 +211,79 @@ Pensamiento: *"La corriente sigue sin volver. Por lo menos, el teléfono aguanta
 
 Las pistas de los minijuegos están en sus secciones.
 
-## 5. Minijuego 1: el trueque
+## 5. Minijuego 1: el trueque (en el teléfono)
 
-**Qué enseña:** doble coincidencia de necesidades (Yunior no quiere lo que tienes), divisibilidad (la lámpara no se parte; los huevos sí) y, en el resumen de E3, que guardar valor en cosas que se echan a perder no funciona.
+> Rehecho el 9 de diciembre de 2026. Antes era una cuadrícula de tarjetas sobre la viñeta IMG-002. Ahora el trueque **vive en el teléfono**, como se hace hoy en Cuba: el grupo de compraventa del barrio y los chats privados. Las reglas, la cadena y la lección no cambian. Formato: `barter` con `view: chat` y `await: {barter: …}` (esquema §12.3.1, **pendiente en lint-content**).
 
-**Premisa:** no hay pesos que sirvan. Tienes una lámpara recargable y quieres el pollo de Yunior. Cuatro vecinos de la cuadra, cada uno con algo que ofrecer y algo que quiere.
+**Qué enseña:** doble coincidencia de necesidades (Yunior no quiere lo que tienes, y nadie publica lo que necesitas tú), divisibilidad (la lámpara no se parte; los huevos sí) y, en el resumen de E3, que guardar valor en cosas que se echan a perder no funciona.
 
-### 5.1 Pantalla (vertical, una sola pantalla)
+**Premisa:** no hay pesos que sirvan. Tienes una lámpara recargable y quieres el pollo de Yunior. En *Compra y venta del barrio* (TeVeoTodus) los vecinos publican lo que tienen, cada uno con **una foto del objeto** y una línea con su voz. La cadena la monta el jugador saltando de chat en chat.
 
-- **Arriba:** "Cambios: N" (contador, sin límite) y el botón "?" de pistas.
-- **Centro:** cuatro **tarjetas de vecino** en una cuadrícula 2×2, sobre el fondo IMG-002 oscurecido. Cada tarjeta: nombre, icono de lo que **tiene** y, debajo, "Quiere: ?" hasta que se le pregunta.
-- **Abajo:** **tu jaba**: los objetos que tienes, con icono y cantidad.
-- Iconos de objetos (lámpara, huevos, café, jabón, pollo): planos, dibujados por el motor (SVG o Flutter), no son encargos de imagen.
+### 5.1 Pantalla
 
-### 5.2 Vecinos y objetos
+- **El grupo** *Compra y venta del barrio*: mensajes de los vecinos con su **avatar-seña** (sección 3) y, en las publicaciones, una **foto del objeto** (objeto del kit sobre una superficie de su casa: hule, mesa o losa; la compone el motor). Tocar el nombre o la foto de una publicación abre el **privado** con ese vecino. Mientras no se ha abierto ningún privado, las publicaciones tocables laten (el aro de las guías).
+- **El privado** de cada vecino: el chat de siempre. Encima del campo de escribir, una tira fija **Tu jaba** (iconos con cantidad) y **Cambios: N**. Dos botones: **Preguntar** (envía *"¿Qué buscas a cambio?"*) y **Ofrecer…** (adjuntar: abre "¿Qué le ofreces?" con los objetos de la jaba, como elegir una foto de la galería; con los huevos, el selector −/+ *"¿Cuántos?"*; **Enviar** manda la foto del objeto con su cantidad).
+- **La entrega:** cuando un vecino acepta, escribe que bajes al portal y sale una **mini viñeta de 1–2 segundos**: el umbral del portal visto desde arriba (IMG-007), **tus manos grises** entregan tu objeto y **las manos del vecino, con su seña**, te dan el suyo. Un toque y vuelves al chat. Sin texto.
+- Antes del trueque, una viñeta corta de entrada: IMG-002 (la cuadra), *"En la cuadra, todo el mundo tiene algo que cambiar."*
 
-| Vecino | Tiene | Quiere | Si le ofreces otra cosa |
-|---|---|---|---|
-| **Yunior** | Pollo (1 paquete) | Café (1 paquete) | *"—¿Una lámpara? Ya tengo dos. Lo que me falta es café."* |
-| **Mayra** | Café (1 paquete) | 6 huevos | *"—Eso no me hace falta. Huevos sí."* |
-| **Rolando** | Huevos (cartón de 10) | Una lámpara recargable | *"—Eso no. ¿No tendrás una lámpara? Con estos apagones…"* |
-| **Mercy** | Jabón (1 pastilla) | Una lámpara recargable | *"—Eso no me sirve."* |
+### 5.2 Vecinos, publicaciones y objetos
 
-- **Tu jaba al empezar:** 1 lámpara recargable. **No se puede partir.**
-- **Los huevos sí se parten:** al ofrecerlos, un selector −/+ elige cuántos (de 1 al total).
-- **Camino bueno (3 cambios):** lámpara → Rolando (10 huevos) · 6 huevos → Mayra (café) · café → Yunior (pollo). Sobran 4 huevos, los que se ven en IMG-003 (decidido el 8 de diciembre de 2026; antes, un cartón de 30).
-- **La trampa de Mercy** (lección de divisibilidad): ofrece **un solo jabón por la lámpara**: *"—Por la lámpara te doy un jabón. Más no tengo."* Se puede aceptar. Si se acepta, nadie quiere el jabón y la lámpara ya no está: sale el aviso del minijuego *"Diste la lámpara entera por un jabón: no se podía partir. Y el jabón no lo quiere nadie."* y el botón **Empezar el trueque otra vez** (vuelve al estado inicial; el contador también). Antes de aceptar, pensamiento: *"¿Una lámpara entera por un jabón? Salgo perdiendo. Y no la puedo partir."*
-- **Huevos de menos o de más:** con menos de 6, Mayra: *"—Por menos de seis, no."* Con más de 6, toma 6: *"—Con seis me basta."* (sin trampa).
+| Vecino | Publica en el grupo | Tiene | Quiere (al preguntarle) | Si le ofreces otra cosa |
+|---|---|---|---|---|
+| **Mercy** | (E1, la primera) foto de jabón: *"Cambio jabón por lámpara recargable."* | Jabón de baño (en barra) | Una lámpara recargable | *"Eso no me sirve."* |
+| **Rolando** | foto de huevos: *"Diez huevos. Los cambio por algo pa' los apagones."* | Diez huevos | Una lámpara: *"Con estos apagones, lo que quiero es una lámpara."* | *"Eso no. ¿No tendrás una lámpara? Con estos apagones…"* |
+| **Mayra** | foto de café: *"Tengo café."* (solo eso: que busca huevos sale al preguntarle) | Un paquete de café | 6 huevos: *"Huevos. Con seis me arreglo."* | *"Eso no me hace falta. Huevos sí."* |
+| **Yunior** | (no publica: ya habló por privado en E1) | Pollo (1 paquete) | Café: *"Lo que me hace falta es café."* | *"Eso no. Lo que me falta es café."* |
+
+- **Si le ofreces otra cosa**, cada vecino contesta con un texto que vale para cualquier objeto que no sea el suyo.
+- **Si vuelves al privado de un vecino que ya cambió**, sus botones se apagan y contesta una vez: Rolando, *"Ya te di los huevos. La lámpara está alumbrando."* · Mayra, *"Ya tienes tu café. Suerte con el pollo."* · Mercy, *"Ya cambiamos. Lo hecho, hecho está."*
+- **Ruido** en el grupo, que no estorba: Yoandri, *"¿Alguien tiene una junta de olla de presión?"*.
+- Al entrar en el grupo, pensamiento: *"Yunior quiere café. Y yo tengo una lámpara."* (el problema de la doble coincidencia, dicho sin nombrarlo).
+- **Al aceptar**, cada uno a su manera: Rolando, *"¡Una lámpara! Baja, que te doy los diez huevos."* · Mayra, *"Seis huevos. Baja, que te doy el café."* · Yunior, *"Trato hecho. Está fresquito. Te espero en el portal."* Después, la entrega.
+- **Tu jaba al empezar:** 1 lámpara recargable. **No se puede partir.** Los huevos sí: con menos de 6, Mayra, *"Por menos de seis, no."*; con más de 6, *"Con seis me basta."* y sigue su `accept`: toma 6 y el resto se queda en la jaba. Lo que no se parte se ofrece sin cantidad ("paquete de café").
+- **Camino bueno (3 cambios):** lámpara → Rolando (10 huevos) · 6 huevos → Mayra (café) · café → Yunior (pollo). Sobran 4 huevos, los que se ven en IMG-003.
+- **La trampa de Mercy** (lección de divisibilidad): su publicación llega la primera, en E1, y pide **justo lo que tienes**. Al ofrecerle la lámpara: *"Por la lámpara te doy un jabón. Más no tengo."*, pensamiento *"¿Una lámpara entera por un jabón? Salgo perdiendo. Y no la puedo partir."* y dos respuestas rápidas: **Aceptar el trato** / **Mejor no** (*"Tú verás."*). Si acepta: *"Trato hecho. Baja, que estoy en el portal."*, la entrega, y como nadie quiere el jabón y la lámpara ya no está, el aviso del sistema *"Diste la lámpara entera por un jabón: no se podía partir. Y el jabón no lo quiere nadie."* con el botón **Empezar el trueque otra vez** (devuelve jaba, vecinos y contador; los mensajes se quedan).
+- Los mensajes de chat van **sin raya de diálogo**.
 
 ### 5.3 Controles
 
-Todo con toques; nada de arrastrar.
-
-1. **Tocar una tarjeta** abre una hoja abajo con dos botones: **Preguntar** y **Ofrecer**.
-2. **Preguntar** muestra el globo del vecino con lo que quiere (*"—Lo que me hace falta es café."*) y la tarjeta pasa a mostrar "Quiere: café". Preguntar no cuenta como cambio.
-3. **Ofrecer** muestra tu jaba; tocas un objeto (con el selector si es divisible) y el vecino contesta. Si acepta: animación breve de intercambio entre tarjeta y jaba, y el contador sube.
-4. Botón **Cerrar** en la hoja. **Atrás** del teléfono cierra la hoja; desde la cuadrícula no sale del minijuego (no hay forma de abandonarlo a medias; sí se puede cerrar la app y se retoma al empezar el minijuego).
+Todo con toques; nada de arrastrar. Tocar una publicación (o el chat en la lista) → privado → **Preguntar** u **Ofrecer…** → elegir objeto (y cantidad) → **Enviar**. **Atrás** como siempre: privado → lista de chats → inicio. La historia no sigue hasta tener el pollo (`await: {barter: barter}`); se puede cerrar la app y **se retoma donde estaba**: el motor guarda el estado del trueque (jaba, vecinos que ya cambiaron, contador, pistas y mensajes).
 
 ### 5.4 Cómo se gana
 
-Tener el pollo en la jaba. No se pierde nunca: la trampa de Mercy solo obliga a empezar otra vez. El número de cambios no se puntúa (con el camino bueno son 3; con la trampa, se ve en la repetición).
+Tener el pollo en la jaba, después de la entrega de Yunior. No se pierde nunca: la trampa de Mercy solo obliga a empezar otra vez. El número de cambios no se puntúa.
 
-**Pistas por niveles** (globo tras unos 15 s sin un cambio nuevo o con "?"; cada vez la siguiente, sin repetir la última):
-1. *"Toca a un vecino y pregúntale qué quiere."*
-2. *"Yunior quiere café. ¿Quién tiene café?"*
-3. *"A lo mejor necesitas otra cosa antes de llegar al café."*
-4. *"Rolando quiere tu lámpara."*
+**Pistas según lo que hay en la jaba** (decidido el 9 de diciembre de 2026; globo tras **25–30 s sin tocar nada** o con "?"; dentro de cada caso, cada vez la siguiente; al cambiar la jaba, se vuelve a la primera del caso nuevo):
+
+| En la jaba | Pistas |
+|---|---|
+| Café | *"Ya tienes café. Abre el chat de Yunior."* |
+| Huevos (sin café) | *"Mayra tiene café. Pregúntale qué busca."* · *"Mayra quiere seis huevos. Ofréceselos."* |
+| La lámpara | *"Toca el nombre de un vecino en el grupo y pregúntale qué busca."* · *"Yunior quiere café. ¿Quién tiene café?"* · *"A lo mejor necesitas otra cosa antes de llegar al café."* · *"Rolando quiere tu lámpara."* |
+| El jabón | (sin pista: sale el callejón sin salida) |
 
 ### 5.5 Duración y versión mínima
 
-- **Duración:** 2–3 minutos con el camino bueno; 3–4 con la trampa.
-- **Versión mínima viable:** Yunior, Mayra y Rolando, sin Mercy; selector de huevos; pistas 1, 2 y 4. Mercy y la trampa entran en la versión completa (son la parte de divisibilidad más clara, pero no bloquean el capítulo: la lámpara indivisible frente a los huevos ya lo enseña, y Faro lo recuerda en E5).
+- **Duración:** 3:00–4:00 con el camino bueno (hay que leer el grupo y saltar de chat); 4:00–5:00 con la trampa.
+- **Versión mínima viable:** sin Mercy (su publicación de E1 se queda como ruido); fotos como el icono del objeto sobre un fondo liso; entrega sin animación (los dos objetos ya cambiados de mano sobre el fondo); pistas de la lámpara 1, 2 y 4, y la del café.
 
-## 6. Minijuego 2: la imprenta y la subasta
+## 6. Minijuego 2: la imprenta y la subasta ("la raya del precio")
 
-> Rediseñado el 8 de diciembre de 2026, tras jugar el capítulo. Antes, la imprenta multiplicaba los precios por la misma cifra que los pesos; ahora los vecinos **pujan** por pocos pollos y el precio sale de sus pujas.
+> Rediseñado el 8 de diciembre de 2026, tras jugar el capítulo: los vecinos **pujan** por pocos pollos y el precio sale de sus pujas. **Rehecho a la vista el 9 de diciembre de 2026:** mismas cifras, misma regla, mismos pasos y misma lección, pero el precio ya no se lee en una tarjeta: **se ve**. Cada fajo es una columna y el precio es una cuerda.
 
 **Qué enseña:** (fase 1) si hay más dinero para las mismas cosas, las pujas suben y el precio también, y nadie come más pollo: eso es la inflación; si además llegan **menos** cosas, el precio salta más; (fase 2) quien controla la imprenta compra primero, al precio viejo, y quien recibe los pesos nuevos tarde o nunca se queda sin nada. Responde a la pregunta del Prólogo.
 
-**Modelo, simplificación consciente:** una subasta en la placita. Hay **pocos pollos** y **más vecinos que pollos**. Cada vecino puja **todo lo que tiene para el pollo**; se llevan un pollo las pujas más altas y **todos pagan lo mismo: la más baja de las que se llevan pollo**. Esa cifra es el precio. En la vida real los precios no se forman en una subasta tan limpia ni tan rápido; el manual lo dice. Las cifras son del juego y **no** son pesos de verdad del indicador: el minijuego usa **"pesos del barrio"** y no muestra "CUP". Formato del bloque: `type: auction`, esquema §12.4 (**pendiente en lint-content**).
+**Modelo, simplificación consciente:** una subasta en la placita. Hay **pocos pollos** y **más vecinos que pollos**. Cada vecino puja **todo lo que tiene para el pollo**; se llevan un pollo las pujas más altas y **todos pagan lo mismo: la más baja de las que se llevan pollo**. Esa cifra es el precio. **En pantalla no se explica así:** la cuerda baja hasta que la tocan tantos fajos como pollos hay, y ahí se queda. En la vida real los precios no se forman en una subasta tan limpia ni tan rápido; el manual lo dice. Las cifras son del juego y **no** son pesos de verdad del indicador: el minijuego usa **"pesos del barrio"** y no muestra "CUP". Formato: `type: auction` con `view: rope` (esquema §12.4 y §12.4.1, **pendiente en lint-content**).
 
-### 6.1 Pantalla (vertical)
+### 6.1 Pantalla (vertical, vista desde arriba)
 
-- **Arriba, la placita:** "Pollos en la placita: 3", con tres iconos de pollo, y la tarjeta **Precio del pollo** con el comportamiento de la placita del Prólogo (precio viejo tachado, nuevo destacado con flecha hacia arriba, goteo).
-- **Centro, la imprenta:** dibujada por el motor (Flutter), en la línea de IMG-010: rodillos y una tira de billetes que sale al tirar de la palanca. Botón grande **Imprimir** (la palanca). Encima, un globo de Faro con los textos del minijuego.
-- **Abajo, cuatro tarjetas de bolsillo:** **Tú**, **Rolando**, **Mayra** y **Mercy**, cada una con "Para el pollo: N pesos". En cada subasta, cada tarjeta muestra su puja y, después, *"Se lleva uno"* o *"Sin pollo"*. La tuya, destacada, con **Tu jaba** si tienes pollos.
-- Botones según el paso: **Imprimir**, **Pujar**, **Mirar la subasta**, **Ir a la placita**, **Terminar**, y las tres predicciones.
+- **Arriba, la tarima** de la placita, de día (IMG-010): las manos del vendedor con su **pizarrita** (el motor escribe *"Precio del pollo: 100 pesos"* y tacha el precio viejo cuando cambia, como las tarjetas de la placita del Prólogo) y **los pollos en fila** (el pollo envuelto del kit).
+- **Abajo, los fajos:** delante de **Tú**, **Rolando**, **Mayra** y **Mercy**, su fajo de billetes como **una columna** que crece hacia arriba, con su nombre y *"Para el pollo: N pesos"* escritos por el motor. Tu columna, con **Tu jaba** si tienes pollos.
+- **La cuerda:** tensada en horizontal, cruza las cuatro columnas a la altura del **precio**. Los fajos que llegan a la cuerda se llevan pollo (*"Se lleva uno"*); los de debajo, no (*"Sin pollo"*).
+- **La imprenta**, al lado, con su palanca (botón **Imprimir**): cada toque escupe billetes que **vuelan a las columnas** y las hacen crecer.
+- Globo de Faro con los textos del minijuego. Botones grandes según el paso: **Imprimir**, **Pujar**, **Mirar la subasta**, **Ir a la placita**, **Terminar**.
+- **La predicción** se hace tocando una de **tres cuerdas fantasma** (más abajo, igual, más arriba) o su botón.
+- **"Con 120 ya no llegas."** En la primera subasta tras imprimir, **cuando la cuerda ya está en 200**, junto a tu columna aparece tu cifra de antes, **120, tachada**, a su altura (por debajo de la cuerda), con ese texto: tus pesos de antes ya no llegan al precio nuevo, aunque ahora tengas más.
 
 ### 6.2 Fase 1 — Pesos para todos
 
@@ -275,29 +291,29 @@ Al empezar: 3 pollos; pollo a 100. Para el pollo: **Tú 120 · Rolando 150 · Ma
 
 | # | Paso | Qué pasa | Cifras |
 |---|---|---|---|
-| 1 | Faro | *"En la placita hay tres pollos. Y cuatro vecinos que los quieren."* · *"Cada uno puja lo que tiene. Se los llevan las pujas más altas."* | |
-| 2 | **Pujar** | *"Las tres pujas más altas se llevan un pollo. Todos pagan lo mismo: la más baja de esas tres."* | Pujas 150 · 120 · 100 · 80 → **precio 100**. Se llevan uno Rolando, tú y Mayra; Mercy, sin pollo. |
-| 3 | Faro | *"Cada semana, cada uno trae lo mismo para el pollo."* · *"Los vecinos quieren comer más pollo. Con la imprenta, fácil: imprime pesos y repártelos."* | |
-| 4 | **Predicción** (la única) | *"Todos van a tener el doble de pesos. Los pollos siguen siendo tres. ¿Qué pasa con el precio?"* · Baja. / Se queda igual. / Sube. ✔ | |
-| 5 | **Imprimir** | Todos reciben el doble, a la vez. | Tú 240 · Rolando 300 · Mayra 200 · Mercy 160 |
-| 6 | **Pujar** | *"Al día siguiente, en la placita…"* | Pujas 300 · 240 · 200 · 160 → **precio 200**. Los mismos tres se llevan uno. |
-| 7 | Respuesta | Acierta: *"Eso. Más pesos pujando por los mismos pollos: el precio sube."* · Falla: *"Mira la placita. Más pesos pujando por los mismos pollos: el precio sube."* | |
+| 1 | Faro | *"Pesos del barrio: aquí el pollo vale 100."* (la única vez que se dice) · *"Tres pollos. Cuatro vecinos que los quieren."* · *"Cada fajo es lo que trae cada uno. La cuerda es el precio."* | |
+| 2 | **Pujar** (lenta, la primera vez) | *"Tres pollos: la cuerda baja hasta que la tocan tres fajos. Esos se llevan pollo."* | Fajos 150 · 120 · 100 · 80 → **cuerda en 100**. Se llevan uno Rolando, tú y Mayra; Mercy, sin pollo. |
+| 3 | Faro | *"Los vecinos quieren comer más pollo. Con la imprenta, fácil: imprime pesos y repártelos."* | |
+| 4 | **Predicción** (la única) | *"Todos van a tener el doble de pesos. Los pollos siguen siendo tres. ¿Dónde quedará la cuerda?"* · Más abajo. / Igual. / Más arriba. ✔ (tres cuerdas fantasma) | |
+| 5 | **Imprimir** | Los billetes vuelan a las cuatro columnas, a la vez; todas doblan su altura. | Tú 240 · Rolando 300 · Mayra 200 · Mercy 160 |
+| 6 | **Pujar** | *"Al día siguiente, en la placita…"* La cuerda sube hasta 200; entonces, junto a tu fajo, **120 tachado: "Con 120 ya no llegas."** | Fajos 300 · 240 · 200 · 160 → **cuerda en 200**. Los mismos tres se llevan uno. |
+| 7 | Respuesta | Acierta: *"Eso. Más pesos por los mismos pollos: la cuerda sube."* · Falla: *"Mira la cuerda. Más pesos por los mismos pollos: sube."* | |
 | 8 | Faro | *"Tienes el doble de pesos. Y el mismo pollo."* | |
-| 9 | **Escasez** (recuadro) | *"Esta semana llegaron menos pollos a la placita. Quedan dos."* | Pollos: 2 |
-| 10 | **Pujar** | *"Los mismos pesos, menos pollos."* | Pujas 300 · 240 · 200 · 160 → **precio 240**. Se llevan uno Rolando y tú; Mayra y Mercy, sin pollo. |
-| 11 | Faro | *"Te lo llevas con todo lo que tienes. Mayra y Mercy, sin pollo."* · *"Más pesos para los mismos pollos, o para menos, y el precio sube."* | |
+| 9 | **Escasez** (recuadro) | *"Esta semana llegaron menos pollos a la placita. Quedan dos."* El vendedor retira un pollo. | Pollos: 2 |
+| 10 | **Pujar** | *"Los mismos fajos, menos pollos."* La cuerda **salta** hasta tu fajo. | Fajos 300 · 240 · 200 · 160 → **cuerda en 240**. Se llevan uno Rolando y tú; Mayra y Mercy, sin pollo. |
+| 11 | Faro | *"Te lo llevas con todo lo que tienes. Mayra y Mercy, sin pollo."* · *"Más pesos para los mismos pollos, o para menos, y la cuerda sube."* | |
 
 ### 6.3 Fase 2 — La imprenta tiene dueño
 
-Se reinicia la placita: 3 pollos, pollo a 100; los mismos bolsillos (Tú 120 · Rolando 150 · Mayra 100 · Mercy 80).
+Se reinicia la placita: 3 pollos, pollo a 100; los mismos fajos (Tú 120 · Rolando 150 · Mayra 100 · Mercy 80).
 
 | # | Paso | Qué pasa | Cifras |
 |---|---|---|---|
 | 1 | Faro | *"Volvemos al principio. Tres pollos, el pollo a 100."* · con género: `m`: *"Ahora eres el dueño de la imprenta."* / `f`: *"Ahora eres la dueña de la imprenta."* / `n`: *"Ahora la imprenta es solo tuya."* · *"Imprime para ti. Nadie más se entera todavía."* | |
-| 2 | **Imprimir** | 300 pesos nuevos, solo para ti. Nadie más cambia. | Tú 420 |
-| 3 | **Ir a la placita** | *"Llegas antes que nadie. El vendedor todavía cobra el precio de ayer."* Compras un pollo, sin subasta. | Pagas 100 → Tú 320 · Tu jaba: 1 pollo · Quedan 2 pollos |
-| 4 | Recuadro | *"Con tus pesos nuevos le pagas un arreglo a Rolando y unos jabones a Mercy. A Mayra no le llega nada."* | Tú 90 · Rolando 300 · Mercy 160 · Mayra 100 (igual) |
-| 5 | **Mirar la subasta** (tú no pujas: ya tienes tu pollo) | *"Al día siguiente, los vecinos pujan con los pesos nuevos."* | Pujas 300 · 160 · 100 → **precio 160**. Se llevan uno Rolando y Mercy; **Mayra, sin pollo**. |
+| 2 | **Imprimir** | Los billetes vuelan solo a tu columna, que se dispara. | Tú 420 |
+| 3 | **Ir a la placita** | *"Llegas antes que nadie. La cuerda todavía está abajo: pagas el precio de ayer."* Compras un pollo, sin subasta; tu columna baja 100. | Tú 320 · Tu jaba: 1 pollo · Quedan 2 pollos |
+| 4 | Recuadro | *"Con tus pesos nuevos le pagas un arreglo a Rolando y unos mandados a Mercy. A Mayra no le llega nada."* Tus billetes vuelan a las columnas de Rolando y Mercy. | Tú 90 · Rolando 300 · Mercy 160 · Mayra 100 (igual) |
+| 5 | **Mirar la subasta** (tú no pujas: ya tienes tu pollo) | *"Al día siguiente, los vecinos pujan con los pesos nuevos."* La cuerda sube y **se queda por encima del fajo de Mayra**. | Fajos 300 · 160 · 100 → **cuerda en 160**. Se llevan uno Rolando y Mercy; **Mayra, sin pollo**. |
 | 6 | Faro | *"Quien imprime compra primero, al precio viejo."* · *"Quien cobra después, o nunca, paga el precio nuevo."* · *"A Mayra nadie le quitó un peso. Y se quedó sin pollo."* | |
 | 7 | **Terminar** | Vuelve a Susurro (E4, la respuesta). | |
 
@@ -305,15 +321,15 @@ Se reinicia la placita: 3 pollos, pollo a 100; los mismos bolsillos (Tú 120 · 
 
 ### 6.4 Controles, duración y cómo se gana
 
-- **Controles:** solo toques en botones grandes. Cada texto avanza con un toque. Sin arrastres ni temporizador. El jugador no elige cuánto pujar: puja lo que tiene, como todos.
-- **Duración:** 2–3 minutos (unos 20 toques).
+- **Controles:** solo toques en botones grandes (y en las cuerdas fantasma de la predicción). Cada texto avanza con un toque. Sin arrastres ni temporizador. El jugador no elige cuánto pujar: puja lo que tiene, como todos.
+- **Duración:** unos 3 minutos (unos 20 toques). Hay menos texto de reglas que antes: la regla se ve en la cuerda.
 - **Cómo se gana:** no hay forma de perder. Se completa al terminar las dos fases. La predicción no puntúa: solo cambia la frase de respuesta.
-- **Pistas** (una por botón): *"Elige lo que crees que va a pasar."* · *"Toca Imprimir."* · *"Toca Pujar."* · *"Toca Mirar la subasta."* · *"Toca Ir a la placita."* · *"Toca Terminar."*
-- **Accesibilidad:** el goteo del precio dura lo mismo que en la placita del Prólogo; con animaciones reducidas, el precio cambia sin goteo y con la flecha. Las pujas aparecen a la vez.
+- **Pistas** (una por botón): *"Toca la cuerda donde crees que quedará."* · *"Toca Imprimir."* · *"Toca Pujar."* · *"Toca Mirar la subasta."* · *"Toca Ir a la placita."* · *"Toca Terminar."*
+- **Accesibilidad:** con animaciones reducidas, las columnas y la cuerda saltan a su sitio y los billetes no vuelan; el precio de la pizarrita cambia sin goteo y con la flecha.
 
 ### 6.5 Versión mínima viable
 
-Todos los pasos de las dos fases (la escasez y "quien imprime compra primero" son la lección). Imprenta dibujada como un rectángulo con rodillos y una tira de billetes; pollos como iconos planos; pujas que aparecen a la vez, sin subasta animada. La animación fina, después.
+Todos los pasos de las dos fases (la escasez y "quien imprime compra primero" son la lección). Columnas como rectángulos planos de la altura de su cifra, la cuerda como una línea gruesa, pollos y billetes del kit sin vuelo (o formas planas si aún no llegan), sin fondo de tarima (color liso). La animación fina, después.
 
 ## 7. Bitcoin en la mano: Naranjita y los primeros sats
 
@@ -325,7 +341,7 @@ Todos los pasos de las dos fases (la escasez y "quien imprime compra primero" so
   1. **Bienvenida** (primera vez): icono, *"Naranjita 1.0"* y botón **Empezar**.
   2. **Inicio:** saldo en sats en grande ("0 sats"), botón **Recibir** y lista de movimientos (vacía al principio). **Sin equivalente en dólares ni en CUP:** los sats del Simulador no tienen precio. No hay botón Enviar; en su lugar, en Ajustes de la app, *"Versión 1.0 · Recibir. Llegarán más funciones con cada versión."*
   3. **Recibir:** un **código QR** de la dirección, la dirección escrita completa debajo, en grupos de 4 caracteres para que se lea en un móvil, y el botón **Copiar** (aviso breve "Copiado").
-  - **Banda del Simulador** (decidido el 8 de diciembre de 2026): en todas las pantallas de Naranjita, una banda fija, **pequeña y discreta, abajo**: *"Simulador: estos sats no tienen valor real."* (texto del motor). Ningún personaje la nombra.
+  - **Acerca de** (decidido el 9 de diciembre de 2026; sustituye a la banda fija "Simulador: estos sats no tienen valor real.", que se quita de todas las pantallas): en Ajustes de la app, **Acerca de**, con un texto corto del motor: *Naranjita es la wallet del juego *Despierta*. Sus sats son del Simulador y no tienen valor real. Sus palabras son solo para el juego. No escribas aquí las palabras de una wallet real.* Ningún personaje lo nombra.
 - **La semilla y la dirección** (decidido el 8 de diciembre de 2026): al instalar Naranjita, el motor genera **en el teléfono** una semilla BIP-39 nueva (12 palabras, lista inglesa) y deriva de ella la primera dirección de recibir: BIP84, regtest, ruta `m/84'/1'/0'/0/0`, formato **`bcrt1q…`** (SegWit de pruebas; en la red real empezaría por `bc1`). Se guarda solo en el teléfono, como en una wallet real. **En este capítulo la semilla no se muestra ni se nombra**, y **en el guion no va ninguna dirección**. Por ser `bcrt1`, ninguna wallet real puede enviarle bitcoin de verdad.
 - **Solo local en esta versión:** sin red y sin regtest. La app simula el envío de Faro y la confirmación. El Modo Simulador real usará **las mismas direcciones** (misma semilla, misma ruta), conectadas a la regtest del curso.
 - **Movimiento recibido:** "Recibido · 21 000 sats", con estado **Pendiente** y después **Confirmado**.
@@ -341,9 +357,9 @@ Repite los hábitos del Prólogo (§4.1.1 de su spec), ahora con una app de dine
    - **Naranjita Max** (la copia) · Desarrollador: *Super Apps Gratis 2026* · *"¡Duplica tus sats en 24 horas! Bono de bienvenida."* · Icono parecido pero distinto (sección 12).
 4. **La copia se puede instalar** (cambio decidido el 8 de diciembre de 2026). Instalar cualquier app muestra "Descargando…", una pausa y "Instalando…", unos 3 s en total. Instalar la copia **no** cumple el objetivo. Variable `copia`: 0 = no instalada, 1 = instalada, 2 = desinstalada, **3 = contada a Faro** (9 de diciembre de 2026: la pone el guion con `set` al terminar el desvío o la conversación, siempre después de desinstalarla). Con ella Faro no supone lo que no le han contado ni repite lo que ya dijo.
    - **Si la instala y la abre:** pantalla chillona con lo que dicen las estafas reales: *"Envía tus sats a esta dirección y te los duplicamos."*, una **dirección del estafador a la vista** (la genera el motor: `bcrt1q…`, distinta de la del jugador, sin botón Copiar; esquema §2.1, `screen.address`) y un botón grande *"¡Duplica tus sats!"* que no hace nada. Empieza un desvío (escena `s6-copia`): pensamiento *"¿Envío mis sats y me devuelven el doble? Esto se lo cuento a Faro."*; el jugador vuelve a Susurro y **se lo cuenta él, con entusiasmo**: *"¡Genial esa app que me mandaste, Naranjita Max! Le envío mis sats y me devuelve el doble."* Faro le llama la atención: *"Yo no te mandé ninguna app."* · *"Te dije: búscala tú y mira quién la publica. ¿Quién publica esa?"* · jugador: *"Super Apps Gratis 2026."* · Faro: *"No es Equipo Naranjita. Es una app falsa."* · *"Y nadie duplica nada. Lo que les envías no vuelve."* · *"Hoy no perdiste nada, porque aún no tienes sats."* · *"Desinstálala."* Objetivo: **Desinstala Naranjita Max**. La historia no sigue hasta desinstalarla: mantener pulsado el icono en el inicio → Desinstalar → confirmar, o Desinstalar en su ficha de Apklisto. Solo esa app se puede desinstalar. Faro: *"Bien. Ahora, la buena: la publica Equipo Naranjita."* Objetivo: **Instala Naranjita desde Apklisto**. Al terminar el desvío, se vuelve a esperar la instalación de la buena. (Faro no sabe quién publica la copia hasta que el jugador se lo dice.)
-   - **Si la instala pero no la abre** e instala la buena: o la instala y la desinstala por su cuenta sin decir nada (`copia` 1 o 2): pensamiento *"Lo de Naranjita Max se lo cuento a Faro."*, el jugador se lo cuenta en Susurro (*"También instalé otra, Naranjita Max. Promete duplicarme los sats."*), Faro pregunta *"¿Quién la publica?"*, el jugador responde *"Super Apps Gratis 2026."* y Faro: *"No es Equipo Naranjita: es una app falsa. Y nadie duplica nada: eso es una estafa."* y, si sigue instalada, le pide desinstalarla (mismo objetivo y misma acción). Faro: *"Bien. Ahora abre la buena."* (`copia` pasa a 3).
+   - **Si la instala pero no la abre** e instala la buena, o la instala y la desinstala por su cuenta sin decir nada (`copia` 1 o 2): pensamiento *"Lo de Naranjita Max se lo cuento a Faro."*, el jugador vuelve a Susurro y se lo cuenta (*"También instalé otra, Naranjita Max. Promete duplicarme los sats."*). Faro: *"Déjame ver… Puff. Eso es una estafa."* · *"Nadie duplica nada. Lo que les envías no vuelve."* · *"Y mira quién la publica. ¿Quién es?"* · jugador: *"Super Apps Gratis 2026."* · Faro: *"No es Equipo Naranjita: es una app falsa."* Si sigue instalada, le pide desinstalarla (mismo objetivo y misma acción). Faro: *"Bien. Ahora abre la buena."* (`copia` pasa a 3).
    - **Reglas del motor** (tras la revisión del guion): Naranjita y su copia solo aparecen en Apklisto cuando Faro pide instalarla; **la copia sale arriba, como un anuncio**; al instalar la buena, la copia deja de salir; el desvío solo se lanza mientras se espera la instalación de la buena, y una vez; un `install` o `uninstall` ya cumplido pasa solo. Después de instalar la buena, objetivo **Abre Naranjita** en todos los caminos.
-   - **Si no la instala:** Faro, corto, tras instalar la buena: *"¿Viste la otra, la que promete duplicar? Eso es una estafa."* Si ya se lo contó en el desvío (`copia == 3`): *"Esa sí es la buena."*, sin repetir nada más.
+   - **Si no la instala** (`copia == 0`; cambio del 9 de diciembre de 2026, tras jugar): Faro no puede saber que existe. Tras instalar la buena, el mismo camino que el punto anterior, pero el jugador cuenta que la vio: *"Vi otra que se llama Naranjita Max. Promete duplicar los sats."* Faro responde igual (*"Déjame ver… Puff. Eso es una estafa."* y la explicación corta). Si ya se lo contó en el desvío (`copia == 3`): *"Esa sí es la buena."*, sin repetir nada más. **En ninguna rama Faro habla de la copia antes de que el jugador se la cuente.**
    - En este capítulo no se pierde nada: todavía no hay sats.
 5. Instala la buena (animación breve) y la abre (icono o **Abrir**). Pantalla de bienvenida → **Empezar**. Objetivo: **Recibe tus primeros sats**.
 
@@ -360,7 +376,7 @@ Repite los hábitos del Prólogo (§4.1.1 de su spec), ahora con una app de dine
 ### 7.4 Pendiente y confirmado
 
 1. Banner de Naranjita: *"Recibiendo 21 000 sats · Pendiente"*. Tocarlo abre Naranjita con el movimiento en **Pendiente**.
-2. Faro (banner de Susurro, se lee sin salir de Naranjita): *"Pendiente: el pago ya salió, pero la red todavía no lo ha apuntado."* (Por qué tarda un pago se ve en el capítulo 2; aquí no se habla de bloques.)
+2. Faro (banner de Susurro, se lee sin salir de Naranjita): *"Pendiente: el pago ya salió, pero todavía no está apuntado en el libro de todos."* (puente al capítulo 2, que se llama así; por qué tarda un pago se ve allí; aquí no se habla de bloques.)
 3. Toque: el movimiento pasa a **Confirmado** (animación breve) y el saldo, a **21 000 sats**. Faro: *"Confirmado: ya está apuntado."*
 4. Pensamiento: *"21 000 sats. Míos."* — con género no hace falta: "Míos" concuerda con los sats.
 5. **Sin frases sobre el Simulador ni la práctica** (cambio del 8 de diciembre de 2026): se quitan *"Son del Simulador. Fuera de aquí no valen nada."*, *"Pero los pasos son los de verdad…"* y *"Con sats de verdad, antes de recibir harías una copia de seguridad…"*. Sigue decidido que se recibe antes de la copia de seguridad; el capítulo 3 lo convierte en lección (§15), ahora sin aviso previo de Faro. La pregunta P5 llega como banner de Susurro (el jugador está en Naranjita).
@@ -421,14 +437,31 @@ Reglas de siempre: ilustración plana o cómic, primera persona, el protagonista
 | Id | Escena | Qué muestra | Naranja |
 |---|---|---|---|
 | IMG-001 | E1 · la mañana siguiente | El mismo cuarto pequeño de IMG-001 del Prólogo (misma persiana, misma mesita, mismo ventilador), ahora **con luz de día** entrando por la persiana. El ventilador gira (aspas con desenfoque de movimiento). El móvil, boca arriba sobre la mesita, enchufado a un cargador. Sin manos. Menos gris que el Prólogo, pero sin colores vivos: es un alivio pequeño, no una fiesta. | Ninguno |
-| IMG-002 | E2 · fondo del trueque | Una cuadra de barrio por la mañana: portales y puertas de casas bajas con rejas, algunas abiertas; un par de vecinos en sus puertas, de espaldas o de lado y sin rasgos detallados (la cara de cada vecino no importa: las tarjetas los presentan). Una jaba colgada de una reja, una bicicleta apoyada. Composición tranquila y **poco detalle en el centro**, porque encima van cuatro tarjetas de interfaz; el motor la oscurece. | Ninguno |
+| IMG-002 | E2 · la cuadra (viñeta de entrada del trueque; hasta el 9 de diciembre de 2026, fondo de las tarjetas) | Una cuadra de barrio por la mañana: portales y puertas de casas bajas con rejas, algunas abiertas; un par de vecinos en sus puertas, de espaldas o de lado y sin rasgos detallados. Una jaba colgada de una reja, una bicicleta apoyada. Composición tranquila. (Imagen ya aceptada: se pidió con el centro poco detallado para las tarjetas de antes; ahora es una viñeta normal, con el texto sobre la banda oscura del motor.) | Ninguno |
 | IMG-003 | E2 · el pollo en la cazuela | En primera persona: una cocina humilde, un fogón eléctrico encendido y una cazuela con el pollo cocinándose; una mano con una cuchara de palo. Al lado, sobre la meseta, el cartón con los huevos que sobraron. Luz de mediodía. Cálido y doméstico, sin exagerar. | Ninguno |
 | IMG-004 | E3 · del trueque al billete | Bodegón sobre una mesa de madera, ordenado de izquierda a derecha o de abajo arriba: unas conchas, un montoncito de sal gruesa, unas monedas de metal antiguas sin grabados legibles y un fajo de billetes estilizados (sin cifras, rostros ni textos). Luz lateral. Es una "línea del tiempo" sin palabras. | Ninguno |
 | IMG-005 | E7 · portada del capítulo 2 | **"El libro de todos":** una mesa larga en un portal de barrio por la noche, a la luz de un bombillo o una lámpara, con muchas manos de vecinos distintos (edades y tonos de piel variados) que anotan a la vez en cuadernos iguales abiertos; en el centro, un cuaderno más grande. Ninguna escritura legible: rayas y garabatos. Ningún personaje mira a cámara. El título va en el guion, sobre la banda oscura del motor. **Nada de pastillas** en la imagen: una pastilla en la palma de una mano es una imagen de la película. | Un brillo naranja tenue en las páginas o en la luz de la lámpara |
 
+### 11.1 Encargos nuevos: los minijuegos rehechos (9 de diciembre de 2026)
+
+Siguen el lenguaje visual común de los minijuegos: el mismo dibujo de las viñetas (contorno negro limpio de grosor uniforme, colores planos, una sola sombra simple), paleta gris azulada desaturada, madera gris parduzca y nunca marrón cálido, **vistas desde arriba** (cenitales, sin perspectiva), manos grises sin color de piel definido, **ninguna cara de frente** (de perfil vale; decidido el 9 de diciembre de 2026), y **sin texto, letras ni cifras** (todo lo escrito lo pone el motor). El naranja solo para Bitcoin: **en estas piezas, ninguno**. Los objetos se piden **en láminas** de varios objetos de la misma familia, todos a la misma escala y con la misma luz, **sobre fondo transparente** (si falla, fondo blanco puro, sin croma verde ni magenta) y separados entre sí para recortarlos. Los fondos, vacíos, en 9:16, se exportan a 720×1280 WebP (calidad 70–75); los objetos, con alfa, a no más del triple de su tamaño en pantalla (unos 192 px de lado para un objeto de 64 dp). Los objetos van al kit común, `app/assets/images/kit/<id>.webp` (esquema §7.1 y §12.4.1). **Las manos y los avatares-seña son del kit común a todos los capítulos** (originales en el kit común del arte; en la app, `assets/images/kit/`): ya existen las manos del jugador según su género (`hands-jugador-<m|f|n>-<postura>`) y las de Rolando, Mercy, Mayra y Yosvany con su gris y su seña (`hands-<vecino>-<postura>`); los avatares-seña serán `kit/sign-<vecino>.webp`. Presupuesto de este capítulo: unos 300–400 KB entre todo.
+
+| Id | Para qué | Qué muestra | Naranja |
+|---|---|---|---|
+| IMG-006 | Trueque: fotos de las publicaciones, iconos de "Tu jaba", objetos de la entrega; el pollo también en la subasta | **Lámina "mercado"**, 6 objetos vistos desde arriba, sueltos: una lámpara recargable (`lampara`); diez huevos sueltos, juntos (`huevos`, la foto de la publicación de Rolando y la de cualquier oferta de huevos); un paquete de café molido sin marca (`cafe`); un jabón de baño en barra (`jabon`); un pollo envuelto en su bolsa, como se vende (`pollo`); una jaba de malla vacía (`jaba`). Sin etiquetas ni letras en los envases. Formato cuadrado. | Ninguno |
+| IMG-007 | Trueque: fondo de la mini viñeta de entrega | **El umbral de un portal visto desde arriba**: losas de mosaico hidráulico gastado, el borde de una puerta de madera o de una reja, un escalón. Vacío: sin manos, sin objetos, sin personas. Luz de mañana. **Centro con poco detalle**, porque encima se cruzan las manos y los objetos. 9:16. Sirve para cualquier entrega de mano en mano en otros capítulos. | Ninguno |
+| IMG-008 (kit común) | Trueque: las manos de Yunior en la entrega; después, cualquier capítulo | **Solo las manos de Yunior**, en su gris propio (distinto del del jugador y de los demás vecinos del kit), con un **reloj de pulsera barato**, sin color de piel definido. Mismas posturas que el kit común (apoyadas, señalando, escribiendo, tirando, sujetando) **más dos nuevas: entregando un objeto y recibiendo un objeto** (palma hacia arriba, sin nada en la mano; el motor pone el objeto). Vistas desde arriba, entrando desde un borde, antebrazos cortados por el marco. Misma escala, trazo y luz que las piezas ya aceptadas del kit. | Ninguno |
+| IMG-009 (kit común) | Chats: el avatar-seña de cada vecino, en todos los capítulos | **Lámina de 5 iconos planos**, grises, sobre fondo transparente, cada uno centrado para recortarlo en un círculo: una gorra de visera doblada (Yunior); una libreta con elástico (Mayra); una taza de peltre desconchada (Rolando); una jaba de malla (Mercy); un cubilete de dados de cuero gastado (Yosvany, para el capítulo 2). Trazo más simple que el resto: se ven a 40 dp. El motor les pone el fondo de color apagado. | Ninguno |
+| IMG-010 | Subasta: fondo de "la raya del precio" | **La tarima de la placita, de día, vista desde arriba**: tablones de madera gris gastada que ocupan la mitad superior (donde van el vendedor y los pollos) y el suelo de la placita en la mitad inferior (donde van los fajos). Vacía: sin pollos, sin personas, sin manos, sin carteles. **Poco detalle**, porque encima van las columnas, la cuerda y las cifras. 9:16. | Ninguno |
+| IMG-011 | Subasta: piezas | **Lámina "subasta"**, vista desde arriba, sobre fondo transparente: un **billete** gris verdoso sin texto, cifras, rostros ni escudos (`billete`, todas las columnas se apilan con él); la **imprenta** en dos piezas, el cuerpo con sus rodillos (`imprenta`) y la palanca suelta (`imprenta-palanca`), en la línea de la imprenta de `00-prologue/IMG-010`; las **manos del vendedor** apoyadas en el borde de la tarima (`manos-vendedor`, gris neutro, manga de pulóver); una **pizarrita** de tiza en blanco, sin nada escrito (`pizarrita`). | Ninguno |
+
+**Dos IMG-010 distintas:** `IMG-010` de este capítulo es la tarima de la subasta; `00-prologue/IMG-010` es la imprenta de la viñeta de E4. En el guion se distinguen por la carpeta (esquema §8.0).
+
+**Ya no se usan como fondo:** IMG-002 deja de ser el fondo de las tarjetas del trueque (ahora es la viñeta de entrada).
+
 **Reutilizadas del Prólogo** (sin encargo): `00-prologue/IMG-010` (la imprenta), como viñeta de entrada a E4. Requiere el cambio del esquema de la sección 13, punto 2.
 
-**Lo que no se encarga (lo hace el motor):** las tarjetas de vecino y los iconos de objetos del trueque; la imprenta, los pollos y las tarjetas de la subasta del minijuego 2; las pantallas de Naranjita y su QR; la banda "Simulador".
+**Lo que no se encarga (lo hace el motor):** el chat, las fotos de las publicaciones (objeto + superficie + viñeteado), "Tu jaba", el selector y la animación de la entrega; en la subasta, las columnas (billetes apilados), la cuerda, las cuerdas fantasma, lo escrito en la pizarrita y todas las cifras; si la imprenta de IMG-011 no casa, el motor sigue dibujándola; las pantallas de Naranjita y su QR.
 
 ## 12. Iconos nuevos
 
@@ -437,7 +470,7 @@ Reglas de siempre: ilustración plana o cómic, primera persona, el protagonista
 | **Naranjita** | Una naranja sobre fondo oscuro, plana, con una hoja verde pequeña. Único icono naranja del teléfono. 192 px en `app/assets/icons/naranjita.webp`. | La persona | Hecho |
 | **Naranjita Max** (la copia, aprobada) | Debe parecerse a primera vista y fallar al mirar: una naranja más amarilla y brillante, sin hoja, con destellos y un fondo degradado chillón. **No es naranja puro**, para no romper "el único icono naranja". Sin letras. | La persona | Hecho |
 
-Las tarjetas de vecino no llevan retrato: nombre e icono de lo que tienen.
+Los vecinos no llevan retrato: en los chats, su avatar es su seña (IMG-009, sección 3).
 
 ## 13. Cambios necesarios en el esquema
 
@@ -455,22 +488,31 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`.
    - `auction` (sustituye a `press` el 8 de diciembre de 2026; **pendiente en lint-content**): `bidders`, `phases` con sus cifras escritas (pollos, precio, bolsillos, ganadores; como `salary.moments`: se revisan en Git), los textos de Faro, la predicción y las pistas. El lint comprobará que ganadores y precio salen de la regla de la subasta (esquema §12.4).
    - La escena `kind: minigame` sigue por `next` al completarse. **No hace falta `on_fail`:** estos minijuegos no se pierden. Lint: el id de `minigame:` existe en `minigames`; cifras positivas; cada vecino tiene `has` y `wants`; el `goal` se puede alcanzar (comprobación simple de cadena).
 9. **Nada más.** Objetivos, pensamientos, pistas, notificaciones, `from`, `glitch` y `title_card` ya existen.
+10. **Minijuegos rehechos** (9 de diciembre de 2026; **pendiente en lint-content**):
+   - **El trueque en el teléfono:** `barter` con `view: chat`, `app`, `group`, `handover` (la mini viñeta de entrega) y etiquetas nuevas (`ask_message`, `offer_title`, `how_many`, `send`); se juega en una escena `phone` con la acción `await: {barter: barter}` (esquema §12.3.1).
+   - **Mensajes con foto:** línea con `photo: <objeto>` (y `surface` opcional), esquema §7.1. Tocar una publicación de un vecino del trueque abre su privado.
+   - **La seña de cada vecino:** `phone.contacts` (`name`, `sign`), esquema §2.1.1.
+   - **"La raya del precio":** `auction` con `view: rope`, `images.stall`, `rope` en cada opción de la predicción y `remember` en una subasta (*"Con 120 ya no llegas."*), esquema §12.4.1. Cifras y reglas de lint de §12.4, sin cambios.
 
 **Nota para el canon (no se añade sin decisión):** proponer al glosario *Bitcoin* (sistema y red) / *bitcoin* (moneda) y *sat* / *sats* (preferido frente a "satoshi" en pantalla, que solo se nombra en el manual).
 
 ## 14. Criterios de aceptación
 
 **Duración y flujo**
-- [ ] Una persona que lee a ritmo normal termina el capítulo en 10–15 minutos (tres personas, Android de gama baja).
+- [ ] Una persona que lee a ritmo normal termina el capítulo en 15–16 minutos (tres personas, Android de gama baja).
 - [ ] El capítulo empieza en el mes en que se siguió la luz, con el indicador de ese mes, y Faro y Yunior dicen las frases de ese mes (sección 8).
 - [ ] Nada avanza solo por tiempo; los minijuegos no tienen cronómetro.
 - [ ] El panel de objetivos sigue el orden de §4.8 y nunca tapa el indicador, las tarjetas ni los recuadros.
 - [ ] Cada acción que espera el guion tiene pista, también dentro de los minijuegos.
 
 **Minijuegos**
-- [ ] Trueque: el camino bueno sale en 3 cambios; preguntar revela lo que quiere cada vecino; los huevos se eligen con −/+; la lámpara no se puede partir.
+- [ ] Trueque: se juega en TeVeoTodus; el grupo muestra las publicaciones con foto y avatar-seña; tocar una abre el privado del vecino.
+- [ ] Trueque: el camino bueno sale en 3 cambios; Preguntar revela lo que quiere cada vecino (Mayra no lo dice en el grupo); Ofrecer abre "Tu jaba"; los huevos se eligen con −/+; la lámpara no se puede partir.
+- [ ] Trueque: cada cambio se cierra con la mini viñeta de entrega (manos del jugador y manos con la seña del vecino), que se cierra con un toque.
 - [ ] Trueque: aceptar el trato de Mercy lleva a un callejón sin salida con el texto de lección y el botón para empezar otra vez (versión completa).
-- [ ] Trueque: no se puede perder; se completa al tener el pollo.
+- [ ] Trueque: no se puede perder; se completa al tener el pollo, tras la entrega de Yunior.
+- [ ] Subasta: cada fajo es una columna proporcional a su cifra y la cuerda está siempre a la altura del precio; los fajos que llegan a la cuerda se llevan pollo.
+- [ ] Subasta: la predicción se elige con tres cuerdas fantasma; tras imprimir, cuando la cuerda ya está en 200, junto a tu fajo sale "120" tachado y "Con 120 ya no llegas.".
 - [ ] Subasta, fase 1: con 3 pollos y 4 vecinos, al imprimir el doble para todos las pujas y el precio se doblan (100 → 200) y se llevan pollo los mismos; con 2 pollos el precio sube otra vez (240) y Mayra se queda sin pollo.
 - [ ] Subasta, fase 2: quien imprime compra primero al precio de ayer (100); los pesos nuevos llegan a Rolando y Mercy, no a Mayra; en la subasta siguiente el precio es 160 y Mayra se queda sin pollo.
 - [ ] La subasta dice "pesos del barrio" y nunca "CUP": sus cifras no se confunden con el indicador.
@@ -488,9 +530,9 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`.
 
 **Naranjita y seguridad del alumno**
 - [ ] Naranjita se instala desde Apklisto, buscada por el jugador; la ficha muestra desarrollador y versión.
-- [ ] Faro nombra al desarrollador bueno antes de la búsqueda; la copia se puede instalar, pero la historia no sigue hasta desinstalarla; Faro la comenta siempre (más corto si no se instaló).
+- [ ] Faro nombra al desarrollador bueno antes de la búsqueda; la copia se puede instalar, pero la historia no sigue hasta desinstalarla; Faro habla de ella solo después de que el jugador se la cuente, también si solo la vio.
 - [ ] Ningún personaje pide tocar un enlace ni instalar un archivo.
-- [ ] La banda "Simulador: estos sats no tienen valor real", pequeña y discreta, abajo, se ve en todas las pantallas de Naranjita.
+- [ ] Naranjita no muestra ninguna banda del Simulador; el aviso está en Ajustes › Acerca de y en el manual.
 - [ ] Ningún personaje ni texto del guion nombra el Simulador ni la práctica; la ficha de Naranjita en Apklisto dice solo "Wallet de Bitcoin.".
 - [ ] Faro solo sabe lo que el jugador le ha contado (el pollo, la lámpara, los huevos, quién publica la copia).
 - [ ] La pantalla de Naranjita Max muestra "Envía tus sats a esta dirección y te los duplicamos." con una dirección `bcrt1q` distinta de la del jugador y sin botón Copiar.
@@ -503,7 +545,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`.
 
 **Técnica**
 - [ ] El capítulo funciona sin conexión.
-- [ ] Si se cierra la app a mitad de un minijuego, se retoma al principio de ese minijuego (o en su estado, si el motor lo guarda).
+- [ ] Si se cierra la app a mitad de un minijuego, se retoma al principio de ese minijuego (o en su estado, si el motor lo guarda). El trueque se retoma siempre donde estaba.
 - [ ] El saldo de Naranjita y la app instalada se conservan al pasar al capítulo 2.
 - [ ] La reutilización de `00-prologue/IMG-010` no duplica el archivo en el APK.
 - [ ] Animaciones fluidas en un Android de 2–3 GB.
@@ -517,7 +559,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`.
   |---|---|---|
   | 1 | 1.0 | Recibir en una dirección; saldo en sats |
   | 2 | 1.1 | Ver un movimiento y su bloque (por decidir en su spec) |
-  | 3 | 2.0 | Copia de seguridad: las 12 palabras; recuperar la wallet tras "perder el móvil" |
+  | 3 | 1.2 | Copia de seguridad: las 12 palabras; recuperar la wallet tras "perder el móvil" |
   | 4 | 3.0 | Lightning: pagar y recibir |
   | 8 | 4.0 | Enviar on-chain eligiendo la comisión; firmar con hardware wallet |
 
@@ -531,7 +573,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`.
 
 **Decidido (8 de diciembre de 2026):**
 1. La promesa del Prólogo pasa a *"Mañana seguimos."* (cambiado en el guion y la spec del Prólogo y en `game-design.md`). El capítulo 1 lo guía Faro.
-2. Naranjita Max entra en el capítulo 1. Faro nombra antes al desarrollador bueno y comenta la copia siempre.
+2. Naranjita Max entra en el capítulo 1. Faro nombra antes al desarrollador bueno; de la copia solo habla cuando el jugador se la cuenta (9 de diciembre de 2026).
 3. El trueque es parte real del día: la lámpara por el pollo de Yunior.
 4. Faro dice "el banco central de tu país"; el manual concreta.
 5. La semilla se genera en cada teléfono al instalar Naranjita; el motor deriva la dirección (BIP84, regtest, `m/84'/1'/0'/0/0`, `bcrt1q`). Esta versión es solo local; el Modo Simulador real usará las mismas direcciones.
@@ -542,8 +584,14 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`.
 
 **Decidido (8 de diciembre de 2026, tras jugar el capítulo):**
 10. Faro no sabe nada del pollo: el jugador se lo cuenta. Faro solo sabe lo que se le cuenta.
-11. Inmersión: ni Faro ni la historia nombran el Simulador ni la práctica. La ficha de Naranjita dice "Wallet de Bitcoin.". La banda de Naranjita se queda, pequeña y discreta, abajo; el manual cuenta el resto (sin valor real, `bcrt1` frente a `bc1`, copia de seguridad).
+11. Inmersión: ni Faro ni la historia nombran el Simulador ni la práctica. La ficha de Naranjita dice "Wallet de Bitcoin.". (9 de diciembre de 2026: la banda se quitó; el aviso está en Ajustes › Acerca de.) El manual cuenta el resto (sin valor real, `bcrt1` frente a `bc1`, copia de seguridad).
 12. Naranjita Max pide enviar sats a una dirección del estafador para "duplicarlos".
 13. La imprenta pasa a ser una subasta de pocos pollos, con fase de escasez y fase de "quien imprime compra primero" (sección 6).
+
+**Decidido (9 de diciembre de 2026, minijuegos rehechos):**
+14. El trueque vive en el teléfono: publicaciones con foto en *Compra y venta del barrio*, privados con Preguntar y Ofrecer, y una mini viñeta de entrega en el portal por cada cambio. Misma cadena, misma trampa de Mercy, misma lección.
+15. La subasta se ve como "la raya del precio": fajos como columnas y el precio como una cuerda. Mismas cifras y misma lección, con menos texto de reglas; tras imprimir, *"Con 120 ya no llegas."*
+16. A los vecinos se les reconoce por su seña (objeto y detalle en la mano), también como avatar en los chats.
+17. Tras jugar: Faro nunca sabe de Naranjita Max si el jugador no se la cuenta, tampoco si solo la vio ("Vi otra que se llama Naranjita Max…" → "Déjame ver… Puff. Eso es una estafa."). "Pendiente" dice ahora "todavía no está apuntado en el libro de todos" (puente al capítulo 2).
 
 **Por decidir:** nada pendiente de esta ronda.

@@ -14,9 +14,19 @@ class ChatMessage {
     required this.text,
     this.sender,
     this.received = false,
+    this.photo,
+    this.surface,
   });
 
   final int serial;
+
+  /// Foto de un objeto del kit encima del texto (script.md §7.1) y su superficie, si la fuerza el
+  /// guion.
+  final String? photo;
+  final String? surface;
+
+  /// Línea gris de separación (tras empezar otra vez el trueque).
+  bool get isSeparator => speaker == 'system' && !received && text.isEmpty;
 
   /// Id del personaje (`player`, `guide`, `system`…).
   final String speaker;
@@ -40,6 +50,8 @@ class ChatMessage {
     't': text,
     'snd': ?sender,
     if (received) 'r': true,
+    'ph': ?photo,
+    'sf': ?surface,
   };
 
   static ChatMessage fromJson(Map j) => ChatMessage(
@@ -49,6 +61,8 @@ class ChatMessage {
     text: j['t'] as String,
     sender: j['snd'] as String?,
     received: (j['r'] as bool?) ?? false,
+    photo: j['ph'] as String?,
+    surface: j['sf'] as String?,
   );
 }
 
@@ -137,7 +151,11 @@ class PhoneState {
     this.serial = 1,
     List<String>? inherited,
     List<String>? removed,
-  }) : installedExtra = installedExtra ?? [],
+    Map<String, String>? signs,
+    Map<String, String>? icons,
+  }) : signs = signs ?? {},
+       icons = icons ?? {},
+       installedExtra = installedExtra ?? [],
        chats = chats ?? [],
        inherited = inherited ?? [],
        removed = removed ?? [];
@@ -153,7 +171,15 @@ class PhoneState {
   final List<Conversation> chats;
   int serial;
 
-  factory PhoneState.initial(PhoneSpec spec) => PhoneState(chats: ambientChats(spec));
+  /// La seña de cada vecino (nombre → seña): `phone.contacts` de este capítulo y de los
+  /// anteriores (script.md §2.1.1). Se hereda.
+  final Map<String, String> signs;
+
+  /// Avatares que son el icono de una app (`phone.contacts[].icon`): nombre → icono.
+  final Map<String, String> icons;
+
+  factory PhoneState.initial(PhoneSpec spec) =>
+      PhoneState(chats: ambientChats(spec), signs: Map.of(spec.contacts), icons: Map.of(spec.contactIcons));
 
   /// El teléfono como lo dejó el capítulo anterior (script.md §13): sus apps y todas sus
   /// conversaciones; `phone.chats` del capítulo nuevo solo añade los chats que faltan.
@@ -163,7 +189,13 @@ class PhoneState {
     for (final c in ambientChats(spec)) {
       if (!chats.any((o) => o.app == c.app && o.name == c.name)) chats.add(c);
     }
-    return PhoneState(chats: chats, serial: serial, inherited: List.of(prevInstalled));
+    return PhoneState(
+      chats: chats,
+      serial: serial,
+      inherited: List.of(prevInstalled),
+      signs: {...prev.signs, ...spec.contacts},
+      icons: {...prev.icons, ...spec.contactIcons},
+    );
   }
 
   /// Chats de ambiente: el primero de la lista es el más reciente.
@@ -206,6 +238,8 @@ class PhoneState {
     serial: serial,
     inherited: List.of(inherited),
     removed: List.of(removed),
+    signs: Map.of(signs),
+    icons: Map.of(icons),
   );
 
   Map<String, Object?> toJson() => {
@@ -214,6 +248,8 @@ class PhoneState {
     'removed': removed,
     'chats': [for (final c in chats) c.toJson()],
     'serial': serial,
+    'signs': signs,
+    if (icons.isNotEmpty) 'icons': icons,
   };
 
   static PhoneState fromJson(Map j) => PhoneState(
@@ -222,5 +258,7 @@ class PhoneState {
     serial: j['serial'] as int,
     inherited: (j['inherited'] as List? ?? const []).cast<String>(),
     removed: (j['removed'] as List? ?? const []).cast<String>(),
+    signs: ((j['signs'] as Map?) ?? const {}).cast<String, String>(),
+    icons: ((j['icons'] as Map?) ?? const {}).cast<String, String>(),
   );
 }

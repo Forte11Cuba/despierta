@@ -58,6 +58,50 @@ class _SalaryHudState extends State<SalaryHud> {
         final showMore = expanded || big;
         final ups = widget.hud.rateUps;
 
+        // En la esquina, plegado como una pastilla pequeña bajo la barra de estado: no tapa iconos
+        // ni contenido. Se despliega al tocarlo (pedido por la persona tras jugar el capítulo 3).
+        if (!big && !expanded) {
+          return GestureDetector(
+            key: const ValueKey('hud-pill'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => expanded = true),
+            child: Container(
+              height: 20,
+              constraints: const BoxConstraints(maxWidth: 168),
+              padding: const EdgeInsets.symmetric(horizontal: 7),
+              decoration: BoxDecoration(
+                color: const Color(0xE6202428),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0x33FFFFFF)),
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    MeltText(
+                      '$cup CUP',
+                      melt: melt,
+                      style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w600),
+                    ),
+                    if (m != null) ...[
+                      const Text('  ·  ', style: TextStyle(color: muted, fontSize: 11)),
+                      MeltText(
+                        UiStrings.usdRate(fmtRate(m.rate)),
+                        key: const ValueKey('hud-rate'),
+                        melt: melt,
+                        style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w800),
+                      ),
+                      if (ups > 0) _RateUpArrow(key: ValueKey('hud-rate-up-$ups'), size: 12),
+                    ],
+                    const Icon(Icons.expand_more, size: 14, color: muted),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: big ? null : () => setState(() => expanded = !expanded),

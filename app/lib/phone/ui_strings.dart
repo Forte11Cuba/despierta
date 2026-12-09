@@ -73,6 +73,11 @@ abstract final class UiStrings {
   static const copied = 'Copiado'; // Aviso breve tras copiar un mensaje con pulsación larga
   static const hintButton = 'Pista'; // Nombre accesible del botón "?" de las pistas (script.md §6.1)
 
+  // Pistas genéricas del botón "?", siempre visible en las escenas del teléfono (pedido por la
+  // persona tras jugar el capítulo 1, 9 dic 2026). REVISAR con el director.
+  static const hintTap = 'Toca la pantalla para seguir.';
+  static String hintGoTo(String app) => 'Vuelve a $app: la historia sigue ahí.';
+
   /// Movimientos ficticios de "Recientes": banco inventado, tarjeta (se muestra enmascarada, sin
   /// Luhn válido) e importe. Sin fechas: TuZona sale en marzo, junio y septiembre de 2026.
   static const tzRecents = [
@@ -86,7 +91,12 @@ abstract final class UiStrings {
   static List<String> get tzFakeCards => [tzMyCardNumber, tzRecipientCardNumber, for (final r in tzRecents) r.$2];
 
   // Naranjita 1.0: textos del motor, como los de TuZona (specs/01-melting-money.md §7.1 y §7.4).
-  static const njBand = 'Simulador: estos sats no tienen valor real.'; // spec §7.1, fija en todas las pantallas
+  // La banda "Simulador: estos sats no tienen valor real." se quitó el 9 dic 2026: lo cuenta
+  // Ajustes › Acerca de (script.md §2.5).
+  static const njAboutTitle = 'Acerca de';
+  static const njAbout =
+      'Naranjita es la wallet del juego Despierta. Sus sats son del Simulador y no tienen valor real. '
+      'Sus palabras son solo para el juego. No escribas aquí las palabras de una wallet real.'; // script.md §2.5
   static const njCopied = 'Dirección copiada'; // Aviso al copiar en Recibir (director, 8 dic 2026)
   static const njStart = 'Empezar'; // spec §7.1
   static const njReceive = 'Recibir'; // spec §7.1
@@ -98,8 +108,86 @@ abstract final class UiStrings {
   static const njSettings = settings; // Ajustes de la app (spec §7.1)
 
   /// "Naranjita 1.0" (bienvenida) y "Versión 1.0 · Recibir" (Ajustes de la app), spec §7.1.
+  /// Cada versión dice lo que trae (hoja de ruta, specs/02-everyones-ledger.md §7.2 y §15).
   static String njTitle(String version) => 'Naranjita $version';
-  static String njVersion(String version) => 'Versión $version · $njReceive.';
+  static String njVersion(String version) => 'Versión $version · ${njFeatures[version] ?? njReceive}.';
+  static const njFeatures = {
+    '1.0': njReceive,
+    '1.1': 'Recibir y ver bloques',
+    '1.2': 'Recibir, ver bloques y copia de seguridad',
+  };
+
+  // Naranjita 1.2: copia de seguridad, borrar y recuperar (specs/03-twelve-words.md §7.2 y §7.3,
+  // script.md §2.5). Textos del motor.
+  static const njCreate = 'Crear una wallet nueva';
+  static const njRestore = 'Recuperar una wallet';
+  static const njRestoreSub = 'Con tus 12 palabras';
+  static const njBackupTitle = 'Antes de recibir, tu copia de seguridad';
+  static const njBackupLines = [
+    'Vas a ver 12 palabras. Son tu wallet: quien las tenga puede llevarse tus sats.',
+    'Escríbelas en papel, en orden. Sin fotos, sin capturas y sin enviarlas a nadie.',
+    'Nadie de Naranjita te las pedirá nunca.',
+    'Las palabras están en inglés: así funcionan en casi todas las wallets.',
+  ];
+  static const njShowWords = 'Ver mis 12 palabras';
+  static const njLater = 'Más tarde';
+  static const njVerifyTitle = 'Comprueba tu copia';
+  static const njVerifyLook = 'Mira tu hoja, no la pantalla.';
+  static String njVerifyAsk(int n) => '¿Cuál es la palabra $n?';
+  static String njVerifyWrong(int n) => 'Esa no es la palabra $n. Mírala en tu hoja.';
+  static const njVerified = 'Copia comprobada.';
+  static const njNoBackup = 'Sin copia de seguridad';
+  static const njDoBackup = 'Hacerla';
+  static const njBackupOk = 'Copia de seguridad: comprobada';
+  static const njBackupNo = 'Copia de seguridad: sin comprobar';
+  static const njCheckBackup = 'Comprobar mi copia';
+  static const njWipe = 'Borrar la wallet de este teléfono';
+  // Ajustes de Naranjita por secciones (tras jugar el capítulo 3). REVISAR
+  static const njSecBackup = 'Copia de seguridad'; // REVISAR
+  static const njSecPhone = 'Este teléfono'; // REVISAR
+  static const njSecApp = 'Aplicación'; // REVISAR
+  static const njWipeNote = 'Sin tus 12 palabras no podrás recuperarla.'; // REVISAR
+  static const njWipeWarn =
+      'Si borras la wallet, solo podrás recuperarla con tus 12 palabras. Sin ellas, tus sats se pierden para siempre.';
+  static const njWipeAsk = '¿Tienes tu hoja a mano?';
+  static const njWipeYes = 'Sí, borrar';
+  static const njWipeSure = '¿Seguro? Esto no se puede deshacer.';
+  static const njWipeDo = 'Borrar';
+  static const njRestoreAsk = 'Escribe tus 12 palabras, en orden.';
+  static const njRestoreDo = 'Recuperar';
+  static const njRestoreInvalid = 'Estas palabras no forman una semilla válida. Revisa cada palabra y su orden.';
+  static const njRestoreNotThis = 'Esas palabras no son de esta wallet.';
+  static const njRestoreSearching = 'Buscando tus movimientos…';
+  static const yourSheet = 'Tu hoja'; // "Tu hoja", fuera del marco del teléfono (spec §7.5)
+
+  // Naranjita 1.1: ver bloques (specs/02-everyones-ledger.md §7, script.md §2.1 y §2.5).
+  static const update = 'Actualizar'; // script.md §2.1
+  static const whatsNew = 'Novedades'; // script.md §2.1: ficha de Apklisto
+  static String njWhatsNewTitle(String version) => 'Novedades de la versión $version'; // spec §7.1
+  static const njContinue = 'Seguir'; // spec §7.1
+  static String njInBlock(int n) => 'En el bloque ${groupThousands(n)}'; // spec §7.2
+  static const njDetails = 'Detalles'; // spec §7.2
+  static const njStatus = 'Estado'; // spec §7.2: "Estado: Confirmado"
+  static const njDate = 'Fecha'; // spec §7.2
+  static const njBlock = 'Bloque'; // spec §7.2
+  static const njConfirmations = 'Confirmaciones'; // spec §7.2
+  static const njTxid = 'Id de la transacción'; // spec §7.2
+  static const njAddress = 'Dirección'; // spec §7.2 ("la dirección que recibió"). REVISAR con el director
+  static const njViewBlock = 'Ver el bloque'; // spec §7.2
+  static const njYesterday = 'Ayer'; // Fecha del pago del capítulo anterior (spec §7.2). REVISAR con el director
+  static const njToday = 'Hoy'; // REVISAR con el director
+
+  /// "N bloques encima" (spec §7.2): confirmaciones − 1.
+  static String njBlocksAbove(int n) => n == 1 ? '1 bloque encima' : '${groupThousands(n)} bloques encima';
+
+  /// Vista de la cadena (pedida por la persona, 9 dic 2026). REVISAR con el director.
+  static String njTxCount(int n) => n == 1 ? '1 transacción' : '$n transacciones';
+  static String njAgo(int minutes) => minutes < 60
+      ? 'hace $minutes min'
+      : (minutes < 60 * 48 ? 'hace ${minutes ~/ 60} h' : 'hace ${minutes ~/ (60 * 24)} días');
+
+  /// "Bloque 2 345", título de un bloque en Ver el bloque.
+  static String njBlockTitle(int n) => '$njBlock ${groupThousands(n)}';
 
   /// Saldo y movimientos: "21 000 sats" (spec §7.1 y §7.4).
   static String sats(int n) => n == 1 ? '1 sat' : '${groupThousands(n)} sats';
@@ -120,6 +208,8 @@ abstract final class UiStrings {
   static const installingNow = 'Instalando…';
   static const uninstall = 'Desinstalar';
   static const cancel = 'Cancelar';
+  static const storeShelf =
+      'Apps del barrio'; // Lista de inicio de Apklisto (pedido por la persona, 9 dic 2026). REVISAR
   static const sponsored = 'Anuncio'; // Decisión de la persona (8 dic 2026): la copia sale arriba como anuncio. REVISAR
   static String uninstallQuestion(String app) => '¿Desinstalar $app?';
 
@@ -128,6 +218,17 @@ abstract final class UiStrings {
 
   // La libreta de objetivos y "Mis notas". Pedidos por el director (8 dic 2026).
   static const notebook = 'La libreta';
+
+  // Aviso y créditos FUERA del teléfono simulado (decisión de la persona, 9 dic 2026): para quien
+  // recibe el APK de mano en mano. Nunca dentro de las apps (regla de inmersión).
+  static const outsideNotice =
+      'Despierta es un curso. Los sats del juego no tienen valor real. '
+      'Nunca escribas en el juego las palabras de una wallet de verdad.';
+  static const understood = 'Entendido';
+  static const credits = 'Créditos';
+  static const creditsLicense = 'Código: licencia MIT. Contenido: CC BY-SA 4.0.';
+  static const creditsBy = 'Cuba Bitcoin';
+  static const appTitle = 'Despierta';
 
   /// Título de cada página: "Prólogo: Despierta", "Capítulo 1: El dinero que se derrite".
   static String chapterTitle(int number, String title) => number == 0 ? 'Prólogo: $title' : 'Capítulo $number: $title';

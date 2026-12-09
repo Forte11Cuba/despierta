@@ -5,4 +5,8 @@ Minijuegos (`kind: minigame` en los guiones). Cifras y textos vienen del guion (
 - `barter/`: el trueque (`type: barter`, capítulo 1).
 - `auction/`: la imprenta y la subasta (`type: auction`, capítulo 1). Sustituye a la antigua imprenta (`type: press`).
 
+- `ledger/`: el libro de todos (`type: ledger`, capítulo 2).
+- `dice/`: minar con dados (`type: dice`, capítulo 2).
+- `table/`: la mesa del portal, escenario común de los minijuegos de "mesa" (capas, lienzo de 360×640 y kit de `assets/images/kit/`).
+
 Pendientes: la_ruta, beans, mempool…

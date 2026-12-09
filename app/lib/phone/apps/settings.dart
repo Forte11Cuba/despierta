@@ -80,6 +80,28 @@ class SettingsApp extends StatelessWidget {
               label: const Text('debug: nueva partida'),
               onPressed: c.newGame,
             ),
+            TextButton.icon(
+              key: const ValueKey('debug-goto'),
+              icon: const Icon(Icons.skip_next),
+              label: const Text('debug: ir a escena…'),
+              onPressed: () async {
+                final id = await showDialog<String>(
+                  context: context,
+                  builder: (ctx) => SimpleDialog(
+                    title: Text(e.chapter.folder),
+                    children: [
+                      for (final s in e.chapter.scenes)
+                        SimpleDialogOption(
+                          key: ValueKey('debug-scene-${s.id}'),
+                          onPressed: () => Navigator.pop(ctx, s.id),
+                          child: Text('${s.id} · ${s.kind}'),
+                        ),
+                    ],
+                  ),
+                );
+                if (id != null) c.debugGoTo(id);
+              },
+            ),
           ],
         ],
       ),

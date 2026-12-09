@@ -56,6 +56,19 @@ void main() {
     String neighborText(String id, GText Function(BarterNeighbor) f) =>
         _t(f(barter.neighbors.firstWhere((n) => n.id == id)));
 
+    // La vista de tarjetas (`view: cards`) sigue siendo la de por defecto: se prueba con los datos
+    // del capítulo 1 como si no llevaran `view: chat`.
+    final cards = BarterSpec(
+      labels: {...barter.labels, 'wants': const GText.plain('Quiere')},
+      items: barter.items,
+      start: barter.start,
+      goal: barter.goal,
+      neighbors: barter.neighbors,
+      deadEndText: barter.deadEndText,
+      deadEndButton: barter.deadEndButton,
+      hints: barter.chatHints.last.levels,
+    );
+
     Future<void> offer(WidgetTester tester, String who, String item, {int qty = 1}) async {
       await tapKey(tester, 'barter-neighbor-$who');
       await tapKey(tester, 'barter-offer');
@@ -69,63 +82,181 @@ void main() {
       }
     }
 
-    testWidgets('el camino bueno: preguntar, tres cambios y el pollo', (tester) async {
+    testWidgets('tarjetas: el camino bueno, preguntar, tres cambios y el pollo', (tester) async {
       await setPhone(tester);
       var done = 0;
-      await tester.pumpWidget(_host(BarterView(spec: barter, text: _t, onComplete: () => done++)));
+      await tester.pumpWidget(_host(BarterView(spec: cards, text: _t, onComplete: () => done++)));
       expect(find.text('Cambios: 0'), findsOneWidget);
       expect(find.text('Quiere: ?'), findsNWidgets(barter.neighbors.length));
-      // Preguntar no cuenta como cambio y revela lo que quiere.
       await tapKey(tester, 'barter-neighbor-yunior');
       await tapKey(tester, 'barter-ask');
       expect(find.text(neighborText('yunior', (n) => n.ask)), findsOneWidget);
-      expect(find.text('Quiere: café'), findsOneWidget);
-      expect(find.text('Cambios: 0'), findsOneWidget);
-      // Ofrecerle a Yunior la lámpara: no la quiere.
       await offer(tester, 'yunior', 'lampara');
       expect(find.text(neighborText('yunior', (n) => n.refuse)), findsOneWidget);
-      // Lámpara → Rolando.
       await offer(tester, 'rolando', 'lampara');
       expect(find.text('Cambios: 1'), findsOneWidget);
-      // Huevos de menos a Mayra: no.
       await offer(tester, 'mayra', 'huevos', qty: 3);
       expect(find.text(neighborText('mayra', (n) => n.tooFew!)), findsOneWidget);
-      expect(find.text('Cambios: 1'), findsOneWidget);
-      // Seis huevos → café.
       await offer(tester, 'mayra', 'huevos', qty: 6);
       expect(find.text('Cambios: 2'), findsOneWidget);
       await offer(tester, 'yunior', 'cafe');
       expect(find.text('Cambios: 3'), findsOneWidget);
-      expect(done, 0, reason: 'Se lee la respuesta de Yunior antes de seguir');
       await tester.tapAt(const Offset(180, 300));
       expect(done, 1);
       await tester.pump(const Duration(seconds: 20));
     });
 
-    testWidgets('la trampa de Mercy: callejón sin salida y empezar otra vez', (tester) async {
+    // El aro que late sobre las publicaciones no deja que pumpAndSettle termine: se avanza a mano.
+    Future<void> settle(WidgetTester tester) async {
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+    }
+
+    Future<void> tp(WidgetTester tester, String key) async {
+      await tester.tap(find.byKey(ValueKey(key)));
+      await settle(tester);
+    }
+
+    // --- El trueque en el teléfono (`view: chat`, script.md §12.3.1) ---
+
+    Future<GameController> atBarter(WidgetTester tester) async {
+      final st = GameState.continueFrom(prologueEnd(loadPrologue(), 0), loadPrologue(), ch1);
+      final store = MemorySaveStore()..files['save'] = jsonEncode(st.toJson());
+      final c = (await tester.runAsync(() => GameController.load(store: store)))!;
       await setPhone(tester);
-      await tester.pumpWidget(_host(BarterView(spec: barter, text: _t, onComplete: () {})));
-      await offer(tester, 'mercy', 'lampara');
-      // Antes de aceptar: lo que dice Mercy y el pensamiento.
-      expect(find.byKey(const ValueKey('barter-offer-thought')), findsOneWidget);
-      await tapKey(tester, 'barter-offer-accept');
-      expect(find.text(_t(barter.deadEndText)), findsOneWidget);
-      await tapKey(tester, 'barter-restart');
-      expect(find.text('Cambios: 0'), findsOneWidget);
-      expect(find.byKey(const ValueKey('barter-dead-end')), findsNothing);
+      await tester.pumpWidget(DespiertaApp(controller: c));
+      final d = Ch1Driver(c.engine);
+      for (var i = 0; i < 400 && !c.engine.awaits(AwaitKind.barter); i++) {
+        d.step();
+      }
+      expect(c.engine.awaits(AwaitKind.barter), isTrue);
+      // A la lista de chats y al grupo de compraventa.
+      final e = c.engine;
+      while (e.screenApp != 'home') {
+        e.goBack();
+      }
+      e.openApp('teveotodus');
+      e.openChat('n:${barter.group}');
+      await settle(tester);
+      return c;
+    }
+
+    Future<void> chatOffer(WidgetTester tester, String item, {int qty = 1}) async {
+      await tp(tester, 'barter-offer');
+      await tp(tester, 'barter-give-$item');
+      for (var i = 1; i < qty; i++) {
+        await tester.tap(find.byKey(const ValueKey('barter-plus')));
+        await tester.pump();
+      }
+      await tp(tester, 'barter-send');
+    }
+
+    Future<void> openPrivate(WidgetTester tester, GameController c, String name) async {
+      final e = c.engine;
+      if (e.openChatKey != 'n:${barter.group}') {
+        e.goBack();
+        e.openChat('n:${barter.group}');
+        await settle(tester);
+      }
+      // Tocar una publicación del vecino abre su privado.
+      final post = e.conversation('n:${barter.group}')!.messages.lastWhere((m) => m.sender == name);
+      final bubble = find.byKey(ValueKey('bubble-${post.serial}'));
+      if (bubble.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(bubble, 300, scrollable: find.byType(Scrollable).last);
+      }
+      await tp(tester, 'bubble-${post.serial}');
+      expect(e.conversation(e.openChatKey)!.name, name);
+    }
+
+    testWidgets('en el teléfono: publicaciones con foto, privados, preguntar, ofrecer, entregas y el pollo', (
+      tester,
+    ) async {
+      final c = await atBarter(tester);
+      final e = c.engine;
+      expect(find.byKey(const ValueKey('photo-huevos')), findsOneWidget);
+      expect(find.byKey(const ValueKey('photo-cafe')), findsOneWidget);
+      await openPrivate(tester, c, 'Rolando');
+      expect(find.byKey(const ValueKey('barter-bar')), findsOneWidget);
+      expect(find.byKey(const ValueKey('barter-counter-0')), findsOneWidget);
+      await tp(tester, 'barter-ask');
+      expect(find.text(_t(barter.labels['ask_message']!)), findsOneWidget);
+      expect(find.text(neighborText('rolando', (n) => n.ask)), findsOneWidget);
+      await chatOffer(tester, 'lampara');
+      expect(find.byKey(const ValueKey('handover')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('barter-handover')));
+      await settle(tester);
+      // Indivisible: el pie es solo su nombre, sin cantidad.
       expect(find.text(_t(barter.items['lampara']!.label)), findsOneWidget);
-      await tester.pump(const Duration(seconds: 20));
+      expect(find.byKey(const ValueKey('barter-counter-1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('barter-bag-huevos-10')), findsOneWidget);
+      // Volver a escribirle: dice `done` y los botones se apagan.
+      e.goBack();
+      e.openChat('n:Rolando');
+      await settle(tester);
+      expect(find.text(neighborText('rolando', (n) => n.done!)), findsOneWidget);
+      expect(tester.widget<OutlinedButton>(find.byKey(const ValueKey('barter-ask'))).onPressed, isNull);
+
+      await openPrivate(tester, c, 'Mayra');
+      await chatOffer(tester, 'huevos', qty: 3);
+      expect(find.text('3 ${_t(barter.items['huevos']!.label)}'), findsOneWidget);
+      expect(find.text(neighborText('mayra', (n) => n.tooFew!)), findsOneWidget);
+      await chatOffer(tester, 'huevos', qty: 8);
+      await tester.tap(find.byKey(const ValueKey('barter-handover')));
+      await settle(tester);
+      expect(find.text(neighborText('mayra', (n) => n.tooMany!)), findsOneWidget);
+      expect(find.byKey(const ValueKey('barter-bag-huevos-4')), findsOneWidget);
+      expect(e.state.barter, isNotNull, reason: 'El trueque a mitad se guarda');
+
+      e.goBack();
+      e.openChat('n:Yunior');
+      await settle(tester);
+      await chatOffer(tester, 'cafe');
+      await tester.tap(find.byKey(const ValueKey('barter-handover')));
+      await settle(tester);
+      expect(e.awaits(AwaitKind.barter), isFalse);
+      expect(e.state.barter, isNull);
+      expect(tester.takeException(), isNull);
+      await tester.pump(const Duration(seconds: 30));
     });
 
-    testWidgets('pistas: tras 15 s sin cambios, cada vez la siguiente; "?" también', (tester) async {
-      await setPhone(tester);
-      await tester.pumpWidget(_host(BarterView(spec: barter, text: _t, onComplete: () {})));
-      await tester.pump(barterHintDelay);
-      expect(find.text(_t(barter.hints[0])), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('barter-hint')));
-      await tester.pump();
-      expect(find.text(_t(barter.hints[1])), findsOneWidget);
+    testWidgets('en el teléfono: la trampa de Mercy, callejón sin salida y empezar otra vez', (tester) async {
+      final c = await atBarter(tester);
+      final e = c.engine;
+      await openPrivate(tester, c, 'Mercy');
+      await chatOffer(tester, 'lampara');
+      expect(find.byKey(const ValueKey('barter-offer-thought')), findsOneWidget);
+      await tp(tester, 'barter-offer-accept');
+      await tester.tap(find.byKey(const ValueKey('barter-handover')));
+      await settle(tester);
+      expect(find.text(_t(barter.deadEndText)), findsOneWidget);
+      await tp(tester, 'barter-restart');
+      expect(find.byKey(const ValueKey('barter-dead-end')), findsNothing);
+      expect(e.barter!.game.bag, barter.start);
+      expect(find.byKey(const ValueKey('barter-counter-0')), findsOneWidget);
+      expect(e.conversation('n:Mercy')!.messages.last.isSeparator, isTrue);
+      await tester.pump(const Duration(seconds: 30));
+    });
+
+    testWidgets('en el teléfono: pistas según la jaba, a los 27 s, y la siguiente al cerrar', (tester) async {
+      final c = await atBarter(tester);
+      final e = c.engine;
+      final lamp = barter.chatHints.firstWhere((h) => h.item == 'lampara');
+      expect(e.hint, _t(lamp.levels[0]));
       await tester.pump(const Duration(seconds: 20));
+      expect(c.hintPulse.value, isFalse);
+      await tester.pump(const Duration(seconds: 8));
+      await tester.pump();
+      // A los 25–30 s el "?" late; la pista sale al tocarlo.
+      expect(c.hintPulse.value, isTrue);
+      expect(find.byKey(const ValueKey('hint-bubble')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('hint-button')));
+      await tester.pump();
+      expect(find.text(_t(lamp.levels[0])), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('hint-bubble')));
+      await settle(tester);
+      expect(e.hint, _t(lamp.levels[1]));
+      await tester.pump(const Duration(seconds: 30));
     });
 
     test('el objetivo se puede alcanzar y no hay cifras fijas en el código', () {
@@ -335,23 +466,16 @@ void main() {
           _host(NaranjitaApp(wallet: w, version: '1.0', onStart: () => started++, onCopy: (a) => copied = a));
       await tester.pumpWidget(app());
       expect(find.text('Naranjita 1.0'), findsOneWidget);
-      expect(find.byKey(const ValueKey('naranjita-band')), findsOneWidget);
-      // La banda va abajo y es pequeña (script.md §2.5).
-      final band = tester.getRect(find.byKey(const ValueKey('naranjita-band')));
-      final screen = tester.getRect(find.byKey(const ValueKey('naranjita')));
-      expect(band.bottom, screen.bottom);
-      expect(band.height, lessThan(screen.height / 10));
-      expect(tester.widget<Text>(find.text(UiStrings.njBand)).style!.fontSize, lessThanOrEqualTo(12));
+      // Sin banda del Simulador (9 dic 2026): el aviso va en Ajustes › Acerca de.
+      expect(find.byKey(const ValueKey('naranjita-band')), findsNothing);
       await tapKey(tester, 'naranjita-start');
       expect(started, 1);
       w.welcomed = true;
       await tester.pumpWidget(app());
       expect(find.text('0 sats'.replaceAll('0 ', '0 ')), findsOneWidget);
-      expect(find.byKey(const ValueKey('naranjita-band')), findsOneWidget);
       expect(find.textContaining('USD'), findsNothing);
       expect(find.textContaining('CUP'), findsNothing);
       await tapKey(tester, 'naranjita-receive');
-      expect(find.byKey(const ValueKey('naranjita-band')), findsOneWidget);
       // La dirección en grupos de 4.
       final shown = tester.widget<Text>(find.byKey(const ValueKey('address-text'))).textSpan!.toPlainText();
       expect(shown, 'bcrt 1q6r z28m cfax tmd6 v789 l9rr lrus dprr 9pz3 cppk');
@@ -361,7 +485,6 @@ void main() {
       await tester.tap(find.byTooltip('Atrás'));
       await tester.pumpAndSettle();
       await tapKey(tester, 'naranjita-settings');
-      expect(find.byKey(const ValueKey('naranjita-band')), findsOneWidget);
       expect(find.textContaining('Versión 1.0 · Recibir.'), findsOneWidget);
       // Movimientos: Pendiente y después Confirmado.
       w.movements.add(NaranjitaMovement(21000));
@@ -430,14 +553,18 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('apklisto-suggest-naranjita-max')));
       await tester.pump();
       expect(find.byKey(const ValueKey('apklisto-detail-ad')), findsOneWidget);
-      // Recuerda la búsqueda y la ficha al salir y volver (T-024).
+      // Atrás cierra primero la ficha (vuelve a la búsqueda) y después sale de Apklisto. La
+      // búsqueda se recuerda al volver (T-024).
+      await tester.tap(find.byKey(const ValueKey('apklisto-detail-back')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('apklisto-detail-ad')), findsNothing);
+      expect(e.screenApp, 'apklisto');
       e.goBack();
       await tester.pump();
       expect(find.byKey(const ValueKey('apklisto-search')), findsNothing);
       e.openApp('apklisto');
       await tester.pump();
       expect(find.widgetWithText(TextField, 'Naranjita'), findsOneWidget);
-      expect(find.byKey(const ValueKey('apklisto-detail-ad')), findsOneWidget);
       await tester.enterText(find.byKey(const ValueKey('apklisto-search')), 'Naranjit');
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('apklisto-suggest-naranjita')));

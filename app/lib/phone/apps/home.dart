@@ -17,12 +17,15 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final awaited = engine.awaitedApp;
+    // El teléfono viejo (`new_phone.look: old`, script.md §2.6): otro fondo, más gris.
+    final old = engine.state.phoneLook == 'old';
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      key: ValueKey('home-look-${old ? 'old' : 'new'}'),
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF2B3138), Color(0xFF14171A)],
+          colors: old ? const [Color(0xFF55585A), Color(0xFF2E3032)] : const [Color(0xFF2B3138), Color(0xFF14171A)],
         ),
       ),
       child: GridView.count(

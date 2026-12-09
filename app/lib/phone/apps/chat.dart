@@ -9,6 +9,7 @@ import '../app_icons.dart';
 import '../guide_ring.dart';
 import '../theme.dart';
 import '../ui_strings.dart';
+import 'barter_chat_view.dart';
 
 /// Aspecto de cada app de mensajería. Ninguna copia una app real.
 class ChatStyle {
@@ -91,6 +92,8 @@ class _ChatAppState extends State<ChatApp> {
     final e = widget.engine;
     final style = ChatStyle.of(widget.app);
     final conv = e.conversation(e.openChatKey);
+    // La mini viñeta de entrega del trueque, a pantalla completa (script.md §12.3.1).
+    if (e.barter?.handover != null) return HandoverView(key: const ValueKey('handover'), engine: e);
     if (conv != null) return _ConversationView(engine: e, conv: conv, style: style);
     if (e.aliasFormOpen && widget.app == 'susurro') return AddByAlias(engine: e);
     return _ChatList(engine: e, app: widget.app, style: style, onAdd: widget.app == 'susurro' ? e.openAliasForm : null);
@@ -141,7 +144,13 @@ class _ChatList extends StatelessWidget {
                   leading: GuideRing(
                     active: target,
                     padding: const EdgeInsets.all(3),
-                    child: _Avatar(conv: c, style: style, size: 40),
+                    child: _Avatar(
+                      conv: c,
+                      style: style,
+                      size: 40,
+                      sign: engine.signOf(c.name),
+                      icon: engine.iconOf(c.name),
+                    ),
                   ),
                   title: Text(
                     engine.conversationTitle(c),
@@ -182,19 +191,26 @@ class _ChatList extends StatelessWidget {
 }
 
 class _Avatar extends StatelessWidget {
-  const _Avatar({required this.conv, required this.style, required this.size});
+  const _Avatar({required this.conv, required this.style, required this.size, this.sign, this.icon});
+
+  /// Avatar que es el icono de una app (`phone.contacts[].icon`, script.md §2.1.1).
+  final String? icon;
 
   final Conversation conv;
   final ChatStyle style;
   final double size;
 
+  /// Seña del vecino (`phone.contacts`): su avatar. Sin seña, el genérico.
+  final String? sign;
+
   @override
   Widget build(BuildContext context) {
     if (conv.app == 'susurro' && conv.contact == 'guide') return AppIcon('faro', size: size);
+    if (icon != null) return ClipOval(child: AppIcon(icon!, size: size));
     // Icono de grupo solo en los grupos; un chat con una persona lleva avatar de persona.
     final group = conv.isGroup;
     final light = style.pattern != null;
-    return CircleAvatar(
+    final generic = CircleAvatar(
       radius: size / 2,
       backgroundColor: light ? const Color(0xFFE2E2E2) : DColors.susBubble,
       child: Icon(
@@ -203,6 +219,7 @@ class _Avatar extends StatelessWidget {
         color: light ? const Color(0xFF8A8A8A) : DColors.susMuted,
       ),
     );
+    return group ? generic : SignAvatar(sign: sign, size: size, fallback: generic);
   }
 }
 
@@ -224,13 +241,27 @@ class _ConversationView extends StatelessWidget {
     final reversed = msgs.reversed.toList();
     final here = conv.key == engine.openChatKey;
     final pasting = here && (engine.canPaste || (engine.composer != null && conv.key == engine.storyChat));
-    final showInput = style.inputBar && engine.choices == null && !pasting;
+    final neighbor = engine.barterNeighborIn(conv);
+    final showInput = style.inputBar && engine.choices == null && !pasting && neighbor == null;
+    final b = engine.barter;
 
     Widget list = ListView.builder(
       reverse: true,
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 14),
       itemCount: reversed.length,
-      itemBuilder: (context, i) => _Bubble(m: reversed[i], style: style),
+      itemBuilder: (context, i) {
+        final m = reversed[i];
+        final sender = m.sender;
+        final canOpen = sender != null && engine.isBarterNeighborName(sender, conv.app);
+        return _Bubble(
+          m: m,
+          style: style,
+          sign: engine.signOf(sender),
+          owner: sender ?? conv.name ?? '',
+          onTap: canOpen ? () => engine.openPrivate(sender) : null,
+          guide: canOpen && b != null && !b.openedPrivate,
+        );
+      },
     );
     if (style.pattern != null) {
       list = CustomPaint(painter: _DoodlePattern(style.pattern!), isComplex: true, child: list);
@@ -259,12 +290,19 @@ class _ConversationView extends StatelessWidget {
                   Icon(Icons.lock_outline, color: style.barText.withValues(alpha: 0.4), size: 16),
                   const SizedBox(width: 10),
                 ],
-                _Avatar(conv: conv, style: style, size: 36),
+                _Avatar(
+                  conv: conv,
+                  style: style,
+                  size: 36,
+                  sign: engine.signOf(conv.name),
+                  icon: engine.iconOf(conv.name),
+                ),
               ],
             ),
           ),
           Expanded(child: RepaintBoundary(child: list)),
           if (pasting) _Composer(engine: engine, style: style),
+          if (neighbor != null) BarterBar(engine: engine, neighbor: neighbor),
           if (showInput) const _InputBar(),
         ],
       ),
@@ -364,13 +402,30 @@ class _BarBack extends StatelessWidget {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.m, required this.style});
+  const _Bubble({required this.m, required this.style, this.sign, this.owner = '', this.onTap, this.guide = false});
 
   final ChatMessage m;
   final ChatStyle style;
 
+  /// Seña de quien escribe en el grupo (mini avatar junto al nombre).
+  final String? sign;
+
+  /// Quién publica la foto (elige la superficie).
+  final String owner;
+
+  /// Tocar una publicación de un vecino del trueque abre su privado (script.md §7.1).
+  final VoidCallback? onTap;
+  final bool guide;
+
   @override
   Widget build(BuildContext context) {
+    if (m.isSeparator) {
+      return Padding(
+        key: ValueKey('separator-${m.serial}'),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 30),
+        child: Divider(color: style.systemText.withValues(alpha: 0.5), thickness: 1),
+      );
+    }
     if (m.isSystem) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
@@ -386,11 +441,18 @@ class _Bubble extends StatelessWidget {
     final mine = m.speaker == 'player';
     // Pulsación larga: copia el texto del mensaje, como en cualquier mensajería (así la tarjeta de
     // Yunior se pega en TuZona sin teclear 16 cifras, spec §4.3).
-    return GestureDetector(
+    final bubble = GestureDetector(
       key: ValueKey('bubble-${m.serial}'),
+      onTap: onTap,
       onLongPress: () => copyMessage(context, m.text),
       child: _bubble(mine),
     );
+    return onTap == null
+        ? bubble
+        : Align(
+            alignment: Alignment.centerLeft,
+            child: tappablePost(active: guide, child: bubble),
+          );
   }
 
   Widget _bubble(bool mine) {
@@ -420,14 +482,32 @@ class _Bubble extends StatelessWidget {
                 if (!mine && m.sender != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 2),
-                    child: Text(
-                      m.sender!,
-                      style: TextStyle(
-                        color: senderColor(m.sender!, dark: style.pattern == null),
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (sign != null) ...[
+                          SignAvatar(
+                            sign: sign,
+                            size: 20,
+                            fallback: const Icon(Icons.person, size: 18, color: Color(0xFF8A8A8A)),
+                          ),
+                          const SizedBox(width: 5),
+                        ],
+                        Text(
+                          m.sender!,
+                          style: TextStyle(
+                            color: senderColor(m.sender!, dark: style.pattern == null),
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
                     ),
+                  ),
+                if (m.photo != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4, top: 2),
+                    child: KitPhoto(item: m.photo!, surface: m.surface, owner: mine ? 'yo' : owner),
                   ),
                 Text(
                   m.text,

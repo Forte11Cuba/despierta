@@ -37,10 +37,22 @@ class AuctionNumbers {
 enum AuctionStepKind { say, predict, print, auction, verdict, news, buy, finish }
 
 class AuctionOption {
-  const AuctionOption(this.text, {this.correct = false});
+  const AuctionOption(this.text, {this.correct = false, this.rope});
 
   final GText text;
   final bool correct;
+
+  /// `view: rope`: la cuerda fantasma de esta opción (`down`, `same` o `up`).
+  final String? rope;
+}
+
+/// `remember` de una subasta (script.md §12.4.1): la cifra de antes, tachada junto al fajo.
+class AuctionRemember {
+  const AuctionRemember(this.bidder, this.amount, this.text);
+
+  final String bidder;
+  final int amount;
+  final GText text;
 }
 
 class AuctionStep {
@@ -53,6 +65,7 @@ class AuctionStep {
     this.wrong,
     this.bidders,
     this.winners = const [],
+    this.remember,
   });
 
   final AuctionStepKind kind;
@@ -71,6 +84,9 @@ class AuctionStep {
 
   /// `auction.winners`.
   final List<String> winners;
+
+  /// `auction.remember`.
+  final AuctionRemember? remember;
 
   /// Espera un botón (con su pista); `say`, `verdict` y `news` avanzan con un toque.
   bool get waitsButton => const {
@@ -95,7 +111,11 @@ class AuctionStep {
           text: gtextOf(p['text']),
           options: [
             for (final o in (p['options'] as List).cast<Map>())
-              AuctionOption(gtextOf(o['text'])!, correct: (o['correct'] as bool?) ?? false),
+              AuctionOption(
+                gtextOf(o['text'])!,
+                correct: (o['correct'] as bool?) ?? false,
+                rope: o['rope']?.toString(),
+              ),
           ],
         );
       case AuctionStepKind.verdict:
@@ -111,6 +131,13 @@ class AuctionStep {
           numbers: AuctionNumbers(price: (p['price'] as num).toInt()),
           bidders: (p['bidders'] as List?)?.map((e) => '$e').toList(),
           winners: [for (final w in (p['winners'] as List)) '$w'],
+          remember: p['remember'] == null
+              ? null
+              : AuctionRemember(
+                  '${(p['remember'] as Map)['bidder']}',
+                  ((p['remember'] as Map)['amount'] as num).toInt(),
+                  gtextOf((p['remember'] as Map)['text'])!,
+                ),
         );
       case AuctionStepKind.print || AuctionStepKind.news || AuctionStepKind.buy:
         final p = v as Map;
@@ -136,7 +163,15 @@ class AuctionSpec {
     required this.bidders,
     required this.hints,
     required this.phases,
+    this.view = 'cards',
+    this.stall,
   });
+
+  /// `cards` (tarjetas) o `rope` ("la raya del precio", script.md §12.4.1).
+  final String view;
+
+  /// `images.stall`: fondo de la placita (IMG-NNN).
+  final String? stall;
 
   /// `goods`, `price`, `pocket`, `money`, `you`, `won`, `lost`, `bag`, `print`, `bid`, `watch`,
   /// `buy`, `finish`.
@@ -173,6 +208,8 @@ class AuctionSpec {
             steps: [for (final st in (ph['steps'] as List).cast<Map>()) AuctionStep.parse(st)],
           ),
       ],
+      view: '${m['view'] ?? 'cards'}',
+      stall: (m['images'] as Map?)?['stall']?.toString(),
     );
   }
 }
@@ -187,6 +224,31 @@ class AuctionResult {
 
 /// Estado a la vista y avance por pasos. No se puede perder: solo se avanza.
 class AuctionGame {
+  /// Acciones del jugador, en orden: con ellas se retoma el minijuego a mitad (se guardan con la
+  /// partida y se repiten al volver).
+  final List<String> log = [];
+
+  /// Repite [actions] sobre una partida nueva.
+  void replay(List<String> actions) {
+    for (final a in actions) {
+      final parts = a.split(':');
+      switch (parts[0]) {
+        case 'tap':
+          tap();
+        case 'choose':
+          choose(int.parse(parts[1]));
+        case 'print':
+          print();
+        case 'auction':
+          auction();
+        case 'buy':
+          buy();
+        case 'finish':
+          finish();
+      }
+    }
+  }
+
   AuctionGame(this.spec) {
     _enterPhase(0);
   }
@@ -299,6 +361,7 @@ class AuctionGame {
 
   /// Toque genérico: lee el texto en curso, cierra un resultado o pasa a la fase siguiente.
   void tap() {
+    log.add('tap');
     if (!waitsTap) return;
     if (showingResult) {
       showingResult = false;
@@ -313,6 +376,7 @@ class AuctionGame {
   }
 
   void choose(int option) {
+    log.add('choose:$option');
     final s = current;
     if (waitingButton != AuctionStepKind.predict || option < 0 || option >= s!.options.length) return;
     predicted = option;
@@ -321,6 +385,7 @@ class AuctionGame {
   }
 
   void print() {
+    log.add('print');
     final s = current;
     if (waitingButton != AuctionStepKind.print) return;
     _apply(s!.numbers);
@@ -331,6 +396,7 @@ class AuctionGame {
   /// **Pujar** o **Mirar la subasta**: enseña las pujas, el precio y quién se lleva uno.
   /// No descuenta pesos ni pollos (script.md §12.4).
   void auction() {
+    log.add('auction');
     final s = current;
     if (waitingButton != AuctionStepKind.auction) return;
     previousPocket = {};
@@ -344,6 +410,7 @@ class AuctionGame {
 
   /// **Ir a la placita**: el jugador compra sin subasta. Las cifras que quedan vienen escritas.
   void buy() {
+    log.add('buy');
     final s = current;
     if (waitingButton != AuctionStepKind.buy) return;
     _apply(s!.numbers);
@@ -355,6 +422,7 @@ class AuctionGame {
   }
 
   void finish() {
+    log.add('finish');
     if (waitingButton != AuctionStepKind.finish) return;
     finished = true;
   }

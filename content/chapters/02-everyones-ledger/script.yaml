@@ -1,0 +1,1052 @@
+# Capítulo 2: "El libro de todos".
+# Fuente: specs/02-everyones-ledger.md (aprobada el 9 de diciembre de 2026). Esquema: content/schema/script.md.
+# Reglas del capítulo:
+#   - Faro guía todo el capítulo por Susurro. No hay guía local ni personajes nuevos en el canon:
+#     los vecinos hablan con `system` ("Rolando: —…") en las viñetas y con textos del minijuego
+#     dentro de los minijuegos.
+#   - Faro solo sabe lo que el jugador le cuenta (el portal, el doble gasto, los dados, el bloque)
+#     y lo que hizo Faro (le mandó los 21 000 sats en el capítulo 1).
+#   - Inmersión: nadie nombra el juego, el Simulador ni la práctica. Naranjita › Ajustes › Acerca
+#     de y el manual cuentan lo demás.
+#   - Los cuadernos son una necesidad, no un juego (9 dic 2026, tras jugar): sin efectivo y con
+#     TuZona caída, los vecinos se pagan en "puntos" y llevan a mano las cuentas del barrio, cada
+#     uno en su cuaderno. El premio de quien escribe una página no lo paga nadie: son puntos nuevos,
+#     con regla, y así salieron todos desde la primera página.
+#   - Los minijuegos dicen "puntos", nunca "sats", "bitcoin" ni "CUP"; dentro de ellos no habla Faro.
+#   - No se nombran la semilla, las 12 palabras ni las claves (solo el título de la portada del
+#     capítulo 3). Ningún precio de bitcoin. Ninguna promesa de ganancias, tampoco por minar.
+#   - "Halving" no sale en pantalla: se dice "se parte a la mitad".
+#
+# Campos nuevos de este capítulo (esquema §2.5, §6 y §12, 9 de diciembre de 2026).
+# PENDIENTES EN lint-content: hasta que se implementen, el lint da error en ellos.
+#   minijuegos `type: ledger` y `type: dice` (§12.5 y §12.6) · bloque `naranjita` con
+#   `whats_new`, `chain.confirmations` y `fallback` (§2.5) · `phone.store[]` de una app ya
+#   instalada, que se actualiza (§2.1) · await `{update: …}`, `tx_details`, `view_block` y
+#   `find_tx` (§6) · línea `block: N` (§2.5).
+
+chapter: 2
+id: libro-de-todos
+title: El libro de todos
+status: draft
+
+# El mes viene del capítulo 1 (y este, del Prólogo): 0 = marzo, 1 = junio, 2 = septiembre (esquema §13).
+inherit: [salto]
+
+state:
+  salto: 0          # Heredado. Aquí no cambia.
+
+# --- Teléfono (esquema §2.1 y §13) -------------------------------------------------
+# Llega como lo dejó el capítulo 1: el motor une estas apps con las heredadas.
+# Naranjita está instalada (1.0) y Apklisto ofrece la 1.1: una actualización (esquema §2.1).
+# Sin `phone.chats`: los chats de ambiente ya existen y su vista previa no cambiaría (spec §3).
+phone:
+  installed: [teveotodus, tuzona, apklisto, settings, susurro, naranjita]
+  store:
+    - app: naranjita
+      publisher: Equipo Naranjita
+      version: "1.1"
+      text: Wallet de Bitcoin.
+
+# --- Naranjita 1.1 (esquema §2.5; spec §7) ------------------------------------------
+# Recibir y ver bloques. Pantallas y textos del motor. El número de bloque y el id de la
+# transacción los genera el motor (o la regtest, en el Modo Simulador real).
+naranjita:
+  version: "1.1"
+  whats_new: Ver en qué bloque está cada movimiento.
+  # Confirmaciones del pago del capítulo 1 al abrir el detalle (cuentan su bloque y los de encima).
+  # Pago confirmado hacia la 1:57 de la tarde (capítulo 1, s6-naranjita, 1:55); E6 es a las 10:40
+  # de la noche del día siguiente: 32 h 43 min ≈ 196 bloques de 10 minutos, más el del pago = 197.
+  # (La spec proponía "unas 168", calculadas para 28 horas.)
+  chain:
+    confirmations: 197
+  # Capítulo jugado suelto: si no hay Naranjita heredada, el motor instala la 1.0 con este
+  # movimiento ya confirmado, del día anterior (esquema §2.5). El guion no cambia.
+  fallback:
+    receive: 21000
+
+# --- Indicador "Tu dinero" (spec §8) -----------------------------------------------
+# COPIA del bloque del capítulo 1 (content/chapters/01-melting-money/script.yaml), que a su vez
+# copia el del Prólogo. Si cambia un dato allí, hay que cambiarlo aquí también.
+# Es el día siguiente, en el mismo mes: el indicador muestra el mismo momento que el capítulo 1.
+# Se ve en E1 y E7. No cuenta los sats ni los puntos del portal.
+# Regla de redondeo: USD = 7074 / tasa, hacia abajo al céntimo. Unidades = 7074 / precio, hacia abajo.
+#   Marzo:      7074 / 515 = 13,735… → 13,73 · 7074 / 140 = 50,5 → 50 · 7074 / 355 = 19,9 → 19
+#   Junio:      7074 / 590 = 11,989… → 11,98 · 7074 / 180 = 39,3 → 39 · 7074 / 460 = 15,3 → 15
+#   Septiembre: 7074 / 730 = 9,690…  → 9,69  · 7074 / 240 = 29,4 → 29 · 7074 / 620 = 11,4 → 11
+salary:
+  title: Tu dinero
+  rate_label: Tasa informal en elTope
+  usd_label: En dólares
+  buys_label: Alcanza para
+  source_note: "Cifras aproximadas, basadas en la tasa informal publicada y en la ONEI."
+  cup: 7074
+  products:
+    - { id: huevo, label: huevos }
+    - { id: arroz, label: lb de arroz }
+  sources:
+    cup:
+      value: 7074
+      unit: CUP (saldo del protagonista en TuZona)
+      source: "Estimación del juego: igual al salario medio mensual de abril de 2026 (ONEI). Igual que en el Prólogo"   # REVISAR: nombre exacto de la publicación de la ONEI
+      date: "abril de 2026"
+    rate:
+      value: 515
+      unit: CUP por 1 USD
+      source: elTOQUE, TRMI (en el juego, elTope). Interpolado entre 500 (10 feb 2026) y 545 (13 may 2026)
+      date: "marzo de 2026 (interpolado)"   # REVISAR: dato exacto de elTOQUE
+    huevo:
+      value: 127
+      unit: CUP la unidad
+      source: "Estimación del juego. Punto de partida: cartón de 30 huevos a unos 3800 CUP (fuente de 2026), dividido entre 30. Marzo usa el precio del final del día del Prólogo (140). Los meses siguientes, inventados"   # REVISAR: fuente concreta del punto de partida
+      date: "2026, sin fecha exacta; se toma como precio de marzo"   # REVISAR: fecha exacta
+    arroz:
+      value: 319
+      unit: CUP la libra
+      source: "Estimación del juego, sin dato fiable: 0,62 USD la libra a la tasa de marzo. Marzo usa el precio del final del día del Prólogo (355). Los meses siguientes, inventados"   # REVISAR: buscar dato real del punto de partida
+      date: "sin dato"   # REVISAR
+    points:
+      - { what: tasa, value: 500, date: "10 feb 2026", source: elTOQUE TRMI }
+      - { what: tasa, value: 545, date: "13 may 2026", source: elTOQUE TRMI }
+      - { what: tasa, value: "> 750", date: "finales de sep 2026 (promedios)", source: elTOQUE TRMI }
+      - { what: salario medio, value: 7074, date: "abril de 2026", source: ONEI }
+    months:
+      2026-03: { rate: interpolado }
+      2026-06: { rate: interpolado }
+      2026-09: { rate: "interpolado (entre 13 may y finales de sep)" }
+  moments:
+    - id: 2026-03
+      label: Marzo de 2026
+      rate: 515
+      usd: 13.73
+      prices: { huevo: 140, arroz: 355 }
+      units: { huevo: 50, arroz: 19 }
+    - id: 2026-06
+      label: Junio de 2026
+      rate: 590
+      usd: 11.98
+      prices: { huevo: 180, arroz: 460 }
+      units: { huevo: 39, arroz: 15 }
+    - id: 2026-09
+      label: Septiembre de 2026
+      rate: 730
+      usd: 9.69
+      prices: { huevo: 240, arroz: 620 }
+      units: { huevo: 29, arroz: 11 }
+
+# --- Minijuegos (esquema §12) ------------------------------------------------------
+minigames:
+
+  # Minijuego 1: el libro de todos (spec §5). Registro compartido, comprobar antes de anotar y
+  # doble gasto. "Puntos del portal": nunca sats, bitcoin ni CUP.
+  # Cuentas al empezar (spec §5.2): vienen de tres páginas de otras noches, 50 cada una = 150.
+  # Comprobación de las cifras, paso a paso:
+  #   start                     Tú 0  · Rolando 40 · Mayra 30 · Mercy 30 · Yosvany 50 = 150
+  #   Rolando → Mayra 10  ✓     Tú 0  · Rolando 30 · Mayra 40 · Mercy 30 · Yosvany 50 = 150
+  #   Mercy → Rolando 50  ✗     Mercy tiene 30: quedaría en −20. No se anota.
+  #   Mayra → Tú 20       ✓     Tú 20 · Rolando 30 · Mayra 20 · Mercy 30 · Yosvany 50 = 150
+  #   Doble gasto: Yosvany 50. Cada pago de 40 cabe solo (queda 10); los dos juntos no (−30).
+  #     El de Mercy:   Mercy 70 · Yosvany 10.   El de Rolando: Rolando 70 · Yosvany 10.
+  # Versión mínima viable (spec §5.4): pasos 1, 2, 3, 5 y 6 (sin el pago de Mayra al jugador).
+  ledger:
+    type: ledger
+    labels:
+      accounts: Cuentas                # Arriba del cuaderno: cada nombre con sus puntos
+      payments: Pagos de esta noche    # Debajo: las líneas anotadas
+      you: Tú                          # Nombre del jugador en Cuentas
+      points: puntos                   # Unidad: "40 puntos"
+      record: Anotar
+      reject: No le alcanza
+      finish: Terminar
+    people:                            # En orden: tu cuaderno y los cuatro de abajo
+      - { id: tu, player: true }
+      - { id: rolando, name: Rolando }
+      - { id: mayra, name: Mayra }
+      - { id: mercy, name: Mercy }
+      - { id: yosvany, name: Yosvany }
+    start: { tu: 0, rolando: 40, mayra: 30, mercy: 30, yosvany: 50 }
+    hints:
+      payment:                         # Por niveles, en cada pago que espera Anotar / No le alcanza
+        - Mira en tu cuaderno cuántos puntos tiene quien paga.
+        - Si le alcanza, toca Anotar. Si no, No le alcanza.
+      double_spend: "Yosvany tiene 50: no le alcanza para pagar 40 dos veces."
+      finish: Toca Terminar.
+    steps:
+      # Paso 1
+      - say: { name: mayra, text: "—Antes de apuntar, mira si le alcanza." }
+      # Paso 2
+      - payment:
+          from: rolando
+          to: mayra
+          amount: 10
+          text: "—Le paso 10 a Mayra."
+          line: Rolando paga 10 a Mayra
+          valid: true
+          balances: { rolando: 30, mayra: 40 }
+          wrong: { name: mayra, text: "—Mira otra vez cuánto tiene." }
+      # Paso 3: sin fondos
+      - payment:
+          from: mercy
+          to: rolando
+          amount: 50
+          text: "—Le paso 50 a Rolando."
+          line: Mercy paga 50 a Rolando
+          valid: false
+          wrong: { name: mayra, text: "—Mira cuánto tiene Mercy." }
+      - say: { name: mayra, text: "—Nadie lo apunta: Mercy no tiene 50." }
+      - say: { name: mercy, text: "—Era para ver quién se fijaba." }
+      # Paso 4. Recortable (spec §4, segundo en el orden de recorte).
+      # "Tengo", no "tiene": quien paga es la propia Mayra.
+      - payment:
+          from: mayra
+          to: tu
+          amount: 20
+          text: "—{nombre}, te paso 20 para que estrenes el cuaderno."
+          line: "Mayra paga 20 a {nombre}"
+          valid: true
+          balances: { mayra: 20, tu: 20 }
+          wrong: { name: mayra, text: "—Mira otra vez cuánto tengo." }
+      # Pasos 5 y 6: el doble gasto. Dos globos a la vez, en las dos puntas de la mesa.
+      # Cada vecino anotó el que oyó primero: los cuadernos de abajo se reparten dos y dos.
+      - double_spend:
+          question: Yosvany tiene 50. ¿Qué anotas?
+          payments:
+            - id: a-mercy
+              from: yosvany
+              to: mercy
+              amount: 40
+              text: "—Mercy, te paso 40."
+              line: Yosvany paga 40 a Mercy
+              option: Anotar el de Mercy
+              balances: { yosvany: 10, mercy: 70 }
+            - id: a-rolando
+              from: yosvany
+              to: rolando
+              amount: 40
+              text: "—Rolando, te paso 40."
+              line: Yosvany paga 40 a Rolando
+              option: Anotar el de Rolando
+              balances: { yosvany: 10, rolando: 70 }
+          both: Anotar los dos
+          both_wrong: "A Yosvany no le alcanza para los dos: tiene 50."
+          split: { mercy: a-mercy, yosvany: a-mercy, rolando: a-rolando, mayra: a-rolando }
+      - say: { name: mayra, text: "—Ahora los cuadernos no coinciden." }
+      - say: { name: rolando, text: "—Nadie hizo trampa al apuntar: cada uno oyó uno primero." }
+      # Paso 7. El jabón: guiño al trueque del capítulo 1; prepara la lección de la ronda 1 de los dados.
+      - say: { name: mercy, text: "—¡Yo ya le di el jabón!" }
+      - say: { name: yosvany, text: "—Era jarana, Mercy. Espérate." }
+      - finish: true
+
+  # Minijuego 2: minar con dados (spec §6). Los dados van escritos (decidido el 9 dic 2026):
+  # cada ronda dice cuántas tiradas hay y quién gana con qué; el motor rellena las tiradas
+  # perdedoras con valores que suman más de 3 (y en la tirada ganadora, los demás también).
+  # Modelo, simplificación consciente: en Bitcoin no se tiran dados y un minero con más potencia
+  # gana más a menudo. Lo explica el manual (spec §6, "Exactitud").
+  # REVISAR (manual): vale la cadena con más trabajo acumulado; dos mineros pueden ganar a la vez;
+  #   rehacer bloques "más rápido que todos juntos" simplifica el ataque del 51 %; lo que se
+  #   comprueba de verdad es mucho más (firmas, formato, tamaño). El juego enseña tres cosas:
+  #   trabajo, fondos y premio.
+  # Premio por página (regla, decidido el 9 dic 2026): 50 en las páginas 1–4, 25 en las 5–8, 12,5
+  # en las 9–12, 6,25, 3,125… cada 4 páginas la mitad, SIN redondear (los puntos se parten, como
+  # los sats). Total: 4 × (50 + 25 + 12,5 + …) se acerca a 4 × 100 = 400 sin llegar nunca.
+  # (Bitcoin sí redondea en sats y por eso su tope real es 20 999 999,9769: lo cuenta el manual.)
+  # Cuentas al empezar: las de la página 3, sin los pagos de esta noche (aún no están en ninguna
+  # página). Comprobación de las cifras:
+  #   start (páginas 1–3)  Tú 0  · Rolando 40  · Mayra 30 · Mercy 30 · Yosvany 50 = 150 = 3 × 50
+  #   página 4 (Rolando)   Rolando −10 +40 +50 = 120 · Mayra +10 −20 = 20 · Tú +20 = 20 ·
+  #                        Yosvany −40 = 10 · Mercy 30                         = 200 = 150 + 50
+  #   página 5 (Yosvany)   Yosvany −10 = 0 · Mercy 40 · premio 50 ✗ (la regla da 25): rechazada
+  #   página 5 (Tú)        Yosvany −10 = 0 · Mercy 40 · Tú +25 = 45            = 225 = 200 + 25
+  #   Final: Tú 45 · Rolando 120 · Mayra 20 · Mercy 40 · Yosvany 0 (spec §6.3).
+  # Versión mínima viable (spec §6.6): ronda 1, la página tramposa sin la ronda que gana el
+  # jugador, el sello (imprescindible) y el halving con la tabla sin animar.
+  dice:
+    type: dice
+    labels:
+      rule: La regla                   # Título de la tarjeta fija de arriba
+      you: Tú                          # Nombre de la tarjeta del jugador (en las páginas, {nombre})
+      points: puntos
+      checker: Solo comprueba          # Tarjeta de Mercy
+      roll: Tirar
+      page: Página                     # "Página 4"
+      reward: Premio para              # "Premio para Rolando: 50"
+      check: Comprobar
+      check_dice: Dados                # "Dados ✓ 1 + 2 = 3"
+      check_payments: Pagos
+      payments_ok: A cada uno le alcanza
+      payments_bad: A alguien no le alcanza
+      check_reward: Premio del minero  # Solo ✓ o ✗, sin cifra
+      copy: Copiar la página
+      reject: Rechazar
+      tamper: A ver qué pasa
+      schedule: Pasar páginas
+      pages: Páginas                   # "Páginas 1–4: 50"
+      more: Y así, cada vez la mitad.  # Debajo de las filas de la tabla
+      limit: Nunca llega a             # Marca del tope en la barra: "Nunca llega a 400"
+      total: Puntos que habrá en total
+      finish: Terminar
+    rule:
+      text:                            # La tarjeta fija de arriba, una línea por regla
+        - Gana quien saque 3 o menos con dos dados.
+        - "Premio: 50 puntos por página. Cada 4 páginas, la mitad."
+        - Toda página lleva el sello de la anterior.
+        - La tirada vale solo para la página tal como está escrita. Si la cambias, hay que tirar otra vez.
+      target: 3                        # Gana quien saque esto o menos con dos dados
+      reward: 50                       # Premio de las primeras páginas
+      halving_every: 4                 # Cada 4 páginas, la mitad (sin redondear: 12,5, 6,25…)
+      first_page: 4                    # Las páginas 1–3 ya están escritas (otras noches)
+    miners:
+      - { id: tu, player: true }
+      - { id: rolando, name: Rolando }
+      - { id: mayra, name: Mayra }
+      - { id: yosvany, name: Yosvany }
+    checkers:                          # Nodos que no minan: no tiran, solo comprueban
+      - { id: mercy, name: Mercy }
+    start: { tu: 0, rolando: 40, mayra: 30, mercy: 30, yosvany: 50 }
+    hints:
+      roll: Toca Tirar.
+      check: Toca Comprobar.
+      copy: "Mira la lista: si todo tiene ✓, copia la página."
+      reject: "Hay un ✗: mira el premio. Rechaza la página."
+      tamper: Toca A ver qué pasa.      # No está en la spec: hacía falta una por botón
+      predict: Elige lo que crees que va a pasar.
+      schedule: Toca Pasar páginas.
+      finish: Toca Terminar.
+    steps:
+      # --- Ronda 1: Rolando escribe la página 4 (spec §6.2)
+      # Por qué se tira: los pagos de esta noche aún no están en ninguna página (cuentas de `start`).
+      - say: { name: mayra, text: "—Lo de esta noche aún no está en ninguna página. Para eso tiramos." }
+      - say: { name: mayra, text: "—Cada uno tira. El primero que saque 3 o menos escribe la página. Y nadie copia nada sin comprobarlo." }
+      - say: { name: mercy, text: "—Yo no tiro. Yo miro." }
+      # Rolando escribe el pago de Yosvany que él anotó (a Rolando).
+      - round:
+          rolls: 3                     # Dos sin ganador; en la tercera, Rolando saca 1 y 2
+          winner: rolando
+          dice: [1, 2]
+          page:
+            number: 4
+            lines:
+              - { from: rolando, to: mayra, amount: 10, text: Rolando paga 10 a Mayra }
+              - { from: mayra, to: tu, amount: 20, text: "Mayra paga 20 a {nombre}" }
+              - { from: yosvany, to: rolando, amount: 40, text: Yosvany paga 40 a Rolando }
+            reward: 50
+          valid: true
+          # Al copiarla, en los cuadernos se tacha el pago que ya no vale.
+          strike: { from: yosvany, to: mercy, amount: 40, text: Yosvany paga 40 a Mercy }
+          wrong: "Mira la lista: todo tiene ✓."   # Si toca Rechazar
+      - say: { name: mayra, text: "—Ya hay orden: vale lo que está en la página. Si apuntaste el de Mercy, táchalo." }
+      - say: { name: mercy, text: "—¿Y mis 40?" }
+      - say: { name: rolando, text: "—Nunca fueron tuyos. Yosvany no tenía para los dos." }
+      - say: { name: mayra, text: "—Por eso, antes de entregar nada, espera a que el pago esté en una página." }
+      # Le alcanza: después de la página 4 tiene 10. Va en la página 5. Devuelve el jabón del minijuego 1.
+      - say: { name: yosvany, text: "—Mercy, toma tu jabón. Y te paso los 10 que me quedan, por el susto." }
+      # Quién paga el premio (9 dic 2026): nadie. Puntos nuevos, con regla y cada vez menos.
+      # Prepara la página tramposa de Yosvany.
+      - say: { name: yosvany, text: "—Oye, ¿y los 50 de Rolando, quién se los paga?" }
+      - say: { name: mayra, text: "—Nadie. Son puntos nuevos: el pago por escribir la página." }
+      - say: { name: mayra, text: "—Así salieron todos los puntos, desde la primera página. Con regla, y cada vez menos." }
+
+      # --- Ronda 2: la página tramposa (spec §6.3)
+      - round:
+          rolls: 2
+          winner: yosvany
+          dice: [1, 1]
+          page:
+            number: 5
+            lines:
+              - { from: yosvany, to: mercy, amount: 10, text: Yosvany paga 10 a Mercy }
+            reward: 50                 # La regla da 25 desde la página 5
+          valid: false
+          reason: Desde la página 5, el premio es 25.   # Al tocar el ✗ del premio
+          wrong: Mira el premio. ¿Qué dice la regla?     # Si toca Copiar la página
+      - say: { name: yosvany, text: "—¡Pero yo saqué los dados!" }
+      - say: { name: mercy, text: "—Los dados, sí. El premio, no." }
+      - say: { name: rolando, text: "—Nadie copia esa página. Tiraste para nada." }
+      # La tuya. Los demás la comprueban (✓ en sus cuadernos) y la copian sin botón.
+      # Recorte: solo como último recurso (spec §4, el último del orden de recorte; revisión del
+      # 9 dic 2026). Sin ella no hay página 5 y el sello no rompe ninguna página de encima
+      # (habría que quitar `tamper.broken`). Ahora no se recorta.
+      - round:
+          rolls: 3
+          winner: tu
+          dice: [2, 1]
+          page:
+            number: 5
+            lines:
+              - { from: yosvany, to: mercy, amount: 10, text: Yosvany paga 10 a Mercy }
+            reward: 25
+          valid: true
+          auto: true
+      - say: { name: rolando, text: "—Tu primera página, {nombre}." }
+
+      # --- El sello: la cadena (spec §6.4). No se recorta.
+      - say: { name: yosvany, text: "—¿Y si borro mi pago a Rolando de la página 4?" }
+      # Animación: la línea se borra, el sello de la página 4 cambia y la 5, que guardaba el sello
+      # viejo, se marca en rojo. Después de los comentarios, la página vuelve a como estaba.
+      # Los textos hablan de "las de encima" (9 dic 2026). La ronda del jugador es el último recorte
+      # posible: si algún día se quita, no hay página 5 y solo se ve cambiar el sello de la 4
+      # (quitar `broken`).
+      - tamper:
+          page: 4
+          remove: { from: yosvany, to: rolando, amount: 40 }
+          broken: 5                    # Opcional: sin la ronda del jugador (último recorte), no hay página 5
+      # La tirada que se pierde es la de Rolando, que escribió la página 4 (no la de Yosvany).
+      - say: { name: mayra, text: "—Cambiaste la página: la tirada de Rolando ya no vale. Hay que tirar otra vez." }
+      - say: { name: mayra, text: "—Para colarte, tendrías que volver a tirar la 4 y todas las de encima, más rápido que todos juntos." }
+      - say: { name: rolando, text: "—Cada página que se pone encima hace más difícil cambiar las de abajo." }
+
+      # --- Cuántos puntos habrá (spec §6.5)
+      - predict:
+          name: mercy
+          text: "—Si el premio se parte a la mitad cada 4 páginas, ¿habrá un máximo de puntos?"
+          options:
+            - { text: "No, siempre crecerá." }
+            - { text: Sí., correct: true }
+            - { text: Depende de Mayra. }
+      # Tabla animada (unas filas y "Y así, cada vez la mitad.") y barra que se acerca a 400 sin
+      # llegar nunca: cada vez sube la mitad que la vez anterior.
+      - schedule:
+          rows:
+            - { from: 1, to: 4, reward: 50 }
+            - { from: 5, to: 8, reward: 25 }
+            - { from: 9, to: 12, reward: 12.5 }
+            - { from: 13, to: 16, reward: 6.25 }
+            - { from: 17, to: 20, reward: 3.125 }
+          limit: 400                   # 4 × 50 × 2: el tope al que se acerca y que no alcanza
+      - verdict:
+          right: "Eso: hay un máximo. Nunca habrá más de 400."
+          wrong: "Mira la barra: se acerca a 400 y no lo pasa."
+      - say: { name: mayra, text: "—Y no lo decido yo: lo comprueba cada cuaderno." }
+      - say: { name: mayra, text: "—Los puntos se pueden partir, como un bitcoin en sats. Cada vez la mitad: nunca llegan a 400." }
+      - finish: true
+
+scenes:
+
+  # === E1. Se va la corriente (spec §4.1) ===========================================
+  # La portada de este capítulo (01-melting-money/IMG-005) ya se vio al final del capítulo 1:
+  # no se repite aquí (como el capítulo 1, que empieza sin portada).
+  - id: s1-apagon
+    kind: comic
+    image: IMG-001
+    lines:
+      - id: l1
+        speaker: system
+        text: A las siete, otra vez.
+      - id: l2
+        speaker: system
+        text: La cuadra se queda a oscuras. Salen las sillas a los portales.
+    next: s1-telefono
+
+  - id: s1-telefono
+    kind: phone
+    app: lockscreen
+    hud: salary
+    clock: "7:05"
+    battery: 81
+    lines:
+      # El indicador, el mismo momento que en el capítulo 1 (spec §8). Sin `melt`.
+      # Al saltar la escena cuenta el último `salary` cuyo `if` se cumple (esquema §1).
+      - id: m1
+        if: "salto == 0"
+        salary: 2026-03
+      - id: m2
+        if: "salto == 1"
+        salary: 2026-06
+      - id: m3
+        if: "salto == 2"
+        salary: 2026-09
+
+      # Faro retoma las dos preguntas del final del capítulo 1.
+      - id: l1
+        speaker: guide
+        notify: susurro
+        text: Ayer te dejé dos preguntas.
+        await: notification
+        hint: Toca el aviso de arriba para leer el mensaje.
+      - id: l2
+        speaker: guide
+        text: "¿Por qué nadie puede imprimir más? ¿Y quién lleva la cuenta?"
+      - id: l3
+        speaker: guide
+        text: "¿Qué haces esta noche?"
+      # Faro no sabe nada del portal: se lo cuenta el jugador.
+      - id: l4
+        speaker: player
+        text: Se fue la corriente. Esta noche, en el portal de Rolando, se pasan las cuentas del barrio.
+      # La lámpara del trueque del capítulo 1.
+      - id: l5
+        speaker: player
+        text: Lo alumbra mi lámpara. Bueno, la que era mía.
+      - id: l6
+        speaker: guide
+        text: "¿Las cuentas del barrio?"
+      # Por qué existen: no hay efectivo y TuZona no funciona (Prólogo y capítulo 1).
+      - id: l7
+        speaker: player
+        text: Sin efectivo y con TuZona caída, los vecinos se pagan en puntos.
+      - id: l7b
+        speaker: player
+        text: Y cada uno lleva en un cuaderno lo que tiene cada cual.
+      - id: l8
+        speaker: guide
+        text: Ve. A lo mejor ahí está la respuesta.
+      - id: l9
+        speaker: guide
+        text: Y luego me cuentas.
+      # Ambiente: se puede ignorar (sin `await`).
+      - id: l10
+        speaker: system
+        notify: teveotodus
+        from: Grupo del barrio
+        sender: Mayra
+        text: Se fue la corriente otra vez. Esta noche pasamos las cuentas en el portal de Rolando. Traigan su cuaderno.
+      - id: l11
+        speaker: player
+        thought: true
+        text: El único portal con luz es el de Rolando.
+        objective: Ve al portal de Rolando
+    next: s2-portal
+
+  # === E2. El portal y el libro de todos (spec §4.2 y §5) ===========================
+  # IMG-002: el portal de Rolando a la luz de la lámpara recargable, cuadernos iguales.
+  - id: s2-portal
+    kind: comic
+    image: IMG-002
+    lines:
+      - id: l1
+        speaker: system
+        text: "Rolando: —¿Te acuerdas de la lámpara? Mira qué bien alumbra."
+      - id: l2
+        speaker: system
+        text: "Mayra: —Toma tu cuaderno, igual que el de todos. Acabas de llegar: tienes cero puntos."
+        objective: Lleva la cuenta en tu cuaderno
+      - id: l4
+        speaker: system
+        text: "Mayra: —Las reglas: quien paga lo dice en voz alta, y cada uno lo apunta en su cuaderno si le alcanza."
+      - id: l5
+        speaker: system
+        text: "Mayra: —Y aquí nadie manda en el cuaderno de nadie."
+    next: s2-cuadernos
+
+  # Datos y textos: minigames.ledger. Fondo: IMG-002, oscurecido por el motor.
+  - id: s2-cuadernos
+    kind: minigame
+    minigame: ledger
+    image: IMG-002
+    next: s3-cafe
+
+  # === E3. La pausa del café (spec §4.3) ============================================
+  # El jugador escribe primero (sin `await`), como en el capítulo 1 con el pollo.
+  - id: s3-cafe
+    kind: phone
+    app: susurro
+    clock: "8:20"
+    battery: 74
+    lines:
+      # Pensamiento, no narración: en Susurro no hay texto de sistema (revisión del 9 dic 2026).
+      - id: l1
+        speaker: player
+        thought: true
+        text: Mercy se fue a colar café. Le escribo a Faro.
+      - id: l2
+        speaker: player
+        text: Estoy en el portal.
+      # "Prometió": ninguno de los dos pagos llegó a estar en una página.
+      - id: l3
+        speaker: player
+        text: Yosvany le prometió 40 a Mercy y 40 a Rolando. A la vez.
+      - id: l4
+        speaker: player
+        text: Y tiene 50.
+      - id: l5
+        speaker: guide
+        text: "¿Y qué apuntaste tú?"
+      - id: l6
+        speaker: player
+        text: Uno solo.
+      # P1 (spec §9): doble gasto. La correcta va en tercer lugar.
+      - id: l7
+        speaker: guide
+        text: "¿Y por qué no apuntaste los dos?"
+      - id: c1
+        choices:
+          - text: Porque Mayra lo prohibió.
+            goto: p1b
+          - text: Porque el cuaderno de Rolando es el que manda.
+            goto: p1c
+          - text: Porque todos vemos en el cuaderno que solo tiene 50.
+            goto: p1a
+      - id: p1a
+        speaker: player
+        text: Porque todos vemos en el cuaderno que solo tiene 50.
+      - id: p1a2
+        speaker: guide
+        text: Eso.
+        goto: l10
+      - id: p1b
+        speaker: player
+        text: Porque Mayra lo prohibió.
+        goto: p1x
+      - id: p1c
+        speaker: player
+        text: Porque el cuaderno de Rolando es el que manda.
+      - id: p1x
+        speaker: guide
+        text: "Ningún cuaderno manda, y nadie prohíbe nada. Todos ven que tiene 50: no le alcanza para los dos."
+
+      # El problema que queda abierto: el orden.
+      - id: l10
+        speaker: player
+        text: Lo malo es que unos apuntaron el de Mercy y otros el de Rolando. Ahora los cuadernos no coinciden.
+      - id: l12
+        speaker: guide
+        text: Ahí está el problema de verdad.
+      - id: l13
+        speaker: guide
+        text: "Todos tienen el libro. Pero, ¿quién decide cuál fue primero?"
+      - id: l14
+        speaker: guide
+        text: Si lo decide uno, vuelves a TuZona.
+      - id: l15
+        speaker: guide
+        text: Pregúntales cómo lo arreglan.
+    next: s3-dados
+
+  # IMG-003: la mesa del portal con los dados (también es el fondo del minijuego 2).
+  - id: s3-dados
+    kind: comic
+    image: IMG-003
+    lines:
+      - id: l1
+        speaker: system
+        text: "Rolando: —Para eso están los dados."
+      - id: l2
+        speaker: system
+        text: "Mayra: —Quien gane escribe la página. Y los demás la comprobamos."
+        objective: Gana una página con los dados
+    next: s4-dados
+
+  # === E4. Minar con dados (spec §4.4 y §6) =========================================
+  # Datos y textos: minigames.dice. Fondo: IMG-003, oscurecido por el motor.
+  - id: s4-dados
+    kind: minigame
+    minigame: dice
+    image: IMG-003
+    next: s5-casa
+
+  # === E5. De vuelta en casa (spec §4.4 y §4.5) =====================================
+  # IMG-004: el cuarto a oscuras, solo la luz del móvil. La viñeta breve del final de E4
+  # va aquí, en la misma escena, para no gastar otra imagen. Recortable (spec §4, primero).
+  - id: s5-casa
+    kind: comic
+    image: IMG-004
+    lines:
+      - id: l1
+        speaker: system
+        text: La corriente no vuelve. Te vas a casa con el teléfono de linterna.
+      - id: l2
+        speaker: system
+        text: Sin lámpara. Ahora alumbra el portal de Rolando.
+    next: s5-faro
+
+  # Empieza en la pantalla de bloqueo: el mensaje de Faro llega como banner.
+  - id: s5-faro
+    kind: phone
+    app: lockscreen
+    clock: "10:30"
+    battery: 60
+    lines:
+      - id: l1
+        speaker: guide
+        notify: susurro
+        text: "¿Cómo lo arreglaron?"
+        await: notification
+        hint: Toca el aviso de arriba para leer el mensaje.
+      # El jugador cuenta lo que vio. Faro no estaba y no sabe nada de los dados.
+      - id: l1b
+        speaker: player
+        text: Con dados.
+      - id: l2
+        speaker: player
+        text: "Quien saca 3 o menos escribe la página y cobra un premio. Mercy no tira: solo comprueba."
+      - id: l4
+        speaker: player
+        text: Yosvany se puso más premio del que tocaba. Nadie copió su página.
+      - id: l4b
+        speaker: player
+        text: Y cada página lleva el sello de la anterior. Si cambias una, se rompen las de encima.
+      - id: l5
+        speaker: player
+        text: Y el premio se parte a la mitad cada cuatro páginas. Nunca habrá más de 400 puntos.
+      - id: l6
+        speaker: guide
+        text: Acabas de ver Bitcoin. Con cuadernos.
+
+      # Las equivalencias, una por mensaje. Cada palabra se explica al salir.
+      - id: l7
+        speaker: guide
+        text: "El libro de todos: la cadena de bloques."
+      # Por qué "cadena": el sello del minijuego 2.
+      - id: l7b
+        speaker: guide
+        text: "Por eso se llama cadena: cada bloque guarda el sello del anterior."
+      - id: l8
+        speaker: guide
+        text: "Cada página: un bloque. Sale uno cada diez minutos, más o menos."
+      # Ajuste de dificultad, simplificado: en Bitcoin se ajusta cada 2016 bloques (lo da el manual).
+      # l9 lleva la primera mitad de la antigua l10, partida en dos (revisión del 9 dic 2026).
+      - id: l9
+        speaker: guide
+        text: "Tirar los dados: minar. Si entran más mineros, la regla se pone más difícil."
+      - id: l10
+        speaker: guide
+        text: Como pedir 2 en vez de 3. Así siguen saliendo cada diez minutos.
+      - id: l11
+        speaker: guide
+        text: "Quien comprueba cada página, como Mercy: un nodo."
+      # P2 (spec §9): qué hace un minero. La correcta va en primer lugar.
+      - id: l12
+        speaker: guide
+        text: "Dime con tus palabras: ¿qué hace un minero?"
+      - id: c2
+        choices:
+          - text: Compite por escribir el bloque siguiente y, si gana, cobra el premio.
+            goto: p2a
+          - text: Fabrica bitcoin cuando le hacen falta.
+            goto: p2b
+          - text: Guarda los bitcoin de los demás.
+            goto: p2c
+      - id: p2a
+        speaker: player
+        text: Compite por escribir el bloque siguiente y, si gana, cobra el premio.
+      - id: p2a2
+        speaker: guide
+        text: Exacto.
+        goto: l20
+      - id: p2b
+        speaker: player
+        text: Fabrica bitcoin cuando le hacen falta.
+        goto: p2x
+      - id: p2c
+        speaker: player
+        text: Guarda los bitcoin de los demás.
+      # La corrección cubre los dos distractores (fabricar y guardar).
+      - id: p2x
+        speaker: guide
+        text: "No fabrica bitcoin cuando quiere: los nuevos solo salen del premio, y el premio tiene regla."
+      - id: p2x2
+        speaker: guide
+        text: Tampoco guarda los de nadie. Compite por escribir el bloque siguiente.
+
+      # Nodos. REVISAR: "miles de nodos" (el manual cita una cifra con fuente y fecha).
+      - id: l20
+        speaker: guide
+        text: Hay miles de nodos. Computadoras de gente normal.
+      - id: l21
+        speaker: guide
+        text: Cada uno ha comprobado todo el libro, desde 2009.
+      - id: l22
+        speaker: guide
+        text: Casi ninguno mina. No ganan nada.
+      - id: l23
+        speaker: guide
+        text: Lo hacen para no tener que creerle a nadie.
+      # P3 (spec §9): quién decide si un bloque vale. La correcta va en segundo lugar.
+      - id: l24
+        speaker: guide
+        text: "¿Quién decide si un bloque vale?"
+      - id: c3
+        choices:
+          - text: El minero que lo escribió.
+            goto: p3b
+          - text: Cada nodo, comprobando las reglas por su cuenta.
+            goto: p3a
+          - text: Quien creó Bitcoin.
+            goto: p3c
+      - id: p3a
+        speaker: player
+        text: Cada nodo, comprobando las reglas por su cuenta.
+      - id: p3a2
+        speaker: guide
+        text: Eso.
+        goto: l30
+      - id: p3b
+        speaker: player
+        text: El minero que lo escribió.
+        goto: p3x
+      - id: p3c
+        speaker: player
+        text: Quien creó Bitcoin.
+      - id: p3x
+        speaker: guide
+        text: "Si lo decidiera el minero, Yosvany se llevaba su premio. Y quien lo creó tampoco manda: lo decide cada nodo, por su cuenta."
+
+      # 21 millones, una idea por mensaje.
+      # REVISAR (exactitud, spec §4.5): 50 → 25 (2012) → 12,5 (2016) → 6,25 (2020) → 3,125 (abril
+      #   de 2024, bloque 840 000); el siguiente, en el bloque 1 050 000, hacia 2028. El total es
+      #   algo menos de 21 millones (20 999 999,9769) por el redondeo en sats: lo cuenta el manual.
+      - id: l30
+        speaker: guide
+        text: "¿Te acuerdas del premio, que se partía a la mitad?"
+      - id: l31
+        speaker: guide
+        text: En Bitcoin empezó en 50 bitcoin por bloque. Cada 210 000 bloques, unos cuatro años, se parte a la mitad.
+      - id: l32
+        speaker: guide
+        text: Ya va por 3,125. La próxima vez, hacia 2028, será la mitad.
+      # REVISAR con un dato publicado: cálculo propio, 19 687 500 en el bloque 840 000 + 3,125 por
+      #   bloque → 20 millones hacia el bloque 940 000 (marzo de 2026, más o menos). Vale para los
+      #   tres meses posibles del capítulo (marzo, junio, septiembre), porque dice "unos".
+      - id: l33
+        speaker: guide
+        text: Por eso nunca habrá más de 21 millones. Ya existen unos 20.
+      # No dice que haría falta que casi todos aceptaran cambiar las reglas: es la respuesta de la
+      # pregunta 2 del diagnóstico (spec §4.5).
+      - id: l34
+        speaker: guide
+        text: "¿Y si un minero se pone más premio? Lo mismo que Yosvany: ningún nodo copia ese bloque."
+
+      # La energía, una vez y con honestidad (spec §16, resuelta).
+      - id: l40
+        speaker: guide
+        text: Tirar esos dados cuesta electricidad. Mucha.
+      - id: l41
+        speaker: player
+        text: "¿Electricidad? Justo lo que aquí falta."
+      - id: l42
+        speaker: guide
+        text: Aquí casi nadie mina.
+      - id: l43
+        speaker: guide
+        text: Ese gasto es lo que hace caro hacer trampa.
+
+      # El gancho de Naranjita: Faro se lo mandó en el capítulo 1 ("Confirmado: ya está apuntado").
+      - id: l50
+        speaker: guide
+        text: "Ayer te dije: «ya está apuntado». ¿Apuntado dónde? En un bloque."
+      - id: l51
+        speaker: guide
+        text: "No me creas: búscalo."
+        objective: Busca tu pago en un bloque
+    next: s6-naranjita
+
+  # === E6. Naranjita 1.1 (spec §4.6 y §7) ===========================================
+  # `skippable: false`: saltar no actualiza ni añade bloques (esquema §2.5).
+  - id: s6-naranjita
+    kind: phone
+    app: susurro
+    clock: "10:40"
+    battery: 58
+    skippable: false
+    lines:
+      # --- Actualizar desde Apklisto (spec §7.1). Tocar el banner abre la ficha de Naranjita:
+      # icono, Desarrollador: Equipo Naranjita, Versión 1.1, Novedades (naranjita.whats_new) y Actualizar.
+      - id: a1
+        speaker: system
+        notify: apklisto
+        text: "Naranjita: actualización disponible."
+        await: notification
+        hint: Toca el aviso de Apklisto, arriba.
+      # El hábito, sin sermón.
+      - id: a2
+        speaker: player
+        thought: true
+        text: Equipo Naranjita, como siempre. Y desde Apklisto.
+        objective: Actualiza Naranjita desde Apklisto
+      - id: a3
+        await: { update: naranjita }
+        hint: Mira quién la publica y toca Actualizar.
+      # Al abrirla tras actualizar, el motor muestra "Novedades de la versión 1.1" y Seguir;
+      # esta línea se cumple al tocar Seguir (esquema §2.5).
+      - id: a4
+        await: { app: naranjita }
+        hint: Toca Abrir, o el icono de Naranjita en el inicio.
+      # Actualizar no borra nada (spec §7.1, punto 5). Línea añadida al guion para que se note.
+      - id: a5
+        speaker: player
+        thought: true
+        text: Mis 21 000 sats siguen ahí.
+        objective: Encuentra tu pago dentro de su bloque
+
+      # --- Tu pago en su bloque (spec §7.3)
+      - id: b1
+        await: tx_details
+        hint: Toca el movimiento de 21 000 sats.
+      # "Confirmación" se define aquí, en un pensamiento; no la dice ningún personaje.
+      - id: b2
+        speaker: player
+        thought: true
+        text: Bloque y confirmaciones. Como las páginas del portal.
+      - id: b3
+        speaker: player
+        thought: true
+        text: "Confirmaciones: el bloque de mi pago y todos los que tiene encima."
+      - id: b4
+        await: view_block
+        hint: Toca Ver el bloque.
+      # Tocar su bloque (resaltado) y después la línea de su pago, resaltada, en la lista.
+      - id: b5
+        await: find_tx
+        hint: Busca la línea resaltada en naranja.
+      - id: b6
+        speaker: player
+        thought: true
+        text: Ahí está. 21 000 sats, entre los pagos de otra gente.
+      # Llega un bloque nuevo tras el toque anterior, sin espera por tiempo: aparece arriba de la
+      # cadena con una animación breve y las confirmaciones suben en 1 (de 197 a 198).
+      - id: c1
+        block: 1
+        speaker: player
+        thought: true
+        text: Uno más encima. Cada vez más difícil de cambiar.
+      # La privacidad, como semilla (sin explicarla): se matiza en el capítulo de privacidad.
+      - id: c2
+        speaker: player
+        thought: true
+        text: Cualquiera con un nodo puede ver este bloque. ¿Y mi pago también?
+      - id: c3
+        speaker: player
+        thought: true
+        text: Se lo cuento a Faro.
+      - id: c4
+        await: { app: susurro }
+        hint: Vuelve al inicio con Atrás y abre Susurro.
+    next: s7-cierre
+
+  # === E7. Cierre (spec §4.7) =======================================================
+  # Faro no sabe lo que vio el jugador en Naranjita hasta que se lo cuenta.
+  - id: s7-cierre
+    kind: phone
+    app: susurro
+    hud: salary
+    clock: "10:55"
+    battery: 55
+    lines:
+      - id: l1
+        speaker: player
+        text: Lo encontré.
+      - id: l2
+        speaker: player
+        text: Actualicé Naranjita. Mi pago está en un bloque.
+      # Sin cifra (spec §13, punto 6): no hace falta el placeholder {confirmaciones}.
+      - id: l3
+        speaker: player
+        text: Y encima tiene muchísimos bloques más.
+      # P5 (spec §9): qué es una confirmación. La correcta va en tercer lugar.
+      - id: l4
+        speaker: guide
+        text: "¿Y qué quiere decir que tenga tantos bloques encima?"
+      - id: c5
+        choices:
+          - text: Que mi pago todavía no ha llegado.
+            goto: p5b
+          - text: Que mi pago se envió muchas veces.
+            goto: p5c
+          - text: "Que cambiar mi pago es casi imposible: habría que rehacer todos esos bloques."
+            goto: p5a
+      - id: p5a
+        speaker: player
+        text: "Que cambiar mi pago es casi imposible: habría que rehacer todos esos bloques."
+      - id: p5a2
+        speaker: guide
+        text: Exacto.
+        goto: l10
+      - id: p5b
+        speaker: player
+        text: Que mi pago todavía no ha llegado.
+        goto: p5x
+      - id: p5c
+        speaker: player
+        text: Que mi pago se envió muchas veces.
+      # Cubre los dos distractores: ya llegó, y una sola vez.
+      - id: p5x
+        speaker: guide
+        text: "Ya llegó, y una sola vez. Cada bloque encima es más trabajo que habría que rehacer: cuantos más, más seguro."
+
+      # P4 (spec §9): por qué nadie puede imprimir más. No copia el enunciado de la pregunta 2 del
+      # diagnóstico. La correcta va en segundo lugar.
+      - id: l10
+        speaker: guide
+        text: Ayer te pregunté por qué nadie puede imprimir más.
+      - id: l11
+        speaker: guide
+        text: "¿Ya sabes por qué?"
+      - id: c4
+        choices:
+          - text: Porque los mineros prometieron no hacerlo.
+            goto: p4b
+          - text: Porque cada nodo rechaza los bloques con más premio del que toca.
+            goto: p4a
+          - text: Porque lo vigila el banco central.
+            goto: p4c
+      - id: p4a
+        speaker: player
+        text: Porque cada nodo rechaza los bloques con más premio del que toca.
+      - id: p4a2
+        speaker: guide
+        text: Eso.
+        goto: l20
+      - id: p4b
+        speaker: player
+        text: Porque los mineros prometieron no hacerlo.
+        goto: p4x
+      - id: p4c
+        speaker: player
+        text: Porque lo vigila el banco central.
+      # Cubre los dos distractores (la promesa y el banco central).
+      - id: p4x
+        speaker: guide
+        text: Las promesas se rompen. Y ningún banco central manda en Bitcoin.
+      - id: p4x2
+        speaker: guide
+        text: Lo que no se rompe es que miles de nodos comprueban cada bloque.
+
+      # La otra pregunta del capítulo 1.
+      - id: l20
+        speaker: guide
+        text: "¿Y quién lleva la cuenta?"
+      - id: l21
+        speaker: player
+        text: Todos. Cada nodo tiene su copia.
+      - id: l22
+        speaker: guide
+        text: Eso.
+      # Gancho del capítulo 4 (Lightning).
+      - id: l23
+        speaker: guide
+        text: Una cosa más. Un bloque cada diez minutos es lento para pagar un café, ¿no?
+      - id: l24
+        speaker: guide
+        text: Eso tiene arreglo. Otro día.
+      # Gancho del capítulo 3, sin nombrar la semilla.
+      - id: l25
+        speaker: guide
+        text: Hoy aprendiste a no creerle a nadie. Ni a mí.
+      - id: l26
+        speaker: guide
+        text: Mañana, algo que no se da nunca.
+      - id: l27
+        speaker: player
+        thought: true
+        text: Sigue sin corriente. Y el teléfono, a 55.
+        objective: null
+    next: s7-fin
+
+  - id: s7-fin
+    kind: comic
+    title_card: true
+    lines:
+      - id: l1
+        speaker: system
+        text: Fin del capítulo 2
+    next: s7-capitulo3
+
+  # Portada del capítulo 3: IMG-005, el móvil caído en la acera mojada. Sin texto en la imagen.
+  # El título va en el guion, sobre la banda oscura del motor (esquema §8.1).
+  - id: s7-capitulo3
+    kind: comic
+    image: IMG-005
+    lines:
+      - id: l1
+        speaker: system
+        text: "Capítulo 3: Las 12 palabras"
+    next: end

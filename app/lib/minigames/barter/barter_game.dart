@@ -48,6 +48,7 @@ class BarterNeighbor {
     this.tooFew,
     this.tooMany,
     this.offer,
+    this.done,
   });
 
   final String id;
@@ -60,6 +61,17 @@ class BarterNeighbor {
   final GText? tooFew;
   final GText? tooMany;
   final BarterOffer? offer;
+
+  /// `view: chat`: lo que dice si le vuelves a escribir después del cambio.
+  final GText? done;
+}
+
+/// Pista del trueque en el teléfono (`view: chat`): vale mientras [item] está en la jaba.
+class BarterHint {
+  const BarterHint(this.item, this.levels);
+
+  final String item;
+  final List<GText> levels;
 }
 
 class BarterSpec {
@@ -73,7 +85,27 @@ class BarterSpec {
     required this.deadEndButton,
     required this.hints,
     this.intro,
+    this.view = 'cards',
+    this.app,
+    this.group,
+    this.handoverImage,
+    this.chatHints = const [],
   });
+
+  /// `cards` (tarjetas, escena `minigame`) o `chat` (en la mensajería, script.md §12.3.1).
+  final String view;
+  bool get chat => view == 'chat';
+
+  /// `view: chat`: la mensajería, el grupo donde se anuncian y el fondo de la entrega.
+  final String? app;
+  final String? group;
+  final String? handoverImage;
+
+  /// `view: chat`: pistas según lo que hay en la jaba.
+  final List<BarterHint> chatHints;
+
+  BarterNeighbor? neighborNamed(String name) =>
+      neighbors.where((n) => n.name.plain == name || n.name.toString() == name).firstOrNull;
 
   /// `counter`, `bag`, `wants`, `ask`, `offer`, `close`.
   final Map<String, GText> labels;
@@ -127,11 +159,24 @@ class BarterSpec {
             tooFew: gtextOf(n['too_few']),
             tooMany: gtextOf(n['too_many']),
             offer: offerOf(n),
+            done: gtextOf(n['done']),
           ),
       ],
       deadEndText: gtextOf(de['text'])!,
       deadEndButton: gtextOf(de['button'])!,
-      hints: [for (final h in (m['hints'] as List)) gtextOf(h)!],
+      hints: [
+        for (final h in (m['hints'] as List))
+          if (h is! Map || h.keys.every((k) => const {'m', 'f', 'n'}.contains('$k'))) gtextOf(h)!,
+      ],
+      view: '${m['view'] ?? 'cards'}',
+      app: m['app']?.toString(),
+      group: m['group']?.toString(),
+      handoverImage: (m['handover'] as Map?)?['image']?.toString(),
+      chatHints: [
+        for (final h in (m['hints'] as List))
+          if (h is Map && h.containsKey('item'))
+            BarterHint('${h['item']}', [for (final t in (h['text'] as List)) gtextOf(t)!]),
+      ],
     );
   }
 }

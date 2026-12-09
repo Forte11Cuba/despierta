@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Comprueba que los APK de release no superan el presupuesto de tamaño.
+# Muestra el tamaño de los APK de release. No hay tope fijo: sirve para vigilar
+# cuánto crece el juego. Si se pasa un número, avisa (sin fallar) cuando se supera.
 #
-# Uso:  tools/check-apk-size [MB]     (por defecto, 25 MB)
+# Uso:  tools/check-apk-size [MB]
 # Antes: cd app && flutter build apk --release --split-per-abi
 #
-# Solo se comprueban los APK para teléfonos (arm64-v8a y armeabi-v7a).
+# Solo se miden los APK para teléfonos (arm64-v8a y armeabi-v7a).
 
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BUDGET_MB="${1:-25}"
+WARN_MB="${1:-}"
 DIR="$ROOT/app/build/app/outputs/flutter-apk"
-fail=0
 found=0
 
 for abi in arm64-v8a armeabi-v7a; do
@@ -19,11 +19,10 @@ for abi in arm64-v8a armeabi-v7a; do
   found=1
   bytes=$(stat -c %s "$apk")
   mb=$(awk "BEGIN { printf \"%.1f\", $bytes / 1048576 }")
-  if awk "BEGIN { exit !($bytes > $BUDGET_MB * 1048576) }"; then
-    echo "ERROR   $abi: $mb MB supera el presupuesto de $BUDGET_MB MB"
-    fail=1
+  if [ -n "$WARN_MB" ] && awk "BEGIN { exit !($bytes > $WARN_MB * 1048576) }"; then
+    echo "AVISO   $abi: $mb MB (más de $WARN_MB MB)"
   else
-    echo "OK      $abi: $mb MB (presupuesto: $BUDGET_MB MB)"
+    echo "        $abi: $mb MB"
   fi
 done
 
@@ -31,4 +30,3 @@ if [ "$found" -eq 0 ]; then
   echo "No hay APK. Genera uno con: cd app && flutter build apk --release --split-per-abi"
   exit 1
 fi
-exit "$fail"

@@ -125,11 +125,12 @@ void main() {
     final m = c.engine.moment!;
     expect(find.text('1 USD = ${m.rate} CUP'), findsOneWidget);
     expect(find.textContaining('${c.engine.chapter.salary!.cup} CUP'), findsWidgets);
-    expect(find.textContaining('Alcanza para:'), findsOneWidget);
+    expect(find.byKey(const ValueKey('hud-pill')), findsOneWidget, reason: 'Plegado: no tapa iconos');
     expect(find.byKey(const ValueKey('hud-rate-up')), findsNothing, reason: 'En E4 el dólar no sube');
-    // Ampliado: usd_label y la fuente.
+    // Desplegado: lo que alcanza, usd_label y la fuente.
     await tester.tap(find.byType(SalaryHud));
     await tester.pump();
+    expect(find.textContaining('Alcanza para:'), findsOneWidget);
     expect(find.textContaining('En dólares: ≈ '), findsOneWidget);
 
     // Primer salto: el contador sube el dólar mes a mes.

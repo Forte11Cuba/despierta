@@ -19,7 +19,11 @@ class GuideRing extends StatefulWidget {
     this.strokeWidth = 2.5,
     this.fill = false,
     this.padding = const EdgeInsets.all(4),
+    this.color = DColors.orange,
   });
+
+  /// Color del aro. Naranja por defecto; sobre un botón naranja, uno claro para que se vea.
+  final Color color;
 
   /// Sin guía no hay aro (ni animación).
   final bool active;
@@ -86,7 +90,7 @@ class GuideRingState extends State<GuideRing> with SingleTickerProviderStateMixi
     return RepaintBoundary(
       child: CustomPaint(
         painter: widget.active
-            ? _RingPainter(_curve, widget.shape, widget.radius, widget.strokeWidth, widget.fill)
+            ? _RingPainter(_curve, widget.shape, widget.radius, widget.strokeWidth, widget.fill, widget.color)
             : null,
         child: Padding(padding: widget.padding, child: widget.child),
       ),
@@ -95,7 +99,9 @@ class GuideRingState extends State<GuideRing> with SingleTickerProviderStateMixi
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter(this.t, this.shape, this.radius, this.strokeWidth, this.fill) : super(repaint: t);
+  _RingPainter(this.t, this.shape, this.radius, this.strokeWidth, this.fill, this.color) : super(repaint: t);
+
+  final Color color;
 
   final Animation<double> t;
   final BoxShape shape;
@@ -108,7 +114,7 @@ class _RingPainter extends CustomPainter {
     final inset = strokeWidth / 2 + GuideRing.shrink * (1 - t.value);
     final rect = (Offset.zero & size).deflate(inset);
     final stroke = Paint()
-      ..color = DColors.orange
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..isAntiAlias = true;

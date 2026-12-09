@@ -11,7 +11,8 @@
 - **El juego funciona sin conexión.** La historia, los minijuegos y las prácticas se completan sin internet, con **apps simuladas** dentro del teléfono del juego que siguen los flujos de las reales (wallet, hardware wallet, Cashu, Mostro).
 - **"Modo Simulador real", opcional.** Cuando hay conexión (datos o Wi-Fi de taller), las apps del juego se conectan a un regtest real. En los talleres también se practica con apps reales que funcionan en regtest: LNbits, LaChispa, Cashu y Mostro.
 - **No hay sats reales.** No hay presupuesto para financiarlos, así que todo el juego, graduación incluida, ocurre en el Simulador (regtest).
-- **Inmersión** (9 de diciembre de 2026): la historia nunca menciona el juego, el Simulador ni la práctica. Que los sats no tienen valor real lo avisan la banda discreta de la wallet y el manual, no los personajes. Las cifras del indicador son aproximadas y así lo dice su línea de fuente.
+- **Inmersión** (9 de diciembre de 2026): la historia nunca menciona el juego, el Simulador ni la práctica. Que los sats no tienen valor real lo avisan "Acerca de", en los ajustes de la wallet, y el manual, no los personajes (desde el 9 de diciembre de 2026 no hay banda fija en las pantallas). Las cifras del indicador son aproximadas y así lo dice su línea de fuente.
+- **Manual del alumno:** uno por capítulo, en `content/chapters/<NN-nombre>/student-manual.md` (Markdown, que se puede convertir a PDF para leer sin conexión). Se lee después de jugar o lo usa el instructor en un taller, y está fuera de la historia: ahí sí se habla del juego, del Simulador y de las fuentes reales. Secciones: qué aprendiste, cada idea con un ejemplo cubano, lo que el juego simplificó, compruébalo tú, seguridad, glosario y preguntas para repasar con respuestas orientativas. Habla de tú, sin marcar género. Los datos que necesitan fuente llevan un comentario `<!-- # REVISAR: … -->`, que no se ve al convertirlo.
 - **Plataforma:** frontend en **Flutter**, con un **APK** como formato principal (se reparte por Zapya, Telegram o USB) y una versión web secundaria. Backend en **Rust**.
 - **El capítulo de P2P con Mostro es prioritario.** Pesa más que el de estafas.
 - **Dentro del juego no se usa IA en vivo**: los retos se verifican con código y los NPCs siguen diálogos con guion.
@@ -127,7 +128,7 @@ La dificultad sube nivel a nivel. Cada nivel introduce **un solo concepto nuevo*
   - **El fiat se ve desaturado y lo que es Bitcoin, naranja.** Los glitches del fallo son destellos breves.
 - **El minimapa es una app de mapa dentro del teléfono**, en estilo plano coherente con el cómic. Muestra un barrio ficticio inspirado en Cuba que se va volviendo naranja con cada capítulo. En **El rayo**, las calles se convierten en canales de Lightning y "La ruta" se juega sobre el mapa.
 - **Coherencia visual:** una guía de estilo con paleta, trazo y fichas de personajes, para que la IA o un ilustrador produzcan viñetas consistentes.
-- **Peso:** imágenes WebP ligeras, porque van dentro del APK. El APK debe ocupar como máximo 25 MB, y la app vacía ya ocupa unos 15 MB.
+- **Peso:** imágenes WebP ligeras, porque van dentro del APK. No hay un tope fijo de tamaño, pero cada megabyte cuenta para repartirlo por datos o de teléfono en teléfono: se vigila con `tools/check-apk-size` (la app vacía ocupa unos 15 MB).
 
 ## Arquitectura (resumen)
 

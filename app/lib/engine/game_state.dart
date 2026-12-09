@@ -24,6 +24,10 @@ class GameState {
     this.storeOpen = false,
     List<String>? objectiveLog,
     List<NotebookPage>? notebook,
+    this.barter,
+    this.minigameScene,
+    this.minigameLog,
+    this.phoneLook,
   }) : seen = seen ?? <String>{},
        phone = phone ?? PhoneState(),
        inherited = inherited ?? {},
@@ -69,6 +73,17 @@ class GameState {
   /// Páginas de la libreta de los capítulos anteriores, ya cerradas.
   List<NotebookPage> notebook;
 
+  /// Trueque en el teléfono a mitad (`view: chat`, script.md §12.3.1): jaba, vecinos, contador,
+  /// pistas. Null si no hay uno en curso.
+  Map<String, Object?>? barter;
+
+  /// Minijuego a mitad: su escena y las acciones del jugador, que se repiten al volver.
+  String? minigameScene;
+  List<String>? minigameLog;
+
+  /// Aspecto del teléfono de la historia (`new_phone.look`: `old`). Null: el de siempre.
+  String? phoneLook;
+
   /// Wallet de Naranjita (semilla, dirección, movimientos). Null hasta que se instala.
   NaranjitaState? naranjita;
 
@@ -112,6 +127,7 @@ class GameState {
       phone: PhoneState.continued(prev.phone, prevInstalled, ch.phone),
       naranjita: prev.naranjita?.copy(),
       notebook: [...prev.notebook, NotebookPage.close(prevChapter, prev.objectiveLog)],
+      phoneLook: prev.phoneLook,
     );
   }
 
@@ -134,6 +150,10 @@ class GameState {
     storeOpen: storeOpen,
     objectiveLog: List.of(objectiveLog),
     notebook: List.of(notebook),
+    barter: barter == null ? null : Map.of(barter!),
+    minigameScene: minigameScene,
+    minigameLog: minigameLog == null ? null : List.of(minigameLog!),
+    phoneLook: phoneLook,
   );
 
   Map<String, Object?> toJson() => {
@@ -156,6 +176,10 @@ class GameState {
     'store_open': storeOpen,
     'objectives': objectiveLog,
     'notebook': [for (final p in notebook) p.toJson()],
+    'barter': ?barter,
+    'minigame_scene': ?minigameScene,
+    'minigame_log': ?minigameLog,
+    'look': ?phoneLook,
   };
 
   /// Devuelve null si el guardado no sirve para este capítulo (por ejemplo, la escena ya no existe).
@@ -196,6 +220,10 @@ class GameState {
             if (_lineExists(ch, r)) r,
         ],
         notebook: [for (final p in (j['notebook'] as List? ?? const [])) NotebookPage.fromJson(p as Map)],
+        barter: (j['barter'] as Map?)?.cast<String, Object?>(),
+        minigameScene: j['minigame_scene'] as String?,
+        minigameLog: (j['minigame_log'] as List?)?.cast<String>(),
+        phoneLook: j['look'] as String?,
       );
     } catch (_) {
       return null;

@@ -1,6 +1,6 @@
-# BORRADOR — Spec del capítulo 2: "El libro de todos"
+# Spec del capítulo 2: "El libro de todos"
 
-> **BORRADOR, sin aprobar** (borrador del 8 de diciembre de 2026; revisado el 9 de diciembre de 2026). Lo que queda por decidir está en la sección 16. No se escribe guion ni se toca el esquema hasta que esta spec esté aprobada.
+> **Aprobada el 9 de diciembre de 2026** (borrador del 8 de diciembre de 2026; revisado el 9 de diciembre de 2026). Las preguntas de la sección 16 quedan como historial.
 >
 > Spec de diseño. Describe qué se aprende, qué pasa en pantalla y qué hace falta para construirlo. El guion (`content/chapters/02-everyones-ledger/script.yaml`) se escribe después, a partir de esta spec. Los textos de ejemplo marcan la voz; no son el guion final. El formato y las reglas del teléfono están en [00-prologue.md](00-prologue.md) y [01-melting-money.md](01-melting-money.md); aquí solo se repite lo que cambia o se añade.
 
@@ -8,8 +8,8 @@
 
 Es el día siguiente al capítulo 1. Faro dejó dos preguntas abiertas: *¿por qué nadie puede imprimir más bitcoin?* y *¿quién lleva la cuenta?* **Te guía Faro**, por Susurro, sin guía local (decidido el 9 de diciembre de 2026). Faro no explica primero: tú vas a verlo y Faro te pregunta después.
 
-1. **Se va la corriente** a las siete. Faro pregunta qué haces esta noche. Tú se lo cuentas: en el portal de Rolando, alumbrado con la lámpara que le cambiaste, juegan a "los cuadernos". Faro: *"Ve. A lo mejor ahí está la respuesta. Y luego me cuentas."*
-2. **El libro de todos** (minijuego 1). Cada vecino tiene un cuaderno igual. Se anuncian pagos de "puntos del portal" y cada cual los anota en su copia, después de comprobar que a quien paga le alcanza. Yosvany, el bromista de la cuadra, intenta pagar los mismos 40 puntos a dos personas a la vez. Los cuadernos dejan de coincidir.
+1. **Se va la corriente** a las siete. Faro pregunta qué haces esta noche. Tú se lo cuentas: en el portal de Rolando, alumbrado con la lámpara que le cambiaste, los vecinos pasan **las cuentas del barrio**: sin efectivo y con TuZona caída, se pagan en puntos y cada uno lleva a mano, en su cuaderno, lo que tiene cada cual. Faro: *"Ve. A lo mejor ahí está la respuesta. Y luego me cuentas."*
+2. **El libro de todos** (minijuego 1). Cada vecino tiene un cuaderno igual. Se anuncian pagos en puntos y cada cual los anota en su copia, después de comprobar que a quien paga le alcanza. Yosvany, el bromista de la cuadra, intenta pagar los mismos 40 puntos a dos personas a la vez. Los cuadernos dejan de coincidir.
 3. **La pausa del café.** Mientras Mercy cuela café, le cuentas a Faro lo que pasó. Faro pregunta: *¿quién decide cuál fue primero, sin jefe?* En el portal ya lo tienen resuelto: *"con los dados, como siempre"*.
 4. **Minar con dados** (minijuego 2). Para escribir la página siguiente hay que sacar 3 o menos con dos dados. Quien gana escribe la página, la sella con el sello de la anterior y cobra el premio. Los demás la **comprueban** antes de copiarla. Yosvany gana una ronda y se pone más premio del que toca: nadie copia su página. Después ganas tú. El premio se parte a la mitad cada cuatro páginas, así que **los puntos tienen un límite**.
 5. **De vuelta en casa**, le cuentas a Faro los dados. Faro lo traduce a Bitcoin: el libro es la **cadena de bloques**, cada página un **bloque**, tirar los dados es **minar**, quien comprueba es un **nodo**. El premio se parte a la mitad cada 210 000 bloques: por eso nunca habrá más de **21 millones**. Los 21 000 sats que Faro te mandó también están en un bloque: *"Búscalos."*
@@ -22,7 +22,7 @@ Es el día siguiente al capítulo 1. Faro dejó dos preguntas abiertas: *¿por q
 
 **Regla de ritmo:** la del Prólogo. Nada avanza solo por tiempo; los minijuegos no tienen cronómetro. El bloque nuevo de Naranjita llega con un toque, no por reloj.
 
-**Inmersión** (decidido el 9 de diciembre de 2026, como en `tone.md`): ni Faro ni nadie nombra el Simulador ni la práctica. "Los cuadernos" son un juego **del barrio** para las noches de apagón, no un tutorial del juego. La banda discreta de Naranjita y el manual cuentan que los sats no tienen valor real.
+**Inmersión** (decidido el 9 de diciembre de 2026, como en `tone.md`): ni Faro ni nadie nombra el Simulador ni la práctica. **Los cuadernos son una necesidad, no un juego** (cambio del 9 de diciembre de 2026, tras jugar): no hay efectivo y TuZona no funciona, así que los vecinos se pagan en puntos (lo que cada uno tiene en la cuenta del barrio) y llevan las cuentas a mano, cada uno en su cuaderno. Ver §5, "Premisa". Naranjita › Ajustes › Acerca de y el manual cuentan que los sats no tienen valor real.
 
 **Faro solo sabe lo que el jugador le cuenta.** No está en el portal ni ve los minijuegos: todo lo que sabe del portal se lo cuenta el jugador en Susurro. Sí sabe lo que hizo Faro (le mandó los 21 000 sats y le hizo instalar Naranjita en el capítulo 1).
 
@@ -54,7 +54,7 @@ Al terminar el capítulo, el jugador:
 
 Dentro de los minijuegos, los vecinos hablan con textos del bloque del minijuego (sección 13), no como `speaker`. **No hay personajes nuevos en el canon.**
 
-**Vecinos** (en viñetas con `system` y en los minijuegos): **Rolando** (el portal es el suyo; lo alumbra la lámpara que el jugador le cambió en el capítulo 1), **Mayra** (inventó "los cuadernos" para los apagones; explica las reglas, pero no manda: *"Aquí nadie manda en el cuaderno de nadie."*), **Mercy** (cuela el café; en los dados solo comprueba) y **Yosvany** (nuevo, el bromista de la cuadra: hace la trampa "para probar" y devuelve lo que no es suyo; **no es uno de Los Agentes** ni un estafador, y se le trata con humor).
+**Vecinos** (en viñetas con `system` y en los minijuegos): **Rolando** (el portal es el suyo; lo alumbra la lámpara que el jugador le cambió en el capítulo 1), **Mayra** (la que propuso llevar las cuentas así; explica las reglas, pero no manda: *"Aquí nadie manda en el cuaderno de nadie."*), **Mercy** (cuela el café; en los dados solo comprueba) y **Yosvany** (nuevo, el bromista de la cuadra: hace la trampa "para probar" y devuelve lo que no es suyo; **no es uno de Los Agentes** ni un estafador, y se le trata con humor).
 
 **Voz de Faro:** la de siempre. En este capítulo pregunta más que nunca: el jugador ve las cosas en el portal y Faro las ordena y les pone nombre. Una idea por mensaje. Nunca habla de sí con género.
 
@@ -63,7 +63,7 @@ Dentro de los minijuegos, los vecinos hablan con textos del bloque del minijuego
 | App | Estado al empezar | Qué hace en el capítulo |
 |---|---|---|
 | Susurro | Instalada, con Faro | El hilo del capítulo: E1, E3, E5 y E7. |
-| TeVeoTodus | Instalada | Ambiente: en E1, una línea con `notify: teveotodus`, `from: Grupo del barrio` y `sender: Mayra`: *"Se fue la corriente otra vez. Esta noche, cuadernos en el portal de Rolando."* (sin `await`, se puede ignorar). No se usa `phone.chats`: el chat ya existe y su vista previa no cambiaría (esquema §13). |
+| TeVeoTodus | Instalada | Ambiente: en E1, una línea con `notify: teveotodus`, `from: Grupo del barrio` y `sender: Mayra`: *"Se fue la corriente otra vez. Esta noche pasamos las cuentas en el portal de Rolando. Traigan su cuaderno."* (sin `await`, se puede ignorar). No se usa `phone.chats`: el chat ya existe y su vista previa no cambiaría (esquema §13). |
 | Apklisto | Instalada | E6: **actualización de Naranjita a 1.1** (sección 7.1). |
 | **Naranjita** | Instalada, **1.0**, con 21 000 sats (heredada) | E6: se actualiza a **1.1** y muestra el bloque de cada movimiento (sección 7). |
 | TuZona, Ajustes | Instaladas | No hacen falta. |
@@ -82,7 +82,7 @@ E6 Apklisto: actualizar Naranjita 1.1 → tu pago en su bloque → llega un bloq
 E7 Cierre: el jugador le cuenta a Faro lo del bloque → P4, P5 → "Fin del capítulo 2" → portada del capítulo 3 (IMG-005)
 ```
 
-Duración orientativa (revisada el 9 de diciembre de 2026): E1 1:15 · E2 0:45 + minijuego 1 2:45 · E3 1:00 · E4 minijuego 2 4:45 · E5 2:00 · E6 2:30 · E7 1:15. Total ≈ 16:15, dentro de los 16–17 minutos aceptados. Si las pruebas con personas pasan de 17, se recorta en este orden: (1) la ronda en la que gana el jugador (6.3, paso 10); (2) la viñeta IMG-004 (E5 empieza en la pantalla de bloqueo); (3) el pago de Mayra al jugador (5.3, paso 4). **El sello (6.4) no se recorta:** es lo que explica la "cadena".
+Duración orientativa (revisada el 9 de diciembre de 2026): E1 1:15 · E2 0:45 + minijuego 1 2:45 · E3 1:00 · E4 minijuego 2 4:45 · E5 2:00 · E6 2:30 · E7 1:15. Total ≈ 16:15, dentro de los 16–17 minutos aceptados. Si las pruebas con personas pasan de 17, se recorta en este orden: (1) la viñeta IMG-004 (E5 empieza en la pantalla de bloqueo); (2) el pago de Mayra al jugador (5.3, paso 4); (3) **solo como último recurso**, la ronda en la que gana el jugador (6.3, paso 10), porque sin ella no hay página 5 y el sello no rompe ninguna página de encima (revisión del guion, 9 de diciembre de 2026). Ahora no se recorta nada. **El sello (6.4) no se recorta:** es lo que explica la "cadena". Si algún día se quita la ronda del jugador, el sello de la 4 cambia igual y ninguna página se marca en rojo; por eso los textos hablan de "las de encima".
 
 No hay derrota ni bucle. Los minijuegos no se pierden.
 
@@ -93,10 +93,10 @@ No hay derrota ni bucle. Los minijuegos no se pierden.
 **App en pantalla:** pantalla de bloqueo (7:05, 81 %) → **Susurro**. Indicador (`hud: salary`) con el momento heredado.
 
 1. Banner de Susurro (`await: notification`). Faro: *"Ayer te dejé dos preguntas."* · *"¿Por qué nadie puede imprimir más? ¿Y quién lleva la cuenta?"* · *"¿Qué haces esta noche?"*
-2. Jugador: *"Se fue la corriente. En el portal de Rolando juegan a los cuadernos."* · *"Lo alumbra mi lámpara. Bueno, la que era mía."*
-3. Faro: *"¿Los cuadernos?"* · jugador: *"Cada uno apunta los puntos de todos. Un invento de Mayra para los apagones."*
+2. Jugador: *"Se fue la corriente. Esta noche, en el portal de Rolando, se pasan las cuentas del barrio."* · *"Lo alumbra mi lámpara. Bueno, la que era mía."*
+3. Faro: *"¿Las cuentas del barrio?"* · jugador: *"Sin efectivo y con TuZona caída, los vecinos se pagan en puntos."* · *"Y cada uno lleva en un cuaderno lo que tiene cada cual."*
 4. Faro: *"Ve. A lo mejor ahí está la respuesta."* · *"Y luego me cuentas."*
-5. Banner de TeVeoTodus, *Grupo del barrio*, de Mayra (sin `await`): *"Se fue la corriente otra vez. Esta noche, cuadernos en el portal de Rolando."*
+5. Banner de TeVeoTodus, *Grupo del barrio*, de Mayra (sin `await`): *"Se fue la corriente otra vez. Esta noche pasamos las cuentas en el portal de Rolando. Traigan su cuaderno."*
 6. Pensamiento: *"El único portal con luz es el de Rolando."* Objetivo: **Ve al portal de Rolando**.
 
 | Pista (E1) | Texto |
@@ -114,12 +114,12 @@ No hay derrota ni bucle. Los minijuegos no se pierden.
 
 ### 4.3 E3 — La pausa del café
 
-**App en pantalla:** Susurro (8:20, 74 %). Sin indicador. Texto de entrada (`system`): *"Mercy se va a colar café. Miras el teléfono."*
+**App en pantalla:** Susurro (8:20, 74 %). Sin indicador. Entrada con un pensamiento del jugador: *"Mercy se fue a colar café. Le escribo a Faro."*
 
-1. Jugador (`speaker: player`, sin `await`): *"Estoy en el portal."* · *"Yosvany le pagó 40 a Mercy y 40 a Rolando. A la vez."* · *"Y tiene 50."*
+1. Jugador (`speaker: player`, sin `await`): *"Estoy en el portal."* · *"Yosvany le prometió 40 a Mercy y 40 a Rolando. A la vez."* · *"Y tiene 50."*
 2. Faro: *"¿Y qué apuntaste tú?"* · jugador: *"Uno solo."*
 3. **P1** (sección 9).
-4. Jugador: *"Lo malo es que unos apuntaron el de Mercy y otros el de Rolando."* · *"Ahora los cuadernos no coinciden."*
+4. Jugador: *"Lo malo es que unos apuntaron el de Mercy y otros el de Rolando. Ahora los cuadernos no coinciden."*
 5. Faro: *"Ahí está el problema de verdad."* · *"Todos tienen el libro. Pero, ¿quién decide cuál fue primero?"* · *"Si lo decide uno, vuelves a TuZona."*
 6. Faro: *"Pregúntales cómo lo arreglan."*
 7. `system` (viñeta IMG-003): *"Rolando: —Para eso están los dados."* · *"Mayra: —Quien gane escribe la página. Y los demás la comprobamos."*
@@ -135,10 +135,10 @@ Entero en la sección 6. Al terminar, viñeta breve (`system`): *"La corriente n
 
 **App en pantalla:** Susurro (10:30, 60 %).
 
-1. Faro (banner, `await: notification`): *"¿Y los dados?"*
-2. Jugador: *"Quien saca 3 o menos escribe la página y cobra un premio."* · *"Mercy no tira: solo comprueba."* · *"Yosvany se puso más premio del que tocaba. Nadie copió su página."* · *"Y el premio se parte a la mitad cada cuatro páginas. Nunca habrá más de 388 puntos."*
+1. Faro (banner, `await: notification`): *"¿Cómo lo arreglaron?"* (Faro no sabe nada de los dados.)
+2. Jugador: *"Con dados."* · *"Quien saca 3 o menos escribe la página y cobra un premio. Mercy no tira: solo comprueba."* · *"Yosvany se puso más premio del que tocaba. Nadie copió su página."* · *"Y cada página lleva el sello de la anterior. Si cambias una, se rompen las de encima."* · *"Y el premio se parte a la mitad cada cuatro páginas. Nunca habrá más de 400 puntos."*
 3. Faro: *"Acabas de ver Bitcoin. Con cuadernos."*
-4. **Las equivalencias**, una por mensaje: *"El libro de todos: la cadena de bloques."* · *"Cada página: un bloque. Sale uno cada diez minutos, más o menos."* · *"Tirar los dados: minar."* · *"Si entran más mineros, la regla se pone más difícil, como pedir 2 en vez de 3. Así siguen saliendo cada diez minutos."* · *"Quien comprueba cada página, como Mercy: un nodo."*
+4. **Las equivalencias**, una por mensaje: *"El libro de todos: la cadena de bloques."* · *"Por eso se llama cadena: cada bloque guarda el sello del anterior."* · *"Cada página: un bloque. Sale uno cada diez minutos, más o menos."* · *"Tirar los dados: minar. Si entran más mineros, la regla se pone más difícil."* · *"Como pedir 2 en vez de 3. Así siguen saliendo cada diez minutos."* · *"Quien comprueba cada página, como Mercy: un nodo."*
 5. **P2** (sección 9).
 6. **Nodos:** *"Hay miles de nodos. Computadoras de gente normal."* · *"Cada uno ha comprobado todo el libro, desde 2009."* · *"Casi ninguno mina. No ganan nada."* · *"Lo hacen para no tener que creerle a nadie."*
 7. **P3** (sección 9).
@@ -201,7 +201,7 @@ Susurro (10:55, 55 %), con el indicador. Faro no sabe lo que vio el jugador en N
 
 **Qué enseña:** un registro que llevan muchos a la vez; comprobar antes de anotar (lo que hace un nodo); que no se puede gastar lo que no se tiene; el doble gasto; y el problema que queda abierto: con todos anotando a la vez, **¿quién decide el orden?** (Lo pregunta Faro en E3, no el minijuego.)
 
-**Premisa:** "los cuadernos", un juego de Mayra para las noches de apagón, con "puntos del portal". Las cuentas ya traen páginas de otras noches. Los puntos no son pesos ni sats; el minijuego dice siempre "puntos".
+**Premisa** (cambio del 9 de diciembre de 2026, tras jugar): **una necesidad real**. No hay efectivo y TuZona no funciona, así que los vecinos se pagan entre ellos en **puntos**, lo que cada uno tiene en la cuenta del barrio, y cada uno lleva a mano todas las cuentas en su cuaderno (como la libreta del fiado, pero de todos). Las cuentas ya traen páginas de otras noches. Los puntos **no son pesos** (no se cambian por pesos, así no se confunden con el indicador ni con la imprenta del capítulo 1) ni sats; el minijuego dice siempre "puntos". **De dónde salen:** del premio de cada página (§6): nadie lo paga, son puntos nuevos con una regla fija que todos comprueban, y cada vez menos. Es lo contrario de la imprenta del capítulo 1.
 
 ### 5.1 Pantalla (vertical)
 
@@ -259,12 +259,12 @@ Vienen de tres páginas de otras noches (premio de 50 cada una: 150 puntos en to
 
 | # | Paso | Qué pasa |
 |---|---|---|
-| 1 | Mayra | *"—Cada uno tira. El primero que saque 3 o menos escribe la página."* · *"—Y nadie copia nada sin comprobarlo."* |
+| 1 | Mayra | *"—Lo de esta noche aún no está en ninguna página. Para eso tiramos."* · *"—Cada uno tira. El primero que saque 3 o menos escribe la página. Y nadie copia nada sin comprobarlo."* |
 | 2 | **Tirar** ×3 | Dos tiradas sin ganador. En la tercera, Rolando saca 1 y 2. |
 | 3 | Página 4 | *Rolando paga 10 a Mayra · Mayra paga 20 a {nombre} · Yosvany paga 40 a Rolando · Premio para Rolando: 50.* (Rolando escribe el pago de Yosvany que él anotó.) |
 | 4 | **Comprobar** | Dados ✓ · Pagos ✓ · Premio del minero ✓. |
-| 5 | **Copiar la página** | La página se une a la cadena con su sello. En los cuadernos, el pago de Yosvany a Mercy se tacha donde estaba. Mayra: *"—Ya hay orden: vale lo que está en la página."* · *"—Si apuntaste el de Mercy, táchalo."* |
-| 6 | Vecinos | Mercy: *"—¿Y mis 40?"* · Rolando: *"—Nunca fueron tuyos. Yosvany no tenía para los dos."* · Mayra: *"—Por eso, antes de entregar nada, espera a que el pago esté en una página."* · Yosvany, en voz alta: *"—Mercy, te paso los 10 que me quedan. Por el susto."* Todos lo anotan como pendiente (le alcanza: tiene 10). |
+| 5 | **Copiar la página** | La página se une a la cadena con su sello. En los cuadernos, el pago de Yosvany a Mercy se tacha donde estaba. Mayra: *"—Ya hay orden: vale lo que está en la página. Si apuntaste el de Mercy, táchalo."* |
+| 6 | Vecinos | Mercy: *"—¿Y mis 40?"* · Rolando: *"—Nunca fueron tuyos. Yosvany no tenía para los dos."* · Mayra: *"—Por eso, antes de entregar nada, espera a que el pago esté en una página."* · Yosvany, en voz alta: *"—Mercy, toma tu jabón. Y te paso los 10 que me quedan, por el susto."* Todos lo anotan como pendiente (le alcanza: tiene 10). **Quién paga el premio** (9 de diciembre de 2026): Yosvany: *"—Oye, ¿y los 50 de Rolando, quién se los paga?"* · Mayra: *"—Nadie. Son puntos nuevos: el pago por escribir la página."* · *"—Así salieron todos los puntos, desde la primera página. Con regla, y cada vez menos."* (prepara la página tramposa de Yosvany). |
 
 Si el jugador toca **Rechazar** en una página buena: *"Mira la lista: todo tiene ✓."* y vuelve a elegir.
 
@@ -284,18 +284,18 @@ Si el jugador toca **Copiar la página** en el paso 8: *"Mira el premio. ¿Qué 
 | # | Paso | Qué pasa |
 |---|---|---|
 | 11 | Yosvany | *"—¿Y si borro mi pago a Rolando de la página 4?"* Botón **A ver qué pasa**. |
-| 12 | Animación | La línea se borra; el sello de la página 4 cambia; la página 5, que guardaba el sello viejo, se marca en rojo. Mayra: *"—Acuérdate de la cuarta regla: la tirada vale solo para la página tal como está escrita. Si la cambias, hay que tirar otra vez."* · *"—Para colarte, tendrías que volver a tirar la 4 y la 5, más rápido que todos juntos."* · Rolando: *"—Cada página que se pone encima hace más difícil cambiar las de abajo."* La página vuelve a como estaba. |
+| 12 | Animación | La línea se borra; el sello de la página 4 cambia; la página 5, que guardaba el sello viejo, se marca en rojo. Mayra: *"—Cambiaste la página: la tirada de Rolando ya no vale. Hay que tirar otra vez."* · *"—Para colarte, tendrías que volver a tirar la 4 y todas las de encima, más rápido que todos juntos."* · Rolando: *"—Cada página que se pone encima hace más difícil cambiar las de abajo."* La página vuelve a como estaba. |
 
 ### 6.5 Cuántos puntos habrá (el halving)
 
 | # | Paso | Qué pasa |
 |---|---|---|
-| 13 | **Predicción** (la única) | Mercy: *"—Si el premio se parte a la mitad cada 4 páginas, ¿se acaban algún día los puntos nuevos?"* · Sí ✔ / No, siempre saldrán más / Depende de lo que diga Mayra |
-| 14 | **Pasar páginas** | Tabla animada: páginas 1–4: 50 · 5–8: 25 · 9–12: 12 · 13–16: 6 · 17–20: 3 · 21–24: 1 · 25 en adelante: 0. Una barra *"Puntos que habrá en total"* se llena hasta **388** y se para. |
-| 15 | Respuesta | Acierta: *"Eso. Nunca habrá más de 388."* · Falla: *"Mira la barra: se para en 388."* · Mayra: *"—Y no lo decido yo: lo comprueba cada cuaderno."* · *"—La mitad de 25 es 12 y medio. Aquí no partimos puntos: 12."* |
+| 13 | **Predicción** (la única) | Mercy: *"—Si el premio se parte a la mitad cada 4 páginas, ¿habrá un máximo de puntos?"* · Sí ✔ / No, siempre crecerá / Depende de Mayra |
+| 14 | **Pasar páginas** | Tabla animada: páginas 1–4: 50 · 5–8: 25 · 9–12: 12,5 · 13–16: 6,25 · 17–20: 3,125 · *"Y así, cada vez la mitad."* Una barra *"Puntos que habrá en total"* se acerca a **400** (con la marca *"Nunca llega a 400"*) y no lo pasa: cada vez sube la mitad que la vez anterior. |
+| 15 | Respuesta | Acierta: *"Eso: hay un máximo. Nunca habrá más de 400."* · Falla: *"Mira la barra: se acerca a 400 y no lo pasa."* · Mayra: *"—Y no lo decido yo: lo comprueba cada cuaderno."* · *"—Los puntos se pueden partir, como un bitcoin en sats. Cada vez la mitad: nunca llegan a 400."* |
 | 16 | **Terminar** | Fin del minijuego. |
 
-**Por qué estas cifras:** 4 × (50 + 25 + 12 + 6 + 3 + 1) = 388. El redondeo hacia abajo imita a Bitcoin, donde el premio se redondea en sats y el total queda un poco por debajo de 21 millones (lo cuenta el manual). Las cuentas iniciales (150) son las tres primeras páginas de 50, así que el total cuadra con el tope desde el principio: no hay puntos que salgan de la nada.
+**Por qué estas cifras** (decidido el 9 de diciembre de 2026: con decimales, como en Bitcoin): el premio se parte a la mitad sin redondear (50, 25, 12,5, 6,25, 3,125…), así que el total, 4 × (50 + 25 + 12,5 + …), se acerca a 4 × 100 = **400** sin llegar nunca. Igual que en Bitcoin: 210 000 × (50 + 25 + 12,5 + …) se acerca a 210 000 × 100 = 21 millones; que el tope real sea 20 999 999,9769, porque Bitcoin no parte un sat, lo cuenta el manual (el juego ya no imita ese redondeo). Las cuentas iniciales (150) son las tres primeras páginas de 50, así que el total cuadra con el tope desde el principio: no hay puntos que salgan de la nada.
 
 ### 6.6 Controles, pistas, duración y versión mínima
 
@@ -304,7 +304,7 @@ Si el jugador toca **Copiar la página** en el paso 8: *"Mira el premio. ¿Qué 
 - **Pistas** (una por botón): *"Toca Tirar."* · *"Toca Comprobar."* · *"Mira la lista: si todo tiene ✓, copia la página."* · *"Hay un ✗: mira el premio. Rechaza la página."* · *"Elige lo que crees que va a pasar."* · *"Toca Pasar páginas."* · *"Toca Terminar."*
 - **Accesibilidad:** con animaciones reducidas, los dados aparecen sin rodar y la barra se llena sin animación.
 - **Duración:** 4:30–4:45, unos 22 toques.
-- **Versión mínima viable:** ronda 1 (pasos 1–6), la página tramposa (7–9) sin la ronda que gana el jugador, el sello (11–12, imprescindible) y el halving (13–16) con la tabla sin animar. Dados como cuadrados con puntos; sellos como cuatro círculos de colores.
+- **Versión mínima viable:** ronda 1 (pasos 1–6), la página tramposa (7–9) sin la ronda que gana el jugador (es el último recorte posible del capítulo, §4: sin ella el sello no rompe ninguna página de encima), el sello (11–12, imprescindible) y el halving (13–16) con la tabla sin animar. Dados como cuadrados con puntos; sellos como cuatro círculos de colores.
 
 > **Exactitud (REVISAR en el manual):** (1) en Bitcoin vale la cadena con más trabajo acumulado; dos mineros pueden ganar a la vez y la red se queda con la rama que crece; el juego no lo muestra. (2) Un minero con mucha potencia gana más a menudo; los dados lo igualan. (3) Rehacer bloques "más rápido que todos juntos" es una simplificación del ataque del 51 %. (4) Lo que se comprueba de verdad es mucho más (firmas, formato, tamaño); el juego enseña tres cosas: trabajo, fondos y premio.
 
@@ -326,7 +326,7 @@ Si el jugador toca **Copiar la página** en el paso 8: *"Mira el premio. ¿Qué 
 2. **Detalles del movimiento** (al tocarlo): *Recibido · 21 000 sats* · *Estado: Confirmado* · *Fecha* (la del capítulo 1, día anterior) · **Bloque** (número) · **Confirmaciones** (número) · **Id de la transacción** (64 caracteres hexadecimales en grupos de 4, con **Copiar**) · la dirección que recibió. Botón **Ver el bloque**.
 3. **Ver el bloque:** la cadena dibujada como bloques apilados (el más nuevo arriba), con un contador *"N bloques encima"*; el bloque del jugador resaltado en naranja. Se desplaza hasta él solo. Al tocar el bloque, su **lista de transacciones** (unas pocas, con importe y una dirección abreviada `bcrt1q…`, todas generadas por el motor), con la del jugador **resaltada**.
 4. **Ajustes de la app:** *"Versión 1.1 · Recibir y ver bloques. Llegarán más funciones con cada versión."*
-5. La **banda del Simulador** sigue en todas las pantallas, pequeña y discreta, abajo.
+5. **Sin banda del Simulador** (quitada el 9 de diciembre de 2026): el aviso está en Ajustes › Acerca de.
 
 **Confirmaciones:** en Naranjita, *"Confirmaciones: N"* cuenta el bloque del pago **y** todos los de encima (como en las wallets reales: recién entrado en un bloque, 1 confirmación). El texto *"N bloques encima"* es N − 1. Los dos números los pone el motor a partir del bloque y de la altura de la cadena (sección 13, punto 3).
 
@@ -356,10 +356,10 @@ No hay escena `quiz` ni `questions.yaml` en este capítulo: la prueba final ya m
 | # | Cuándo | Pregunta de Faro | Opciones (✔ = correcta) | Si falla |
 |---|---|---|---|---|
 | P1 | E3 | *"¿Y por qué no apuntaste los dos?"* | Porque todos vemos en el cuaderno que solo tiene 50 ✔ · Porque Mayra lo prohibió · Porque el cuaderno de Rolando es el que manda | *"Ningún cuaderno manda, y nadie prohíbe nada. Todos ven que tiene 50: no le alcanza para los dos."* |
-| P2 | E5 | *"Dime con tus palabras: ¿qué hace un minero?"* | Compite por escribir el bloque siguiente y, si gana, cobra el premio ✔ · Fabrica bitcoin cuando le hacen falta · Guarda los bitcoin de los demás | *"Bitcoin nuevo solo sale del premio, y el premio tiene regla. El minero compite por escribir el bloque."* |
-| P3 | E5 | *"¿Quién decide si un bloque vale?"* | Cada nodo, comprobando las reglas por su cuenta ✔ · El minero que lo escribió · Quien creó Bitcoin | *"Si lo decidiera el minero, Yosvany se llevaba su premio. Lo decide cada nodo, por su cuenta."* |
-| P4 | E7 | *"¿Ya sabes por qué nadie puede imprimir más?"* | Porque cada nodo rechaza los bloques que se ponen más premio del que toca ✔ · Porque los mineros prometieron no hacerlo · Porque lo vigila el banco central | *"Las promesas se rompen. Lo que no se rompe es que miles de nodos comprueban cada bloque."* |
-| P5 | E7 | *"¿Y qué quiere decir que tenga tantos bloques encima?"* | Que cambiar mi pago es casi imposible: habría que rehacer todos esos bloques ✔ · Que tantas personas aprobaron mi pago · Que mi pago se envió muchas veces | *"Cada bloque encima es más trabajo que habría que rehacer. Por eso cuantos más, más seguro."* |
+| P2 | E5 | *"Dime con tus palabras: ¿qué hace un minero?"* | Compite por escribir el bloque siguiente y, si gana, cobra el premio ✔ · Fabrica bitcoin cuando le hacen falta · Guarda los bitcoin de los demás | *"No fabrica bitcoin cuando quiere: los nuevos solo salen del premio, y el premio tiene regla."* · *"Tampoco guarda los de nadie. Compite por escribir el bloque siguiente."* |
+| P3 | E5 | *"¿Quién decide si un bloque vale?"* | Cada nodo, comprobando las reglas por su cuenta ✔ · El minero que lo escribió · Quien creó Bitcoin | *"Si lo decidiera el minero, Yosvany se llevaba su premio. Y quien lo creó tampoco manda: lo decide cada nodo, por su cuenta."* |
+| P4 | E7 | *"¿Ya sabes por qué nadie puede imprimir más?"* | Porque cada nodo rechaza los bloques con más premio del que toca ✔ · Porque los mineros prometieron no hacerlo · Porque lo vigila el banco central | *"Las promesas se rompen. Y ningún banco central manda en Bitcoin."* · *"Lo que no se rompe es que miles de nodos comprueban cada bloque."* |
+| P5 | E7 | *"¿Y qué quiere decir que tenga tantos bloques encima?"* | Que cambiar mi pago es casi imposible: habría que rehacer todos esos bloques ✔ · Que mi pago todavía no ha llegado · Que mi pago se envió muchas veces | *"Ya llegó, y una sola vez. Cada bloque encima es más trabajo que habría que rehacer: cuantos más, más seguro."* |
 
 - **Respuesta correcta:** Faro contesta corto (*"Eso."*, *"Exacto."*) y sigue.
 - **El orden de las opciones** varía entre preguntas (en la tabla, la ✔ va primero solo por legibilidad).
@@ -369,7 +369,7 @@ No hay escena `quiz` ni `questions.yaml` en este capítulo: la prueba final ya m
 
 Para `student-manual.md`, cuando toque:
 - Satoshi Nakamoto y el 3 de enero de 2009 (bloque génesis).
-- Bitcoin no parte un sat: el premio se redondea y por eso el total queda un poquito por debajo de 21 millones, como los 388 puntos del portal.
+- Bitcoin no parte un sat: el premio se redondea y por eso el total queda un poquito por debajo de 21 millones, mientras que los puntos del portal se parten sin límite y se acercan a 400.
 - Las cifras exactas: 210 000 bloques por halving, fechas de los halvings, 20 999 999,9769 bitcoin como tope, último sat hacia 2140, unos 144 bloques al día, ajuste de dificultad cada 2016 bloques.
 - Minería de verdad: prueba de trabajo, por qué gasta energía, que la mayor parte se hace fuera de Cuba. Sin promesas de ganar dinero minando.
 - Nodo: qué hace falta para tener uno (disco, conexión para ponerse al día), y que un nodo no necesita minar. # REVISAR: requisitos actuales de disco y si un nodo con poda es práctico con conexión intermitente.
@@ -403,7 +403,7 @@ Ninguno. Naranjita 1.1 conserva su icono.
 Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin personajes nuevos en el canon:** los vecinos hablan con `system` (raya y nombre) en las viñetas y con textos del minijuego dentro de los minijuegos.
 
 1. **Minijuego `type: ledger`** (el libro de todos): `labels` (Cuentas, Pagos de esta noche, Anotar, No le alcanza…), `people` (ids, nombres, uno con `player: true`), `start` (puntos de cada uno), `steps` con `say` (con `name` de quien habla), `payment` (`from`, `to`, `amount`, `text`, `valid` escrito) y `double_spend` (dos pagos, `split`: quién anotó cuál), y `hints`. Lint: los saldos escritos cuadran paso a paso; un `payment` con `valid: true` no deja a nadie en negativo y uno con `valid: false` sí lo dejaría; en `double_spend`, cada pago cabe solo y los dos juntos no.
-2. **Minijuego `type: dice`** (minar con dados): `labels`, `miners` (ids; uno `player: true`), `checkers` (quien solo comprueba: Mercy), `rule` (`target: 3`, `reward: 50`, `halving_every: 4`, `first_page`), `rounds` (cada una con `rolls` antes de ganar, `winner`, `dice` del ganador, `page` con líneas y `reward`, y `valid`), `tamper` (opcional), `predict`, `schedule` y `hints`. Lint: los dados del ganador suman `target` o menos; el `reward` de cada página válida es el que da la regla para su número (redondeo hacia abajo); una página con `valid: false` tiene al menos un fallo de regla; el total de `schedule` es el que sale de la regla (388) y no se pasa.
+2. **Minijuego `type: dice`** (minar con dados): `labels`, `miners` (ids; uno `player: true`), `checkers` (quien solo comprueba: Mercy), `rule` (`target: 3`, `reward: 50`, `halving_every: 4`, `first_page`), `rounds` (cada una con `rolls` antes de ganar, `winner`, `dice` del ganador, `page` con líneas y `reward`, y `valid`), `tamper` (opcional), `predict`, `schedule` y `hints`. Lint: los dados del ganador suman `target` o menos; el `reward` de cada página válida es el que da la regla para su número (la mitad cada `halving_every` páginas, sin redondear; 9 de diciembre de 2026); una página con `valid: false` tiene al menos un fallo de regla; `schedule.limit` es el tope que sale de la regla (400) y nunca se alcanza.
 3. **Naranjita 1.1:**
    - Bloque `naranjita`: `version: "1.1"`, `whats_new` (texto de Novedades) y `chain: { confirmations: <entero> }`, las confirmaciones que tiene el pago del capítulo 1 al abrir el detalle (propuesta: unas 168, los bloques de unas 28 horas a 10 minutos; pregunta 2). El número de bloque e id de transacción los genera el motor (local) o la regtest (Modo Simulador real).
    - **Actualizar:** `phone.store[]` con una `version` mayor que la instalada muestra **Actualizar** en vez de Instalar. Acción nueva `await: {update: <app>}`. Una línea `await: {update: …}` ya cumplida pasa sola. Lint: solo para apps instaladas o heredadas.
@@ -432,7 +432,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 - [ ] Dados: el ganador de cada ronda saca 3 o menos; Comprobar muestra Dados, Pagos y Premio del minero; la página de Rolando se copia; la de Yosvany falla solo en el premio (50 en vez de 25) y no se puede copiar.
 - [ ] Dados: al copiar la página 4, el pago de Yosvany a Mercy queda tachado y el de Rolando, válido.
 - [ ] Dados: al borrar una línea de una página vieja, su sello cambia y la página siguiente se marca.
-- [ ] Dados: la barra del total se para en 388; la tabla del premio redondea hacia abajo (12, no 12,5).
+- [ ] Dados: la tabla muestra 50, 25, 12,5, 6,25, 3,125 y "Y así, cada vez la mitad."; la barra del total se acerca a 400 y no lo pasa.
 - [ ] Ningún minijuego se pierde; las cifras y los textos están en el guion, no en el código.
 - [ ] Los minijuegos dicen "puntos", nunca "sats", "bitcoin" ni "CUP"; dentro de ellos no habla Faro.
 
@@ -445,7 +445,8 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 - [ ] Ningún texto da precios de bitcoin ni promete ganancias, tampoco por minar.
 - [ ] No aparecen "semilla", "12 palabras", "clave privada" ni "llave privada", salvo el título de la portada del capítulo 3.
 - [ ] Todo texto con género tiene `m`, `f` y `n`, con la `n` neutra de verdad; Faro nunca habla de sí con género.
-- [ ] Nadie nombra el Simulador ni la práctica; "los cuadernos" son un juego del barrio.
+- [ ] Nadie nombra el Simulador ni la práctica; los cuadernos son las cuentas del barrio, una necesidad (sin efectivo y sin TuZona), no un juego.
+- [ ] Queda claro de dónde salen los puntos: del premio de cada página, que no paga nadie y tiene regla.
 - [ ] Ningún vecino decide por los demás: cada cuaderno comprueba.
 - [ ] Ningún nombre, frase ni imagen de la película; ninguna pastilla en las imágenes; ningún banco ni mensajería real.
 - [ ] `lint-content` pasa sin errores.
@@ -454,7 +455,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 - [ ] La actualización llega por Apklisto, del mismo desarrollador, con Novedades; actualizar no borra saldo ni movimientos.
 - [ ] El detalle del movimiento muestra bloque, confirmaciones e id; "Ver el bloque" lleva a su bloque, resaltado, con el pago del jugador resaltado dentro.
 - [ ] Las confirmaciones cuentan el bloque del pago más los de encima; `block: 1` las sube en uno con una animación breve.
-- [ ] Sin equivalente en dólares ni en CUP; la banda del Simulador sigue abajo, discreta.
+- [ ] Sin equivalente en dólares ni en CUP; sin banda del Simulador (el aviso, en Ajustes › Acerca de).
 
 **Técnica**
 - [ ] Funciona sin conexión.
@@ -480,10 +481,11 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 3. Yosvany se queda con ese nombre.
 4. Duración: 16–17 minutos, aceptada.
 5. Revisión del 9 de diciembre de 2026 aplicada: viñeta nueva para E2, cuarta regla de los dados, "Si está confirmado, está en un bloque", nuevo orden de recorte y los menores.
+6. Tras jugar (9 de diciembre de 2026): los cuadernos son una necesidad (sin efectivo y sin TuZona, las cuentas del barrio se llevan a mano), no un juego de Mayra. Se queda la unidad "puntos"; el premio no lo paga nadie: son puntos nuevos con regla (Yosvany lo pregunta en la ronda 1).
 
-**Por decidir** (la revisión está de acuerdo con estas recomendaciones):
+**Resueltas con la aprobación (9 de diciembre de 2026):** se siguen las recomendaciones.
 1. **Dados escritos o al azar.** **Recomendación:** escritos en el guion (quién gana cada ronda y con qué), con tiradas perdedoras de relleno. Así los textos son fijos ("Ganó Rolando"), el lint comprueba la regla y la trampa de Yosvany sale siempre.
-2. **Números de bloque y confirmaciones.** **Recomendación:** confirmaciones realistas para un día de diferencia (unas 168, escritas en el guion) y número de bloque generado por el motor en el rango de la regtest, coherente con la dirección `bcrt1q`; el manual explica por qué no coincide con la red principal.
+2. **Números de bloque y confirmaciones.** **Recomendación:** confirmaciones realistas para un día de diferencia (unas 168, escritas en el guion) y número de bloque generado por el motor en el rango de la regtest, coherente con la dirección `bcrt1q`; el manual explica por qué no coincide con la red principal. *En el guion:* 197 confirmaciones, porque entre el pago del capítulo 1 (hacia la 1:57 de la tarde) y E6 (10:40 de la noche del día siguiente) pasan unas 32 horas y 43 minutos, unos 196 bloques, más el del pago.
 3. **La energía en un país con apagones.** **Recomendación:** decirlo una vez, con honestidad (E5, paso 9): minar cuesta mucha electricidad, aquí casi nadie mina, y ese gasto es lo que hace cara la trampa.
 4. **¿Cifra de confirmaciones en el chat con Faro?** **Recomendación:** no, frase sin número, para no añadir el placeholder `{confirmaciones}`.
 5. **"Puntos del portal"** como unidad del minijuego. **Recomendación:** sí; "fichas" se confunde con el dominó y "frijoles" ya es del capítulo 4.

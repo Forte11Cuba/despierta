@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,7 +10,15 @@ import '../engine/story_engine.dart';
 import '../minigames/barter/barter_game.dart';
 import '../minigames/barter/barter_view.dart';
 import '../minigames/auction/auction_game.dart';
+import '../minigames/auction/auction_rope_view.dart';
 import '../minigames/auction/auction_view.dart';
+import '../bitcoin_apps/naranjita/naranjita_backup.dart' show Nj12Actions;
+import '../minigames/backup/backup_game.dart';
+import '../minigames/backup/backup_view.dart';
+import '../minigames/dice/dice_game.dart';
+import '../minigames/dice/dice_view.dart';
+import '../minigames/ledger/ledger_game.dart';
+import '../minigames/ledger/ledger_view.dart';
 import 'apps/copy_app.dart';
 import 'apps/notes.dart';
 import 'notebook.dart';
@@ -26,6 +36,8 @@ import 'guide_ring.dart';
 import 'hint_layer.dart';
 import 'hud.dart';
 import 'quiz_view.dart';
+import 'secure_screen.dart';
+import '../minigames/table/table_stage.dart' show TablePaper, TableInk, hand;
 import 'setup_screen.dart';
 import 'theme.dart';
 import 'ui_strings.dart';
@@ -39,27 +51,146 @@ const _captionScreens = {'home', 'apklisto', 'settings', 'naranjita', 'notes'};
 
 /// El teléfono del juego. En pantallas anchas (Linux) se dibuja con forma de teléfono.
 class PhoneFrame extends StatelessWidget {
-  const PhoneFrame({super.key, required this.child});
+  const PhoneFrame({super.key, required this.child, this.onInfo, this.sheet});
 
   final Widget child;
+
+  /// "Tu hoja" (las 12 palabras a mano): fuera del marco, como un papel en la mesa. Null: no se ve.
+  final List<String>? sheet;
+
+  /// Créditos y aviso (fuera del teléfono simulado). En pantallas anchas, un "i" junto al marco;
+  /// en un teléfono de verdad, uno pequeño en el centro de la barra de estado, que es del sistema
+  /// y no de ninguna app.
+  final VoidCallback? onInfo;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, c) {
-        if (c.maxWidth < 600) return child;
+        final info = onInfo == null
+            ? null
+            : IconButton(
+                key: const ValueKey('credits-button'),
+                tooltip: UiStrings.credits,
+                visualDensity: VisualDensity.compact,
+                iconSize: c.maxWidth < 600 ? 16 : 22,
+                icon: const Icon(Icons.info_outline, color: Color(0x99FFFFFF)),
+                onPressed: onInfo,
+              );
+        final words = sheet;
+        if (c.maxWidth < 600) {
+          // El teléfono se encoge un poco y la hoja ocupa el borde de abajo, siempre a la vista.
+          // Siempre la misma estructura: si la hoja apareciera envolviendo al teléfono, el teléfono
+          // se volvería a montar y perdería la pantalla en la que está.
+          final phone = Column(
+            children: [
+              Expanded(child: child),
+              if (words != null)
+                SizedBox(
+                  height: c.maxHeight * 0.2,
+                  child: YourSheet(words: words),
+                ),
+            ],
+          );
+          // El "i", en la barra de estado junto a la batería (el centro-izquierda es del indicador
+          // "Tu dinero").
+          return Stack(
+            children: [
+              phone,
+              if (info != null)
+                Positioned(
+                  top: MediaQuery.paddingOf(context).top - 4,
+                  right: 58,
+                  child: SizedBox(height: 36, child: info),
+                ),
+            ],
+          );
+        }
         return ColoredBox(
           color: const Color(0xFF0B0C0D),
-          child: Center(
-            child: AspectRatio(
-              aspectRatio: 9 / 19.5,
-              child: ClipRRect(borderRadius: BorderRadius.circular(22), child: child),
-            ),
+          child: Stack(
+            children: [
+              // El teléfono arriba y "Tu hoja" debajo, como un papel en la mesa (siempre la misma
+              // estructura: el teléfono no se vuelve a montar al aparecer la hoja).
+              Column(
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: AspectRatio(
+                        aspectRatio: 9 / 19.5,
+                        child: ClipRRect(borderRadius: BorderRadius.circular(22), child: child),
+                      ),
+                    ),
+                  ),
+                  if (words != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12, bottom: 12),
+                      child: SizedBox(
+                        width: 380,
+                        height: c.maxHeight * 0.24,
+                        child: YourSheet(words: words),
+                      ),
+                    ),
+                ],
+              ),
+              if (info != null) Positioned(top: 12, right: 12, child: info),
+            ],
           ),
         );
       },
     );
   }
+}
+
+/// En un chat, el mensaje siguiente llega solo tras una pausa ([StoryEngine.autoAdvanceIn]). El
+/// temporizador vive con la pantalla: se cancela al cerrarla.
+class IncomingMessages extends StatefulWidget {
+  const IncomingMessages({super.key, required this.c, required this.child});
+
+  final GameController c;
+  final Widget child;
+
+  @override
+  State<IncomingMessages> createState() => _IncomingMessagesState();
+}
+
+class _IncomingMessagesState extends State<IncomingMessages> {
+  Timer? _timer;
+  String? _key;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.c.addListener(_watch);
+    _watch();
+  }
+
+  @override
+  void dispose() {
+    widget.c.removeListener(_watch);
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _watch() {
+    final e = widget.c.engine;
+    final pause = e.autoAdvanceIn;
+    final key = pause == null ? null : '${identityHashCode(e)}/${e.lineKey}';
+    if (key == _key) return;
+    _timer?.cancel();
+    _key = key;
+    if (pause == null) return;
+    _timer = Timer(pause, () {
+      _key = null;
+      final now = widget.c.engine;
+      if (identical(now, e) && '${identityHashCode(now)}/${now.lineKey}' == key && now.autoAdvanceIn != null) {
+        now.advance();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class PhoneShell extends StatelessWidget {
@@ -69,6 +200,10 @@ class PhoneShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return IncomingMessages(c: c, child: _shell());
+  }
+
+  Widget _shell() {
     return ListenableBuilder(
       listenable: c,
       builder: (context, _) {
@@ -82,6 +217,8 @@ class PhoneShell extends StatelessWidget {
         // El indicador y Saltar van debajo del panel de objetivos: nunca lo tapan ni los tapa.
         final top = 34.0 + (objective == null ? 0 : ObjectivePanel.height);
         final phoneThought = e.scene.kind == 'phone' ? e.thought : null;
+        // Barra de navegación (Atrás y "?") en todas las escenas del teléfono.
+        final phoneNav = e.phase == Phase.story && e.scene.kind == 'phone';
 
         return PopScope(
           // El gesto o la tecla Atrás de Android hacen lo mismo que el botón Atrás.
@@ -114,10 +251,21 @@ class PhoneShell extends StatelessWidget {
                               if (e.phase == Phase.story)
                                 Positioned.fill(
                                   child: HintLayer(
-                                    hint: e.hint,
+                                    hint: e.hint ?? e.fallbackHint,
+                                    autoOpen: e.hint != null,
                                     hintKey: e.hintKey,
                                     shown: c.hintShown,
-                                    atTop: e.scene.kind == 'comic',
+                                    // En Recuperar, arriba: abajo está el teclado.
+                                    atTop:
+                                        e.scene.kind == 'comic' ||
+                                        (e.screenApp == 'naranjita' && e.naranjitaPage == 'restore'),
+                                    delay: e.hintDelay,
+                                    onClosed: e.hintClosed,
+                                    // En el teléfono, el "?" va en la barra de navegación: así no
+                                    // tapa nunca nada que se pueda tocar.
+                                    showButton: !phoneNav,
+                                    toggle: c.hintToggle,
+                                    pulse: c.hintPulse,
                                   ),
                                 ),
                               if (caption != null)
@@ -128,10 +276,14 @@ class PhoneShell extends StatelessWidget {
                                   child: CaptionBox(caption, tapHint: e.waitsForTap),
                                 ),
                               // Pensamiento (script.md §11): nube encima de la pantalla, no es un
-                              // mensaje. El toque pasa a través y lo cierra, como cualquier línea.
+                              // mensaje. El toque la cierra y no llega a la app de debajo (así no
+                              // se toca sin querer un botón que estaba detrás).
                               if (phoneThought != null)
                                 Positioned.fill(
-                                  child: IgnorePointer(
+                                  child: GestureDetector(
+                                    key: const ValueKey('thought-overlay'),
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: e.waitsForTap ? e.advance : null,
                                     child: ColoredBox(
                                       color: const Color(0x66000000),
                                       child: Center(
@@ -153,8 +305,13 @@ class PhoneShell extends StatelessWidget {
                           onChoose: e.choose,
                           dark: e.scene.kind == 'comic' || e.screenApp == 'susurro',
                         ),
-                      if (e.canGoBack)
-                        _NavBar(onBack: e.goBack, highlighted: highlightBackWhenAwaitingApp && e.suggestsBack),
+                      if (phoneNav)
+                        _NavBar(
+                          onBack: e.canGoBack ? e.goBack : null,
+                          highlighted: highlightBackWhenAwaitingApp && e.suggestsBack,
+                          onHint: (e.hint ?? e.fallbackHint) == null ? null : () => c.hintToggle.value++,
+                          pulse: c.hintPulse,
+                        ),
                     ],
                   ),
                   if (e.canSkip)
@@ -170,12 +327,6 @@ class PhoneShell extends StatelessWidget {
                         onPressed: e.skipScene,
                         child: const Text(UiStrings.skip),
                       ),
-                    ),
-                  if (hudMode == 'salary')
-                    Positioned(
-                      top: top,
-                      right: 8,
-                      child: SalaryHud(hud: c.hud, text: e.text, center: false),
                     ),
                   if (hudMode == 'salary_center')
                     Positioned.fill(
@@ -193,7 +344,19 @@ class PhoneShell extends StatelessWidget {
                       right: 8,
                       child: _Banner(banner: e.banner!, onTap: e.tapBanner),
                     ),
+                  // Plegado, en la barra de estado (que es del sistema, no de ninguna app): así no
+                  // tapa nunca iconos ni contenido. Desplegado, cae hacia abajo hasta que se toca (por encima
+                  // de los avisos).
+                  if (hudMode == 'salary')
+                    Positioned(
+                      top: 4,
+                      left: 96,
+                      child: SalaryHud(hud: c.hud, text: e.text, center: false),
+                    ),
                   Positioned.fill(child: GlitchOverlay(controller: c.glitch)),
+                  Positioned.fill(
+                    child: CrackOverlay(controller: c.crack, active: e.crackPending),
+                  ),
                 ],
               ),
             ),
@@ -253,11 +416,60 @@ class PhoneShell extends StatelessWidget {
             onComplete: e.completeMinigame,
           );
         }
+        if (mg is AuctionSpec && mg.view == 'rope') {
+          return AuctionRopeView(
+            key: ValueKey('rope-${e.scene.id}'),
+            spec: mg,
+            text: e.text,
+            initialLog: e.minigameLog,
+            onLog: e.saveMinigame,
+            folder: e.chapter.folder,
+            onComplete: e.completeMinigame,
+          );
+        }
         if (mg is AuctionSpec) {
           return AuctionView(
             key: ValueKey('auction-${e.scene.id}'),
             spec: mg,
             text: e.text,
+            onComplete: e.completeMinigame,
+          );
+        }
+        if (mg is LedgerSpec) {
+          return LedgerView(
+            key: ValueKey('ledger-${e.scene.id}'),
+            spec: mg,
+            text: e.text,
+            initialLog: e.minigameLog,
+            onLog: e.saveMinigame,
+            gender: e.gender.name,
+            background: e.scene.image,
+            folder: e.chapter.folder,
+            onComplete: e.completeMinigame,
+          );
+        }
+        if (mg is BackupSpec && e.naranjita?.mnemonic != null) {
+          return BackupView(
+            key: ValueKey('backup-${e.scene.id}'),
+            spec: mg,
+            words: e.naranjita!.mnemonic!.split(' '),
+            text: e.text,
+            gender: e.gender.name,
+            folder: e.chapter.folder,
+            verifyWords: e.chapter.naranjita?.verifyWords ?? 3,
+            onComplete: e.completeBackup,
+          );
+        }
+        if (mg is DiceSpec) {
+          return DiceView(
+            key: ValueKey('dice-${e.scene.id}'),
+            spec: mg,
+            text: e.text,
+            initialLog: e.minigameLog,
+            onLog: e.saveMinigame,
+            gender: e.gender.name,
+            background: e.scene.image,
+            folder: e.chapter.folder,
             onComplete: e.completeMinigame,
           );
         }
@@ -268,8 +480,33 @@ class PhoneShell extends StatelessWidget {
           return NaranjitaApp(
             key: const ValueKey('naranjita-app'),
             wallet: wallet,
-            version: e.chapter.naranjitaVersion ?? '1.0',
+            version: wallet.version,
             onStart: e.naranjitaStart,
+            whatsNew: e.chapter.naranjita?.whatsNew == null ? null : e.text(e.chapter.naranjita!.whatsNew!),
+            onContinue: e.naranjitaContinue,
+            onTxDetails: e.naranjitaTxDetails,
+            onViewBlock: e.naranjitaViewBlock,
+            onFindTx: e.naranjitaFindTx,
+            guideTx: e.awaits(AwaitKind.txDetails),
+            guideViewBlock: e.awaits(AwaitKind.viewBlock),
+            guideFindTx: e.awaits(AwaitKind.findTx),
+            today: e.chapter.number,
+            onPage: (p) => e.setNaranjitaPage(p.name),
+            v12: compareVersions(wallet.version, '1.2') < 0
+                ? null
+                : Nj12Actions(
+                    create: e.naranjitaCreate,
+                    createTap: e.naranjitaCreateTap,
+                    later: e.naranjitaLater,
+                    restoreTap: e.naranjitaRestoreTap,
+                    restore: e.naranjitaRestore,
+                    wipe: e.naranjitaWipe,
+                    verified: e.naranjitaVerified,
+                    verifyWords: e.chapter.naranjita?.verifyWords ?? 3,
+                    guideCreate: e.awaits(AwaitKind.createWallet),
+                    guideWipe: e.awaits(AwaitKind.wipeWallet),
+                    guideRestore: e.awaits(AwaitKind.restoreWallet),
+                  ),
             onCopy: (a) {
               e.copyAddress();
               Clipboard.setData(ClipboardData(text: a));
@@ -342,16 +579,44 @@ class _StatusBar extends StatelessWidget {
 
 /// Barra de navegación, como en Android: solo Atrás (de una conversación a la lista; de ahí, al inicio).
 class _NavBar extends StatelessWidget {
-  const _NavBar({required this.onBack, required this.highlighted});
+  const _NavBar({required this.onBack, required this.highlighted, this.onHint, this.pulse});
 
-  final VoidCallback onBack;
+  /// El "?" late (ver [HintLayer.pulse]).
+  final ValueListenable<bool>? pulse;
+
+  /// Null en la pantalla de bloqueo: Atrás no hace nada.
+  final VoidCallback? onBack;
   final bool highlighted;
+
+  /// El "?" de las pistas, a la derecha. Null: no hay pista.
+  final VoidCallback? onHint;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       color: Colors.black,
       height: 44,
+      alignment: Alignment.center,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (onBack != null) _back(),
+          if (onHint != null)
+            Positioned(
+              right: 8,
+              top: 3,
+              child: ValueListenableBuilder<bool>(
+                valueListenable: pulse ?? ValueNotifier(false),
+                builder: (_, p, _) => HelpButton(pulse: p, onTap: onHint!),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _back() {
+    return Container(
       alignment: Alignment.center,
       child: GuideRing(
         active: highlighted,
@@ -435,6 +700,7 @@ class _Choices extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: OutlinedButton(
+                key: ValueKey('choice-$i'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: dark ? DColors.susText : DColors.tvtRedDark,
                   side: BorderSide(color: dark ? const Color(0xFF4A5056) : DColors.tvtRed),
@@ -531,6 +797,56 @@ class _ObjectivePanelState extends State<ObjectivePanel> with SingleTickerProvid
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Tu hoja": las 12 palabras copiadas a mano, en papel, fuera del teléfono. Se amplía con un
+/// toque. Protegida contra capturas.
+class YourSheet extends StatelessWidget {
+  const YourSheet({super.key, required this.words});
+
+  final List<String> words;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget paper(double size) => TablePaper(
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(UiStrings.yourSheet, style: hand(size * 0.85, color: TableInk.faded)),
+          Flexible(
+            child: HandSheet(words: words, size: size),
+          ),
+        ],
+      ),
+    );
+    return SecureScreen(
+      child: GestureDetector(
+        key: const ValueKey('your-sheet'),
+        onTap: () => showDialog<void>(
+          context: context,
+          builder: (ctx) => Dialog(
+            backgroundColor: Colors.transparent,
+            child: GestureDetector(
+              key: const ValueKey('your-sheet-big'),
+              onTap: () => Navigator.pop(ctx),
+              child: SecureScreen(
+                child: Material(type: MaterialType.transparency, child: paper(22)),
+              ),
+            ),
+          ),
+        ),
+        child: Material(
+          color: const Color(0xFF6E6A64),
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: Center(child: paper(15)),
+          ),
         ),
       ),
     );

@@ -122,7 +122,9 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('la pista sale tras 15 s sin progreso, no bloquea toques ni avanza la historia', (tester) async {
+  testWidgets('tras 15 s sin progreso el "?" late; el globo sale solo al tocarlo y se cierra al tocar fuera', (
+    tester,
+  ) async {
     final c = await boot(tester);
     final e = c.engine;
     // Línea sin `await`: ni globo ni "?".
@@ -138,28 +140,35 @@ void main() {
     final line = e.currentLine!.id;
     expect(find.byKey(const ValueKey('hint-button')), findsOneWidget);
     await tester.pump(const Duration(seconds: 14));
-    expect(find.byKey(const ValueKey('hint-bubble')), findsNothing);
+    expect(c.hintPulse.value, isFalse);
     await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    // El globo ya no sale solo: el "?" late.
+    expect(find.byKey(const ValueKey('hint-bubble')), findsNothing);
+    expect(c.hintPulse.value, isTrue);
+    await tester.tap(find.byKey(const ValueKey('hint-button')));
+    await tester.pump();
     expect(find.text(e.text(screens['home']!)), findsOneWidget);
-    // Con el globo a la vista, el resto de la pantalla sigue respondiendo.
+    expect(c.hintPulse.value, isFalse);
+    // Tocar fuera lo cierra (ese toque no hace nada más); la historia no avanza.
+    await tester.tapAt(const Offset(180, 700));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('hint-bubble')), findsNothing);
+    expect(e.tuzonaPage, TzPage.home);
+    expect(e.currentLine!.id, line);
+    // Con el globo cerrado, la pantalla responde; otra pantalla, otra pista.
     await tester.tap(find.byKey(const ValueKey('tuzona-service-0')));
     await tester.pump();
     expect(e.tuzonaPage, TzPage.transfer);
-    // Otra pantalla: el globo se cierra y el contador vuelve a empezar.
-    expect(find.byKey(const ValueKey('hint-bubble')), findsNothing);
-    await tester.pump(const Duration(seconds: 14));
-    expect(find.byKey(const ValueKey('hint-bubble')), findsNothing);
-    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.byKey(const ValueKey('hint-button')));
+    await tester.pump();
     expect(find.text(e.text(screens['transfer']!)), findsOneWidget);
-    // Tocar el globo lo cierra; la historia no avanza.
     await tester.tap(find.byKey(const ValueKey('hint-bubble')));
     await tester.pump();
     expect(find.byKey(const ValueKey('hint-bubble')), findsNothing);
-    expect(e.currentLine!.id, line);
     expect(e.awaits(AwaitKind.pay), isTrue);
-    // Si sigue parado, vuelve a salir (uno solo).
-    await tester.pump(const Duration(seconds: 15));
-    expect(find.byKey(const ValueKey('hint-bubble')), findsOneWidget);
+    await tester.pump(const Duration(seconds: 16));
+    expect(find.byKey(const ValueKey('hint-bubble')), findsNothing, reason: 'Nunca sale solo');
     await tester.pump(const Duration(seconds: 2));
   });
 
@@ -220,5 +229,8 @@ void main() {
     expect(luhnValid('4111111111111111'), isTrue);
   });
 
-  test('la capa de pistas espera 15 s', () => expect(HintLayer.delay, const Duration(seconds: 15)));
+  test(
+    'la capa de pistas espera 15 s',
+    () => expect(HintLayer(hint: null, hintKey: '', shown: ValueNotifier(false)).delay, const Duration(seconds: 15)),
+  );
 }

@@ -7,8 +7,8 @@
 #   - Ninguna dirección escrita: la genera el motor al instalar Naranjita (esquema §2.5).
 #
 #   - Inmersión (8 dic 2026, tras jugarlo): ni Faro ni la historia nombran el Simulador ni la
-#     práctica. Que los sats no tienen valor real lo dicen la banda discreta de Naranjita (motor) y
-#     el manual, no el diálogo.
+#     práctica. Que los sats no tienen valor real lo dicen Naranjita › Ajustes › Acerca de
+#     (motor; la banda fija se quitó el 9 dic 2026) y el manual, no el diálogo.
 #   - Faro solo sabe lo que el jugador le cuenta (el pollo, la lámpara, los huevos, la copia).
 #
 # Campos nuevos de este capítulo (esquema, 8 de diciembre de 2026). Los comprueba lint-content:
@@ -16,6 +16,13 @@
 #   `naranjita` (§2.5) · phone.store[].version y .copies (§2.1) · await copy_address, paste y
 #   send (§6) · receive y confirm (§2.5) · bloque `minigames` (§12) · `type: auction` (§12.4,
 #   sustituye a `press`) y `screen.address` en las copias (§2.1), del 8 dic 2026.
+#
+# Minijuegos rehechos (9 dic 2026). PENDIENTES EN lint-content: hasta que se implementen, el lint
+# da error en ellos.
+#   trueque en el teléfono: `view: chat` en `barter` y `await: {barter: …}` (§12.3.1) · mensajes
+#   con foto, `photo` (§7.1) · la seña de cada vecino, `phone.contacts` (§2.1.1) · la subasta como
+#   "la raya del precio": `view: rope`, `images.stall`, `rope` en las opciones y `remember` (§12.4.1) ·
+#   en el trueque, `done` en cada vecino y `hints` según lo que hay en la jaba (§12.3.1).
 
 chapter: 1
 id: dinero-que-se-derrite
@@ -63,8 +70,15 @@ phone:
           on_install: { copia: 1 }
           on_uninstall: { copia: 2 }
           on_open: s6-copia
+  # La seña de cada vecino (esquema §2.1.1, spec §3): su avatar en los chats y el detalle de sus
+  # manos en las entregas. Ninguno enseña la cara. Yoandri no tiene seña (avatar genérico).
+  contacts:
+    - { name: Yunior, sign: yunior }     # Gorra de visera doblada · reloj de pulsera barato
+    - { name: Mayra, sign: mayra }       # Libreta con elástico · pulsera de cuentas
+    - { name: Rolando, sign: rolando }   # Taza de peltre desconchada · manga de cuadros remangada
+    - { name: Mercy, sign: mercy }       # Jaba de malla · uñas pintadas de un color apagado
   # Chats de ambiente: los mismos del Prólogo. Si ya existen (heredados), no cambian (esquema §13).
-  # La oferta de Mercy no es vista previa: llega como banner en E1 (s1-telefono/l17).
+  # La publicación de Mercy no es vista previa: llega como banner en E1 (s1-telefono/l17).
   chats:
     teveotodus:
       - { name: Grupo del barrio, preview: "¿A alguien le llegó la corriente?", sender: Mayra }
@@ -157,77 +171,110 @@ salary:
 # --- Minijuegos (esquema §12) ------------------------------------------------------
 minigames:
 
-  # Minijuego 1: el trueque (spec §5). Doble coincidencia y divisibilidad.
+  # Minijuego 1: el trueque, EN EL TELÉFONO (spec §5, rehecho el 9 dic 2026; esquema §12.3.1).
+  # Los vecinos anuncian en "Compra y venta del barrio" (líneas con foto en s1-telefono/l17 y en
+  # s2-trueque); el jugador abre los privados, pregunta y ofrece. Cada cambio se cierra con la mini
+  # viñeta de entrega en el portal (IMG-007). Se juega en s2-trueque, con `await: {barter: barter}`.
+  # Lección: doble coincidencia y divisibilidad. Nadie publica lo que necesitas tú: la cadena la
+  # monta el jugador saltando de chat en chat. Mayra solo dice "Tengo café." en el grupo; que busca
+  # huevos sale al preguntarle.
   # Camino bueno, 3 cambios: lámpara → Rolando (10 huevos) · 6 huevos → Mayra (café) ·
   # café → Yunior (pollo). Sobran 4 huevos, como en IMG-003.
-  # Trampa de Mercy: lámpara → jabón. Nadie quiere el jabón: callejón sin salida.
+  # Trampa de Mercy: su publicación llega la primera (E1) y pide justo tu lámpara; da un jabón que
+  # nadie quiere: callejón sin salida.
+  # Textos de chat: sin raya de diálogo.
   # Versión mínima viable (spec §5.5): sin Mercy; pistas 1, 2 y 4.
   barter:
     type: barter
-    intro: Tu jaba tiene una lámpara recargable. El pollo lo tiene Yunior.
+    view: chat
+    app: teveotodus
+    group: Compra y venta del barrio
     labels:
       counter: Cambios
       bag: Tu jaba
-      wants: Quiere
       ask: Preguntar
-      offer: Ofrecer
+      ask_message: ¿Qué buscas a cambio?
+      offer: Ofrecer…
+      offer_title: ¿Qué le ofreces?
+      how_many: ¿Cuántos?
+      send: Enviar
       close: Cerrar
+    # Cada id es también un objeto del kit (app/assets/images/kit/<id>.webp, lámina IMG-006).
     items:
       - { id: lampara, label: lámpara recargable, divisible: false }
       - { id: huevos, label: huevos, divisible: true }
-      - { id: cafe, label: café, divisible: false }
+      - { id: cafe, label: paquete de café, divisible: false }
       - { id: jabon, label: jabón, divisible: false }
       - { id: pollo, label: pollo, divisible: false }
     start: { lampara: 1 }
     goal: pollo
+    handover:
+      image: IMG-007            # El umbral del portal visto desde arriba
     neighbors:
+      # El privado de Yunior ya existe (E1): se usa ese.
       - id: yunior
         name: Yunior
         has: { item: pollo, qty: 1 }
         wants: { item: cafe, qty: 1 }
-        ask: "—Lo que me hace falta es café."
-        refuse: "—No, gracias. Lo que me falta es café."
-        accept: "—Trato hecho. Está fresquito."
+        ask: Lo que me hace falta es café.
+        refuse: Eso no. Lo que me falta es café.     # Vale para cualquier objeto que no sea café
+        accept: Trato hecho. Está fresquito. Te espero en el portal.
       - id: mayra
         name: Mayra
         has: { item: cafe, qty: 1 }
         wants: { item: huevos, qty: 6 }
-        ask: "—Huevos. Con seis me arreglo."
-        refuse: "—Eso no me hace falta. Huevos sí."
-        accept: "—Seis huevos. Aquí tienes el café."
-        too_few: "—Por menos de seis, no."
-        too_many: "—Con seis me basta."
+        ask: Huevos. Con seis me arreglo.
+        refuse: Eso no me hace falta. Huevos sí.
+        accept: Seis huevos. Baja, que te doy el café.
+        too_few: Por menos de seis, no.
+        too_many: Con seis me basta.          # Y sigue con `accept`: toma 6 y el resto se queda en la jaba
+        done: Ya tienes tu café. Suerte con el pollo.
       - id: rolando
         name: Rolando
         has: { item: huevos, qty: 10 }
         wants: { item: lampara, qty: 1 }
-        ask: "—Con estos apagones, lo que quiero es una lámpara."
-        refuse: "—Eso no. ¿No tendrás una lámpara? Con estos apagones…"
-        accept: "—¡Una lámpara! Toma, el cartón entero."
+        ask: Con estos apagones, lo que quiero es una lámpara.
+        refuse: Eso no. ¿No tendrás una lámpara? Con estos apagones…
+        accept: ¡Una lámpara! Baja, que te doy los diez huevos.
+        done: Ya te di los huevos. La lámpara está alumbrando.
       - id: mercy
         name: Mercy
         has: { item: jabon, qty: 1 }
         wants: { item: lampara, qty: 1 }
-        ask: "—Una lámpara recargable me vendría bien."
-        refuse: "—Eso no me sirve."
-        accept: "—Trato hecho."
+        ask: Una lámpara recargable me vendría bien.
+        refuse: Eso no me sirve.
+        accept: Trato hecho. Baja, que estoy en el portal.
+        done: Ya cambiamos. Lo hecho, hecho está.
         offer:
-          text: "—Por la lámpara te doy un jabón. Más no tengo."
+          text: Por la lámpara te doy un jabón. Más no tengo.
           thought: ¿Una lámpara entera por un jabón? Salgo perdiendo. Y no la puedo partir.
           accept: Aceptar el trato
           decline: Mejor no
-          declined: "—Tú verás."
+          declined: Tú verás.
     dead_end:
       text: "Diste la lámpara entera por un jabón: no se podía partir. Y el jabón no lo quiere nadie."
       button: Empezar el trueque otra vez
+    # Pistas según lo que hay en la jaba (esquema §12.3.1): cuenta la primera entrada cuyo objeto
+    # está en la jaba; dentro de ella, por niveles. Salen tras 25–30 s sin tocar nada, o con "?".
+    # Con el jabón no hace falta pista: sale el callejón sin salida.
     hints:
-      - Toca a un vecino y pregúntale qué quiere.
-      - Yunior quiere café. ¿Quién tiene café?
-      - A lo mejor necesitas otra cosa antes de llegar al café.
-      - Rolando quiere tu lámpara.
+      - item: cafe
+        text:
+          - Ya tienes café. Abre el chat de Yunior.
+      - item: huevos
+        text:
+          - Mayra tiene café. Pregúntale qué busca.
+          - Mayra quiere seis huevos. Ofréceselos.
+      - item: lampara
+        text:
+          - Toca el nombre de un vecino en el grupo y pregúntale qué busca.
+          - Yunior quiere café. ¿Quién tiene café?
+          - A lo mejor necesitas otra cosa antes de llegar al café.
+          - Rolando quiere tu lámpara.
 
-  # Minijuego 2: la imprenta y la subasta (spec §6, rediseño del 8 dic 2026, tras jugarlo).
-  # En la placita hay pocos pollos y más vecinos que pollos: pujan con sus pesos.
+  # Minijuego 2: la imprenta y la subasta, vista como "la raya del precio" (spec §6, rehecha el
+  # 9 dic 2026; esquema §12.4.1). Mismas cifras y misma lección que el 8 dic: cada fajo es una
+  # columna; la cuerda es el precio y se queda donde la tocan tantos fajos como pollos hay.
   # "Pesos del barrio": nunca "CUP"; no son las cifras del indicador.
   # Regla (esquema §12.4): cada vecino que puja ofrece todo lo que tiene para el pollo. Se llevan
   # los pollos las N pujas más altas (N = pollos que quedan). Todos pagan lo mismo: la puja más
@@ -235,19 +282,24 @@ minigames:
   # Comprobación de las cifras (pujas ordenadas; precio = la N-ésima):
   #   f1 subasta 1, 3 pollos: Rolando 150, Tú 120, Mayra 100 | Mercy 80   → precio 100
   #   f1 imprimir (× 2 para todos): 300, 240, 200 | 160                    → precio 200
+  #      `remember`: cuando la cuerda ya está en 200, tus 120 de antes, tachados, por debajo (120 < 200).
   #   f1 escasez, 2 pollos: Rolando 300, Tú 240 | Mayra 200, Mercy 160     → precio 240
   #   f2 imprimes 300 para ti: 120 + 300 = 420. Compras 1 pollo al precio de ayer (100): 320.
   #      Pagas 150 a Rolando y 80 a Mercy: Tú 90, Rolando 300, Mercy 160, Mayra 100.
   #   f2 subasta, 2 pollos (tú ya tienes el tuyo y no pujas): Rolando 300, Mercy 160 | Mayra 100
   #      → precio 160. Sin la imprenta habría sido Rolando 150, Mayra 100 | Mercy 80 → 100, y Mayra
   #      se llevaba uno.
-  # Versión mínima viable (spec §6.5): todos los pasos; dibujo estático y sin animación de pujas.
+  # Versión mínima viable (spec §6.5): todos los pasos; columnas y cuerda planas, sin billetes que vuelan.
   press:
     type: auction
+    view: rope
+    images:
+      stall: IMG-010            # La tarima de la placita (IMG-010 de ESTE capítulo; la imprenta de
+                                # s4-imprenta es otra: 00-prologue/IMG-010)
     labels:
-      goods: Pollos en la placita     # "Pollos en la placita: 3" (con iconos)
-      price: Precio del pollo         # "Precio del pollo: 100 pesos"
-      pocket: Para el pollo           # En cada tarjeta: "Para el pollo: 150 pesos"
+      goods: Pollos en la placita     # "Pollos en la placita: 3" (con los pollos en fila)
+      price: Precio del pollo         # En la pizarrita del vendedor: "Precio del pollo: 100 pesos"
+      pocket: Para el pollo           # Debajo de cada fajo: "Para el pollo: 150 pesos"
       money: pesos
       you: Tú
       won: Se lleva uno
@@ -265,7 +317,7 @@ minigames:
       - { id: mayra, name: Mayra }
       - { id: mercy, name: Mercy }
     hints:
-      predict: Elige lo que crees que va a pasar.
+      predict: Toca la cuerda donde crees que quedará.
       print: Toca Imprimir.
       bid: Toca Pujar.
       watch: Toca Mirar la subasta.
@@ -280,40 +332,45 @@ minigames:
           price: 100
           pocket: { tu: 120, rolando: 150, mayra: 100, mercy: 80 }
         steps:
-          - say: En la placita hay tres pollos. Y cuatro vecinos que los quieren.
-          - say: Cada uno puja lo que tiene. Se los llevan las pujas más altas.
+          # La cuerda se explica una vez, aquí, y la primera subasta va lenta (esquema §12.4.1).
+          - say: "Pesos del barrio: aquí el pollo vale 100."
+          - say: Tres pollos. Cuatro vecinos que los quieren.
+          - say: "Cada fajo es lo que trae cada uno. La cuerda es el precio."
           - auction:
-              text: "Las tres pujas más altas se llevan un pollo. Todos pagan lo mismo: la más baja de esas tres."
+              text: "Tres pollos: la cuerda baja hasta que la tocan tres fajos. Esos se llevan pollo."
               price: 100
               winners: [rolando, tu, mayra]
-          - say: Cada semana, cada uno trae lo mismo para el pollo.
           - say: "Los vecinos quieren comer más pollo. Con la imprenta, fácil: imprime pesos y repártelos."
           - predict:
-              text: "Todos van a tener el doble de pesos. Los pollos siguen siendo tres. ¿Qué pasa con el precio?"
+              text: "Todos van a tener el doble de pesos. Los pollos siguen siendo tres. ¿Dónde quedará la cuerda?"
               options:
-                - { text: Baja. }
-                - { text: Se queda igual. }
-                - { text: Sube., correct: true }
+                - { text: Más abajo., rope: down }
+                - { text: Igual., rope: same }
+                - { text: Más arriba., rope: up, correct: true }
           - print:
               pocket: { tu: 240, rolando: 300, mayra: 200, mercy: 160 }
           - auction:
               text: Al día siguiente, en la placita…
               price: 200
               winners: [rolando, tu, mayra]
+              remember:
+                bidder: tu
+                amount: 120
+                text: Con 120 ya no llegas.
           - verdict:
-              right: "Eso. Más pesos pujando por los mismos pollos: el precio sube."
-              wrong: "Mira la placita. Más pesos pujando por los mismos pollos: el precio sube."
+              right: "Eso. Más pesos por los mismos pollos: la cuerda sube."
+              wrong: "Mira la cuerda. Más pesos por los mismos pollos: sube."
           - say: Tienes el doble de pesos. Y el mismo pollo.
-          # Escasez: los mismos pesos, menos pollos.
+          # Escasez: los mismos pesos, menos pollos. La cuerda salta hasta tu fajo.
           - news:
               text: Esta semana llegaron menos pollos a la placita. Quedan dos.
               goods: 2
           - auction:
-              text: Los mismos pesos, menos pollos.
+              text: Los mismos fajos, menos pollos.
               price: 240
               winners: [rolando, tu]
           - say: Te lo llevas con todo lo que tienes. Mayra y Mercy, sin pollo.
-          - say: Más pesos para los mismos pollos, o para menos, y el precio sube.
+          - say: Más pesos para los mismos pollos, o para menos, y la cuerda sube.
 
       # Fase 2: la imprenta tiene dueño. Quien imprime compra primero, al precio viejo.
       - id: f2
@@ -332,13 +389,14 @@ minigames:
           - print:
               pocket: { tu: 420 }
           - buy:
-              text: Llegas antes que nadie. El vendedor todavía cobra el precio de ayer.
+              text: "Llegas antes que nadie. La cuerda todavía está abajo: pagas el precio de ayer."
               price: 100
               goods: 2
               pocket: { tu: 320 }
               bag: 1
+          # Tus billetes vuelan a los fajos de Rolando y Mercy.
           - news:
-              text: "Con tus pesos nuevos le pagas un arreglo a Rolando y unos jabones a Mercy. A Mayra no le llega nada."
+              text: "Con tus pesos nuevos le pagas un arreglo a Rolando y unos mandados a Mercy. A Mayra no le llega nada."
               pocket: { tu: 90, rolando: 300, mercy: 160 }
           - auction:
               text: Al día siguiente, los vecinos pujan con los pesos nuevos.
@@ -480,22 +538,65 @@ scenes:
         thought: true
         text: Total, la corriente ya volvió. Por ahora.
         objective: Consigue el pollo de Yunior sin pesos
-      # Banner que se puede ignorar: el trueque también se hace hoy en el barrio.
+      # Banner que se puede ignorar: la primera publicación del trueque (spec §5.2). Es la trampa
+      # de Mercy: pide justo lo que tienes. Llega antes que las demás.
       - id: l17
         speaker: system
         notify: teveotodus
         from: Compra y venta del barrio
         sender: Mercy
-        text: Cambio ventilador recargable por un pomo de aceite.
-    next: s2-trueque
+        photo: jabon
+        text: Cambio jabón por lámpara recargable.
+    next: s2-cuadra
 
   # === E2. El trueque (spec §4.2 y §5) ==============================================
-  # Datos y textos: minigames.barter. Fondo: IMG-002 (la cuadra), oscurecido por el motor.
-  # Yunior cierra el trato dentro del minijuego ("Trato hecho. Está fresquito.").
-  - id: s2-trueque
-    kind: minigame
-    minigame: barter
+  # IMG-002 (la cuadra) ya no es fondo de tarjetas: es la viñeta de entrada.
+  - id: s2-cuadra
+    kind: comic
     image: IMG-002
+    lines:
+      - id: l1
+        speaker: system
+        text: En la cuadra, todo el mundo tiene algo que cambiar.
+    next: s2-trueque
+
+  # El trueque en el teléfono (esquema §12.3.1). Datos y textos de los privados: minigames.barter.
+  # Las publicaciones del grupo son estas líneas (la de Mercy llegó en E1). Cada cambio termina con
+  # la mini viñeta de entrega (IMG-007). Yunior cierra el trato en su privado ("Trato hecho…").
+  # `skippable: false`: saltar no da el pollo.
+  - id: s2-trueque
+    kind: phone
+    app: teveotodus
+    clock: "8:15"
+    battery: 68
+    skippable: false
+    lines:
+      - id: g1
+        speaker: system
+        from: Compra y venta del barrio
+        sender: Rolando
+        photo: huevos
+        text: Diez huevos. Los cambio por algo pa' los apagones.
+      # Ruido realista: no estorba.
+      - id: g2
+        speaker: system
+        from: Compra y venta del barrio
+        sender: Yoandri
+        text: "¿Alguien tiene una junta de olla de presión?"
+      # Solo "Tengo café.": que busca huevos sale al preguntarle por privado.
+      - id: g3
+        speaker: system
+        from: Compra y venta del barrio
+        sender: Mayra
+        photo: cafe
+        text: Tengo café.
+      - id: g4
+        speaker: player
+        thought: true
+        text: Yunior quiere café. Y yo tengo una lámpara.
+      - id: g5
+        await: { barter: barter }
+        hint: Toca el nombre de un vecino en el grupo y pregúntale qué busca.
     next: s2-cazuela
 
   # IMG-003: la cocina. En el cartón quedan los 4 huevos que sobraron del trueque.
@@ -538,6 +639,10 @@ scenes:
       - id: l2c
         speaker: player
         text: Una lámpara. La cambié por huevos, los huevos por café y el café por el pollo de Yunior.
+      # Lo cuenta el jugador: así Faro puede recordarlo en E5 ("la lámpara, que no se podía partir").
+      - id: l2d
+        speaker: player
+        text: La lámpara no se podía partir. Los huevos, sí.
       # P1 (spec §9): doble coincidencia. La correcta va en segundo lugar.
       - id: l3
         speaker: guide
@@ -724,9 +829,6 @@ scenes:
       - id: l6
         speaker: guide
         text: Cuando se imprimen pesos y en la placita no hay más comida, pasa lo que acabas de ver.
-      - id: l6b
-        speaker: guide
-        text: Y si encima llega menos comida, el precio salta más.
       # El dólar según el mes (spec §8). Meses interpolados: "unos".
       - id: l7
         if: "salto == 0"
@@ -932,13 +1034,8 @@ scenes:
       - id: l5
         await: { install: naranjita }
         hint: Abre Apklisto, busca Naranjita, mira quién la publica y toca Instalar.
-      # Faro comenta la copia siempre (spec §7.2).
-      # copia == 0: no la instaló. Comentario corto.
-      - id: l6
-        if: "copia == 0"
-        speaker: guide
-        notify: susurro
-        text: "¿Viste la otra, la que promete duplicar? Eso es una estafa."
+      # La copia, siempre contada por el jugador (cambio del 9 dic 2026, tras jugar): Faro no sabe
+      # nada de Naranjita Max hasta que se lo cuentan.
       # copia == 3: ya se la contó a Faro en el desvío (y la desinstaló).
       - id: l6b
         if: "copia == 3"
@@ -946,11 +1043,8 @@ scenes:
         notify: susurro
         text: Esa sí es la buena.
         goto: l8
-      # copia == 1 (instalada, sin abrir) o 2 (la desinstaló por su cuenta, sin contarlo):
-      # Faro no sabe nada; el jugador se lo cuenta. copia == 0 sigue a l8.
-      - id: l6c
-        if: "copia == 0"
-        goto: l8
+      # copia == 0 (la vio en la búsqueda, no la instaló), 1 (instalada, sin abrir) o 2 (la
+      # desinstaló por su cuenta): el jugador vuelve a Susurro y se lo cuenta.
       - id: k1
         speaker: player
         thought: true
@@ -958,19 +1052,41 @@ scenes:
       - id: k2
         await: { app: susurro }
         hint: Vuelve al inicio con Atrás y abre Susurro.
+      - id: k3a
+        if: "copia == 0"
+        speaker: player
+        text: Vi otra que se llama Naranjita Max. Promete duplicar los sats.
+        goto: k4
       - id: k3
+        if: "copia == 1"
         speaker: player
         text: También instalé otra, Naranjita Max. Promete duplicarme los sats.
-      # Faro no sabe quién la publica: se lo pregunta.
+        goto: k4
+      # copia == 2: la desinstaló por su cuenta; lo dice, y Faro no lo da por hecho.
+      - id: k3b
+        if: "copia == 2"
+        speaker: player
+        text: También instalé otra, Naranjita Max, pero ya la quité. Prometía duplicarme los sats.
+      - id: k3c
+        if: "copia == 2"
+        speaker: guide
+        text: Hiciste bien en quitarla.
       - id: k4
         speaker: guide
-        text: "¿Quién la publica?"
+        text: Déjame ver… Puff. Eso es una estafa.
+      - id: k4a
+        speaker: guide
+        text: Nadie duplica nada. Lo que les envías no vuelve.
+      # Faro no sabe quién la publica: se lo pregunta.
+      - id: k4c
+        speaker: guide
+        text: "Y mira quién la publica. ¿Quién es?"
       - id: k4b
         speaker: player
         text: Super Apps Gratis 2026.
       - id: k5
         speaker: guide
-        text: "No es Equipo Naranjita: es una app falsa. Y nadie duplica nada: eso es una estafa."
+        text: "No es Equipo Naranjita: es una app falsa."
       - id: k6
         if: "copia == 1"
         speaker: guide
@@ -980,7 +1096,7 @@ scenes:
         if: "copia == 1"
         await: { uninstall: naranjita-max }
         hint: Vuelve al inicio, mantén pulsado el icono de Naranjita Max y toca Desinstalar.
-      # Ya se la contó a Faro (después de desinstalarla: on_uninstall la pondría a 2).
+      # Ya se la contó a Faro (y, si la instaló, después de desinstalarla: on_uninstall la pondría a 2).
       - id: k8
         speaker: guide
         notify: susurro
@@ -1057,7 +1173,7 @@ scenes:
       - id: l24
         speaker: guide
         notify: susurro
-        text: "Pendiente: el pago ya salió, pero la red todavía no lo ha apuntado."
+        text: "Pendiente: el pago ya salió, pero todavía no está apuntado en el libro de todos."
       # Al tocar para seguir: Confirmado y el saldo a 21 000 sats.
       - id: l25
         confirm: true
@@ -1069,8 +1185,8 @@ scenes:
         speaker: player
         thought: true
         text: 21 000 sats. Míos.
-      # Sin frases sobre el Simulador ni la práctica (8 dic 2026): "sin valor real" lo dicen la banda
-      # discreta de Naranjita y el manual. Decidido: se recibe antes de la copia de seguridad; el
+      # Sin frases sobre el Simulador ni la práctica (8 dic 2026): "sin valor real" lo dicen
+      # Naranjita › Ajustes › Acerca de y el manual. Decidido: se recibe antes de la copia de seguridad; el
       # capítulo 3 lo convierte en lección (el jugador pierde sus sats), sin aviso previo de Faro.
       # P5 (spec §9). La correcta va en tercer lugar. Llega como banner: el jugador está en Naranjita.
       - id: l30

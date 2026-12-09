@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'dart:io' show Platform;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../engine/debug_start.dart';
 import '../engine/game_state.dart';
 import '../engine/loader.dart';
 import '../engine/model.dart';
@@ -14,9 +17,10 @@ import 'ui_strings.dart';
 const _contentRoot = 'assets/content';
 const _saveName = 'save';
 const _answersName = 'answers';
+const _noticeName = 'notice';
 
 /// Capítulos que conoce la app si el manifiesto de assets no se puede leer (tests).
-const knownChapterFolders = ['00-prologue', '01-melting-money'];
+const knownChapterFolders = ['00-prologue', '01-melting-money', '02-everyones-ledger', '03-twelve-words'];
 
 /// Une el motor con la interfaz: reparte los eventos de animación, guarda la partida y pasa de
 /// un capítulo al siguiente (script.md §13).
@@ -34,11 +38,43 @@ class GameController extends ChangeNotifier {
   late HudController hud;
   final glitch = GlitchController();
 
+  /// Cada caída del teléfono (`effect: crack`): la interfaz la anima.
+  final crack = ValueNotifier<int>(0);
+
   /// El globo de ayuda está a la vista (script.md §6.1). Lo publica la capa de pistas.
   final hintShown = ValueNotifier<bool>(false);
 
+  /// Ya se aceptó el aviso de fuera del teléfono ("Entendido").
+  bool noticeSeen = true;
+
+  void acceptNotice() {
+    noticeSeen = true;
+    store.write(_noticeName, {'seen': true});
+    notifyListeners();
+  }
+
+  static bool get _underTest => !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
+
+  /// El "?" de la barra de navegación: cada toque abre o cierra el globo de la pista.
+  final hintToggle = ValueNotifier<int>(0);
+
+  /// El "?" late: lleva un rato sin avanzar y hay pista.
+  final hintPulse = ValueNotifier<bool>(false);
+
+  /// Solo en depuración: `--dart-define=START=<capítulo>/<escena>` empieza en esa escena y
+  /// `--dart-define=GENDER=m|f|n` elige el género (por defecto, n).
+  static const debugStart = String.fromEnvironment('START');
+  static const debugGender = String.fromEnvironment('GENDER', defaultValue: 'n');
+
   /// Carga los capítulos desde los assets y retoma la partida guardada, si la hay.
-  static Future<GameController> load({AssetBundle? bundle, SaveStore? store, List<String>? folders}) async {
+  static Future<GameController> load({
+    AssetBundle? bundle,
+    SaveStore? store,
+    List<String>? folders,
+    String start = kDebugMode ? debugStart : '',
+    String gender = debugGender,
+    bool? notice,
+  }) async {
     final b = bundle ?? rootBundle;
     final s = store ?? await SaveStore.platform();
     final characters = parseCharacters(await b.loadString('$_contentRoot/canon/characters.yaml'));
@@ -77,9 +113,32 @@ class GameController extends ChangeNotifier {
         }
       }
     }
+    // Depuración: partida nueva en `<capítulo>/<escena>` (se ignora en release).
+    if (kDebugMode && start.contains('/')) {
+      final (folder, scene) = (start.substring(0, start.indexOf('/')), start.substring(start.indexOf('/') + 1));
+      final ch = chapters.where((c) => c.folder == folder || c.id == folder).firstOrNull;
+      final g = Gender.values.where((v) => v.name == gender).firstOrNull ?? Gender.n;
+      final st = ch == null ? null : debugStateAt(chapters, ch, scene, gender: g);
+      if (st != null) {
+        chapter = ch!;
+        saved = st;
+      } else {
+        debugPrint(
+          'START=$start: no existe esa escena (formato <capítulo>/<escena>, p. ej. 01-melting-money/s4-imprenta)',
+        );
+      }
+    }
+    // El aviso de fuera del teléfono, la primera vez (en los tests, solo si se pide).
+    final askNotice = notice ?? !_underTest;
+    final noticeSeen = !askNotice || (await s.read(_noticeName)) != null;
     final answers = await s.read(_answersName);
     final records = answers == null ? QuizRecords() : QuizRecords.fromJson(answers);
-    final c = GameController(chapters, _newEngine(chapter, saved, records, characters, s), s, characters: characters);
+    final c = GameController(
+      chapters,
+      _newEngine(chapter, saved, records, characters, s, chapters),
+      s,
+      characters: characters,
+    )..noticeSeen = noticeSeen;
     c.engine.start();
     return c;
   }
@@ -108,8 +167,13 @@ class GameController extends ChangeNotifier {
     QuizRecords records,
     Map<String, String> characters,
     SaveStore s,
+    List<Chapter> chapters,
   ) => StoryEngine(
     chapter: chapter,
+    pastStore: [
+      for (final ch in chapters)
+        if (ch.number < chapter.number) ...ch.phone.store,
+    ],
     state: state,
     quizRecords: records,
     characterNames: characters,
@@ -121,11 +185,13 @@ class GameController extends ChangeNotifier {
   static GameController? _current;
 
   /// Deriva la dirección fuera del hilo de la interfaz (PBKDF2 tarda en un teléfono barato).
-  static void _deriveLater(String mnemonic) {
-    compute(deriveRegtestAddress, mnemonic).then((address) {
-      _current?.engine.setNaranjitaAddress(mnemonic, address);
+  static void _deriveLater(String mnemonic, String path) {
+    compute(_derive, [mnemonic, path]).then((address) {
+      _current?.engine.setNaranjitaAddress(mnemonic, address, path: path);
     });
   }
+
+  static String _derive(List<String> a) => deriveRegtestAddress(a[0], path: a[1]);
 
   void _attach(StoryEngine e) {
     _current = this;
@@ -168,7 +234,20 @@ class GameController extends ChangeNotifier {
     final prev = engine;
     final state = GameState.continueFrom(prev.state, prev.chapter, next);
     final old = hud;
-    _attach(_newEngine(next, state, prev.quizRecords, characters, store));
+    _attach(_newEngine(next, state, prev.quizRecords, characters, store, chapters));
+    old.dispose();
+    engine.start();
+    notifyListeners();
+  }
+
+  /// Solo en depuración: partida nueva en [sceneId] del capítulo actual, con el estado de
+  /// [debugStateAt].
+  void debugGoTo(String sceneId) {
+    final ch = engine.chapter;
+    final st = debugStateAt(chapters, ch, sceneId, gender: engine.state.gender ?? Gender.n);
+    if (st == null) return;
+    final old = hud;
+    _attach(_newEngine(ch, st, engine.quizRecords, characters, store, chapters));
     old.dispose();
     engine.start();
     notifyListeners();
@@ -178,7 +257,7 @@ class GameController extends ChangeNotifier {
   void newGame() {
     final first = chapters.first;
     final old = hud;
-    _attach(_newEngine(first, null, engine.quizRecords, characters, store));
+    _attach(_newEngine(first, null, engine.quizRecords, characters, store, chapters));
     old.dispose();
     engine.newGame();
     notifyListeners();
@@ -198,11 +277,29 @@ class GameController extends ChangeNotifier {
           hud.show(momentId, melt: melt);
         case GlitchEvent(:final salto):
           glitch.fire(salto);
+        case CrackEvent():
+          crack.value++;
       }
     }
     _watchLoading();
     _watchInstall();
+    _watchCrack();
     notifyListeners();
+  }
+
+  Timer? _crackTimer;
+
+  /// La caída dura [StoryEngine.crackTime]; después, la historia sigue.
+  void _watchCrack() {
+    if (!engine.crackPending) {
+      _crackTimer?.cancel();
+      _crackTimer = null;
+      return;
+    }
+    _crackTimer ??= Timer(StoryEngine.crackTime, () {
+      _crackTimer = null;
+      engine.crackDone();
+    });
   }
 
   Timer? _loadingTimer;
@@ -240,7 +337,11 @@ class GameController extends ChangeNotifier {
     _installTimer?.cancel();
     hud.dispose();
     glitch.dispose();
+    _crackTimer?.cancel();
+    crack.dispose();
     hintShown.dispose();
+    hintToggle.dispose();
+    hintPulse.dispose();
     if (_current == this) _current = null;
     super.dispose();
   }

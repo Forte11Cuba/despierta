@@ -40,6 +40,9 @@ enum CopyPlan {
 
   /// La instala, toca su icono cuando ya no se espera instalar la buena (no hay desvío).
   installThenTapLate,
+
+  /// La instala y la desinstala por su cuenta antes de instalar la buena (copia = 2).
+  uninstallFirst,
 }
 
 /// Estado como lo deja el Prólogo al terminar, con el mes dado.
@@ -70,13 +73,17 @@ class Ch1Driver {
   final texts = <String>[];
   final objectives = <String?>[];
   final scenes = <String>[];
+
+  /// Líneas con texto que se vieron (`escena/línea`).
+  final lines = <String>{};
   bool _copyHandled = false;
 
   void _log() {
     if (scenes.isEmpty || scenes.last != e.scene.id) scenes.add(e.scene.id);
     final l = e.currentLine;
     if (e.phase == Phase.story && l?.text != null) {
-      final t = e.text(l!.text!);
+      lines.add('${e.scene.id}/${l!.id}');
+      final t = e.text(l.text!);
       if (texts.isEmpty || texts.last != t) texts.add(t);
     }
     final o = e.objective;
@@ -131,6 +138,14 @@ class Ch1Driver {
             e.openApp('naranjita-max');
             expect(e.inDetour, isTrue, reason: 'Abrirla mientras se espera la buena lanza el desvío');
           }
+          if (plan == CopyPlan.uninstallFirst) {
+            expect(e.uninstall('naranjita-max'), isTrue);
+            // Una copia desinstalada no vuelve a salir ni se puede reinstalar (script.md §2.1).
+            final item = e.storeItems.firstWhere((i) => i.app == 'naranjita');
+            expect(e.copyOffered(item, item.copies.single), isFalse);
+            e.openApp('apklisto');
+            expect(e.install('naranjita-max'), isFalse);
+          }
           return;
         }
         expect(e.install(a!.value!), isTrue);
@@ -160,11 +175,39 @@ class Ch1Driver {
       case AwaitKind.send:
         expect(e.canSend, isTrue);
         e.send();
+      case AwaitKind.barter:
+        playBarterStep(e);
       default:
         expect(e.waitsForTap, isTrue, reason: 'Atasco en ${e.scene.id}/${e.currentLine?.id}');
         e.advance();
     }
   }
+}
+
+/// Un paso del trueque en el teléfono (script.md §12.3.1) por el camino bueno: lámpara → Rolando,
+/// seis huevos → Mayra, café → Yunior. Cada llamada hace una sola acción, como un toque.
+void playBarterStep(StoryEngine e) {
+  final b = e.barter!;
+  if (b.handover != null) {
+    e.barterHandoverDone();
+    return;
+  }
+  const path = [('rolando', 'lampara', 1), ('mayra', 'huevos', 6), ('yunior', 'cafe', 1)];
+  final next = path.firstWhere((p) => !b.traded(p.$1));
+  final n = b.neighbor(next.$1);
+  if (e.screenApp != b.spec.app) {
+    if (e.screenApp != 'home') {
+      e.goBack();
+    } else {
+      e.openApp(b.spec.app!);
+    }
+    return;
+  }
+  if (e.barterNeighborIn(e.conversation(e.openChatKey))?.id != n.id) {
+    expect(e.openPrivate(e.barterName(n)), isTrue);
+    return;
+  }
+  e.barterOffer(n.id, next.$2, next.$3);
 }
 
 void main() {
@@ -209,11 +252,28 @@ void main() {
       expect(w.balance, 21000);
       expect(w.movements.single.confirmed, isTrue);
       expect(isGameAddress(w.address!), isTrue);
-      expect(w.address, deriveRegtestAddress(w.mnemonic));
+      expect(w.address, deriveRegtestAddress(w.mnemonic!));
       expect(e.isInstalled('naranjita'), isTrue);
       expect(e.isInstalled('naranjita-max'), isFalse, reason: 'Nunca queda instalada');
-      expect(e.state.vars['copia'], plan == CopyPlan.ignore ? 0 : 3, reason: '3 = contada a Faro');
+      // Desde el 9 dic 2026 el jugador siempre le cuenta la copia a Faro, aunque no la instale.
+      expect(e.state.vars['copia'], 3, reason: '3 = contada a Faro');
       expect(d.scenes.contains('s6-copia'), plan == CopyPlan.open);
+      // Cada rama de la copia dice lo suyo a Faro: 0 la vio, 1 la instaló, 2 la quitó, 3 desvío.
+      final told = switch (plan) {
+        CopyPlan.ignore => ['k3a'],
+        CopyPlan.installOnly || CopyPlan.installThenTapLate => ['k3', 'k6'],
+        CopyPlan.uninstallFirst => ['k3b', 'k3c'],
+        CopyPlan.open => <String>[],
+      };
+      for (final id in told) {
+        expect(d.lines.any((l) => l.endsWith('/$id')), isTrue, reason: '${plan.name}: falta $id');
+      }
+      if (plan == CopyPlan.open) expect(d.lines.any((l) => l.endsWith('/l6b')), isTrue);
+      // Tras desinstalarla, la copia ya no sale en Apklisto.
+      if (plan != CopyPlan.ignore) {
+        final item = e.chapter.phone.store.firstWhere((i) => i.app == 'naranjita');
+        expect(e.copyOffered(item, item.copies.single), isFalse);
+      }
       // La dirección se envió a Faro como mensaje del jugador.
       final faro = e.conversations('susurro').firstWhere((c) => c.contact == 'guide');
       expect(faro.messages.any((m) => m.speaker == 'player' && m.text == w.address), isTrue);
@@ -222,7 +282,7 @@ void main() {
         expect(t.toLowerCase(), isNot(contains('semilla')));
         expect(t.toLowerCase(), isNot(contains('12 palabras')));
         // Ninguna pareja seguida de palabras de la semilla (una palabra suelta puede ser español: "digital").
-        final words = w.mnemonic.split(' ');
+        final words = w.mnemonic!.split(' ');
         for (var i = 0; i + 1 < words.length; i++) {
           expect(t, isNot(contains('${words[i]} ${words[i + 1]}')), reason: 'La semilla no sale en pantalla');
         }
@@ -300,7 +360,7 @@ void main() {
     expect(e.naranjita, isNull);
     e.installDone();
     expect(e.isInstalled('naranjita'), isTrue);
-    expect(e.naranjita!.mnemonic.split(' '), hasLength(12));
+    expect(e.naranjita!.mnemonic!.split(' '), hasLength(12));
     // Un `install` que ya se cumplió pasa solo: no queda esperando.
     expect(e.awaits(AwaitKind.install), isFalse);
   });

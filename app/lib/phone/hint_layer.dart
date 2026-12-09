@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'guide_ring.dart';
 import 'theme.dart';
 import 'ui_strings.dart';
 
@@ -15,7 +17,39 @@ import 'ui_strings.dart';
 ///
 /// Color neutro (blanco y pizarra): el naranja es de las guías.
 class HintLayer extends StatefulWidget {
-  const HintLayer({super.key, required this.hint, required this.hintKey, required this.shown, this.atTop = false});
+  const HintLayer({
+    super.key,
+    required this.hint,
+    required this.hintKey,
+    required this.shown,
+    this.atTop = false,
+    this.delay = const Duration(seconds: 15),
+    this.onClosed,
+    this.autoOpen = true,
+    this.showButton = true,
+    this.toggle,
+    this.pulse,
+  });
+
+  /// Se pone a true cuando, tras [delay] sin avanzar, el "?" late para ofrecer la pista. El globo
+  /// ya no sale solo (pedido por la persona tras jugar el capítulo 3): solo al tocar el "?".
+  final ValueNotifier<bool>? pulse;
+
+  /// El "?" se dibuja aquí. Sin él, va en la barra de navegación del teléfono (para no tapar
+  /// nada que se pueda tocar) y avisa por [toggle].
+  final bool showButton;
+
+  /// Cada cambio abre o cierra el globo (el "?" de la barra de navegación).
+  final ValueListenable<int>? toggle;
+
+  /// El globo sale solo tras [delay]. Sin él, solo con el "?" (pistas genéricas).
+  final bool autoOpen;
+
+  /// Espera hasta mostrar el globo (25–30 s en el trueque del teléfono, script.md §12.3.1).
+  final Duration delay;
+
+  /// Se cerró el globo (el trueque pasa a la pista siguiente).
+  final VoidCallback? onClosed;
 
   final String? hint;
 
@@ -29,8 +63,6 @@ class HintLayer extends StatefulWidget {
   /// En las viñetas, arriba (abajo están las tarjetas de precio).
   final bool atTop;
 
-  static const delay = Duration(seconds: 15);
-
   @override
   State<HintLayer> createState() => _HintLayerState();
 }
@@ -42,8 +74,11 @@ class _HintLayerState extends State<HintLayer> {
   @override
   void initState() {
     super.initState();
+    widget.toggle?.addListener(_toggled);
     _arm();
   }
+
+  void _toggled() => _setOpen(!_open);
 
   @override
   void didUpdateWidget(HintLayer oldWidget) {
@@ -57,6 +92,7 @@ class _HintLayerState extends State<HintLayer> {
 
   @override
   void dispose() {
+    widget.toggle?.removeListener(_toggled);
     _timer?.cancel();
     if (widget.shown.value) {
       // Fuera de la fase de construcción: quien escucha puede reconstruirse.
@@ -68,14 +104,24 @@ class _HintLayerState extends State<HintLayer> {
 
   void _arm() {
     _timer?.cancel();
-    _timer = widget.hint == null ? null : Timer(HintLayer.delay, () => _setOpen(true));
+    _setPulse(false);
+    _timer = widget.hint == null ? null : Timer(widget.delay, () => _setPulse(!_open));
+  }
+
+  void _setPulse(bool v) {
+    final p = widget.pulse;
+    if (p == null || p.value == v) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => p.value = v);
   }
 
   void _setOpen(bool v) {
     if (!mounted) return;
+    final wasOpen = _open;
     setState(() => _open = v);
+    if (v) _setPulse(false);
     _publish();
     if (!v) _arm();
+    if (wasOpen && !v) widget.onClosed?.call();
   }
 
   /// Avisa fuera de la construcción (didUpdateWidget corre durante el build).
@@ -92,10 +138,22 @@ class _HintLayerState extends State<HintLayer> {
     final hint = widget.hint;
     if (hint == null) return const SizedBox.shrink();
     const edge = 72.0; // Por encima de las barras de abajo de las apps.
-    final top = widget.atTop ? 110.0 : null;
-    final bottom = widget.atTop ? null : edge;
+    // En el teléfono (el "?" en la barra de navegación), el globo va arriba, donde casi nunca está
+    // lo que hay que tocar; en las viñetas, arriba también.
+    final atTop = widget.atTop || !widget.showButton;
+    final top = atTop ? (widget.showButton ? 110.0 : 8.0) : null;
+    final bottom = atTop ? null : edge;
     return Stack(
       children: [
+        // Con el globo abierto, tocar fuera lo cierra (ese toque no hace nada más).
+        if (_open)
+          Positioned.fill(
+            child: GestureDetector(
+              key: const ValueKey('hint-outside'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _setOpen(false),
+            ),
+          ),
         if (_open)
           Positioned(
             left: 12,
@@ -103,19 +161,23 @@ class _HintLayerState extends State<HintLayer> {
             top: top,
             bottom: bottom,
             child: Align(
-              alignment: widget.atTop ? Alignment.topLeft : Alignment.bottomLeft,
+              alignment: atTop ? Alignment.topLeft : Alignment.bottomLeft,
               child: _Bubble(text: hint, onTap: () => _setOpen(false)),
             ),
           ),
-        Positioned(
-          right: 10,
-          top: top,
-          bottom: bottom,
-          child: Align(
-            alignment: widget.atTop ? Alignment.topRight : Alignment.bottomRight,
-            child: _HelpButton(onTap: () => _setOpen(!_open)),
+        if (widget.showButton)
+          Positioned(
+            right: 10,
+            top: top,
+            bottom: bottom,
+            child: Align(
+              alignment: widget.atTop ? Alignment.topRight : Alignment.bottomRight,
+              child: ValueListenableBuilder<bool>(
+                valueListenable: widget.pulse ?? ValueNotifier(false),
+                builder: (_, p, _) => HelpButton(pulse: p, onTap: () => _setOpen(!_open)),
+              ),
+            ),
           ),
-        ),
       ],
     );
   }
@@ -159,10 +221,14 @@ class _Bubble extends StatelessWidget {
   }
 }
 
-class _HelpButton extends StatelessWidget {
-  const _HelpButton({required this.onTap});
+/// El botón "?" de las pistas.
+class HelpButton extends StatelessWidget {
+  const HelpButton({super.key, required this.onTap, this.pulse = false});
 
   final VoidCallback onTap;
+
+  /// El "?" late: hay una pista y el jugador lleva un rato sin avanzar.
+  final bool pulse;
 
   @override
   Widget build(BuildContext context) {
@@ -170,22 +236,26 @@ class _HelpButton extends StatelessWidget {
       button: true,
       label: UiStrings.hintButton,
       excludeSemantics: true,
-      child: GestureDetector(
-        key: const ValueKey('hint-button'),
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          width: 34,
-          height: 34,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: const Color(0x9930363C),
-            shape: BoxShape.circle,
-            border: Border.all(color: const Color(0x66FFFFFF)),
-          ),
-          child: const Text(
-            '?',
-            style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+      child: GuideRing(
+        active: pulse,
+        padding: const EdgeInsets.all(2),
+        child: GestureDetector(
+          key: const ValueKey('hint-button'),
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: const Color(0x9930363C),
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0x66FFFFFF)),
+            ),
+            child: const Text(
+              '?',
+              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+            ),
           ),
         ),
       ),

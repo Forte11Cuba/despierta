@@ -6,7 +6,7 @@ Teléfono ficticio del juego con el motor de historia. El formato principal es e
 flutter run -d linux                          # Jugar en el escritorio (Prólogo y, al terminarlo, capítulo 1)
 flutter analyze && flutter test               # Antes de entregar
 flutter build apk --split-per-abi --release   # APK por ABI
-../tools/check-apk-size                       # Presupuesto: 25 MB
+../tools/check-apk-size                       # Muestra el tamaño de los APK
 ```
 
 La partida se guarda en `~/.local/share/despierta/` (Linux) o en la carpeta privada de la app (Android). Para empezar de cero en Linux, borra esa carpeta o usa *debug: nueva partida* en la app Ajustes del teléfono o en la pantalla final del capítulo (solo en modo depuración).
