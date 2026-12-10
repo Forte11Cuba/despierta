@@ -119,7 +119,9 @@ abstract final class TableInk {
   static const orange = Color(0xFFF7931A);
 }
 
-/// Texto a mano (Patrick Hand), para todo lo que se escribe en la mesa.
+/// Texto a mano (Patrick Hand), para todo lo que se escribe en la mesa. Con `height` 1.15 el renglón
+/// es más bajo que la letra (1,35): los rabos de p, g, q, y, j se pintan un poco por debajo, así que
+/// los textos con esta letra no se recortan (`TextOverflow.clip` ni cajas con recorte justas).
 TextStyle hand(double size, {Color color = TableInk.ink, TextDecoration? decoration}) => TextStyle(
   fontFamily: handwriting,
   fontSize: size,

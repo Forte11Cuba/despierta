@@ -32,17 +32,18 @@ characters:
 
   - id: agent
     name: Agente
-    notes: Estafadores (Los Agentes). En el guion siempre `agent` con `from`; sus números, tarjetas y enlaces no existen fuera del juego (números 00, tarjetas 0000, enlaces .invalid). Dentro de la historia no llevan etiqueta; los marca el jugador con el anzuelo. El manual los presenta como personajes.
+    notes: Estafadores (Los Agentes). En el guion siempre `agent` con `from`; sus números, tarjetas y enlaces no existen fuera del juego (números 00, tarjetas 0000, enlaces y direcciones Lightning en .kvola, la terminación inventada del juego). Dentro de la historia no llevan etiqueta; los marca el jugador con el anzuelo. El manual los presenta como personajes.
 
   - id: counterpart
     name: Contraparte
-    notes: Contrapartes de Mostrón (el Mostro del juego) en La plaza. Cada escena puede darles un alias.
+    notes: Contrapartes de Mostrón (el Mostro del juego) en el nodo Timbiriche, desde el capítulo 6 (La plaza). Cada escena puede darles un alias.
 
 # Quien no es `speaker` (vecinos y familia) habla con `system` y `from` (o `sender` en un grupo),
 # así que no va en esta lista. La familia del jugador (decidido el 9 de diciembre de 2026):
 #   - Tía Carmen: vive fuera de Cuba (sin decir dónde). Su chat de TeVeoTodus se llama "Tía Carmen"
 #     (antes "Familia"). Escribe desde el Prólogo (ambiente), manda los sats por Lightning en el
-#     capítulo 4, pide la venta para la abuela en el capítulo 6 y repone los 5 000 sats en el 7. Trata al
+#     capítulo 4, pide la venta para la abuela en el capítulo 6 y, al final de ese día, repone lo bloqueado
+#     en la venta a la dirección Lightning del jugador (cambiado el 10 dic 2026; antes, en el 7). Trata al
 #     jugador de "mi niño" / "mi niña" / "mi cielo".
 #   - Tía Marta: vive en el barrio, en Cuba, cerca de la abuela. Está en el Grupo del barrio
 #     (`sender: Tía Marta`), con foto de perfil. Presume en el grupo en el capítulo 6; en el 7, la

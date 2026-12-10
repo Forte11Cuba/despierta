@@ -19,11 +19,18 @@ import 'auction_game.dart';
 
 const ropeHintDelay = Duration(seconds: 15);
 
+// Distribución en 360×640 (prueba de la persona, 10 dic 2026): arriba, la pizarrita con el precio
+// y la imprenta; debajo, los pollos en una fila; en medio y a todo lo ancho, los fajos y la cuerda.
+
 /// Base de las columnas y su altura máxima, en el lienzo.
-const _base = 430.0;
-const _tallest = 230.0;
+const _base = 440.0;
+const _tallest = 236.0;
 const _ropeLeft = 14.0;
-const _ropeRight = 290.0;
+const _ropeRight = 346.0;
+
+/// Columnas: ancho y separación.
+const _colWidth = 48.0;
+const _colStep = 82.0;
 
 class AuctionRopeView extends StatefulWidget {
   const AuctionRopeView({
@@ -201,7 +208,8 @@ class _AuctionRopeViewState extends State<AuctionRopeView> {
         lamp: const Alignment(0, -1.4),
         objects: const [
           TableObject('manos-vendedor', Rect.fromLTWH(8, 52, 120, 70)),
-          TableObject('imprenta', Rect.fromLTWH(296, 330, 60, 76)),
+          // La imprenta, grande y arriba, junto al precio: la que hace los pesos.
+          TableObject('imprenta', Rect.fromLTWH(226, 44, 120, 116)),
         ],
         writing: [
           // La pizarrita del vendedor: el precio (el viejo, tachado).
@@ -231,27 +239,26 @@ class _AuctionRopeViewState extends State<AuctionRopeView> {
               ),
             ),
           ),
-          // Los pollos en fila.
+          // Los pollos en fila, debajo del precio.
           Positioned(
-            left: 180,
-            top: 54,
-            width: 176,
-            height: 84,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            left: 18,
+            top: 146,
+            width: 330,
+            child: Wrap(
+              spacing: 4,
+              runSpacing: 2,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(
-                  '${label('goods')}: ${game.goods}',
-                  key: ValueKey('rope-goods-${game.goods}'),
-                  style: hand(14, color: const Color(0xFFF4F1EA)),
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: Text(
+                    '${label('goods')}: ${game.goods}',
+                    key: ValueKey('rope-goods-${game.goods}'),
+                    style: hand(15, color: const Color(0xFFF4F1EA)),
+                  ),
                 ),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 4,
-                  children: [for (var i = 0; i < game.goods; i++) const KitObject('pollo', width: 36)]
-                      .map((w) => SizedBox(width: 36, height: 36, child: w))
-                      .toList(),
-                ),
+                for (var i = 0; i < game.goods; i++)
+                  const SizedBox(width: 32, height: 38, child: KitObject('pollo', width: 32)),
               ],
             ),
           ),
@@ -350,7 +357,7 @@ class _AuctionRopeViewState extends State<AuctionRopeView> {
     );
   }
 
-  double _x(int i) => 26 + i * 68.0;
+  double _x(int i) => 30 + i * _colStep;
 
   List<Widget> _column(int i, AuctionBidder b, AuctionResult? result, Duration dur) {
     final pocket = game.pocket[b.id] ?? 0;
@@ -366,7 +373,7 @@ class _AuctionRopeViewState extends State<AuctionRopeView> {
         curve: Curves.easeOut,
         left: _x(i),
         top: _base - h,
-        width: 44,
+        width: _colWidth,
         height: h,
         child: Opacity(
           opacity: dim ? 0.4 : 1,
@@ -384,9 +391,9 @@ class _AuctionRopeViewState extends State<AuctionRopeView> {
         ),
       ),
       Positioned(
-        left: _x(i) - 12,
+        left: _x(i) - 14,
         top: _base + 4,
-        width: 68,
+        width: _colWidth + 28,
         child: Column(
           children: [
             Text(
@@ -436,12 +443,13 @@ class _AuctionRopeViewState extends State<AuctionRopeView> {
         key: const ValueKey('rope-remember'),
         left: _x(i) - 4,
         top: y - 1,
-        width: 52,
+        width: _colWidth + 8,
         height: 2,
         child: const ColoredBox(color: Color(0xFFE6A39B)),
       ),
       Positioned(
-        left: _x(i) + 50,
+        // Junto al fajo; sin salirse por la derecha.
+        left: math.min(_x(i) + _colWidth + 6, tableSize.width - 174),
         top: y - 12,
         width: 170,
         child: Container(

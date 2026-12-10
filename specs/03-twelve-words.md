@@ -20,7 +20,7 @@ Es el día siguiente al capítulo 2. Faro cerró con *"Mañana, algo que no se d
 6. **Recuperar.** Faro manda **poquito primero** (1 000 sats) y propone la prueba: *"¿Y si este teléfono también se cae?"* El jugador borra la wallet del teléfono y la **recupera con su hoja**. Los 1 000 sats vuelven. Faro manda el resto.
 7. **Faro cierra:** *"Una wallet es tuya si las 12 palabras son tuyas. Solo tuyas."* Gancho del capítulo 4.
 
-**Duración:** la estimación da unos 16:15–16:45 (ver §4). **La duración es solo una referencia** (decidido por la persona el 9 de diciembre de 2026, para todos los capítulos): no hay máximo y no se recorta nada por tiempo.
+**Duración:** la estimación da unos 16:25–16:55 (ver §4). **La duración es solo una referencia** (decidido por la persona el 9 de diciembre de 2026, para todos los capítulos): no hay máximo y no se recorta nada por tiempo.
 
 **El mes se hereda** (`salto`), como en los capítulos 1 y 2. Solo cambia el indicador. No hay frases distintas por mes.
 
@@ -62,7 +62,7 @@ Al terminar el capítulo, el jugador:
 
 **Vecinos:** **Mayra** da dos hojas y el lápiz en E1 (viñeta); a la mañana siguiente se entera de lo del teléfono por el propio jugador (E2) y, sin mala intención, lo cuenta en el grupo del barrio (E3). Ese mensaje es lo que lee el falso soporte. Los demás vecinos no salen.
 
-**Voz de Faro:** la de siempre, pero con un matiz: hoy hay una pérdida. Faro no consuela con frases largas ni culpa al jugador. Asume su parte en una línea (pregunta 7) y pasa a lo útil. Una idea por mensaje. Nunca habla de sí con género. Su lema vuelve en E6: *"No me creas: compruébalo."*
+**Voz de Faro:** la de siempre, pero con un matiz: hoy hay una pérdida. Faro no consuela con frases largas ni culpa al jugador. Asume su parte en una línea (pregunta 7) y pasa a lo útil. Una idea por mensaje. Nunca habla de sí con género. Su lema vuelve en E6: *"No me creas, compruébalo."*
 
 ### Apps
 
@@ -86,7 +86,7 @@ E6 Recuperar: Faro manda 1 000 sats → borrar la wallet → recuperarla con la 
 E7 Cierre → gancho del capítulo 4 → "Fin del capítulo 3" → portada del capítulo 4 (IMG-006)
 ```
 
-Duración orientativa (revisada el 9 de diciembre de 2026): E1 2:00 · E2 1:45 · E3 2:45 · E4 3:45 (minijuego 2:45) · E5 1:45 · E6 3:30–4:00 · E7 0:45. **Total ≈ 16:15–16:45.** La rama en que el jugador da la palabra 3 suma unos 2:00 (rehacer la copia, versión corta, sección 6.3).
+Duración orientativa (revisada el 9 de diciembre de 2026; el 10 de diciembre, +0:10 por la ventana de E2): E1 2:00 · E2 1:55 · E3 2:45 · E4 3:45 (minijuego 2:45) · E5 1:45 · E6 3:30–4:00 · E7 0:45. **Total ≈ 16:25–16:55.** La rama en que el jugador da la palabra 3 suma unos 2:00 (rehacer la copia, versión corta, sección 6.3).
 
 **Sin recortes por tiempo** (decisión de la persona, 9 de diciembre de 2026): la duración es solo una referencia. (Antes había un orden de recorte si las pruebas pasaban de 17 minutos; ya no se aplica.)
 
@@ -111,7 +111,7 @@ No hay derrota ni bucle. El minijuego no se pierde. La pérdida de los 21 000 sa
 
 **Viñeta IMG-002:** el taller de Dayana por la mañana, con el teléfono abierto sobre el mostrador. Sin indicador. Todo con `system` y raya; las frases del jugador, también con raya (*"—…"*, sin nombre), como respuesta en la viñeta.
 
-1. *"Por la mañana, camino del taller."* · *"Mayra, desde su portal: —¿Y esa cara?"* · *"—Se me cayó el teléfono anoche. Voy al taller."* · *"Mayra: —¡Ay, con el aguacero! ¿Y mi lápiz?"* · *"—Sano y salvo. Te lo devuelvo cuando termine una cosa."* (El lápiz se devuelve al final del capítulo, cuando ya no hace falta: sale en la mesa del minijuego y en la copia corta de 6.3.) (Así sabe Mayra lo del teléfono, y lo cuenta en E3.) · *"El taller de la esquina."*
+1. *"Por la mañana, camino del taller."* · *"Mayra, desde su portal: —¿Y esa cara?"* · *"—Se me cayó el teléfono anoche. Voy al taller."* · *"Mayra: —¡Ay, con el aguacero! ¿Y mi lápiz?"* · *"—Sano y salvo. Te lo devuelvo cuando termine una cosa."* · **viñeta IMG-007** (`s2-ventana`, decisión 19): *"Por el camino, una ventana abierta. Dentro, nadie."* · pensamiento: *"Aquí había gente que decía lo que pensaba."* (El lápiz se devuelve al final del capítulo, cuando ya no hace falta: sale en la mesa del minijuego y en la copia corta de 6.3.) (Así sabe Mayra lo del teléfono, y lo cuenta en E3.) · *"El taller de la esquina."*
 2. *"Dayana: —Le entró agua y se partió la placa. Este no enciende más."*
 3. *"—¿Y lo que tenía dentro?"* · *"Dayana: —¿Hiciste salva de algo?"* (en Cuba, "salva" es la copia de seguridad; pregunta 10) · *"—No."*
 4. *"Dayana: —¿Tenías alguna wallet?"* · *"—Naranjita. Con 21 000 sats."* · *"Dayana: —¿Anotaste las 12 palabras?"* · *"—¿Qué palabras?"*
@@ -352,7 +352,7 @@ El botón de borrar **no es naranja** (el naranja es solo para Bitcoin): gris os
 1. Faro: *"Ahora sí te mando algo."* · *"Primero, poquito. Lo nuevo siempre se prueba con poco."* · *"Mándame tu dirección."* Objetivo: **Recibe tus primeros sats nuevos**.
 2. Copiar, pegar y enviar (`copy_address`, `paste`, `send`, como en el capítulo 1). Faro: *"¿Empieza y termina igual?"* entre pegar y enviar.
 3. `receive: 1000` → banner *"Recibiendo 1 000 sats · Pendiente"* → `confirm` → *"Confirmado"*, en su bloque (`block` no hace falta: la confirmación ya lo pone en un bloque, como en la 1.1).
-4. Faro: *"¿Y si este teléfono también se cae?"* · *"Con tu hoja, la recuperas en cualquier teléfono."* · *"No me creas: compruébalo."* · *"Borra la wallet y recupérala con tu hoja."* Objetivo: **Borra la wallet y recupérala con tu hoja**.
+4. Faro: *"¿Y si este teléfono también se cae?"* · *"Con tu hoja, la recuperas en cualquier teléfono."* · *"No me creas, compruébalo."* · *"Borra la wallet y recupérala con tu hoja."* Objetivo: **Borra la wallet y recupérala con tu hoja**.
 5. Pensamiento: *"¿Borrar la wallet? Los sats siguen en la cadena. Si la hoja está bien, vuelven."*
 6. Naranjita → Ajustes → **Borrar la wallet de este teléfono** (`await: wipe_wallet`).
 7. Bienvenida → **Recuperar una wallet** → las 12 palabras, mirando **"Tu hoja"** (`await: restore_wallet`). Si toca **Crear una wallet nueva**, pensamiento *"Crear otra no. Quiero la mía de vuelta."* y vuelve a la Bienvenida.
@@ -435,6 +435,7 @@ Reglas de siempre: ilustración plana o cómic, contorno negro limpio, primera p
 | IMG-004 *(prescindible)* | Minijuego "La hoja" · fondo | **La mesita del cuarto, vista desde arriba**, de día: madera gris parduzca gastada (o un hule gastado encima), vacía: sin objetos, sin manos. Luz **gris y fría de día de lluvia** desde un lado (la ventana fuera del encuadre). Centro con poco detalle. 9:16, 720×1280. Si no se hace, el motor usa `kit/mesa-noche` aclarada. | Ninguno |
 | IMG-005 *(kit)* | Minijuego "La hoja" · piezas | **Lámina "la copia"**, cenital, sobre fondo transparente: **el teléfono viejo** visto desde arriba, pantalla negra y vacía (el motor dibuja dentro) (`telefono-viejo`); **una funda de teléfono** vacía y abierta (`funda`); **un libro viejo cerrado**, tapa gastada sin título (`libro`); **una bolsita de nailon transparente con cierre**, vacía (`bolsita`); **la hoja doblada en cuatro** (`hoja-doblada`). Misma escala y luz que `pagina` y `lapiz` del kit, que se reutilizan. Sin letras. | Ninguno |
 | IMG-006 | E7 · portada del capítulo 4 ("El rayo") | De noche, con tormenta, en la cuadra a oscuras: **un rayo imponente y naranja cae sobre el transformador** de un poste de la esquina, con un chispazo en el transformador; la lluvia, las casas bajas y los cables, apenas iluminados por el destello. No se ve a nadie. Parte de abajo con poco detalle (va el título). Decidido el 9 de diciembre de 2026: es el momento con el que empieza el capítulo 4 (allí se reutiliza como escena). | El rayo |
+| IMG-007 | E2 · la ventana (`s2-ventana`) | De mañana, luz gris clara, en primera persona desde la acera. Una ventana de reja abierta en la fachada gastada de una casa de barrio. Dentro, un cuarto pequeño y vacío: paredes desconchadas, **una pizarra de pared borrada** (manchas de tiza, sin letras ni dibujos), **una silla** de madera y **un escritorio** sencillo, vacíos. Sobre el escritorio o en el suelo, **un ventilador azul** de mesa o de pie, con la cabeza girada a un lado y **las aspas quietas**, bien visibles; distinto del ventilador del cuarto del jugador (otro modelo, azul). Nadie dentro ni en la acera. Sin texto, letreros ni símbolos. Placeholder hasta que llegue. | Ninguno |
 
 **Reutilizada (sin encargo):** `02-everyones-ledger/IMG-005` (la portada del capítulo 3) como viñeta de la caída en E1. Requiere imágenes de otro capítulo (esquema §8.0), que ya existe.
 
@@ -562,3 +563,4 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 16. **El avatar del falso soporte** reutiliza el icono de Naranjita Max: una naranja copiada, casi igual a la buena. Enseña que un avatar se copia fácil, pero mete en un chat una imagen naranja que no es Bitcoin (el naranja es solo para Bitcoin) y adelanta el regreso de Naranjita Max del capítulo 7. Alternativas: un avatar gris con una naranja dibujada a trazo (copia torpe, sin naranja), o el avatar genérico. **Recomendación:** el icono de Naranjita Max, porque es exactamente lo que hace un estafador y ya es "la copia" para el jugador. **Decidido:** el icono de Naranjita Max.
 17. **El brillo naranja en la hoja en blanco de IMG-001.** La portada del capítulo 3 ya lo tiene en el borde del papel. Anticipa que esa hoja será la copia de la semilla, pero cuando Mayra la entrega todavía no tiene nada de Bitcoin, y en el minijuego el naranja llega solo cuando la copia queda comprobada. **Recomendación:** quitarlo de IMG-001 (sin naranja) y dejar que el primer naranja de la hoja sea el de la copia comprobada; la portada reutilizada en E1 ya lo insinúa. **Decidido:** sin brillo naranja en IMG-001.
 18. **El último pensamiento de E7.** La versión anterior (*"El día que tenga una wallet de verdad…"*) rompía la inmersión. **Decidido (9 de diciembre de 2026, por la persona):** tres globos (revisión del guion del capítulo 4: la primera frase, partida en dos). *"Si algún día cambio de wallet, lo mejor es que la nueva me dé palabras nuevas, y pasar ahí los sats."* · *"Aunque con estas 12 también podría recuperarlos en otra wallet compatible."* · *"Las que sean, a un papel. Y a un sitio que solo sepa yo."* Va primero lo recomendable (semilla nueva y mover los sats) para no animar a reutilizar una semilla que haya podido verse; cargar las 12 palabras en otra wallet compatible es la otra opción, y es exacta.
+19. **La ventana de E2** (decidido por la persona, 10 de diciembre de 2026): escena nueva `s2-ventana` entre `s2-camino` y `s2-taller`, con la viñeta IMG-007 (§12): *"Por el camino, una ventana abierta. Dentro, nadie."* · pensamiento: *"Aquí había gente que decía lo que pensaba."* Sin explicación en pantalla ni en el manual. Hay corriente (el taller de Dayana trabaja con su lámpara). +0:10. Motor, opcional: mover la cabeza del ventilador con una pieza del kit superpuesta (`props`, esquema §8.6); sin ella, la imagen fija vale.

@@ -141,6 +141,25 @@ Scene _parseScene(Map s, List<String> errors) {
     battery: (s['battery'] as num?)?.toInt(),
     titleCard: (s['title_card'] as bool?) ?? false,
     detour: (s['detour'] as bool?) ?? false,
+    quoteSpots: [
+      for (final q in ((s['hotspots'] as List?) ?? const [])) ?QuoteSpot.parse(q),
+    ],
+    props: [
+      for (final p in ((s['props'] as List?) ?? const []).whereType<Map>())
+        if (p['rect'] case final List r when r.length == 4)
+          ComicProp(
+            '${p['kit']}',
+            [for (final v in r) (v as num).toDouble()],
+            calendar: switch (p['calendar']) {
+              final Map c => PropCalendar(
+                '${c['month']}',
+                (c['first_column'] as num?)?.toInt() ?? 1,
+                (c['days'] as num?)?.toInt() ?? 30,
+              ),
+              _ => null,
+            },
+          ),
+    ],
     transfer: tr == null
         ? null
         : TransferSpec(
@@ -203,6 +222,7 @@ Line _parseLine(String sceneId, Map l, List<String> errors) {
     confirm: (l['confirm'] as bool?) ?? false,
     block: (l['block'] as num?)?.toInt(),
     photo: l['photo']?.toString(),
+    quote: l['quote']?.toString(),
     surface: l['surface']?.toString(),
     newPhone: l['new_phone'] == null
         ? null
@@ -213,6 +233,14 @@ Line _parseLine(String sceneId, Map l, List<String> errors) {
     receiveLn: (l['receive_ln'] as num?)?.toInt(),
     receiveLnFail: (l['receive_ln_fail'] as num?)?.toInt(),
     invoice: l['invoice'] == null ? null : _parseInvoice(l['invoice'] as Map),
+    receiveLnAddress: switch (l['receive_ln_address']) {
+      final num n => n.toInt(),
+      _ => null,
+    },
+    receiveLnAddressLock: switch (l['receive_ln_address']) {
+      final Map m => m['lock']?.toString(),
+      _ => null,
+    },
     network: l['network']?.toString(),
     mintLink: l['mint_link']?.toString(),
     voucher: switch (l['voucher']) {
@@ -286,6 +314,7 @@ Object _lnAwait(String key, Map v) {
 }
 
 AwaitSpec? _parseAwait(String sceneId, String lineId, Object raw, List<String> errors) {
+  if (raw == 'create_ln_address') return const AwaitSpec(AwaitKind.createLnAddress, null, CreateLnAddressAwait());
   if (raw is String) {
     for (final k in AwaitKind.values) {
       if (k.yamlName == raw && !_awaitWithValue.contains(k)) return AwaitSpec(k);
@@ -302,6 +331,7 @@ AwaitSpec? _parseAwait(String sceneId, String lineId, Object raw, List<String> e
     if (key == 'open_order') return AwaitSpec(AwaitKind.openOrder, '${raw[key]}');
     if (key == 'take_order') return AwaitSpec(AwaitKind.takeOrder, '${raw[key]}');
     if (key == 'create_order') return AwaitSpec(AwaitKind.createOrder, '${raw[key]}');
+    if (key == 'choose_node') return AwaitSpec(AwaitKind.chooseNode, '${raw[key]}');
     if (key == 'mint_tokens' && raw[key] is Map) {
       final v = raw[key] as Map;
       return AwaitSpec(
@@ -332,6 +362,14 @@ AwaitSpec? _parseAwait(String sceneId, String lineId, Object raw, List<String> e
     if (key == 'open_channel' && raw[key] is Map) {
       return AwaitSpec(AwaitKind.openChannel, null, _lnAwait('open_channel', raw[key] as Map));
     }
+    if (key == 'create_ln_address') {
+      final th = ((raw[key] as Map?)?['thoughts'] as Map?) ?? const {};
+      return AwaitSpec(
+        AwaitKind.createLnAddress,
+        null,
+        CreateLnAddressAwait(thoughtName: _gtext(th['name']), thoughtNickname: _gtext(th['nickname'])),
+      );
+    }
     if (key == 'create_invoice' && raw[key] is Map) {
       return AwaitSpec(AwaitKind.createInvoice, null, _lnAwait('create_invoice', raw[key] as Map));
     }
@@ -358,6 +396,8 @@ const _awaitWithValue = {
   AwaitKind.openOrder,
   AwaitKind.takeOrder,
   AwaitKind.createOrder,
+  AwaitKind.createLnAddress,
+  AwaitKind.chooseNode,
 };
 
 NaranjitaSpec _parseNaranjita(Map n) => NaranjitaSpec(
@@ -385,6 +425,14 @@ NaranjitaSpec _parseNaranjita(Map n) => NaranjitaSpec(
     ),
     _ => null,
   },
+  lnAddress: switch (n['ln_address']) {
+    final Map a => LnAddressSpec(
+      domain: '${a['domain'] ?? ''}',
+      nicknames: [for (final x in (a['nicknames'] as List? ?? const [])) '$x'],
+      fallback: (n['fallback'] as Map?)?['ln_address']?.toString(),
+    ),
+    _ => null,
+  },
 );
 
 MostronOrder _parseOrder(Map o, {required bool mine}) {
@@ -401,6 +449,7 @@ MostronOrder _parseOrder(Map o, {required bool mine}) {
             : [(e.value as num).toInt()],
     },
     fixedSats: (o['fixed_sats'] as num?)?.toInt(),
+    fixedCup: (o['fixed_cup'] as num?)?.toInt(),
     premium: o['premium'] as num?,
     min: (o['min'] as num?)?.toInt(),
     max: (o['max'] as num?)?.toInt(),
@@ -420,6 +469,8 @@ MostronOrder _parseOrder(Map o, {required bool mine}) {
     cancelSet: _ints(o['cancel_set']),
     takerAlias: taker?['alias']?.toString(),
     takerRating: taker?['rating'] as num?,
+    takerReviews: (taker?['reviews'] as num?)?.toInt(),
+    takerSinceMonths: (taker?['since_months'] as num?)?.toInt(),
     rate: o['rate'] != false,
   );
 }
@@ -440,6 +491,37 @@ MostronSpec _parseMostron(Map m) {
     lockedDispute: _gtext(locked['dispute']),
     orders: [for (final o in ((m['orders'] as List?) ?? const []).cast<Map>()) _parseOrder(o, mine: false)],
     myOrders: [for (final o in ((m['my_orders'] as List?) ?? const []).cast<Map>()) _parseOrder(o, mine: true)],
+    nodePicker: switch (m['node_picker']) {
+      final Map p => NodePickerSpec(
+        intro: _gtext(p['intro']),
+        trustedNote: _gtext(p['trusted_note']),
+        nodes: [
+          for (final n in ((p['nodes'] as List?) ?? const []).cast<Map>())
+            MostronNodeSpec(
+              id: '${n['id']}',
+              name: '${n['name'] ?? n['id']}',
+              country: '${n['country'] ?? ''}',
+              trusted: n['trusted'] == true,
+              currency: n['currency']?.toString(),
+              image: n['image']?.toString(),
+              detail: _gtext(n['detail']),
+              refuse: [
+                for (final r in ((n['refuse'] as List?) ?? const []).cast<Map>())
+                  // `{thought: true, text}`: un pensamiento del jugador (seña vacía).
+                  AsideLine(
+                    r['thought'] == true ? '' : '${r['aside'] ?? ''}',
+                    _gtext(r['text']) ?? const GText.plain(''),
+                  ),
+              ],
+            ),
+        ],
+        customText: _gtext((p['custom'] as Map?)?['text']),
+        customWarning: _gtext((p['custom'] as Map?)?['warning']),
+        customThought: _gtext((p['custom'] as Map?)?['thought']),
+        stayThought: _gtext(p['stay_thought']),
+      ),
+      _ => null,
+    },
   );
 }
 
@@ -649,6 +731,9 @@ void _validate(Chapter ch, Set<String>? speakers, List<String> errors) {
       if ((l.trade != null || l.tuzonaIncome != null || l.tuzonaOutgoing != null) &&
           ch.mostron?.order(l.trade ?? l.tuzonaIncome?.order ?? l.tuzonaOutgoing!.order) == null) {
         errors.add('$lw: orden desconocida');
+      }
+      if (a?.kind == AwaitKind.chooseNode && ch.mostron?.nodePicker?.node(a!.value) == null) {
+        errors.add('$lw: ${a!.value} no es un nodo de mostron.node_picker');
       }
       if (a?.kind == AwaitKind.uninstall && ch.phone.copy(a!.value!) == null) {
         errors.add('$lw: ${a.value} no es una copia de phone.store');

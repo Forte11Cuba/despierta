@@ -55,7 +55,7 @@ terms:
 
   - term: dirección
     avoid: [address]
-    notes: 'Analogía del juego: "como un número de cuenta, pero sin tu nombre". Se puede dar; la semilla, nunca.'
+    notes: 'Analogía del juego: "como un número de cuenta, pero sin tu nombre". Se puede dar; la semilla, nunca. Sola, "dirección" es la de la cadena. La de Lightning se dice entera: "dirección Lightning" (capítulo 6). Ojo: la definición dice "sin tu nombre", y eso vale para la de la cadena; una dirección Lightning puede llevar tu nombre (por eso se puede elegir un apodo).'
     definition: Lo que das para que te envíen sats. Es como un número de cuenta, pero sin tu nombre. Con ella solo pueden enviarte.
     learned_in: { chapter: 1, scene: s6-naranjita }
     image_idea: 'kit/sobre: un sobre abierto, sin letras. Mientras tanto: Motor: una dirección cortada, con el principio y el final resaltados (sin legibilidad real), o un QR falso. Alternativa: un sobre abierto.'
@@ -86,7 +86,7 @@ terms:
   - term: huella
     avoid: [resumen criptográfico]
     notes: 'En inglés, hash. En la historia del capítulo 2 se llama "el sello" (cuatro símbolos de colores que dibuja el motor); "huella" y "hash" van en el manual. La entrada del diccionario es "huella" (decidido por la persona, 9 dic 2026).'
-    definition: 'Un código corto que sale de todo lo escrito en una página: si cambias una sola letra, cambia entero. En el portal de Rolando se le llamó «el sello»; en inglés, hash.'
+    definition: 'Un código corto que sale de todo lo escrito en una página. Si cambias una sola letra, cambia entero. En el portal de Rolando se le llamó "el sello"; en inglés, hash.'
     learned_in: { chapter: 2, scene: s4-dados }
     image_idea: 'Motor: el sello de cuatro círculos de colores del minijuego. Alternativa: una huella dactilar estilizada.'
 
@@ -113,7 +113,7 @@ terms:
 
   - term: nodo
     avoid: [node]
-    notes: 'En el capítulo 2, quien comprueba cada página (Mercy). En el capítulo 4 se amplía (`more`): en Lightning, un nodo es quien tiene canales y pasa pagos. En el capítulo 6, el nodo de Mostrón ("La Plaza"): junta las órdenes y resuelve las disputas.'
+    notes: 'En el capítulo 2, quien comprueba cada página (Mercy). En el capítulo 4 se amplía (`more`): en Lightning, un nodo es quien tiene canales y pasa pagos. En el capítulo 6, el nodo de Mostrón que usa Mayra ("Timbiriche", el puestecito del cuentapropista; antes "La Plaza", cambiado el 10 dic 2026): junta las órdenes y sus árbitros resuelven las disputas. Cualquiera puede montar su propio nodo. Nadie de la historia lo lleva ni sabe quién lo lleva: se elige por su reputación (decisión de la persona, 9 dic 2026).'
     definition: Una computadora que comprueba cada bloque con las reglas, por su cuenta, sin creerle a nadie.
     learned_in: { chapter: 2, scene: s5-faro }
     more:
@@ -164,14 +164,14 @@ terms:
 
   - term: on-chain
     notes: 'Con guion. Es la etiqueta de Naranjita 1.3 (decidido el 9 de diciembre de 2026): el saldo del inicio ("On-chain", antes "En la cadena") y la opción de Recibir y Enviar, frente a "Lightning". En los diálogos se sigue diciendo "por la cadena" y "en la cadena"; "on-chain" es la palabra de la pantalla y del manual, que la explica como "en la cadena". Sin variantes que evitar: "en la cadena" es igual de válido. No confundir con `layer: onchain` de apps.yaml, que es un identificador.'
-    definition: 'En la cadena: lo que se apunta en un bloque, a la vista de todos. Tarda al menos un bloque. Los pagos dentro de un canal de Lightning, en cambio, no van en ningún bloque.'
+    definition: 'En la cadena. Es lo que se apunta en un bloque, a la vista de todos. Tarda al menos un bloque. Los pagos dentro de un canal de Lightning, en cambio, no van en ningún bloque.'
     learned_in: { chapter: 4, scene: s4-abrir }
     image_idea: 'Motor: la fila de páginas con sus sellos (como en cadena de bloques). Alternativa: kit/cuaderno-abierto.'
 
   - term: comisión
     avoid: [fee]
-    notes: 'Cubre la cadena y Lightning (opción B de la revisión, 9 dic 2026). En la cadena, la eliges tú y depende del espacio que ocupa el pago, no de cuánto mandas; la lección es la de Rolando, que pagó la más baja y se quedó en «Pendiente». En Lightning suele ser muy pequeña. Aparece en el manual del capítulo 2; en la historia, en el capítulo 4.'
-    definition: 'Lo que paga quien envía para mover sats. En la cadena la eliges tú y no depende de cuánto mandas, sino del espacio que ocupa el pago: si pagas poco, tarda en entrar en un bloque. En Lightning suele ser muy pequeña.'
+    notes: 'Cubre la cadena y Lightning (opción B de la revisión, 9 dic 2026). En la cadena, la eliges tú y depende del espacio que ocupa el pago, no de cuánto mandas; la lección es la de Rolando, que pagó la más baja y se quedó en "Pendiente". En Lightning suele ser muy pequeña. Aparece en el manual del capítulo 2; en la historia, en el capítulo 4.'
+    definition: 'Lo que paga quien envía para mover sats. En la cadena la eliges tú y no depende de cuánto mandas, sino del espacio que ocupa el pago. Si pagas poco, tarda en entrar en un bloque. En Lightning suele ser muy pequeña.'
     learned_in: { chapter: 4, scene: s3-ruta }
     image_idea: 'kit/monedas-grande-chica: una moneda naranja grande y otra pequeñita apartada.'
 
@@ -195,7 +195,7 @@ terms:
   - term: liquidez
     avoid: [liquidez entrante, liquidez saliente, inbound, outbound]
     notes: 'En la historia no se dice "liquidez": "lo que puedes mandar" y "lo que puedes recibir" (el hueco), con el cubo. Naranjita 1.3 lo muestra en el cubo del inicio como "Puedes enviar: N sats" (el agua) y "Puedes recibir: M sats" (lo vacío), y en Recibir › Lightning, "Puedes recibir". "Liquidez" es la entrada del diccionario y va en el manual.'
-    definition: 'Piensa en tu canal como un cubo: lo lleno es lo que puedes mandar; lo vacío, lo que puedes recibir. El cubo no crece: lo que mandas hace sitio para lo que te llega.'
+    definition: 'Piensa en tu canal como un cubo. Lo lleno es lo que puedes mandar; lo vacío, lo que puedes recibir. El cubo no crece, y lo que mandas hace sitio para lo que te llega.'
     learned_in: { chapter: 4, scene: s3-cubos }
     image_idea: 'Motor: el cubo de agua de Naranjita, a medio llenar (el agua, azul). Mientras tanto: Motor: el cubo de agua de Naranjita, a medio llenar (el agua, naranja).'
 
@@ -220,6 +220,9 @@ terms:
     # REVISAR: cuánto tarda en caducar depende de la wallet (a menudo una hora o un día). La historia del capítulo 4 no lo cuenta.
     definition: Lo que haces para cobrar por Lightning. Dice cuánto y a quién, sirve una sola vez y caduca al rato.
     learned_in: { chapter: 4, scene: s3-canal }
+    more:
+      - learned_in: { chapter: 6, scene: s6-direccion }
+        text: Con una dirección Lightning no tienes que hacer ni mandar la factura. Cada pago trae su propia factura nueva.
     image_idea: 'kit/tirita-recibo: una tirita de papel de recibo en blanco con un cuadradito de puntos.'
 
   - term: custodia
@@ -241,7 +244,7 @@ terms:
   - term: fichas
     avoid: [e-cash, tokens]
     notes: 'En la historia se dice "fichas"; "ecash" solo una vez (Faro). Cashu es el protocolo y se nombra en el manual.'
-    definition: 'Vales digitales que da una mint a cambio de sats: una promesa de que te los devolverá. Pasan de un teléfono a otro sin internet, pero quien las cobra no sabe si valen hasta que la mint las comprueba. También se llaman ecash.'
+    definition: 'Vales digitales que da una mint a cambio de sats, con la promesa de que te los devolverá. Pasan de un teléfono a otro sin internet, pero quien las cobra no sabe si valen hasta que la mint las comprueba. También se llaman ecash.'
     learned_in: { chapter: 5, scene: s2-rayita }
     image_idea: 'kit/fichas: unas fichas redondas de plástico de feria, grises, sin números.'
 
@@ -251,6 +254,14 @@ terms:
     definition: Fichas impresas en un papel con un QR. Quien tiene el papel, o una foto del QR, tiene las fichas; por eso se canjea en cuanto hay conexión y el QR no se enseña.
     learned_in: { chapter: 5, scene: s4-vales }
     image_idea: kit/vale (o kit/vale-doblado).
+
+  # Firma a ciegas: añadida el 10 de diciembre de 2026 (decisión de la persona, spec 05 §17).
+  - term: firma a ciegas
+    avoid: [blind signature]
+    notes: 'Cómo firma la mint las fichas. En la historia, Faro y el minijuego "El sobre" (capítulo 5, E4): un secreto en un papelito, dentro de un sobre forrado de papel carbón; el banquero de la caseta lo sella por fuera sin abrirlo y el carbón pasa el sello al papelito. Al cobrar, el banquero verifica que el sello es suyo y de ese valor, y mira su cuaderno de fichas ya cobradas. "El banquero" no tiene cara ni nombre. El manual da "firma ciega" una vez, como nombre técnico, y cita a Chaum (la votación secreta) y a Wagner. En Cashu: NUT-00.'
+    definition: La forma en que la mint firma tus fichas sin verlas, como quien sella por fuera un sobre cerrado forrado de papel carbón. Por eso, cuando otro las cobra, no sabe que eran tuyas.
+    learned_in: { chapter: 5, scene: s4-faro2 }
+    image_idea: 'kit/sobre con kit/sello-estrella (cuando llegue la lámina del sobre, el sobre sellado).'
 
   # Cargar y pasar a tu wallet: añadidos el 9 de diciembre de 2026 (decisión de la persona, spec 05
   # §16.26). Son las palabras de la historia y del manual; en pantalla, Marañón usa Recibir y Enviar.
@@ -290,7 +301,7 @@ terms:
     avoid: [escrow, depósito en garantía]
     notes: 'Analogía de Mayra: la lata con candado (minijuego `lata`). En Mostrón, "Bloquear tus sats" y "Confirmar y liberar sats"; en Naranjita, el pago se ve como "Pendiente · retenido por Mostrón" hasta que se libera ("Pagado") o se cancela ("Cancelado · no salió de tu wallet"). Por debajo es una hold invoice (factura retenida).'
     # "No salen de tu wallet" es lo que dicen la app y el manual de Mostro; técnicamente es un pago pendiente del canal (spec 06, §4.4).
-    definition: 'Quien vende bloquea sus sats antes de que le paguen: todavía no han salido de su wallet, pero ya no los puede gastar. Si el trato se cancela, se desbloquean; cuando le llegan los pesos, los libera y van a quien compra.'
+    definition: 'Quien vende bloquea sus sats antes de que le paguen. Todavía no han salido de su wallet, pero ya no los puede gastar. Si el trato se cancela, se desbloquean; cuando le llegan los pesos, los libera y van a quien compra.'
     learned_in: { chapter: 6, scene: s2-lata }
     image_idea: 'kit/lata-cerrada: una lata con un candado sobre la mesa (06-the-plaza/IMG-004, la lámina de la lata).'
 
@@ -310,7 +321,7 @@ terms:
 
   - term: reputación
     avoid: []
-    notes: 'En Mostrón: estrellas, número de calificaciones y "desde" ("★ 4,8 · 87 calificaciones · desde mar 2026"), o "★ Nuevo". No "operaciones y días". Al bloquear tus sats, de quien toma tu orden solo se ven el alias y las ★ (como en Mostro). El primer voto cuenta la mitad: dos votos de 5 dan ★ 3,8.'
+    notes: 'En Mostrón: estrellas, número de calificaciones y "desde" ("★ 4,8 · 87 calificaciones · desde mar 2026"), o "★ Nuevo". No "operaciones y días". Al bloquear tus sats, quien toma tu orden sale como "Desconocido" con su reputación completa (★, calificaciones y "desde"), como en Mostro: su alias aparece después de pagar la factura retenida, con el chat (decisión de la persona, 10 dic 2026). El primer voto cuenta la mitad: dos votos de 5 dan ★ 3,8.'
     definition: Lo que dicen de alguien sus tratos cumplidos. Se mira por las estrellas, cuántas calificaciones tiene y desde cuándo; desconfía de cuentas nuevas con precios demasiado buenos.
     learned_in: { chapter: 6, scene: s3-comprar }
     image_idea: 'kit/tarjeta-estrellas: una tarjetita con una fila de cinco estrellas estampadas.'
@@ -324,7 +335,7 @@ terms:
 
   - term: alias
     avoid: []
-    notes: 'En Mostrón, el nombre que la app le da a cada parte en cada operación (en minúsculas y con guion, un animal de Cuba con un adjetivo, "sijú-amable", o un guiño al equipo de Mostro, "catrya-zunzún"; ver tone.md). Lo genera la app al azar y no es el nombre de nadie ni dice quién es; cambia en cada operación, también para la gente honrada, y no sale en el libro.'
+    notes: 'En Mostrón, el nombre que la app le da a cada parte en cada operación (en minúsculas y con guion, siempre un animal de Cuba con un adjetivo, "tocororo-puntual", "sijú-amable"; nunca el nombre de una persona real; ver tone.md). Lo genera la app al azar y no es el nombre de nadie ni dice quién es; cambia en cada operación, también para la gente honrada, y no sale en el libro.'
     definition: El nombre que la app le pone a cada uno en un trato. Cambia en cada trato, así que el nombre no vale nada; lo que pesa es la reputación.
     learned_in: { chapter: 6, scene: s3-comprar }
     image_idea: 'kit/careta: una careta de cartón de un animal (cambia en cada trato).'
@@ -338,10 +349,24 @@ terms:
 
   - term: árbitro
     avoid: [solver]
-    notes: 'Quien resuelve las disputas en el nodo. En la app real de Mostro se llama "resolutor" (lo dice el manual). En el guion habla con `system` y `from: Árbitro`, de usted.'
+    notes: 'Quien resuelve las disputas en el nodo. En la app real de Mostro se llama "resolutor" (lo dice el manual). En el guion habla solo dentro del minijuego de la disputa (`type: dispute`, `name: arbitro`), de usted, sin nombre y con la balanza del motor. En el capítulo 6 es un desconocido del nodo: nadie de la historia lleva el nodo ni arbitra (decisión de la persona, 9 dic 2026).'
     definition: La persona del nodo que resuelve una disputa. Habla solo dentro de la app, pide pruebas y decide a quién van los sats bloqueados. Nunca pide tus 12 palabras.
     learned_in: { chapter: 6, scene: s5-pruebas }
     image_idea: 'kit/silbato: un silbato de árbitro con su cordón.'
+
+  - term: Timbiriche
+    avoid: []
+    notes: 'Nombre propio: el nodo de Mostrón que usa Mayra, y con ella el jugador (decisión de la persona, 10 dic 2026; antes "La Plaza", que ahora es solo el lugar y el título del capítulo). Timbiriche es el puestecito del cuentapropista. Nadie de la historia lo lleva ni sabe quién lo lleva; sus árbitros son desconocidos. Sale en la lata (s2-lata), en "Elige tu nodo" la primera vez que se abre Mostrón (s3-comprar: el jugador lo elige en una lista, marcado "Cuba · De confianza", porque se lo recomienda Mayra y es el de Cuba; los demás nodos de esa lista son inventados, decisión de la persona del 10 dic 2026, spec 06 §7.2.1), en Mostrón › Ajustes ("Timbiriche · Cuba") y en la disputa. Se dice "el nodo Timbiriche" o "Timbiriche", nunca "comunidad". En la vida real hay muchos nodos de Mostro y cualquiera puede montar el suyo; la app real de Mostro (v2) los llama "nodo Mostro": tiene una lista de nodos marcados "De confianza" y la opción "Agregar nodo propio", con el aviso de verificar la clave con quien lo lleva (código de la app, 10 dic 2026; la app anterior decía "comunidad"). Eso va en el manual, no en el diccionario. Fuera del juego, el nodo Timbiriche no existe.'
+    definition: El nodo de Mostrón que usa Mayra. Nodos hay muchos y cualquiera puede montar el suyo, así que cada cual elige uno de confianza, por su reputación. A quien lleva Timbiriche no lo conoce nadie del barrio.
+    learned_in: { chapter: 6, scene: s2-lata }
+    image_idea: 'kit/timbiriche: una carretilla de madera de vendedor cubano (carrito de madera con ruedas), sin nadie, sin letreros ni letras; distinta de kit/caseta (la mint). También es su avatar en "Elige tu nodo" y en Mostrón › Ajustes.'
+
+  - term: dirección Lightning
+    avoid: [lnaddress, LN address, dirección LN, LNURL]
+    notes: 'Un nombre como un correo (`nombre@dominio`) para cobrar por Lightning. Sirve siempre; la factura, una vez. No confundir con `dirección` (la de la cadena, capítulo 1): en los diálogos, siempre "dirección Lightning" completo. *Lightning Address* no va en avoid: el manual lo da una vez como el nombre en inglés que se ve en las apps reales. LNURL y LNURL-pay solo en el manual. Se aprende en el capítulo 6, E6b (decisión de la persona, 10 dic 2026; antes en el capítulo 7): Tía Carmen repone los sats a la dirección del jugador, en Naranjita 1.4 (`…@naranjita.kvola`, con su nombre o un apodo: fruta y dos cifras). Lo de antes de la @ lo elige cada uno; lo de después es el servidor. Pagar a una dirección, más adelante. Toda dirección del juego acaba en `.kvola` (tone.md). Escena del guion: s6-direccion (10 dic 2026).'
+    definition: Un nombre como un correo para que te paguen por Lightning. Sirve siempre, porque el servidor que va después de la @ entrega una factura nueva cada vez. Quien la tenga puede pagarte, y ese servidor ve tus cobros.
+    learned_in: { chapter: 6, scene: s6-direccion }
+    image_idea: 'Motor: la dirección con la parte de después de la @ resaltada. Alternativa: kit/sobre con un rayito naranja.'
 
   # --- Fuera del diccionario --------------------------------------------------------
 

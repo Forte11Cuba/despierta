@@ -530,7 +530,11 @@ class LnHome extends StatelessWidget {
                             iconColor: NjColors.muted,
                             title:
                                 '${p.incoming ? UiStrings.njReceived : UiStrings.njPaid} · ${UiStrings.sats(p.sats)}',
-                            subtitle: p.note.isEmpty ? UiStrings.njLightning : '${UiStrings.njLightning} · ${p.note}',
+                            subtitle: p.toAddress
+                                ? UiStrings.njToAddress
+                                : p.note.isEmpty
+                                ? UiStrings.njLightning
+                                : '${UiStrings.njLightning} · ${p.note}',
                             status: p.incoming ? UiStrings.njReceived : UiStrings.njPaid,
                             ok: true,
                             onTap: () => onPayment(p),
@@ -1035,9 +1039,19 @@ class _Choice extends StatelessWidget {
 
 /// Recibir › Lightning: importe y nota → **Crear factura**.
 class CreateInvoiceScreen extends StatefulWidget {
-  const CreateInvoiceScreen({super.key, required this.a, required this.onBack, required this.onCreated, this.channel});
+  const CreateInvoiceScreen({
+    super.key,
+    required this.a,
+    required this.onBack,
+    required this.onCreated,
+    this.channel,
+    this.top,
+  });
 
   final NjLnActions a;
+
+  /// 1.4: la tarjeta **Tu dirección Lightning**, arriba; debajo, "O con una factura".
+  final Widget? top;
 
   /// El canal: su cubo pequeño arriba, con "Puedes recibir" a la vista.
   final LnChannel? channel;
@@ -1072,6 +1086,15 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
             children: [
+              if (widget.top != null) ...[
+                widget.top!,
+                const SizedBox(height: 16),
+                const Text(
+                  UiStrings.njOrInvoice,
+                  style: TextStyle(color: NjColors.text, fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 8),
+              ],
               if (widget.channel case final c?)
                 Row(
                   children: [
@@ -1389,7 +1412,15 @@ class _PayScreenState extends State<PayScreen> {
               'nj-paste-continue',
               UiStrings.njPasteInvoice,
               outlined: true,
-              onPressed: _code.text.trim().isEmpty ? null : () => widget.onCode(_code.text),
+              guide: widget.a.guidePay,
+              onPressed: _code.text.trim().isEmpty && widget.a.paste() == null
+                  ? null
+                  : () {
+                      final text = _code.text.trim().isEmpty ? (widget.a.paste() ?? '') : _code.text;
+                      if (text.trim().isEmpty) return;
+                      if (_code.text.trim().isEmpty) setState(() => _code.text = text);
+                      widget.onCode(text);
+                    },
             ),
           ],
         ),
@@ -1522,6 +1553,30 @@ class PaySummaryScreen extends StatelessWidget {
                   ),
               ],
               if (wallet.channel != null) _Field(UiStrings.njCanSend, UiStrings.sats(wallet.lightning.sendable)),
+              if (inv?.hold == true)
+                Container(
+                  key: const ValueKey('nj-hold-note'),
+                  margin: const EdgeInsets.only(top: 10, bottom: 4),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: NjColors.card,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: DColors.orange.withValues(alpha: 0.45)),
+                  ),
+                  child: const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.lock_outline_rounded, size: 18, color: DColors.orange),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          UiStrings.njHoldNote,
+                          style: TextStyle(color: NjColors.text, fontSize: 13, height: 1.35),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               if (error != null) ...[
                 const SizedBox(height: 8),
                 Text(
@@ -1642,9 +1697,20 @@ class LnPaymentDetails extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
             children: [
               Text(
-                '${p.incoming ? UiStrings.njReceivedLn : UiStrings.njPaidLn} · ${UiStrings.sats(p.sats)}',
+                p.toAddress
+                    ? '${UiStrings.njReceivedToAddress} · ${UiStrings.sats(p.sats)}'
+                    : '${p.incoming ? UiStrings.njReceivedLn : UiStrings.njPaidLn} · ${UiStrings.sats(p.sats)}',
+                key: p.toAddress ? const ValueKey('nj-ln-details-address') : null,
                 style: const TextStyle(color: NjColors.text, fontSize: 20, fontWeight: FontWeight.w700),
               ),
+              if (p.toAddress)
+                const Padding(
+                  padding: EdgeInsets.only(top: 6),
+                  child: Text(
+                    UiStrings.njAddressNewInvoice,
+                    style: TextStyle(color: NjColors.muted, fontSize: 14, height: 1.35),
+                  ),
+                ),
               _Field(UiStrings.njStatus, p.incoming ? UiStrings.njReceived : UiStrings.njPaid),
               if (p.peer != null) _Field(UiStrings.njTo, p.peer!),
               if (p.note.isNotEmpty) _Field(UiStrings.njNote, p.note),

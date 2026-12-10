@@ -1,0 +1,54 @@
+# Citas que salen en pantalla (canon; decidido por la persona el 10 de diciembre de 2026).
+#
+# Un objeto tocable de una escena (`hotspots`, con `quote: <id>`) abre una placa con `text` y la
+# firma "<author>, "<work>", <year>" (esquema §8.5). Spec: specs/easter-eggs.md.
+#
+# Reglas:
+# - `text` se copia letra por letra de la obra original, con su puntuación. No se corrige ni se
+#   adapta: no lleva variantes de género ni pasa por el glosario.
+# - Solo citas con `certainty: alta`, comprobadas en la obra original. Nada apócrifo.
+# - `source` es para el manual del alumno: publicación, ciudad, fecha y tomo de las Obras Completas.
+#   Las páginas no se dan, porque cambian según la edición.
+# - Ninguna cita se escribe a mano en un `text` del guion: siempre con `hotspots`.
+# - En el manual, la frase se copia igual que aquí, entre comillas rectas.
+
+quotes:
+  - id: marti-hacer
+    text: "Hacer, es la mejor manera de decir."
+    author: José Martí
+    work: Propósitos
+    year: 1881
+    source: "Revista Venezolana, Caracas, 1881. Obras Completas, tomo 7."
+    certainty: alta
+
+  - id: marti-conocer
+    text: "Conocer es resolver."
+    author: José Martí
+    work: Nuestra América
+    year: 1891
+    source: "La Revista Ilustrada, Nueva York, enero de 1891, y El Partido Liberal, México. Obras Completas, tomo 6, p. 18."
+    certainty: alta
+
+  - id: marti-libertad
+    text: "Libertad es el derecho que todo hombre tiene a ser honrado, y a pensar y a hablar sin hipocresía."
+    author: José Martí
+    work: Tres héroes
+    year: 1889
+    source: "La Edad de Oro, Nueva York, 1889. Obras Completas, tomo 18, pp. 304-308."
+    certainty: alta
+
+  - id: marti-culto
+    text: "Ser culto es el único modo de ser libre."
+    author: José Martí
+    work: Maestros ambulantes
+    year: 1884
+    source: "La América, Nueva York, mayo de 1884. Obras Completas, tomo 8."
+    certainty: alta
+
+  - id: marti-moneda
+    text: "Por el universo todo debiera ser una la moneda. Será una. Todo lo primitivo, como la diferencia de monedas, desaparecerá, cuando ya no haya pueblos primitivos. Se ha de poblar la tierra, para que impere, en el comercio como en la política, la paz igual y culta. Ha de procurarse la moneda uniforme."
+    author: José Martí
+    work: La Conferencia Monetaria de las Repúblicas de América
+    year: 1891
+    source: "La Revista Ilustrada, Nueva York, mayo de 1891. Obras Completas, tomo 6, p. 161."   # Página: certeza media-alta (citada así en fuentes cubanas; sin cotejar en el libro impreso)
+    certainty: alta

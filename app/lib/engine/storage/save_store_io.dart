@@ -53,4 +53,17 @@ class FileSaveStore implements SaveStore {
         })
         .catchError((_) {});
   }
+
+  /// En la misma cola que las escrituras: una escritura pendiente no vuelve a crear el archivo
+  /// después de borrarlo.
+  @override
+  Future<void> delete(String name) {
+    return _queue = _queue
+        .then((_) async {
+          for (final f in [_file(name), File('${dir.path}/$name.json.tmp')]) {
+            if (await f.exists()) await f.delete();
+          }
+        })
+        .catchError((_) {});
+  }
 }

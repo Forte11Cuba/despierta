@@ -2,7 +2,7 @@
 
 **Manual del alumno**
 
-Lee esto después de jugar el Prólogo. Aquí no hay historia: hablamos del juego, de sus cifras y de tu vida de verdad. Si das un taller, puedes leerlo en voz alta con el grupo.
+Lee esto después de jugar el Prólogo. Aquí no hay historia. Hablamos del juego, de sus cifras y de tu vida de verdad. Si das un taller, puedes leerlo en voz alta con el grupo.
 
 ## Qué aprendiste
 
@@ -10,11 +10,11 @@ Lee esto después de jugar el Prólogo. Aquí no hay historia: hablamos del jueg
 2. Para saber cuánto vale tu dinero, mídelo en cosas y en dólares.
 3. Tener dinero no es lo mismo que poder usarlo.
 4. Tu app de mensajería puede saber mucho de ti, aunque no lea tus mensajes.
-5. Una app no se instala porque te la pasen: primero se comprueba que es la auténtica.
+5. Una app no se instala porque te la pasen. Primero se comprueba que es la auténtica.
 
 ## 1. Los mismos pesos compran menos
 
-En el juego, tu dinero en TuZona nunca cambia: 7074 CUP de principio a fin. Nadie te quita un peso. Pero en marzo de 2026 esos pesos alcanzan para 55 huevos, y en diciembre, para 21.
+En el juego, tu dinero en TuZona nunca cambia. Son 7074 CUP de principio a fin. Nadie te quita un peso. Pero en marzo de 2026 esos pesos alcanzan para 55 huevos, y en diciembre, para 21.
 
 Eso tiene dos nombres:
 
@@ -40,7 +40,7 @@ Si solo miras la cifra en pesos, parece que no pasa nada. El número es el mismo
 
 Los mismos pesos valen casi la mitad.
 
-**En cosas.** Divide tus pesos entre el precio de algo que compras siempre: un huevo, una libra de arroz, un paquete de pollo. Así sabes cuántos te alcanzan. Si cada mes te alcanzan menos, tu dinero se está derritiendo, aunque la cifra no cambie.
+**En cosas.** Divide tus pesos entre el precio de algo que compras siempre, como un huevo, una libra de arroz o un paquete de pollo. Así sabes cuántos te alcanzan. Si cada mes te alcanzan menos, tu dinero se está derritiendo, aunque la cifra no cambie.
 
 El indicador "Tu dinero" del juego hace esto por ti. En la vida real lo puedes hacer con un lápiz y una libreta (ver "Compruébalo tú").
 
@@ -54,7 +54,7 @@ En el Prólogo tu dinero existe. Lo ves en TuZona. Y aun así no puedes usarlo:
 
 Esto pasa en Cuba todos los días. Muchos vendedores cobran más por transferencia porque después les cuesta convertir ese saldo en efectivo o en divisas. Para ellos, un peso en la tarjeta vale menos que un peso en la mano.
 
-La lección es esta: **si todo tu dinero depende de un solo intermediario, ese intermediario decide.** Decide cuándo puedes sacarlo, cuánto puedes mover y si hoy funciona. Si se cae, se congela o pone un límite, tú no puedes hacer nada.
+Esta es la lección. **Si todo tu dinero depende de un solo intermediario, ese intermediario decide.** Decide cuándo puedes sacarlo, cuánto puedes mover y si hoy funciona. Si se cae, se congela o pone un límite, tú no puedes hacer nada.
 
 En los próximos capítulos verás otra forma de guardar y mover dinero, donde no dependes de un solo banco ni de una sola app.
 
@@ -71,24 +71,24 @@ Una app de mensajería puede saber dos cosas de ti:
 
 Los metadatos dicen mucho. Imagina que una app sabe que escribes cada noche a la misma persona a las once, que después hablas con alguien que vende dólares, y que al día siguiente vas al banco. No leyó nada. Y ya sabe bastante de tu vida.
 
-Y otra cosa: el cifrado protege el mensaje mientras viaja. Si alguien coge tu teléfono desbloqueado, lee todo lo que hay en él. Ponle un bloqueo a tu teléfono.
+Y otra cosa. El cifrado protege el mensaje mientras viaja. Si alguien coge tu teléfono desbloqueado, lee todo lo que hay en él. Ponle un bloqueo a tu teléfono.
 
 En el juego:
 
 - **TeVeoTodus** es la mensajería de todos los días. Pide tu número, sabe con quién hablas y no ofrece cifrado de punta a punta que se pueda comprobar. Quien la gestiona podría leer lo que escribes.
 - **Susurro** entra con un alias, sin número, y cifra de punta a punta.
 
-Las dos son inventadas. Susurro se inspira en **Signal**, una mensajería real que cifra de punta a punta. Ojo: Signal sí pide un número de teléfono al registrarte, aunque puedes ocultarlo a los demás con un nombre de usuario.
+Las dos son inventadas. Susurro se inspira en **Signal**, una mensajería real que cifra de punta a punta. Ojo, Signal sí pide un número de teléfono al registrarte, aunque puedes ocultarlo a los demás con un nombre de usuario.
 
 **Una regla práctica:** si no sabes si una app cifra de punta a punta, escribe como si alguien más pudiera leerlo.
 
-Y otra: **si un desconocido te pide cambiar de app, desconfía.** Las estafas suelen empezar así: te sacan del grupo o de la app conocida para hablar donde nadie más mira. Faro lo dice de sí mismo: *"De mí también. No me creas: compruébalo."*
+Y otra más. **Si un desconocido te pide cambiar de app, desconfía.** Las estafas suelen empezar así. Te sacan del grupo o de la app conocida para hablar donde nadie más mira. Faro lo dice de sí mismo: *"De mí también. No me creas, compruébalo."*
 
 ## 5. Instalar apps sin caer en una estafa
 
 En Cuba es normal pasarse apps por Zapya, por un chat o con un enlace. Es cómodo, pero es peligroso. Una APK que te pasan puede traer dentro un programa que lee tus mensajes, roba tus contraseñas o cambia lo que copias. Y puede pasártela alguien conocido sin saberlo, porque a esa persona también la engañaron.
 
-Por eso, en el juego, Faro no te manda ni enlace ni archivo. Te da el nombre de la app y tú la buscas en la tienda. Y te avisa: en la tienda también hay copias.
+Por eso, en el juego, Faro no te manda ni enlace ni archivo. Te da el nombre de la app y tú la buscas en la tienda. Y te avisa de que en la tienda también hay copias.
 
 **La regla:** no instales una APK que te pasan, aunque venga de alguien conocido, sin comprobar que es la auténtica. Las apps se buscan en la tienda o en la web oficial de quien las hace, y a esa web llegas por un camino que ya conoces, no por un enlace que te mandan.
 
@@ -100,14 +100,14 @@ Por eso, en el juego, Faro no te manda ni enlace ni archivo. Te da el nombre de 
 
 **¿Y este juego?** *Despierta* también es una APK, y también se pasa de teléfono en teléfono. La regla vale para él. Cada APK auténtica de *Despierta* va firmada por quien hace el juego, y esa firma tiene una huella (un código largo, llamado SHA-256) que se publica en el canal oficial del juego. Antes de instalar una copia que te pasaron, compara la huella del certificado de firma con la publicada. Hay apps que la muestran, como AppVerifier. Si no coincide, no la instales.
 
-Si Android te dice que la firma no coincide, o que la app "entra en conflicto" con la que ya tienes, no la fuerces y no desinstales la tuya para meter esa: esa APK no la firmó quien firmó la tuya.
+Si Android te dice que la firma no coincide, o que la app "entra en conflicto" con la que ya tienes, no la fuerces y no desinstales la tuya para meter esa. Esa APK no la firmó quien firmó la tuya.
 
 <!-- # REVISAR: decidir el canal oficial de Despierta donde se publica la huella SHA-256 del certificado de firma (mejor en dos sitios, como hace Signal), y confirmar que AppVerifier o apksigner sirven para comprobarla en el teléfono. -->
 
 ## Lo que el juego simplificó
 
 - **Las cifras son aproximadas.** El precio del dólar del juego se basa en la tasa informal que publica **elTOQUE**. Algunos meses son datos publicados. Otros están calculados en línea recta entre dos datos. Siempre sube, como en la realidad, pero mes a mes puede no coincidir con la cifra exacta.
-- **El salario medio** que cita Faro al final (unos 7,5 dólares en diciembre de 2026) sale de la **ONEI**, la Oficina Nacional de Estadística e Información: 7354 CUP en agosto de 2026, al dólar de diciembre. Es el salario medio en las entidades estatales y mixtas; no cuenta a quien trabaja por cuenta propia. Tu dinero en el juego (7074 CUP) es el salario medio de abril de 2026.
+- **El salario medio** que cita Faro al final (unos 7,5 dólares en diciembre de 2026) sale de la **ONEI**, la Oficina Nacional de Estadística e Información. Eran 7354 CUP en agosto de 2026, al dólar de diciembre. Es el salario medio en las entidades estatales y mixtas; no cuenta a quien trabaja por cuenta propia. Tu dinero en el juego (7074 CUP) es el salario medio de abril de 2026.
 - **Los precios del huevo, el arroz y el pollo son estimaciones del juego**, no datos oficiales. El huevo parte de un cartón de 30 a unos 3800 CUP. Los demás meses están inventados para que se vea la tendencia.
 - **Tu saldo no cambia en todo el Prólogo.** En la vida real los salarios suben algo en pesos, pero casi siempre menos que los precios.
 - **Los precios no suben dos veces en una hora.** En la placita del juego pasa para que lo veas. En la realidad, la subida se nota de semana en semana.
@@ -119,7 +119,7 @@ Si Android te dice que la firma no coincide, o que la app "entra en conflicto" c
 
 ## Compruébalo tú
 
-Faro lo repite: *"No me creas: compruébalo."* Esto es lo que puedes hacer en la vida real.
+Faro lo repite: *"No me creas, compruébalo."* Esto es lo que puedes hacer en la vida real.
 
 1. **El dólar de hoy.** elTOQUE publica cada día su tasa del mercado informal en su web (eltoque.com) y en sus canales oficiales. Es una estimación hecha a partir de ofertas de compra y venta que la gente publica. No es una cifra oficial. En Cuba su web suele estar bloqueada y a veces hace falta una VPN. Si alguien te pasa una captura de la tasa, recuerda que una captura se puede falsificar.
 2. **La tasa oficial.** El Banco Central de Cuba publica sus tasas oficiales (hay más de una). Todas son distintas de la de la calle.
@@ -147,9 +147,9 @@ Faro lo repite: *"No me creas: compruébalo."* Esto es lo que puedes hacer en la
 - **Inflación:** subida general de los precios. Cada peso compra menos.
 - **Devaluación:** el peso vale menos frente a otra moneda. Cuando no lo decide el Gobierno sino el mercado, como en la calle, los economistas suelen decir **depreciación**.
 - **Poder de compra:** lo que de verdad puedes comprar con tu dinero.
-- **Intermediario:** quien está en medio entre tú y tu dinero: un banco, una app, un cajero.
+- **Intermediario:** quien está en medio entre tú y tu dinero, como un banco, una app o un cajero.
 - **Cifrado de punta a punta:** solo tú y la otra persona pueden leer el mensaje. Ni la empresa de la app.
-- **Metadatos:** los datos sobre tus mensajes, no su contenido: con quién, cuándo, cuántas veces, desde dónde.
+- **Metadatos:** los datos sobre tus mensajes, no su contenido. Con quién, cuándo, cuántas veces, desde dónde.
 - **APK:** el archivo de una app de Android que se pasa de un teléfono a otro.
 - **Desarrollador:** quien hace y publica una app. Sale en la ficha de la tienda.
 - **Huella de la firma:** un código largo que identifica a quien firmó una app. Si no coincide con la publicada, la app no es la auténtica.
@@ -166,6 +166,6 @@ Faro lo repite: *"No me creas: compruébalo."* Esto es lo que puedes hacer en la
 
 1. Para menos. Si antes te alcanzaba para 100 libras, ahora te alcanza para unas 85 (110 ÷ 130). Tu salario sube menos que el precio.
 2. 20 000 ÷ 500 = 40 dólares. 20 000 ÷ 800 = 25 dólares. Los mismos pesos, casi un 40 % menos.
-3. Por ejemplo: el cajero no tiene efectivo, la app no funciona, te ponen un límite, te congelan la cuenta o te cobran más por pagar con ella.
-4. Los metadatos: con quién hablas, cuándo, cuántas veces, desde qué número y quiénes son tus contactos.
+3. Por ejemplo, el cajero no tiene efectivo, la app no funciona, te ponen un límite, te congelan la cuenta o te cobran más por pagar con ella.
+4. Los metadatos, es decir, con quién hablas, cuándo, cuántas veces, desde qué número y quiénes son tus contactos.
 5. No la instalas así. Aunque sea de un amigo, puede ser una copia. Búscala tú en la tienda o en la web oficial de quien la hace, y mira quién la publica.

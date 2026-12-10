@@ -12,6 +12,7 @@ import '../bitcoin_apps/naranjita/naranjita_chain.dart';
 import '../minigames/blackout/blackout_game.dart';
 import '../minigames/vouchers/vouchers_game.dart';
 import '../bitcoin_apps/naranjita/naranjita_state.dart';
+import '../bitcoin_apps/naranjita/features.dart';
 import '../bitcoin_apps/naranjita/wallet/naranjita_wallet.dart';
 import 'game_state.dart';
 import 'model.dart';
@@ -137,7 +138,7 @@ GameState? debugStateAt(List<Chapter> chapters, Chapter target, String sceneId, 
         }
         if (a?.kind == AwaitKind.alias) faro = true;
         if (l.speaker == 'guide' && (s.app == 'susurro' || l.notify == 'susurro')) faro = true;
-        if (inherited.contains('naranjita') && compareVersions(ch.naranjitaVersion ?? '1.0', '1.2') < 0) {
+        if (inherited.contains('naranjita') && !naranjitaHas(ch.naranjitaVersion ?? '1.0', Feature.backup)) {
           wallet ??= NaranjitaState(
             mnemonic: newGameMnemonic(),
             welcomed: true,
@@ -172,6 +173,18 @@ GameState? debugStateAt(List<Chapter> chapters, Chapter target, String sceneId, 
         if (a?.kind == AwaitKind.update && a!.value == 'naranjita') {
           final v = ch.phone.store.where((i) => i.app == 'naranjita').firstOrNull?.version;
           if (v != null) wallet?.version = v;
+        }
+        // Naranjita 1.4: la dirección Lightning, con el primer apodo (en las pruebas, el primero:
+        // script.md §2.5), y los cobros a ella (spec 06 §7.12).
+        final addr = ch.naranjita?.lnAddress;
+        if (a?.kind == AwaitKind.createLnAddress && addr != null && addr.nicknames.isNotEmpty) {
+          wallet?.createLnAddress(addr.nicknames.first, addr.domain);
+        }
+        if (wallet != null && (l.receiveLnAddress != null || l.receiveLnAddressLock != null)) {
+          final o = l.receiveLnAddressLock == null ? null : ch.mostron?.order(l.receiveLnAddressLock);
+          final base = o?.satsAt(ch.mostron!.usdBtc, ch.salary?.rateAt(moment));
+          final sats = base == null ? l.receiveLnAddress : base + ch.mostron!.halfFee(base);
+          if (sats != null) wallet!.receiveLnAddress(sats, day: ch.number, clock: clockNow);
         }
       }
     }
@@ -246,6 +259,8 @@ void _mostronLine(
   if (spec == null) return;
   final latest = ms().ordered.firstOrNull;
   switch (a?.kind) {
+    case AwaitKind.chooseNode:
+      ms().node = a!.value;
     case AwaitKind.takeOrder:
       ms().open(a!.value!, buy: true, status: TradeStatus.waitingBuyerInvoice);
     case AwaitKind.submitInvoice:
@@ -284,7 +299,7 @@ void _mostronLine(
       case 'take':
         final tr = t ?? ms().open(id, buy: false, status: TradeStatus.pending);
         tr.status = TradeStatus.waitingPayment;
-        final sats = spec.order(id)?.fixedSats ?? 0;
+        final sats = spec.order(id)?.satsAt(spec.usdBtc, ch.salary?.rateAt(moment)) ?? 0;
         tr.holdCode = w
             ?.addInvoiceFrom('Mostrón', sats + spec.halfFee(sats), 'Mostrón', day: ch.number, clock: clock, hold: true)
             .code;

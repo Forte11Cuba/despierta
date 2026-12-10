@@ -47,7 +47,7 @@ sets:
             text: Los mineros.
           - id: d
             text: >-
-              Nadie por su cuenta: haría falta que casi todos los que usan la red
+              Nadie por su cuenta. Haría falta que casi todos los que usan la red
               aceptaran cambiar las reglas.
             correct: true
           - id: idk
@@ -58,7 +58,7 @@ sets:
       - id: q3
         chapter: 3
         text: >-
-          Alguien que dice ser del soporte de tu wallet te pide «solo la palabra 3»
+          Alguien que dice ser del soporte de tu wallet te pide "solo la palabra 3"
           de tu semilla (las 12 palabras de tu wallet) para verificar tu cuenta. ¿Qué haces?
         options:
           - id: a
@@ -78,7 +78,7 @@ sets:
       - id: q4
         chapter: 4
         text: >-
-          Vas a pagar un café con un dinero digital. Alguien te dice: «Usa Lightning».
+          Vas a pagar un café con un dinero digital. Alguien te dice que uses Lightning.
           ¿Para qué sirve?
         options:
           - id: a
@@ -116,9 +116,9 @@ sets:
           en una garantía. ¿A quién protege eso, sobre todo?
         options:
           - id: a
-            text: "A quien vende: le asegura que quien compra pagará los pesos."
+            text: A quien vende, porque le asegura que quien compra pagará los pesos.
           - id: b
-            text: "A quien compra: lo que va a comprar ya está bloqueado antes de que pague."
+            text: A quien compra, porque lo que va a comprar ya está bloqueado antes de que pague.
             correct: true
           - id: c
             text: A la app, que se queda lo bloqueado si hay problemas.
@@ -132,8 +132,8 @@ sets:
       - id: q7
         chapter: 7
         text: >-
-          Te llega este mensaje: «Tu wallet se bloqueará en 10 minutos. Entra en este enlace
-          y escribe tus 12 palabras para salvarla». ¿Qué ves?
+          Te llega este mensaje: "Tu wallet se bloqueará en 10 minutos. Entra en este enlace
+          y escribe tus 12 palabras para salvarla". ¿Qué ves?
         options:
           - id: a
             text: Un aviso normal. Mejor hacerlo rápido.

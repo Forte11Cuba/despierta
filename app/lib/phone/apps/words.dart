@@ -9,6 +9,48 @@ import '../ui_strings.dart';
 
 const _ink = Color(0xFF1A1A1A);
 const _muted = Color(0xFF6B6B6B);
+
+/// Colores de la página: el papel de Mis notas (dentro del teléfono) o el oscuro del menú (fuera).
+class _Palette {
+  const _Palette({
+    required this.page,
+    required this.ink,
+    required this.title,
+    required this.muted,
+    required this.field,
+    required this.card,
+    required this.body,
+  });
+
+  final Color page;
+  final Color ink;
+  final Color title;
+  final Color muted;
+  final Color field;
+  final Color card;
+  final Color body;
+
+  static const paper = _Palette(
+    page: Color(0xFFF7F5EF),
+    ink: _ink,
+    title: Color(0xFF2B2B2B),
+    muted: _muted,
+    field: Colors.white,
+    card: Colors.white,
+    body: Color(0xFF333333),
+  );
+
+  static const dark = _Palette(
+    page: Color(0xFF14171A),
+    ink: Colors.white,
+    title: Colors.white,
+    muted: Color(0xFFA9B0B6),
+    field: Color(0xFF272C31),
+    card: Color(0xFF1E2226),
+    body: Color(0xFFE6E8EA),
+  );
+}
+
 const _tile = Color(0xFFECE8E0);
 const _placeholder = Color(0xFFDADADA);
 
@@ -16,9 +58,22 @@ const _placeholder = Color(0xFFDADADA);
 /// alfabético, con su definición, lo que se ha ido añadiendo (`more`) y un dibujito. La búsqueda
 /// filtra por la palabra y por la definición, sin tildes.
 class WordsPage extends StatefulWidget {
-  const WordsPage({super.key, required this.words, required this.gender, required this.onBack});
+  const WordsPage({
+    super.key,
+    required this.words,
+    required this.gender,
+    required this.onBack,
+    this.emptyText,
+    this.dark = false,
+  });
+
+  /// Con el estilo oscuro de las pantallas del menú (fuera del teléfono).
+  final bool dark;
 
   final List<GlossaryEntry> words;
+
+  /// Texto si aún no hay ninguna palabra aprendida (Palabras del menú, menu.md §3.7).
+  final String? emptyText;
   final Gender gender;
   final VoidCallback onBack;
 
@@ -34,6 +89,7 @@ class _WordsPageState extends State<WordsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final pal = widget.dark ? _Palette.dark : _Palette.paper;
     final q = foldForSearch(_query.trim());
     // Primero las palabras que coinciden; después, las que lo dicen en su definición.
     final shown = q.isEmpty
@@ -46,7 +102,7 @@ class _WordsPageState extends State<WordsPage> {
           ];
     return Material(
       key: const ValueKey('words-page'),
-      color: const Color(0xFFF7F5EF),
+      color: pal.page,
       child: Column(
         children: [
           Padding(
@@ -56,15 +112,17 @@ class _WordsPageState extends State<WordsPage> {
                 IconButton(
                   key: const ValueKey('words-back'),
                   tooltip: UiStrings.back,
-                  icon: const Icon(Icons.arrow_back, color: _ink),
+                  icon: Icon(Icons.arrow_back, color: pal.ink),
                   onPressed: widget.onBack,
                 ),
-                const Text(
-                  UiStrings.words,
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Color(0xFF2B2B2B)),
+                Expanded(
+                  child: Text(
+                    UiStrings.words,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: pal.title),
+                  ),
                 ),
-                const Spacer(),
-                Text(UiStrings.wordsCount(widget.words.length), style: const TextStyle(fontSize: 14, color: _muted)),
+                Text(UiStrings.wordsCount(widget.words.length), style: TextStyle(fontSize: 14, color: pal.muted)),
               ],
             ),
           ),
@@ -74,14 +132,14 @@ class _WordsPageState extends State<WordsPage> {
               key: const ValueKey('words-search'),
               onChanged: (v) => setState(() => _query = v),
               textInputAction: TextInputAction.search,
-              style: const TextStyle(fontSize: 16, color: _ink),
+              style: TextStyle(fontSize: 16, color: pal.ink),
               decoration: InputDecoration(
                 hintText: UiStrings.wordsSearch,
-                hintStyle: const TextStyle(color: _muted),
-                prefixIcon: const Icon(Icons.search, color: _muted),
+                hintStyle: TextStyle(color: pal.muted),
+                prefixIcon: Icon(Icons.search, color: pal.muted),
                 isDense: true,
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: pal.field,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
               ),
             ),
@@ -91,15 +149,17 @@ class _WordsPageState extends State<WordsPage> {
                 ? Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(
-                      UiStrings.wordsNone(_query.trim()),
+                      widget.words.isEmpty && widget.emptyText != null
+                          ? widget.emptyText!
+                          : UiStrings.wordsNone(_query.trim()),
                       key: const ValueKey('words-none'),
-                      style: const TextStyle(fontSize: 16, color: _muted),
+                      style: TextStyle(fontSize: 16, color: pal.muted),
                     ),
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                     itemCount: shown.length,
-                    itemBuilder: (_, i) => _WordCard(shown[i], gender: widget.gender),
+                    itemBuilder: (_, i) => _WordCard(shown[i], gender: widget.gender, pal: pal),
                   ),
           ),
         ],
@@ -109,17 +169,19 @@ class _WordsPageState extends State<WordsPage> {
 }
 
 class _WordCard extends StatelessWidget {
-  const _WordCard(this.w, {required this.gender});
+  const _WordCard(this.w, {required this.gender, required this.pal});
+
+  final _Palette pal;
 
   final GlossaryEntry w;
   final Gender gender;
 
   @override
   Widget build(BuildContext context) {
-    const body = TextStyle(fontSize: 15, height: 1.35, color: Color(0xFF333333));
+    final body = TextStyle(fontSize: 15, height: 1.35, color: pal.body);
     return Card(
       key: ValueKey('word-${w.term}'),
-      color: Colors.white,
+      color: pal.card,
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
@@ -135,7 +197,7 @@ class _WordCard extends StatelessWidget {
                 children: [
                   Text(
                     w.term,
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: _ink),
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: pal.ink),
                   ),
                   const SizedBox(height: 4),
                   Text(w.definition, style: body),

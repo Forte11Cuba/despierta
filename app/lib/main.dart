@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'bitcoin_apps/naranjita/lightning/ln_lab.dart';
 import 'phone/comic_view.dart' show SceneImageScope;
 import 'phone/game_controller.dart';
-import 'phone/credits.dart';
+import 'phone/credits.dart' show NoticeScreen;
+import 'menu/menu_screen.dart';
 import 'phone/phone_navigator.dart';
 import 'phone/phone_shell.dart';
 
@@ -13,7 +14,10 @@ const _njLab = String.fromEnvironment('NJ_LAB');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (_njLab.isNotEmpty) return runApp(const NaranjitaLab());
-  final controller = await GameController.load();
+  // El motor no arranca hasta Continuar o Nueva partida (specs/menu.md §3.1). En depuración,
+  // con START=<capítulo>/<escena>, se va directo al teléfono.
+  final controller = await GameController.open();
+  if (controller.hasDebugStart) controller.resume();
   runApp(DespiertaApp(controller: controller));
 }
 
@@ -33,20 +37,23 @@ class DespiertaApp extends StatelessWidget {
       builder: (context, child) => ListenableBuilder(
         listenable: controller,
         builder: (context, _) =>
-            SceneImageScope(gender: controller.engine.gender, variants: controller.imageVariants, child: child!),
+            SceneImageScope(gender: controller.gender, variants: controller.imageVariants, child: child!),
       ),
-      // El aviso y los créditos van fuera del teléfono simulado, nunca dentro de sus apps.
+      // El aviso, el menú y los créditos van fuera del teléfono simulado, nunca dentro de sus apps.
+      // Primero el aviso (la primera vez); después, siempre el menú (specs/menu.md §3.1).
       home: ListenableBuilder(
         listenable: controller,
-        builder: (context, _) => controller.noticeSeen
-            ? PhoneFrame(
-                onInfo: () => showCredits(context),
-                // "Tu hoja", fuera del marco del teléfono (specs/03-twelve-words.md §7.5).
-                sheet: controller.engine.sheetVisible ? controller.engine.naranjita?.sheet : null,
-                // Los avisos de las apps del teléfono, dentro de su marco.
-                child: PhoneNavigator(child: PhoneShell(c: controller)),
-              )
-            : NoticeScreen(onAccept: controller.acceptNotice),
+        builder: (context, _) {
+          if (!controller.noticeSeen) return NoticeScreen(onAccept: controller.acceptNotice);
+          if (!controller.inPhone) return MenuScreen(c: controller);
+          return PhoneFrame(
+            onMenu: controller.openMenu,
+            // "Tu hoja", fuera del marco del teléfono (specs/03-twelve-words.md §7.5).
+            sheet: controller.engine.sheetVisible ? controller.engine.naranjita?.sheet : null,
+            // Los avisos de las apps del teléfono, dentro de su marco.
+            child: PhoneNavigator(child: PhoneShell(c: controller)),
+          );
+        },
       ),
     );
   }

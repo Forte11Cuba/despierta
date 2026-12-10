@@ -1,4 +1,4 @@
-// "La ruta" con tuberías (`--dart-define=ROUTE_PIPE=1`; aquí, `RouteView(pipe: true)`): la
+// "La ruta" con tuberías (la versión del juego desde el 10 dic 2026): la
 // secuencia fiel a Lightning (route_pipe.dart), la geometría a 360×640 y la partida entera, con y
 // sin animaciones.
 //
@@ -252,12 +252,15 @@ void main() {
         for (final e in plan.tubes.entries) {
           final t = e.value;
           final where = '${lv.id} ${e.key}';
-          if (t.tight) {
-            // A 360×640 los tubos de n2 (10 gotas en ~118 dp) no llegan a las reglas ni con la gota
-            // de 9: se aprietan, pero sin pisarse y con un hueco de un paso.
+          // A 360×640 ninguno va apretado: los de n2 y tia–nodo de r (10 gotas en 111–127 dp) no llegan
+          // a las reglas ni con la gota de 9 y van compactos: tocándose como mucho, hasta el 85 % y
+          // con el hueco de dos pasos.
+          expect(t.tight, isFalse, reason: where);
+          if (t.compact) {
             expect(t.dims.drop, PipeDims.minDrop, reason: where);
-            expect(t.step, greaterThanOrEqualTo(t.ext), reason: '$where: sin pisarse');
-            expect(t.usable - t.capacity * t.step, greaterThanOrEqualTo(t.step - 0.01), reason: '$where: hueco');
+            expect(t.step, greaterThanOrEqualTo(t.ext - 1e-6), reason: '$where: sin pisarse');
+            expect(t.fill, lessThanOrEqualTo(PipeDims.compactMaxFill + 1e-6), reason: where);
+            expect(t.usable - t.capacity * t.step, greaterThanOrEqualTo(2 * t.step - 0.01), reason: '$where: hueco');
           } else {
             expect(t.fill, inInclusiveRange(0.35 - 1e-6, 0.65 + 1e-6), reason: where);
             expect(t.step, greaterThanOrEqualTo(1.15 * t.ext - 1e-6), reason: where);
@@ -368,22 +371,20 @@ void main() {
       }
     }
 
-    test('la tía (`edge`), cortada por el borde de arriba: se ve el 50–60 %, con su nombre y su cifra dentro', () {
+    test('la tía de Recibir, entera dentro del papel con su nombre y su cifra (ya no va cortada)', () {
       final r = ruta.levels.firstWhere((l) => l.id == 'r');
       for (final paper in const [Size(340, 400), Size(392, 675)]) {
         final plan = _plan(r, paper);
         final p = plan.at['tia']!, rad = plan.radius('tia');
-        expect(plan.isEdge('tia'), isTrue);
-        // Parte visible del círculo, con el centro a h dentro del papel.
-        final h = p.dy / rad;
-        final visible = 0.5 + (math.asin(h) + h * math.sqrt(1 - h * h)) / math.pi;
-        expect(visible, inInclusiveRange(0.5, 0.6));
-        final name = plan.labels['tia']!.$1;
-        expect((Offset.zero & paper).contains(name.topLeft), isTrue);
-        final t = plan.tubes[channelKey('tia', 'nodo')]!;
+        final inside = (Offset.zero & paper).deflate(2);
+        final house = Rect.fromCircle(center: p, radius: rad);
+        expect(inside.contains(house.topLeft) && inside.contains(house.bottomRight), isTrue, reason: '$paper');
+        for (final id in plan.at.keys) {
+          final name = plan.labels[id]!.$1;
+          expect(inside.contains(name.topLeft) && inside.contains(name.bottomRight), isTrue, reason: '$paper: $id');
+        }
         final fig = plan.pipeFigureRect('tia', 'nodo', plan.figure);
         expect((Offset.zero & paper).contains(fig.topLeft) && (Offset.zero & paper).contains(fig.bottomRight), isTrue);
-        expect(t.from.dy, greaterThan(0));
       }
     });
 
@@ -458,20 +459,6 @@ void main() {
       }
     });
 
-    testWidgets('sin tuberías, la franja de siempre (132 dp) en todos los niveles', (tester) async {
-      tester.view.physicalSize = const Size(720, 1280);
-      tester.view.devicePixelRatio = 2;
-      addTearDown(tester.view.reset);
-      final off = await _paperRects(tester, ruta, pipe: false);
-      expect(off.values.map((p) => p.height).toSet(), {400});
-      // Con tuberías, la franja nunca es más alta: el papel empieza igual de arriba o más.
-      final on = await _paperRects(tester, ruta);
-      for (final id in on.keys) {
-        expect(on[id]!.top, lessThanOrEqualTo(off[id]!.top), reason: id);
-      }
-      // n2, con globos de dos líneas, sube.
-      expect(on['n2']!.top, lessThan(off['n2']!.top - 20));
-    });
   });
 
   group('Partida con tuberías', () {
@@ -484,7 +471,7 @@ void main() {
           var done = false;
           await tester.pumpWidget(
             _phone(
-              RouteView(spec: ruta, text: _t, onComplete: () => done = true, pipe: true),
+              RouteView(spec: ruta, text: _t, onComplete: () => done = true),
               reduce: reduce,
               textScale: scale,
             ),
@@ -598,21 +585,21 @@ void main() {
             lines.add(
               '    ${t.a}–${t.b}: ${t.capacity} gotas · centro a centro ${c2c.toStringAsFixed(0)} · boca a boca '
               '${mouth.toStringAsFixed(0)} · útil ${t.usable.toStringAsFixed(0)} · paso ${t.step.toStringAsFixed(1)} · '
-              'llenado ${(100 * t.fill).toStringAsFixed(0)} %${t.tight ? ' (APRETADO)' : ''}',
+              'llenado ${(100 * t.fill).toStringAsFixed(0)} %${t.tight ? ' (APRETADO)' : (t.compact ? ' (compacto)' : '')}',
             );
           }
         }
-        // El alto de papel que haría falta para que ningún tubo vaya apretado (mismo ancho).
+        // El alto de papel que haría falta para que ningún tubo vaya compacto ni apretado (mismo ancho).
         for (final lv in ruta.levels) {
           final w = papers[lv.id]!.width;
-          bool ok(double h) => !_plan(lv, Size(w, h)).tubes.values.any((t) => t.tight);
+          bool ok(double h) => !_plan(lv, Size(w, h)).tubes.values.any((t) => t.tight || t.compact);
           if (ok(papers[lv.id]!.height)) continue;
           var h = papers[lv.id]!.height;
           while (!ok(h) && h < 2000) {
             h += 1;
           }
           lines.add(
-            '  ${lv.id}: sin apretar haría falta un papel de ${h.round()} dp de alto '
+            '  ${lv.id}: sin compactar haría falta un papel de ${h.round()} dp de alto '
             '(faltan ${(h - papers[lv.id]!.height).round()} dp)',
           );
         }
@@ -640,7 +627,7 @@ void main() {
               child: Material(
                 child: RepaintBoundary(
                   key: boundary,
-                  child: RouteView(spec: ruta, text: _t, onComplete: () {}, pipe: true),
+                  child: RouteView(spec: ruta, text: _t, onComplete: () {}),
                 ),
               ),
             ),
@@ -773,16 +760,14 @@ Future<Map<String, Size>> _papers(
   RouteSpec ruta, {
   Size size = const Size(360, 640),
   double textScale = 1,
-  bool pipe = true,
 }) async =>
-    (await _paperRects(tester, ruta, size: size, textScale: textScale, pipe: pipe)).map((k, v) => MapEntry(k, v.size));
+    (await _paperRects(tester, ruta, size: size, textScale: textScale)).map((k, v) => MapEntry(k, v.size));
 
 Future<Map<String, Rect>> _paperRects(
   WidgetTester tester,
   RouteSpec ruta, {
   Size size = const Size(360, 640),
   double textScale = 1,
-  bool pipe = true,
 }) async {
   final out = <String, Rect>{};
   for (var i = 0; i < ruta.levels.length; i++) {
@@ -794,7 +779,6 @@ Future<Map<String, Rect>> _paperRects(
           spec: ruta,
           text: _t,
           onComplete: () {},
-          pipe: pipe,
           initialLog: [for (final l in ruta.levels.take(i)) l.id],
         ),
         size: size,
@@ -828,7 +812,6 @@ RoutePlan _plan(RouteLevel lv, Size paper, {double scale = 1}) {
     },
     measure: measure,
     figure: Size(20 * scale, 17 * scale),
-    pipe: true,
   );
 }
 

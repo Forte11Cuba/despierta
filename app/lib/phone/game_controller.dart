@@ -13,13 +13,14 @@ import '../engine/model.dart';
 import '../engine/storage/save_store.dart';
 import '../bitcoin_apps/naranjita/wallet/naranjita_wallet.dart';
 import '../engine/story_engine.dart';
+import '../engine/quotes.dart';
+import '../engine/story_manifest.dart';
+import '../menu/link_opener.dart';
+import '../menu/real_apps.dart';
 import 'comic_view.dart' show imageVariantsOf;
 import 'ui_strings.dart';
 
 const _contentRoot = 'assets/content';
-const _saveName = 'save';
-const _answersName = 'answers';
-const _noticeName = 'notice';
 
 /// Capítulos que conoce la app si el manifiesto de assets no se puede leer (tests).
 const knownChapterFolders = [
@@ -32,18 +33,30 @@ const knownChapterFolders = [
   '06-the-plaza',
 ];
 
+/// La ficha si no se puede leer `story.yaml` (un test con otro bundle): solo id y título.
+const _fallbackStory = StoryManifest(id: bundledStoryId, title: UiStrings.appTitle);
+
 /// Une el motor con la interfaz: reparte los eventos de animación, guarda la partida y pasa de
-/// un capítulo al siguiente (script.md §13).
+/// un capítulo al siguiente (script.md §13). Desde el menú de inicio (specs/menu.md), el motor no
+/// arranca hasta que se elige Continuar o Nueva partida ([resume], [newGame]).
 class GameController extends ChangeNotifier {
   GameController(
     this.chapters,
-    StoryEngine engine,
+    StoryEngine? engine,
     this.store, {
     this.characters = const {},
     this.imageVariants = const {},
     this.glossary = Glossary.empty,
-  }) {
-    _attach(engine);
+    this.story = _fallbackStory,
+    this.realApps,
+    this.quotes = const {},
+    this._saved,
+    QuizRecords? records,
+  }) : _records = records ?? QuizRecords() {
+    if (engine != null) {
+      _attach(engine);
+      inPhone = true;
+    }
   }
 
   /// Todos los capítulos, en orden (carpetas `00-…`, `01-…`).
@@ -58,7 +71,37 @@ class GameController extends ChangeNotifier {
   /// El glosario del canon para el diccionario "Palabras" de Mis notas (T-050).
   final Glossary glossary;
 
-  late StoryEngine engine;
+  /// La ficha de la historia (`content/story.yaml`; fase 0 de la librería).
+  final StoryManifest story;
+
+  /// "Apps de verdad" del menú (`content/canon/apps.yaml`). Null si no se pudo leer.
+  final RealApps? realApps;
+
+  /// Citas del canon (`content/canon/quotes.yaml`, script.md §8.5), por id. Vacío si no se pudo leer.
+  final Map<String, Quote> quotes;
+
+  /// Abre los enlaces de "Apps de verdad" en el navegador del sistema (los tests ponen uno falso).
+  LinkOpener links = LinkOpener.platform();
+
+  /// La partida guardada mientras el motor está parado (el menú la lee sin arrancarlo).
+  Map<String, Object?>? _saved;
+  QuizRecords _records;
+
+  /// Depuración (`START=`): la partida en esa escena, para el primer [resume].
+  (Chapter, GameState)? _debugStart;
+
+  StoryEngine? _engine;
+  StoryEngine get engine => _engine!;
+
+  /// El motor ya arrancó (Continuar o Nueva partida).
+  bool get started => _engine != null;
+
+  /// Se ve el teléfono; si no, el menú de inicio.
+  bool inPhone = false;
+
+  /// Hay una escena de depuración (`START=`) esperando: `main` abre el teléfono directamente.
+  bool get hasDebugStart => _debugStart != null;
+
   late HudController hud;
   final glitch = GlitchController();
 
@@ -71,9 +114,17 @@ class GameController extends ChangeNotifier {
   /// Ya se aceptó el aviso de fuera del teléfono ("Entendido").
   bool noticeSeen = true;
 
+  String get _saveName => saveNameFor(story.id);
+
+  /// La instantánea del estado al empezar el capítulo en curso (para Reiniciar el capítulo).
+  String get _startName => '$_saveName-start';
+
+  void _snapshot(GameState st) => store.write(_startName, {...st.toJson(), 'story': story.id});
+  String get _answersName => answersNameFor(story.id);
+
   void acceptNotice() {
     noticeSeen = true;
-    store.write(_noticeName, {'seen': true});
+    store.write(noticeName, {'seen': true});
     notifyListeners();
   }
 
@@ -90,8 +141,24 @@ class GameController extends ChangeNotifier {
   static const debugStart = String.fromEnvironment('START');
   static const debugGender = String.fromEnvironment('GENDER', defaultValue: 'n');
 
-  /// Carga los capítulos desde los assets y retoma la partida guardada, si la hay.
+  /// Carga la historia y retoma la partida guardada, con el teléfono a la vista (tests y
+  /// herramientas). La app usa [open] y el menú.
   static Future<GameController> load({
+    AssetBundle? bundle,
+    SaveStore? store,
+    List<String>? folders,
+    String start = kDebugMode ? debugStart : '',
+    String gender = debugGender,
+    bool? notice,
+  }) async {
+    final c = await open(bundle: bundle, store: store, folders: folders, start: start, gender: gender, notice: notice);
+    c.resume();
+    return c;
+  }
+
+  /// Carga la historia (capítulos, glosario, ficha) y lee la partida guardada **sin arrancar el
+  /// motor** (menu.md §3.1): abrir el menú y cerrar la app no escribe nada.
+  static Future<GameController> open({
     AssetBundle? bundle,
     SaveStore? store,
     List<String>? folders,
@@ -109,7 +176,19 @@ class GameController extends ChangeNotifier {
     try {
       glossary = Glossary.parse(await b.loadString('$_contentRoot/canon/glossary.yaml'), assets: assets);
     } catch (_) {}
-    for (final f in folders ?? chapterFolders(assets)) {
+    var story = _fallbackStory;
+    try {
+      story = StoryManifest.parse(await b.loadString('$_contentRoot/story.yaml'));
+    } catch (_) {}
+    var quotes = const <String, Quote>{};
+    try {
+      quotes = Quote.parseAll(await b.loadString('$_contentRoot/canon/quotes.yaml'));
+    } catch (_) {}
+    RealApps? realApps;
+    try {
+      realApps = RealApps.parse(await b.loadString('$_contentRoot/canon/apps.yaml'));
+    } catch (_) {}
+    for (final f in folders ?? chapterFolders(assets, order: story.chapters)) {
       final dir = '$_contentRoot/chapters/$f';
       // No todos los capítulos tienen preguntas. Sin manifiesto, se prueba a leerlas.
       String? questions;
@@ -129,19 +208,24 @@ class GameController extends ChangeNotifier {
         ),
       );
     }
-    final savedJson = await s.read(_saveName);
-    var chapter = chapters.first;
-    GameState? saved;
-    if (savedJson != null) {
-      for (final ch in chapters) {
-        final st = GameState.fromJson(savedJson, ch);
-        if (st != null) {
-          chapter = ch;
-          saved = st;
-          break;
-        }
-      }
-    }
+    final saved = await s.read(saveNameFor(story.id));
+    // El aviso de fuera del teléfono, la primera vez (en los tests, solo si se pide).
+    final askNotice = notice ?? !_underTest;
+    final noticeSeen = !askNotice || (await s.read(noticeName)) != null;
+    final answers = await s.read(answersNameFor(story.id));
+    final c = GameController(
+      chapters,
+      null,
+      s,
+      characters: characters,
+      imageVariants: imageVariantsOf(assets ?? const {}),
+      glossary: glossary,
+      story: story,
+      realApps: realApps,
+      quotes: quotes,
+      saved: saved == null || storyOfSave(saved) != story.id ? null : saved,
+      records: answers == null ? null : QuizRecords.fromJson(answers),
+    )..noticeSeen = noticeSeen;
     // Depuración: partida nueva en `<capítulo>/<escena>` (se ignora en release).
     if (kDebugMode && start.contains('/')) {
       final (folder, scene) = (start.substring(0, start.indexOf('/')), start.substring(start.indexOf('/') + 1));
@@ -149,28 +233,13 @@ class GameController extends ChangeNotifier {
       final g = Gender.values.where((v) => v.name == gender).firstOrNull ?? Gender.n;
       final st = ch == null ? null : debugStateAt(chapters, ch, scene, gender: g);
       if (st != null) {
-        chapter = ch!;
-        saved = st;
+        c._debugStart = (ch!, st);
       } else {
         debugPrint(
           'START=$start: no existe esa escena (formato <capítulo>/<escena>, p. ej. 01-melting-money/s4-imprenta)',
         );
       }
     }
-    // El aviso de fuera del teléfono, la primera vez (en los tests, solo si se pide).
-    final askNotice = notice ?? !_underTest;
-    final noticeSeen = !askNotice || (await s.read(_noticeName)) != null;
-    final answers = await s.read(_answersName);
-    final records = answers == null ? QuizRecords() : QuizRecords.fromJson(answers);
-    final c = GameController(
-      chapters,
-      _newEngine(chapter, saved, records, characters, s, chapters),
-      s,
-      characters: characters,
-      imageVariants: imageVariantsOf(assets ?? const {}),
-      glossary: glossary,
-    )..noticeSeen = noticeSeen;
-    c.engine.start();
     return c;
   }
 
@@ -182,24 +251,240 @@ class GameController extends ChangeNotifier {
     }
   }
 
-  /// Carpetas de `content/chapters/` que empaqueta la app, en orden. Sin manifiesto, la lista conocida.
-  static List<String> chapterFolders(Set<String>? assets) {
+  /// Carpetas de `content/chapters/` que empaqueta la app, en el orden de la ficha ([order]) o,
+  /// sin ficha, por nombre. Sin manifiesto, la lista conocida.
+  static List<String> chapterFolders(Set<String>? assets, {List<String> order = const []}) {
     final re = RegExp(r'^assets/content/chapters/([^/]+)/script\.yaml$');
-    final out = [
+    final found = [
       for (final a in assets ?? const <String>{})
         if (re.firstMatch(a) case final m?) m[1]!,
     ]..sort();
-    return out.isEmpty ? knownChapterFolders : out;
+    if (found.isEmpty) return knownChapterFolders;
+    if (order.isEmpty) return found;
+    // Primero las de la ficha, en su orden; después, las que no nombra (por nombre).
+    return [
+      for (final f in order)
+        if (found.contains(f)) f,
+      for (final f in found)
+        if (!order.contains(f)) f,
+    ];
   }
 
-  static StoryEngine _newEngine(
-    Chapter chapter,
-    GameState? state,
-    QuizRecords records,
-    Map<String, String> characters,
-    SaveStore s,
-    List<Chapter> chapters,
-  ) => StoryEngine(
+  // --- Menú de inicio (specs/menu.md) ---------------------------------------------------
+
+  /// La partida en curso: la del motor, si arrancó; si no, la guardada.
+  SavedProgress? get progress {
+    final e = _engine;
+    if (e != null) {
+      final st = e.state;
+      return SavedProgress(
+        chapter: e.chapter,
+        sceneId: st.sceneId,
+        gender: st.gender,
+        seen: st.seen,
+        ended: st.ended,
+        name: st.name,
+      );
+    }
+    final d = _debugStart;
+    if (d != null) {
+      final st = d.$2;
+      return SavedProgress(
+        chapter: d.$1,
+        sceneId: st.sceneId,
+        gender: st.gender,
+        seen: st.seen,
+        ended: st.ended,
+        name: st.name,
+      );
+    }
+    return SavedProgress.fromJson(_saved, chapters, story.id);
+  }
+
+  /// **Hay partida** (menu.md §3.2): ya se pasó "Configura tu teléfono".
+  bool get hasGame => progress?.exists ?? false;
+
+  /// Se terminó el capítulo final de la historia (menu.md §3.6).
+  bool get finished => progress?.finishedIn(story) ?? false;
+
+  /// El nombre del jugador, si ya lo dio (para el aviso de fuera del teléfono).
+  String? get playerName => progress?.name;
+
+  /// Género del jugador para los textos y las imágenes; sin partida, neutro.
+  Gender get gender => _engine?.gender ?? progress?.gender ?? Gender.n;
+
+  /// Capítulo alcanzado: el de la partida, o el Prólogo sin partida.
+  Chapter? get currentChapter => hasGame ? progress!.chapter : null;
+
+  /// Portada del menú (menu.md §3.4) como `carpeta/IMG-NNN`.
+  String? get menuCover => finished ? story.cover : coverFor(story, chapters, currentChapter?.number);
+
+  /// Palabras del menú (menu.md §3.7): las aprendidas en la partida; terminada, todas; sin partida,
+  /// ninguna.
+  List<GlossaryEntry> get menuWords {
+    if (!hasGame) return const [];
+    if (finished) return glossary.learned(1 << 30, const {});
+    final p = progress!;
+    return glossary.learned(p.chapter.number, {...p.seen, p.sceneId});
+  }
+
+  /// Apps de verdad (menu.md §3.8): solo las de capítulos ya alcanzados.
+  List<RealApp> get menuRealApps {
+    final all = realApps?.apps ?? const <RealApp>[];
+    if (finished) return all;
+    final reached = currentChapter?.number ?? 0;
+    return [
+      for (final a in all)
+        if (a.chapter <= reached) a,
+    ];
+  }
+
+  /// La línea de "¿Cómo quieres que te hablemos?" del guion (escena `setup`).
+  Line? get genderLine => chapters
+      .expand((ch) => ch.scenes)
+      .where((s) => s.kind == 'setup')
+      .expand((s) => s.lines)
+      .where((l) => l.input == 'gender')
+      .firstOrNull;
+
+  /// Cambia el género desde Ajustes del menú: en el motor, si arrancó; si no, en la partida guardada.
+  void setGender(Gender g) {
+    final e = _engine;
+    if (e != null) {
+      e.setGender(g);
+    } else if (_saved != null) {
+      _saved = {..._saved!, 'gender': g.name};
+      store.write(_saveName, _saved!);
+    } else if (_debugStart != null) {
+      _debugStart!.$2.gender = g;
+    }
+    notifyListeners();
+  }
+
+  /// Continuar: arranca el motor en la partida guardada (o lo deja como estaba) y abre el teléfono.
+  void resume() {
+    if (_engine == null) {
+      var chapter = chapters.first;
+      GameState? state;
+      final d = _debugStart;
+      if (d != null) {
+        (chapter, state) = d;
+        _debugStart = null;
+        _snapshot(state);
+      } else if (_saved case final saved?) {
+        for (final ch in chapters) {
+          final st = GameState.fromJson(saved, ch);
+          if (st != null) {
+            chapter = ch;
+            state = st;
+            break;
+          }
+        }
+      }
+      _attach(_newEngine(chapter, state, _records));
+      engine.start();
+    }
+    inPhone = true;
+    notifyListeners();
+  }
+
+  /// Nueva partida (menu.md §3.5): borra la partida y las respuestas de esta historia y abre el
+  /// teléfono en "Configura tu teléfono".
+  void newGame() {
+    _clearGame();
+    _attach(_newEngine(chapters.first, null, _records));
+    engine.newGame();
+    _snapshot(engine.state);
+    inPhone = true;
+    notifyListeners();
+  }
+
+  /// Reiniciar el capítulo (desde Ajustes del menú): vuelve al principio del capítulo en curso con
+  /// lo que había al empezarlo (wallets, teléfono, apps, nombre y género) y borra las respuestas de
+  /// sus diagnósticos. Lo de los capítulos anteriores se queda. Las citas ya leídas se conservan.
+  ///
+  /// Partidas de antes de la instantánea: se rehace el principio del capítulo como el salto de
+  /// depuración ([debugStateAt], lo que dejan los capítulos anteriores según los guiones), con el
+  /// nombre y el género de la partida; la wallet de Naranjita, si la hay, sale con 12 palabras nuevas.
+  Future<bool> restartChapter() async {
+    final p = progress;
+    if (p == null || !p.exists) return false;
+    final ch = p.chapter;
+    final keepName = p.name, keepGender = p.gender, read = {...?_engine?.state.quotesRead};
+    final snap = await store.read(_startName);
+    var st = snap == null || storyOfSave(snap) != story.id ? null : GameState.fromJson(snap, ch);
+    if (st != null) {
+      // La instantánea es del principio del capítulo: la escena, la primera.
+      st.sceneId = ch.scenes.first.id;
+      st.ended = false;
+    } else {
+      st = debugStateAt(chapters, ch, ch.scenes.first.id, gender: keepGender ?? Gender.n);
+      if (st == null) return false;
+      st.name = keepName;
+      st.gender = keepGender;
+      _snapshot(st);
+    }
+    st.quotesRead.addAll(read);
+    final records = _engine?.quizRecords ?? _records;
+    for (final q in ch.quizzes.values) {
+      records.sets.remove(q.id);
+    }
+    _records = records;
+    store.write(_answersName, records.toJson());
+    _stopEngine();
+    _saved = null;
+    _debugStart = null;
+    _attach(_newEngine(ch, st, records));
+    engine.start();
+    store.write(_saveName, {...engine.state.toJson(), 'story': story.id});
+    inPhone = true;
+    notifyListeners();
+    return true;
+  }
+
+  /// Borrar la partida (menu.md §3.9): solo la de esta historia; el aviso se queda.
+  void deleteGame() {
+    _clearGame();
+    inPhone = false;
+    notifyListeners();
+  }
+
+  /// Vuelve al menú. La partida ya está guardada (se guarda en cada paso).
+  void openMenu() {
+    inPhone = false;
+    notifyListeners();
+  }
+
+  /// Elige la historia del menú (menu.md §3.6). Hoy solo hay una: se recuerda igualmente.
+  void chooseStory(String id) {
+    store.write(chosenStoryName, {'id': id});
+    notifyListeners();
+  }
+
+  void _clearGame() {
+    _stopEngine();
+    _saved = null;
+    _debugStart = null;
+    _records = QuizRecords();
+    store.delete(_saveName);
+    store.delete(_answersName);
+    store.delete(_startName);
+  }
+
+  void _stopEngine() {
+    if (_engine == null) return;
+    _loadingTimer?.cancel();
+    _loadingTimer = null;
+    _installTimer?.cancel();
+    _installTimer = null;
+    _crackTimer?.cancel();
+    _crackTimer = null;
+    _engine!.onChange = null;
+    hud.dispose();
+    _engine = null;
+  }
+
+  StoryEngine _newEngine(Chapter chapter, GameState? state, QuizRecords records) => StoryEngine(
     chapter: chapter,
     pastStore: [
       for (final ch in chapters)
@@ -208,8 +493,9 @@ class GameController extends ChangeNotifier {
     state: state,
     quizRecords: records,
     characterNames: characters,
-    onSave: (st) => s.write(_saveName, st.toJson()),
-    onQuizSave: (q) => s.write(_answersName, q.toJson()),
+    // La partida lleva el id de su historia (fase 0 de la librería). Una sin él es de Despierta.
+    onSave: (st) => store.write(_saveName, {...st.toJson(), 'story': story.id}),
+    onQuizSave: (q) => store.write(_answersName, q.toJson()),
     onWalletCreated: _deriveLater,
   );
 
@@ -218,7 +504,7 @@ class GameController extends ChangeNotifier {
   /// Deriva la dirección fuera del hilo de la interfaz (PBKDF2 tarda en un teléfono barato).
   static void _deriveLater(String mnemonic, String path) {
     compute(_derive, [mnemonic, path]).then((address) {
-      _current?.engine.setNaranjitaAddress(mnemonic, address, path: path);
+      _current?._engine?.setNaranjitaAddress(mnemonic, address, path: path);
     });
   }
 
@@ -226,7 +512,7 @@ class GameController extends ChangeNotifier {
 
   void _attach(StoryEngine e) {
     _current = this;
-    engine = e;
+    _engine = e;
     hud = HudController(e.chapter.salary, e.state.momentId);
     e.onChange = _onEngine;
   }
@@ -264,8 +550,9 @@ class GameController extends ChangeNotifier {
     if (!canContinue || next == null) return;
     final prev = engine;
     final state = GameState.continueFrom(prev.state, prev.chapter, next);
+    _snapshot(state);
     final old = hud;
-    _attach(_newEngine(next, state, prev.quizRecords, characters, store, chapters));
+    _attach(_newEngine(next, state, prev.quizRecords));
     old.dispose();
     engine.start();
     notifyListeners();
@@ -278,19 +565,9 @@ class GameController extends ChangeNotifier {
     final st = debugStateAt(chapters, ch, sceneId, gender: engine.state.gender ?? Gender.n);
     if (st == null) return;
     final old = hud;
-    _attach(_newEngine(ch, st, engine.quizRecords, characters, store, chapters));
+    _attach(_newEngine(ch, st, engine.quizRecords));
     old.dispose();
     engine.start();
-    notifyListeners();
-  }
-
-  /// Solo en depuración: borra la partida y vuelve al primer capítulo.
-  void newGame() {
-    final first = chapters.first;
-    final old = hud;
-    _attach(_newEngine(first, null, engine.quizRecords, characters, store, chapters));
-    old.dispose();
-    engine.newGame();
     notifyListeners();
   }
 
@@ -366,7 +643,7 @@ class GameController extends ChangeNotifier {
   void dispose() {
     _loadingTimer?.cancel();
     _installTimer?.cancel();
-    hud.dispose();
+    if (_engine != null) hud.dispose();
     glitch.dispose();
     _crackTimer?.cancel();
     crack.dispose();

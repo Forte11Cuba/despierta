@@ -106,6 +106,11 @@ enum AwaitKind {
   release,
   releaseAttempt,
   tuzonaMovements,
+  // Capítulo 6, E6b: Naranjita 1.4 y la dirección Lightning (specs/06-the-plaza.md §7.12).
+  createLnAddress,
+  copyLnAddress,
+  // Capítulo 6: "Elige tu nodo" de Mostrón (script.md §2.9.1).
+  chooseNode,
 }
 
 /// Nombre de cada acción en el guion (script.md §6).
@@ -133,10 +138,40 @@ const awaitNames = {
   AwaitKind.createOrder: 'create_order',
   AwaitKind.releaseAttempt: 'release_attempt',
   AwaitKind.tuzonaMovements: 'tuzona_movements',
+  AwaitKind.createLnAddress: 'create_ln_address',
+  AwaitKind.copyLnAddress: 'copy_ln_address',
+  AwaitKind.chooseNode: 'choose_node',
 };
+
+/// `await: {create_ln_address: {thoughts: {name, nickname}}}` (o `await: create_ln_address`): el
+/// pensamiento que sale tras elegir su nombre o el apodo.
+class CreateLnAddressAwait {
+  const CreateLnAddressAwait({this.thoughtName, this.thoughtNickname});
+
+  final GText? thoughtName;
+  final GText? thoughtNickname;
+}
+
+/// `naranjita.ln_address` (Naranjita 1.4, specs/06-the-plaza.md §7.12): el dominio fijo y los
+/// apodos (fruta y dos cifras) que propone Naranjita.
+class LnAddressSpec {
+  const LnAddressSpec({required this.domain, this.nicknames = const [], this.fallback});
+
+  final String domain;
+  final List<String> nicknames;
+
+  /// `fallback.ln_address` (opcional): la dirección del capítulo jugado suelto. Sin ella, el primer
+  /// apodo de la lista.
+  final String? fallback;
+
+  /// La dirección del capítulo suelto (capítulos 7 y siguientes, sin dirección heredada).
+  String? get fallbackAddress =>
+      fallback ?? (nicknames.isEmpty || domain.isEmpty ? null : '${nicknames.first}@$domain');
+}
 
 /// Acciones del jugador que se hacen dentro de Mostrón (script.md §6).
 const mostronAwaits = {
+  AwaitKind.chooseNode,
   AwaitKind.openOrder,
   AwaitKind.takeOrder,
   AwaitKind.submitInvoice,
@@ -344,6 +379,7 @@ class Line {
     this.block,
     this.photo,
     this.surface,
+    this.quote,
     this.newPhone,
     this.seedWord,
     this.receiveLn,
@@ -353,6 +389,8 @@ class Line {
     this.mintDown,
     this.receiveLnFail,
     this.invoice,
+    this.receiveLnAddress,
+    this.receiveLnAddressLock,
     this.aside,
     this.trade,
     this.counterpartMarks,
@@ -432,6 +470,11 @@ class Line {
   final int? receiveLnFail;
   final InvoiceLine? invoice;
 
+  /// Naranjita 1.4: `receive_ln_address: <sats>` o `{lock: <orden>}` (lo bloqueado en esa orden,
+  /// como `{lock:<orden>}`): un cobro a la dirección Lightning del jugador, sin factura previa.
+  final int? receiveLnAddress;
+  final String? receiveLnAddressLock;
+
   /// Capítulo 5: `network` (`offline` | `online`, script.md §2.7), el enlace de una mint en un
   /// mensaje (`mint_link`, §7.2), un vale en una foto o una viñeta (`voucher`, §7.2 y §8.4) y una
   /// mint que deja de responder (`mint_down`, §2.8).
@@ -446,7 +489,10 @@ class Line {
   final Map<Gender, String> options;
 
   /// La línea detiene la historia hasta que el jugador haga algo.
-  bool get waits => text != null || choices != null || awaitSpec != null || seedWord != null;
+  /// Id de una cita de `content/canon/quotes.yaml` (script.md §8.5): su tarjeta, que espera un toque.
+  final String? quote;
+
+  bool get waits => text != null || choices != null || awaitSpec != null || seedWord != null || quote != null;
 }
 
 class OverlayCard {
@@ -523,6 +569,8 @@ class Scene {
     this.battery,
     this.titleCard = false,
     this.detour = false,
+    this.props = const [],
+    this.quoteSpots = const [],
     this.lines = const [],
   }) : lineIndex = {for (var i = 0; i < lines.length; i++) lines[i].id: i};
 
@@ -550,8 +598,62 @@ class Scene {
   /// Escena de desvío (script.md §2.1): se llega por `on_open` y al terminar vuelve a la línea
   /// que esperaba.
   final bool detour;
+
+  /// Piezas del kit pintadas sobre la imagen de una viñeta (script.md §8.6).
+  final List<ComicProp> props;
+
+  /// `hotspots`: cuadritos con una cita que el jugador puede tocar si se fija (script.md §8.5): no
+  /// paran la historia.
+  final List<QuoteSpot> quoteSpots;
   final List<Line> lines;
   final Map<String, int> lineIndex;
+}
+
+/// Un guiño: un sitio de la imagen (fracciones x, y, ancho, alto) que, al tocarlo, abre la tarjeta de
+/// la cita [quote]. Con [kit], la pieza del cuadrito se pinta ahí (como `props`).
+class QuoteSpot {
+  const QuoteSpot(this.quote, this.rect, {this.kit, this.label, this.thought});
+
+  final String quote;
+  final List<double> rect;
+  final String? kit;
+
+  /// Para el lector de pantalla; sin él, el del motor.
+  final String? label;
+
+  /// Pensamiento al cerrar la placa, la primera vez en esa visita a la escena.
+  final GText? thought;
+
+  static QuoteSpot? parse(Object? v) {
+    if (v is! Map || v['rect'] is! List || (v['rect'] as List).length != 4) return null;
+    return QuoteSpot(
+      '${v['quote']}',
+      [for (final x in v['rect'] as List) (x as num).toDouble()],
+      kit: v['kit']?.toString(),
+      label: v['label']?.toString(),
+      thought: gtextOf(v['thought']),
+    );
+  }
+}
+
+/// Una pieza del kit sobre una viñeta (`props`, script.md §8.6).
+class ComicProp {
+  const ComicProp(this.kit, this.rect, {this.calendar});
+
+  final String kit;
+
+  /// Fracciones de la imagen: x, y, ancho, alto.
+  final List<double> rect;
+  final PropCalendar? calendar;
+}
+
+/// Una hoja de calendario: el mes arriba y los días en 7 columnas, con el 1 en [firstColumn].
+class PropCalendar {
+  const PropCalendar(this.month, this.firstColumn, this.days);
+
+  final String month;
+  final int firstColumn;
+  final int days;
 }
 
 class Product {
@@ -609,6 +711,13 @@ class SalaryBlock {
 
   /// Tu dinero en CUP en el momento (o el de partida si aún no hay momento).
   int cupAt(String? momentId) => momentIndex[momentId]?.cup ?? cup;
+
+  /// La tasa (CUP por USD) del momento [momentId] o, si no es de este bloque, la de su mes (`2026-06`);
+  /// sin ninguno, la del primer momento.
+  num? rateAt(String? momentId) {
+    final month = momentId != null && momentId.length >= 7 ? momentId.substring(0, 7) : null;
+    return (momentIndex[momentId] ?? momentIndex[month] ?? moments.firstOrNull)?.rate;
+  }
 }
 
 /// Una app que ofrece Apklisto (`phone.store`).
@@ -696,7 +805,11 @@ class NaranjitaSpec {
     this.fallbackChannel,
     this.fallbackLocal,
     this.hold,
+    this.lnAddress,
   });
+
+  /// `ln_address` (1.4): dominio y apodos de la dirección Lightning.
+  final LnAddressSpec? lnAddress;
 
   /// `fallback.local` (capítulo 6): lo que queda de tu lado del canal al jugar suelto.
   final int? fallbackLocal;
@@ -928,6 +1041,7 @@ class MostronOrder {
     required this.cup,
     this.mine = false,
     this.fixedSats,
+    this.fixedCup,
     this.premium,
     this.min,
     this.max,
@@ -944,6 +1058,8 @@ class MostronOrder {
     this.cancelSet = const {},
     this.takerAlias,
     this.takerRating,
+    this.takerReviews,
+    this.takerSinceMonths,
     this.rate = true,
   });
 
@@ -958,7 +1074,12 @@ class MostronOrder {
 
   /// De `my_orders`.
   final bool mine;
+
+  /// Sats fijos (`fixed_sats`), los mismos todos los meses.
   final int? fixedSats;
+
+  /// Pesos fijos (`fixed_cup`, script.md §2.9.1 "Órdenes en pesos"): los sats salen de la tasa del mes.
+  final int? fixedCup;
   final num? premium;
   final int? min;
   final int? max;
@@ -977,13 +1098,31 @@ class MostronOrder {
   final Map<String, int> cancelSet;
   final String? takerAlias;
   final num? takerRating;
+
+  /// `taker.reviews` y `taker.since_months`: la reputación de quien toma, que se ve en Bloquear tus
+  /// sats (con el alias aún "Desconocido", como en Mostro).
+  final int? takerReviews;
+  final int? takerSinceMonths;
   final bool rate;
 
   /// El alias de la otra parte en la operación de esta orden.
   String? get counterpartAlias => mine ? takerAlias : alias;
 
-  /// Pesos del mes [month] (`2026-03`); si falta, los del primer mes.
-  List<int> cupAt(String? month) => cup[month] ?? cup.values.firstOrNull ?? const [0];
+  /// Monto fijo (en sats o en pesos), sin prima ni rango.
+  bool get fixed => fixedSats != null || fixedCup != null;
+
+  /// Pesos del mes [month] (`2026-03`); si falta, los del primer mes (o los fijos).
+  List<int> cupAt(String? month) =>
+      cup[month] ?? cup.values.firstOrNull ?? (fixedCup != null ? [fixedCup!] : const [0]);
+
+  /// Los sats de una orden de monto fijo con el precio [usdBtc] y la tasa del mes [rate]: `fixed_sats`, o
+  /// round(fixed_cup / (usd_btc / 1e8 × tasa)) (como `sats_for` de `lint-content`). Null si no es fija.
+  int? satsAt(int usdBtc, num? rate) {
+    if (fixedSats != null) return fixedSats;
+    final c = fixedCup;
+    if (c == null || usdBtc <= 0 || rate == null || rate <= 0) return null;
+    return (c * 1e8 / (usdBtc * rate)).round();
+  }
 }
 
 /// Bloque `mostron` (script.md §2.9.1).
@@ -1001,7 +1140,11 @@ class MostronSpec {
     this.lockedDispute,
     this.orders = const [],
     this.myOrders = const [],
+    this.nodePicker,
   });
+
+  /// `node_picker` ("Elige tu nodo"): la lista de nodos de la primera vez y de Ajustes.
+  final NodePickerSpec? nodePicker;
 
   final String version;
   final String node;
@@ -1023,6 +1166,67 @@ class MostronSpec {
 
   /// Media comisión del nodo (script.md §2.9.5): redondeo a la unidad, mitades hacia arriba.
   int halfFee(int sats) => (sats * feePct / 200).round();
+}
+
+/// Un nodo de `mostron.node_picker.nodes`.
+class MostronNodeSpec {
+  const MostronNodeSpec({
+    required this.id,
+    required this.name,
+    this.country = '',
+    this.trusted = false,
+    this.currency,
+    this.image,
+    this.detail,
+    this.refuse = const [],
+  });
+
+  final String id;
+  final String name;
+  final String country;
+
+  /// La línea gris bajo el nombre ("24 órdenes ahora · desde 2023").
+  final GText? detail;
+
+  /// Etiqueta "De confianza".
+  final bool trusted;
+
+  /// Chip con la moneda que acepta (`currency`: "CUP", "Solo oro"), como el "SIN {moneda}" de Mostro.
+  final String? currency;
+
+  /// Pieza del kit para su avatar (`kit/timbiriche`). Sin ella o mientras no exista, un círculo liso.
+  final String? image;
+
+  /// Lo que pasa si se elige este nodo (y se vuelve a la lista): líneas `aside` o, con la seña
+  /// vacía, un pensamiento del jugador (`{thought: true, text}`).
+  final List<AsideLine> refuse;
+}
+
+/// `mostron.node_picker` ("Elige tu nodo", script.md §2.9.1).
+class NodePickerSpec {
+  const NodePickerSpec({
+    this.intro,
+    this.trustedNote,
+    this.nodes = const [],
+    this.customText,
+    this.customWarning,
+    this.customThought,
+    this.stayThought,
+  });
+
+  final GText? intro;
+  final GText? trustedNote;
+  final List<MostronNodeSpec> nodes;
+
+  /// "Agregar nodo propio": texto, aviso y el pensamiento al cerrarlo (no se usa).
+  final GText? customText;
+  final GText? customWarning;
+  final GText? customThought;
+
+  /// Ajustes › Nodo: elegir otro deja este pensamiento y sigue en el mismo.
+  final GText? stayThought;
+
+  MostronNodeSpec? node(String? id) => nodes.where((n) => n.id == id).firstOrNull;
 }
 
 /// Un movimiento fijo de `tuzona.movements`.

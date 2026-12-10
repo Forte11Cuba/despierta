@@ -14,6 +14,7 @@ import 'package:despierta/engine/loader.dart';
 import 'package:despierta/engine/model.dart';
 import 'package:despierta/engine/story_engine.dart';
 import 'package:despierta/minigames/blackout/blackout_game.dart';
+import 'package:despierta/minigames/vouchers/envelope_game.dart';
 import 'package:despierta/minigames/vouchers/vouchers_game.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -66,6 +67,14 @@ void _playMaranonMinigame(StoryEngine e) {
     }
     expect(g.finished, isTrue);
     e.completeMaranonMinigame(g.tokens, g.paper);
+  } else if (mg is VouchersSpec && mg.view == 'envelope') {
+    final before = (List.of(m.of(mg.mint)), Set.of(m.paper));
+    final g = playEnvelope(mg, vars: e.state.vars);
+    expect(g.bookLines, 1);
+    expect(g.bookMarked, isTrue);
+    e.completeMinigame();
+    expect(m.of(mg.mint), before.$1, reason: 'El sobre no toca las fichas');
+    expect(m.paper, before.$2);
   } else if (mg is VouchersSpec) {
     final mr = e.chapter.maranon!;
     final g = VouchersGame(
@@ -97,6 +106,57 @@ void _playMaranonMinigame(StoryEngine e) {
     expect(g.finished, isTrue);
     e.completeMaranonMinigame(g.tokens, g.paper);
   }
+}
+
+/// "El sobre" jugado por su lógica: cada acción con dos toques (pieza y destino), y en cada `ask`
+/// primero la mala.
+EnvelopeGame playEnvelope(VouchersSpec spec, {Map<String, int> vars = const {}}) {
+  final g = EnvelopeGame(spec, vars: vars);
+  final wrong = <int>{};
+  var guard = 0;
+  while (!g.finished && guard++ < 500) {
+    final s = g.current!;
+    if (g.feedback != null || g.acted) {
+      g.tap();
+      continue;
+    }
+    switch (s.kind) {
+      case VouchersStepKind.write:
+        expect(g.touchSlip(), isTrue);
+      case VouchersStepKind.seal:
+        g.touchSlip();
+        expect(g.touchEnvelope(), isTrue);
+      case VouchersStepKind.stamp:
+        g.touchEnvelope();
+        expect(g.touchBooth(), isTrue);
+      case VouchersStepKind.open:
+        expect(g.touchEnvelope(), isTrue);
+      case VouchersStepKind.give:
+        g.touchSlip();
+        expect(g.touchSeat(s.to!), isTrue);
+      case VouchersStepKind.redeem:
+        if (g.redeem == RedeemStage.waiting) {
+          g.touchSlip();
+        } else {
+          g.tap();
+        }
+      case VouchersStepKind.ask:
+        final good = s.options.indexWhere((o) => o.correct);
+        if (wrong.add(g.step)) {
+          expect(g.choose(good == 0 ? 1 : 0), isFalse);
+          expect(g.feedback, isNotNull);
+        } else {
+          expect(g.choose(good), isTrue);
+        }
+      case VouchersStepKind.finish:
+        g.finish();
+      default:
+        g.tap();
+    }
+  }
+  expect(g.finished, isTrue);
+  expect((g.written, g.sealed, g.stamped, g.opened), (true, true, true, true));
+  return g;
 }
 
 /// Un toque del capítulo 5 por el motor (sin interfaz).
@@ -193,13 +253,13 @@ void main() {
     expect(w.verified, isTrue);
   });
 
-  test('el QR de los vales: un token cashuB falso, siempre el mismo, con la mint .invalid', () {
-    final a = fakeCashuToken('vale-yunior', 'https://mint.laesquina.invalid', 500);
+  test('el QR de los vales: un token cashuB falso, siempre el mismo, con la mint .kvola', () {
+    final a = fakeCashuToken('vale-yunior', 'https://mint.laesquina.kvola', 500);
     expect(a, startsWith('cashuB'));
-    expect(a, fakeCashuToken('vale-yunior', 'https://mint.laesquina.invalid', 500));
-    expect(a, isNot(fakeCashuToken('vale-vuelto', 'https://mint.laesquina.invalid', 500)));
+    expect(a, fakeCashuToken('vale-yunior', 'https://mint.laesquina.kvola', 500));
+    expect(a, isNot(fakeCashuToken('vale-vuelto', 'https://mint.laesquina.kvola', 500)));
     final bytes = base64Url.decode(base64Url.normalize(a.substring(6)));
-    expect(utf8.decode(bytes, allowMalformed: true), contains('mint.laesquina.invalid'));
+    expect(utf8.decode(bytes, allowMalformed: true), contains('mint.laesquina.kvola'));
     expect(bytes.first, 0xa3, reason: 'Un mapa CBOR de tres claves (m, u, t), como un token V4');
   });
 
@@ -270,5 +330,25 @@ void main() {
     expect(pasar.maranon!.balance('la-esquina'), 1000);
     expect(pasar.maranon!.paper, isEmpty);
     expect(pasar.offline, isFalse);
+  });
+
+  test('El sobre: la vista envelope del guion y su recorrido', () {
+    final ch = loadChapter5();
+    final spec = ch.minigames['sobre'] as VouchersSpec;
+    expect(spec.view, 'envelope');
+    expect(spec.amount, 512);
+    expect(spec.kit.keys.toSet(), {'slip', 'envelope', 'stamp', 'book', 'booth', 'photo'});
+    expect(spec.labels.keys, containsAll(['paid', 'spent', 'forged', 'finish']));
+    final redeems = spec.steps.where((s) => s.kind == VouchersStepKind.redeem).toList();
+    expect(redeems.map((r) => r.result), [RedeemResult.paid, RedeemResult.spent, RedeemResult.forged]);
+    expect(redeems[1].photo && redeems[2].forged, isTrue);
+    final seal = spec.steps.firstWhere((s) => s.kind == VouchersStepKind.seal);
+    expect(seal.texts, hasLength(1), reason: 'Un solo pensamiento, entero');
+    expect(spec.steps.firstWhere((s) => s.kind == VouchersStepKind.open).texts, hasLength(2));
+    // Arrastrar o tocar fuera de turno no hace nada.
+    final g = EnvelopeGame(spec);
+    expect(g.touchBooth(), isFalse);
+    expect(g.touchSeat('yunior'), isFalse);
+    playEnvelope(spec);
   });
 }

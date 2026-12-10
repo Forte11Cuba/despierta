@@ -4,6 +4,7 @@
 // con letra a mano. Pantalla protegida contra capturas (FLAG_SECURE en Android). Los objetos que
 // aún no existen en el kit (teléfono viejo, funda, libro…) salen como marcadores grises.
 
+import 'dart:math' as math;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -22,8 +23,9 @@ const _phone = Rect.fromLTWH(100, 6, 159, 270);
 const _sheetTop = 282.0;
 const _row = 15.5;
 
-/// Dónde toca el lápiz (x): a la derecha de las palabras.
-const _handTip = Offset(262, 0);
+/// Dónde acaba, más o menos, lo escrito en el renglón [i] con la palabra [word] (letra a mano de
+/// 13,5: unos 6,6 de ancho por letra), sin pasar del borde de la hoja.
+double _penX(String word, int i) => math.min(30 + 14 + ('${i + 1}. $word'.length) * 6.6, 230);
 
 class BackupView extends StatefulWidget {
   const BackupView({
@@ -197,13 +199,36 @@ class _BackupViewState extends State<BackupView> {
                 TableObject(widget.spec.storeOptions[i].item, Rect.fromLTWH(116 + i * 80.0, 300, 72, 92)),
           ],
           writing: [
-            // La pantalla del teléfono viejo.
+            // La pantalla del teléfono viejo, encajada en el hueco de la pantalla de la pieza
+            // (fracciones medidas sobre el PNG, como en "Los vales"), con las esquinas redondeadas,
+            // una sombra interior y un brillo suave de cristal para que no parezca pegada encima.
             Positioned(
-              left: _phone.left + _phone.width * 0.12,
-              top: _phone.top + _phone.height * 0.15,
-              width: _phone.width * 0.76,
-              height: _phone.height * 0.68,
-              child: _PhoneScreen(game: game, label: label),
+              left: _phone.left + _phone.width * 0.125,
+              top: _phone.top + _phone.height * 0.162,
+              width: _phone.width * 0.713,
+              height: _phone.height * 0.588,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(5),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _PhoneScreen(game: game, label: label),
+                    const IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            stops: [0, 0.35, 1],
+                            colors: [Color(0x14FFFFFF), Color(0x00FFFFFF), Color(0x26000000)],
+                          ),
+                          border: Border.fromBorderSide(BorderSide(color: Color(0x80000000), width: 2)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
             // La hoja de Mayra: doce renglones fijos, uno debajo del otro (doblada al guardarla).
             Positioned(
@@ -213,16 +238,31 @@ class _BackupViewState extends State<BackupView> {
               height: folded ? 88 : 12 * _row + 22,
               child: _Sheet(words: widget.words, written: game.written, verified: game.verified, folded: folded),
             ),
-            // La mano, solo mientras escribe: sobre la hoja, con la punta del lápiz al final del
-            // renglón que toca y el brazo a la derecha, sin tapar lo ya escrito. La imagen es
-            // 270×230 con la punta abajo a la derecha.
+            // La mano, solo mientras escribe, desde tu lado de la mesa (abajo a la derecha): la pieza
+            // (punta del lápiz abajo a la derecha, manga arriba a la izquierda) se gira media vuelta y
+            // la punta queda justo donde acaba la palabra del renglón que toca; la manga se desvanece.
+            // Así escribe sobre la hoja y no tapa el teléfono.
             if (writingHand)
               Positioned(
-                left: _handTip.dx - 112,
-                top: _sheetTop + 8 + (game.written + 1) * _row - 95,
+                left: _penX(game.words[game.written], game.written) - 4,
+                top: _sheetTop + 8 + game.written * _row + _row * 0.6,
                 width: 118,
                 height: 100,
-                child: IgnorePointer(child: KitObject(playerHands(widget.gender, 'escribe'), width: 118)),
+                child: IgnorePointer(
+                  child: ShaderMask(
+                    blendMode: BlendMode.dstIn,
+                    shaderCallback: (r) => const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      stops: [0.62, 1],
+                      colors: [Colors.white, Colors.transparent],
+                    ).createShader(r),
+                    child: RotatedBox(
+                      quarterTurns: 2,
+                      child: KitObject(playerHands(widget.gender, 'escribe'), width: 118),
+                    ),
+                  ),
+                ),
               ),
           ],
           ui: SafeArea(
@@ -428,7 +468,8 @@ class HandSheet extends StatelessWidget {
       key: i < written ? ValueKey('sheet-word-${i + 1}') : null,
       maxLines: 1,
       softWrap: false,
-      overflow: TextOverflow.clip,
+      // Sin recortar: los rabos de p, g, q, y, j bajan un poco más que el renglón de la letra a mano.
+      overflow: TextOverflow.visible,
       style: hand(size),
     ),
   );

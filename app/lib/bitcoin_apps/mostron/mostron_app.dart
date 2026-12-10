@@ -5,6 +5,7 @@
 // chat o la operación desde un aviso.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../engine/model.dart';
 import '../../engine/story_engine.dart';
@@ -48,6 +49,15 @@ class MostronApp extends StatelessWidget {
     final e = engine;
     final m = e.mostron;
     if (m == null || !m.welcomed) return _Welcome(e: e);
+    if (e.mostronNeedsNode) {
+      return Material(
+        color: MoColors.bg,
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(color: MoColors.text, fontSize: 14.5),
+          child: _NodePicker(key: const ValueKey('mo-node-picker'), e: e),
+        ),
+      );
+    }
     final page = e.mostronPage;
     final Widget body = switch (page) {
       'order' when e.mostronSpec?.order(e.mostronSel) != null => _OrderDetail(
@@ -197,31 +207,36 @@ class _Chip extends StatelessWidget {
 }
 
 class _Card extends StatelessWidget {
-  const _Card({required this.child, this.onTap, this.border, super.key});
+  const _Card({required this.child, this.onTap, this.border, this.guide = false, super.key});
 
   final Widget child;
   final VoidCallback? onTap;
   final Color? border;
 
+  /// Aro de la guía alrededor de la tarjeta (sin el margen de abajo).
+  final bool guide;
+
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
-    child: Material(
-      color: MoColors.card,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: border ?? const Color(0x14FFFFFF)),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          // Material pone el estilo de texto del tema (claro): aquí, el de Mostrón.
-          child: DefaultTextStyle.merge(
-            style: const TextStyle(color: MoColors.text, fontSize: 14.5),
-            child: child,
-          ),
+    child: GuideRing(color: MoColors.lime, active: guide, shape: BoxShape.rectangle, radius: 18, child: _material()),
+  );
+
+  Widget _material() => Material(
+    color: MoColors.card,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+      side: BorderSide(color: border ?? const Color(0x14FFFFFF)),
+    ),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        // Material pone el estilo de texto del tema (claro): aquí, el de Mostrón.
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(color: MoColors.text, fontSize: 14.5),
+          child: child,
         ),
       ),
     ),
@@ -367,6 +382,21 @@ String _monthYear(StoryEngine e, int monthsAgo) {
   return '${UiStrings.moMonths[total % 12]} ${total ~/ 12}';
 }
 
+/// La reputación de quien toma tu orden (Bloquear tus sats): "★ 3,8 · 2 calificaciones · desde
+/// mar 2026" (`my_orders[].taker`).
+String _takerReputation(StoryEngine e, MostronOrder o) => [
+  UiStrings.moStars(o.takerRating ?? 0),
+  if (o.takerReviews != null) UiStrings.moReviews(o.takerReviews!),
+  if (o.takerSinceMonths != null) UiStrings.moSince(_monthYear(e, o.takerSinceMonths!)),
+].join(' · ');
+
+/// El alias de la otra parte, si ya se ve: en una venta tuya, solo desde que bloqueas los sats
+/// (como en Mostro, el alias llega con el chat). Null: aún "Desconocido".
+String? _visibleAlias(MostronTrade t, MostronOrder? o) {
+  if (!t.buy && (t.status == TradeStatus.pending || t.status == TradeStatus.waitingPayment)) return null;
+  return o?.counterpartAlias;
+}
+
 String _reputation(StoryEngine e, MostronOrder o) {
   if (o.isNew) return '${UiStrings.moNew} · ${UiStrings.moNoReviews}';
   return [
@@ -465,6 +495,12 @@ class _BookState extends State<_Book> {
       for (final o in all)
         if ((o.side == 'sell') == buyTab && e.trade(o.id) == null) o,
     ];
+    // Órdenes propias recién publicadas (pendientes o esperando bloqueo): solo en la pestaña donde
+    // viven las órdenes de venta (`Comprar BTC`), sin duplicarlas ni sumarlas en la otra pestaña.
+    final myOpen = [
+      for (final t in e.mostron?.ordered ?? const <MostronTrade>[])
+        if (!t.buy && buyTab && (t.status == TradeStatus.pending || t.status == TradeStatus.waitingPayment)) t,
+    ];
     Widget seg(String label, bool buy) => Expanded(
       child: GestureDetector(
         key: ValueKey('mo-seg-${buy ? 'buy' : 'sell'}'),
@@ -503,13 +539,19 @@ class _BookState extends State<_Book> {
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text(UiStrings.moOrdersCount(shown.length), style: const TextStyle(color: MoColors.muted)),
+                child: Text(
+                  UiStrings.moOrdersCount(shown.length + myOpen.length),
+                  style: const TextStyle(color: MoColors.muted),
+                ),
               ),
             ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 80),
-                children: [for (var i = 0; i < shown.length; i++) _OrderCard(e: e, o: shown[i], minutes: 5 + 9 * i)],
+                children: [
+                  for (final t in myOpen) _MyOrderCard(e: e, t: t),
+                  for (var i = 0; i < shown.length; i++) _OrderCard(e: e, o: shown[i], minutes: 5 + 9 * i),
+                ],
               ),
             ),
           ],
@@ -532,6 +574,66 @@ class _BookState extends State<_Book> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _MyOrderCard extends StatelessWidget {
+  const _MyOrderCard({required this.e, required this.t});
+
+  final StoryEngine e;
+  final MostronTrade t;
+
+  @override
+  Widget build(BuildContext context) {
+    final o = e.mostronSpec?.order(t.order);
+    if (o == null) return const SizedBox.shrink();
+    final cup = e.cupOf(o.id).map(UiStrings.groupThousands).join(' – ');
+    return _Card(
+      key: ValueKey('mo-my-order-${t.order}'),
+      border: MoColors.lime.withValues(alpha: 0.65),
+      onTap: () {
+        if (e.awaits(AwaitKind.notification) && e.banner?.chatKey == 'trade:${t.order}') {
+          e.tapBanner();
+        } else {
+          e.mostronGo('trade', t.order);
+        }
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const _Chip('CUP', MoColors.limeSoft),
+              const SizedBox(width: 8),
+              Flexible(
+                child: _Chip(
+                  t.status == TradeStatus.waitingPayment ? UiStrings.moYourOrderTaken : UiStrings.moYourOrderWaiting,
+                  MoColors.lime,
+                  key: const ValueKey('mo-my-order-badge'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            cup,
+            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, fontFeatures: _num),
+          ),
+          Text(
+            o.fixedSats != null ? UiStrings.moFixed(o.fixedSats!) : UiStrings.moMarketPrice,
+            style: const TextStyle(color: MoColors.muted, fontSize: 13),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Icon(Icons.credit_card_rounded, size: 16, color: MoColors.muted),
+              const SizedBox(width: 6),
+              Text(o.method, style: const TextStyle(color: MoColors.text2)),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -716,26 +818,52 @@ class _OrderDetail extends StatelessWidget {
                 child: Column(
                   children: [
                     _Row2(UiStrings.moYouPay, e.cupText(o.id), valueKey: ValueKey('mo-detail-cup-${o.id}')),
-                    _Row2(UiStrings.moYouGet, UiStrings.sats(o.fixedSats ?? o.max ?? 0)),
+                    _Row2(UiStrings.moYouGet, UiStrings.sats(e.orderSats(o.id) ?? o.max ?? 0)),
                     _Row2(UiStrings.moPayWith, o.method),
                   ],
                 ),
               ),
-              _Card(
-                child: Row(
-                  children: [
-                    const Icon(Icons.star_rounded, color: MoColors.amber, size: 28),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(UiStrings.moSeller, style: TextStyle(color: MoColors.muted)),
-                          _Stars(_reputation(e, o), color: MoColors.text, size: 14.5),
-                        ],
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: GuideRing(
+                  key: const ValueKey('mo-detail-rating-ring'),
+                  active: e.highlightOrderRating,
+                  color: MoColors.lime,
+                  shape: BoxShape.rectangle,
+                  radius: 20,
+                  padding: const EdgeInsets.all(2),
+                  child: Material(
+                    key: const ValueKey('mo-detail-rating'),
+                    color: MoColors.card,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      side: BorderSide(
+                        color: e.highlightOrderRating ? MoColors.lime : const Color(0x14FFFFFF),
+                        width: e.highlightOrderRating ? 1.5 : 1,
                       ),
                     ),
-                  ],
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: DefaultTextStyle.merge(
+                        style: const TextStyle(color: MoColors.text, fontSize: 14.5),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.star_rounded, color: MoColors.amber, size: 28),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(UiStrings.moSeller, style: TextStyle(color: MoColors.muted)),
+                                  _Stars(_reputation(e, o), color: MoColors.text, size: 14.5),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
               const _Note(UiStrings.moTakeNote),
@@ -770,105 +898,469 @@ class _CreateOrder extends StatefulWidget {
 
 class _CreateOrderState extends State<_CreateOrder> {
   late final MostronOrder? target = widget.e.mostronFormOrder;
+  late final int? targetCup = target == null ? null : widget.e.cupOf(target!.id).firstOrNull;
+
+  /// Los sats de la orden del guion este mes (con `fixed_cup`, de la tasa del mes).
+  late final int? targetSats = target == null ? null : widget.e.orderSats(target!.id);
   late String side = target?.prefill != null ? target!.side : 'buy';
-  late final _ctl = TextEditingController(
-    text: target?.prefill != null && target?.fixedSats != null ? UiStrings.groupThousands(target!.fixedSats!) : '',
+  bool isRange = false;
+  bool fixedPrice = false;
+  int premium = 0;
+  bool methodSelected = true;
+
+  late final _cupCtl = TextEditingController(
+    text: target?.prefill != null && targetCup != null ? UiStrings.groupThousands(targetCup!) : '',
+  );
+  late final _satsCtl = TextEditingController(
+    text: target?.prefill != null && targetSats != null ? UiStrings.groupThousands(targetSats!) : '',
   );
 
   @override
   void dispose() {
-    _ctl.dispose();
+    _cupCtl.dispose();
+    _satsCtl.dispose();
     super.dispose();
   }
 
-  int get sats => int.tryParse(_ctl.text.replaceAll(RegExp(r'\D'), '')) ?? 0;
+  int get cupVal => int.tryParse(_cupCtl.text.replaceAll(RegExp(r'\D'), '')) ?? 0;
+  int get satsVal => int.tryParse(_satsCtl.text.replaceAll(RegExp(r'\D'), '')) ?? 0;
+
+  void _onCupChanged(String _) {
+    final t = target;
+    if (t != null && targetCup != null && cupVal == targetCup && targetSats != null) {
+      _satsCtl.text = UiStrings.groupThousands(targetSats!);
+    }
+    setState(() {});
+  }
+
+  void _onSatsChanged(String _) {
+    final t = target;
+    if (t != null && targetSats != null && satsVal == targetSats && targetCup != null) {
+      _cupCtl.text = UiStrings.groupThousands(targetCup!);
+    }
+    setState(() {});
+  }
+
+  void _pickCup(int v) {
+    _cupCtl.text = UiStrings.groupThousands(v);
+    if (target != null && v == targetCup && targetSats != null) {
+      _satsCtl.text = UiStrings.groupThousands(targetSats!);
+    }
+    setState(() {});
+  }
+
+  void _pickSats(int v) {
+    _satsCtl.text = UiStrings.groupThousands(v);
+    if (target != null && v == targetSats && targetCup != null) {
+      _cupCtl.text = UiStrings.groupThousands(targetCup!);
+    }
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
     final e = widget.e;
     final t = target;
-    final suggest = t?.fixedSats;
-    final showSuggest = suggest != null && _ctl.text.isNotEmpty && sats != suggest;
-    // Con la orden del guion (`create_order`), solo vale esa. Sin ella, el formulario funciona igual
-    // y Publicar responde con un pensamiento (no se publica nada que la historia no conozca).
-    final ready = t != null ? side == t.side && sats == t.fixedSats : sats > 0;
-    Widget sideBtn(String s, String label, Color color) => Expanded(
-      child: GestureDetector(
-        key: ValueKey('mo-side-$s'),
-        onTap: () => setState(() => side = s),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: side == s ? color.withValues(alpha: 0.2) : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            style: TextStyle(color: side == s ? color : MoColors.muted, fontWeight: FontWeight.w700),
+    final sell = side == 'sell';
+    final method = t?.method ?? 'TuZona';
+    final suggestSats = targetSats;
+    // Con la orden del guion (`create_order`), acepta tanto confirmar los CUP equivalentes en modo
+    // Mercado (a prima 0 %) como fijar los sats exactos en modo Fijo, con el lado y método correctos.
+    final bool amountOk = t != null
+        ? (fixedPrice ? satsVal == targetSats : (premium == 0 && (cupVal == targetCup || satsVal == targetSats)))
+        : (fixedPrice ? satsVal > 0 : cupVal > 0);
+    final ready = !isRange && methodSelected && (t != null ? side == t.side && amountOk : amountOk);
+
+    Widget sideBtn(String s, String label, bool isBuy) {
+      final active = side == s;
+      return Expanded(
+        child: GestureDetector(
+          key: ValueKey('mo-side-$s'),
+          onTap: () => setState(() => side = s),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              color: active ? (isBuy ? const Color(0xFF2B3A22) : const Color(0xFF4C3D44)) : Colors.transparent,
+              borderRadius: BorderRadius.circular(18),
+              border: active
+                  ? Border.all(
+                      color: isBuy ? MoColors.lime.withValues(alpha: 0.5) : MoColors.salmon.withValues(alpha: 0.65),
+                    )
+                  : null,
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              label,
+              style: TextStyle(
+                color: active ? (isBuy ? MoColors.limeSoft : MoColors.salmon) : MoColors.muted,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ),
+      );
+    }
+
+    Widget pillToggle({
+      required String leftLabel,
+      required String rightLabel,
+      required bool rightSelected,
+      required Key leftKey,
+      required Key rightKey,
+      required VoidCallback onLeft,
+      required VoidCallback? onRight,
+    }) => Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(color: MoColors.bg, borderRadius: BorderRadius.circular(16)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GestureDetector(
+            key: leftKey,
+            onTap: onLeft,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+              decoration: BoxDecoration(
+                color: !rightSelected ? const Color(0xFF2B3A22) : Colors.transparent,
+                borderRadius: BorderRadius.circular(13),
+                border: !rightSelected ? Border.all(color: MoColors.lime.withValues(alpha: 0.5)) : null,
+              ),
+              child: Text(
+                leftLabel,
+                style: TextStyle(
+                  color: !rightSelected ? MoColors.limeSoft : MoColors.muted,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+          GestureDetector(
+            key: rightKey,
+            onTap: onRight,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+              decoration: BoxDecoration(
+                color: rightSelected ? const Color(0xFF2B3A22) : Colors.transparent,
+                borderRadius: BorderRadius.circular(13),
+                border: rightSelected ? Border.all(color: MoColors.lime.withValues(alpha: 0.5)) : null,
+              ),
+              child: Text(
+                rightLabel,
+                style: TextStyle(
+                  color: onRight == null
+                      ? MoColors.muted.withValues(alpha: 0.45)
+                      : (rightSelected ? MoColors.limeSoft : MoColors.muted),
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
+
+    // Con la orden del guion, solo su importe: otros chips (1 000, 5 000…) llevaban a publicar mal.
+    final presets = <int>[
+      if (t != null) ?targetCup else ...const [1000, 5000, 10000],
+    ];
+    final summarySats = targetSats ?? (satsVal > 0 ? satsVal : 0);
+    final summaryCup = t != null ? e.cupText(t.id) : '${UiStrings.groupThousands(cupVal)} CUP';
+    final premiumCaption = premium == 0
+        ? UiStrings.moExactMarketPrice
+        : premium > 0
+        ? UiStrings.moPremiumOver(premium, sell: sell)
+        : UiStrings.moPremiumUnder(premium.abs(), sell: sell);
+
     return Column(
       children: [
-        _TopBar(e: e, title: UiStrings.moCreateOrder, back: true),
+        _TopBar(e: e, title: UiStrings.moNewOrder, back: true),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
             children: [
+              // Selector Comprar BTC | Vender BTC
               Container(
                 padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(color: MoColors.card, borderRadius: BorderRadius.circular(18)),
+                decoration: BoxDecoration(color: MoColors.card, borderRadius: BorderRadius.circular(22)),
                 child: Row(
+                  children: [sideBtn('buy', UiStrings.moBuySats, true), sideBtn('sell', UiStrings.moSellSats, false)],
+                ),
+              ),
+              const SizedBox(height: 12),
+              // Tarjeta 1: Cuánto recibes / Cuánto pagas
+              _Card(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    sideBtn('buy', UiStrings.moBuy, MoColors.lime),
-                    sideBtn('sell', UiStrings.moSell, MoColors.salmon),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            sell ? UiStrings.moHowMuchReceive : UiStrings.moHowMuchPay,
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                          ),
+                        ),
+                        pillToggle(
+                          leftLabel: UiStrings.moAmountSingle,
+                          rightLabel: UiStrings.moAmountRange,
+                          rightSelected: isRange,
+                          leftKey: const ValueKey('mo-amount-single'),
+                          rightKey: const ValueKey('mo-amount-range'),
+                          onLeft: () => setState(() => isRange = false),
+                          onRight: () => setState(() {
+                            isRange = true;
+                            fixedPrice = false;
+                          }),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            key: const ValueKey('mo-cup'),
+                            controller: _cupCtl,
+                            keyboardType: TextInputType.number,
+                            style: const TextStyle(
+                              color: MoColors.text,
+                              fontSize: 26,
+                              fontWeight: FontWeight.w700,
+                              fontFeatures: _num,
+                            ),
+                            onChanged: _onCupChanged,
+                            decoration: InputDecoration(
+                              hintText: targetCup != null ? UiStrings.groupThousands(targetCup!) : '0',
+                              hintStyle: const TextStyle(color: MoColors.muted),
+                              isDense: true,
+                              contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                              border: InputBorder.none,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const _Chip('CUP', MoColors.limeSoft),
+                      ],
+                    ),
+                    const Divider(color: Color(0x1FFFFFFF), height: 14),
+                    if (isRange)
+                      const Text(UiStrings.moRangeHint, style: TextStyle(color: MoColors.amber, fontSize: 12.5))
+                    else
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final v in presets)
+                            ActionChip(
+                              key: v == targetCup ? const ValueKey('mo-cup-suggest') : null,
+                              backgroundColor: v == targetCup && cupVal == v ? const Color(0xFF2B3A22) : MoColors.bg,
+                              side: BorderSide(
+                                color: v == targetCup ? MoColors.lime.withValues(alpha: 0.65) : const Color(0x22FFFFFF),
+                              ),
+                              padding: const EdgeInsets.symmetric(horizontal: 6),
+                              visualDensity: VisualDensity.compact,
+                              label: Text(
+                                UiStrings.groupThousands(v),
+                                style: TextStyle(
+                                  color: v == targetCup ? MoColors.limeSoft : MoColors.text2,
+                                  fontSize: 12.5,
+                                  fontFeatures: _num,
+                                ),
+                              ),
+                              onPressed: () => _pickCup(v),
+                            ),
+                        ],
+                      ),
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
-              Text(UiStrings.moFixedSats, style: const TextStyle(color: MoColors.muted)),
-              const SizedBox(height: 6),
-              TextField(
-                key: const ValueKey('mo-sats'),
-                controller: _ctl,
-                keyboardType: TextInputType.number,
-                style: const TextStyle(color: MoColors.text, fontSize: 22, fontFeatures: _num),
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: MoColors.card,
-                  suffixText: 'sats',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+              // Tarjeta 2: Métodos de pago
+              _Card(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            UiStrings.moPaymentMethods,
+                            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                          ),
+                        ),
+                        Text(
+                          UiStrings.moSelectedCount(methodSelected ? 1 : 0),
+                          style: const TextStyle(color: MoColors.muted, fontSize: 12.5),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    FilterChip(
+                      key: const ValueKey('mo-method-tuzona'),
+                      selected: methodSelected,
+                      showCheckmark: false,
+                      avatar: Icon(
+                        methodSelected ? Icons.check_rounded : Icons.add_rounded,
+                        color: methodSelected ? MoColors.limeSoft : MoColors.muted,
+                        size: 18,
+                      ),
+                      label: Text(method),
+                      backgroundColor: MoColors.bg,
+                      selectedColor: const Color(0xFF2B3A22),
+                      side: BorderSide(
+                        color: methodSelected ? MoColors.lime.withValues(alpha: 0.65) : const Color(0x22FFFFFF),
+                      ),
+                      labelStyle: TextStyle(
+                        color: methodSelected ? MoColors.limeSoft : MoColors.text2,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      onSelected: (v) => setState(() => methodSelected = v),
+                    ),
+                  ],
                 ),
               ),
-              if (showSuggest)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    key: const ValueKey('mo-sats-suggest'),
-                    onPressed: () => setState(() => _ctl.text = UiStrings.groupThousands(suggest)),
-                    child: Text(UiStrings.groupThousands(suggest), style: const TextStyle(color: MoColors.lime)),
-                  ),
-                ),
-              const SizedBox(height: 10),
-              if (ready && t != null)
-                Text(
-                  UiStrings.moYouReceive(e.cupText(t.id)),
-                  key: const ValueKey('mo-create-cup'),
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, fontFeatures: _num),
-                ),
-              const SizedBox(height: 14),
-              Text(UiStrings.moMethod, style: const TextStyle(color: MoColors.muted)),
-              const SizedBox(height: 6),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Chip(
-                  avatar: const Icon(Icons.check_rounded, color: MoColors.ink, size: 18),
-                  label: Text(t?.method ?? 'TuZona'),
-                  backgroundColor: MoColors.limeSoft,
-                  labelStyle: const TextStyle(color: MoColors.ink, fontWeight: FontWeight.w600),
+              // Tarjeta 3: Precio (Mercado | Fijo)
+              _Card(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(UiStrings.moPrice, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                        ),
+                        pillToggle(
+                          leftLabel: UiStrings.moPriceMarket,
+                          rightLabel: UiStrings.moPriceFixed,
+                          rightSelected: fixedPrice,
+                          leftKey: const ValueKey('mo-price-market'),
+                          rightKey: const ValueKey('mo-price-fixed'),
+                          onLeft: () => setState(() => fixedPrice = false),
+                          onRight: isRange ? null : () => setState(() => fixedPrice = true),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    if (isRange)
+                      const Text(
+                        UiStrings.moRangeFixedUnavailable,
+                        style: TextStyle(color: MoColors.muted, fontSize: 12.5),
+                      ),
+                    if (!fixedPrice)
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                        decoration: BoxDecoration(
+                          color: const Color(0x1688C74B),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: MoColors.lime.withValues(alpha: 0.25)),
+                        ),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                const Text(
+                                  UiStrings.moPremiumTitle,
+                                  style: TextStyle(color: MoColors.limeSoft, fontWeight: FontWeight.w600),
+                                ),
+                                const Spacer(),
+                                Text(
+                                  UiStrings.moPremiumSigned(premium),
+                                  key: const ValueKey('mo-premium-value'),
+                                  style: const TextStyle(
+                                    color: MoColors.lime,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w700,
+                                    fontFeatures: _num,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SliderTheme(
+                              data: SliderTheme.of(context).copyWith(
+                                activeTrackColor: MoColors.lime,
+                                inactiveTrackColor: const Color(0x33FFFFFF),
+                                thumbColor: MoColors.lime,
+                                overlayColor: MoColors.lime.withValues(alpha: 0.18),
+                              ),
+                              child: Slider(
+                                key: const ValueKey('mo-premium-slider'),
+                                value: premium.toDouble(),
+                                min: -10,
+                                max: 10,
+                                divisions: 20,
+                                onChanged: (v) => setState(() => premium = v.round()),
+                              ),
+                            ),
+                            Row(
+                              children: [
+                                const Text('−10 %', style: TextStyle(color: MoColors.muted, fontSize: 11.5)),
+                                Expanded(
+                                  child: Text(
+                                    premiumCaption,
+                                    key: const ValueKey('mo-premium-caption'),
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(color: MoColors.text2, fontSize: 12),
+                                  ),
+                                ),
+                                const Text('+10 %', style: TextStyle(color: MoColors.muted, fontSize: 11.5)),
+                              ],
+                            ),
+                          ],
+                        ),
+                      )
+                    else ...[
+                      Text(
+                        sell ? UiStrings.moSatsYouSell : UiStrings.moSatsYouBuy,
+                        style: const TextStyle(color: MoColors.muted, fontSize: 11.5, letterSpacing: 0.5),
+                      ),
+                      const SizedBox(height: 4),
+                      TextField(
+                        key: const ValueKey('mo-sats'),
+                        controller: _satsCtl,
+                        keyboardType: TextInputType.number,
+                        style: const TextStyle(
+                          color: MoColors.text,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: _num,
+                        ),
+                        onChanged: _onSatsChanged,
+                        decoration: InputDecoration(
+                          hintText: suggestSats != null ? UiStrings.groupThousands(suggestSats) : '0',
+                          hintStyle: const TextStyle(color: MoColors.muted),
+                          suffixText: 'sats',
+                          suffixStyle: const TextStyle(color: MoColors.muted, fontSize: 15),
+                          isDense: true,
+                          enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0x22FFFFFF))),
+                          focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: MoColors.lime)),
+                        ),
+                      ),
+                      if (suggestSats != null && satsVal != suggestSats)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: ActionChip(
+                              key: const ValueKey('mo-sats-suggest'),
+                              backgroundColor: MoColors.bg,
+                              side: BorderSide(color: MoColors.lime.withValues(alpha: 0.65)),
+                              visualDensity: VisualDensity.compact,
+                              label: Text(
+                                UiStrings.sats(suggestSats),
+                                style: const TextStyle(color: MoColors.limeSoft, fontSize: 12.5),
+                              ),
+                              onPressed: () => _pickSats(suggestSats),
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        UiStrings.moFixedNote,
+                        style: TextStyle(color: MoColors.muted, fontSize: 12.5, height: 1.35),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
@@ -876,6 +1368,40 @@ class _CreateOrderState extends State<_CreateOrder> {
         ),
         _ActionBar(
           children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    ready ? Icons.check_rounded : Icons.info_outline_rounded,
+                    size: 18,
+                    color: ready ? MoColors.lime : MoColors.muted,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      ready
+                          ? UiStrings.moCreateSummary(
+                              sell: sell,
+                              sats: summarySats,
+                              cup: summaryCup,
+                              method: method,
+                              premium: fixedPrice ? null : premium,
+                            )
+                          : UiStrings.moCreateSummaryEmpty,
+                      key: const ValueKey('mo-create-summary'),
+                      style: TextStyle(
+                        color: ready ? MoColors.text2 : MoColors.muted,
+                        fontSize: 13,
+                        height: 1.3,
+                        fontFeatures: _num,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
             _Btn(
               UiStrings.moPublish,
               key: const ValueKey('mo-publish'),
@@ -883,7 +1409,7 @@ class _CreateOrderState extends State<_CreateOrder> {
               onPressed: !ready
                   ? null
                   : t != null
-                  ? () => e.mostronCreateOrder(side, sats)
+                  ? () => e.mostronCreateOrder(side, targetSats!)
                   : () {
                       ScaffoldMessenger.maybeOf(context)
                         ?..hideCurrentSnackBar()
@@ -892,6 +1418,11 @@ class _CreateOrderState extends State<_CreateOrder> {
                         );
                       e.mostronPublishOutside();
                     },
+            ),
+            TextButton(
+              key: const ValueKey('mo-create-cancel'),
+              onPressed: e.goBack,
+              child: const Text(UiStrings.moCancel, style: TextStyle(color: MoColors.muted)),
             ),
           ],
         ),
@@ -978,7 +1509,7 @@ class _TradeScreen extends StatelessWidget {
       );
     }
 
-    final sats = o.fixedSats ?? 0;
+    final sats = e.orderSats(o.id) ?? 0;
     if (t.buy) {
       switch (t.status) {
         case TradeStatus.waitingBuyerInvoice:
@@ -997,7 +1528,9 @@ class _TradeScreen extends StatelessWidget {
               UiStrings.moFiatSent,
               key: const ValueKey('mo-fiat-sent'),
               guide: e.awaits(AwaitKind.fiatSent),
-              onPressed: () => e.mostronFiatSent(t.order),
+              onPressed: () {
+                if (!e.mostronFiatSent(t.order)) _notYet(context, UiStrings.moFiatSentNotYet);
+              },
             ),
           );
           lockedSecondaries();
@@ -1192,8 +1725,18 @@ class _TradeScreen extends StatelessWidget {
         ),
       ),
     );
-    if (yes == null) return;
-    e.mostronRelease(t.order, confirm: yes);
+    if (yes == null || !context.mounted) return;
+    if (!e.mostronRelease(t.order, confirm: yes) && yes) _notYet(context, UiStrings.moReleaseNotYet);
+  }
+
+  /// Aviso breve cuando Mostrón no hace algo que el guion aún no pide (liberar antes de comprobar el
+  /// banco, Fiat enviado antes de pagar): la operación no cambia y la historia sigue esperando lo suyo.
+  void _notYet(BuildContext context, String text) {
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(key: const ValueKey('mo-not-yet'), content: Text(text), duration: const Duration(seconds: 3)),
+      );
   }
 }
 
@@ -1277,7 +1820,7 @@ class _ReceiveInvoiceState extends State<_ReceiveInvoice> {
   Widget build(BuildContext context) {
     final e = widget.e, id = widget.t.order;
     final sats = e.mostronReceive(id);
-    final fee = e.mostronFee(e.mostronSpec?.order(id)?.fixedSats ?? 0);
+    final fee = e.mostronFee(e.orderSats(id) ?? 0);
     final ok = e.mostronInvoiceOk(id, pasted);
     return Column(
       children: [
@@ -1351,7 +1894,7 @@ class _LockScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sats = o.fixedSats ?? 0;
+    final sats = e.orderSats(o.id) ?? 0;
     final fee = e.mostronFee(sats);
     final lockNote = e.mostronSpec?.lockNote;
     return Column(
@@ -1383,33 +1926,37 @@ class _LockScreen extends StatelessWidget {
               _Card(
                 child: Column(
                   children: [
+                    // Como en Mostro: quien toma sale "Desconocido", con toda su reputación; su alias
+                    // llega después de pagar la factura retenida, con el chat (spec 06 §16). Sin alias
+                    // que tocar: la hoja "Sobre este nombre" solo se abre desde el chat.
                     Row(
                       children: [
                         const Expanded(
                           child: Text(UiStrings.moBuyer, style: TextStyle(color: MoColors.muted)),
                         ),
-                        InkWell(
-                          key: const ValueKey('mo-taker-alias'),
-                          onTap: () => _aliasSheet(context, o.takerAlias ?? '', o.takerRating),
-                          child: Row(
-                            children: [
-                              _Avatar(o.takerAlias ?? '', size: 24),
-                              const SizedBox(width: 6),
-                              Text(
-                                '${o.takerAlias ?? ''} · ',
-                                key: const ValueKey('mo-taker'),
-                                style: const TextStyle(fontWeight: FontWeight.w600),
-                              ),
-                              _Stars(
-                                UiStrings.moStars(o.takerRating ?? 0),
-                                color: MoColors.amber,
-                                size: 14.5,
-                                center: true,
-                              ),
-                            ],
-                          ),
+                        const CircleAvatar(
+                          radius: 12,
+                          backgroundColor: Color(0xFF3A4152),
+                          child: Icon(Icons.person_outline_rounded, size: 16, color: MoColors.grey),
+                        ),
+                        const SizedBox(width: 6),
+                        const Text(
+                          UiStrings.moUnknown,
+                          key: ValueKey('mo-taker'),
+                          style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 4),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: _Stars(
+                        _takerReputation(e, o),
+                        key: const ValueKey('mo-taker-reputation'),
+                        color: MoColors.amber,
+                        size: 14,
+                        center: true,
+                      ),
                     ),
                     _Row2(UiStrings.moYouGet, '${e.cupText(o.id)} · ${o.method}'),
                   ],
@@ -1420,11 +1967,21 @@ class _LockScreen extends StatelessWidget {
         ),
         _ActionBar(
           children: [
-            _Btn(
-              UiStrings.moOpenWallet,
-              key: const ValueKey('mo-open-wallet'),
-              guide: e.awaits(AwaitKind.lock),
-              onPressed: () => e.mostronOpenWallet(t.order),
+            Builder(
+              builder: (context) {
+                final copied = t.holdCode != null && e.clipboard == t.holdCode;
+                return _Btn(
+                  copied ? UiStrings.moInvoiceCopied : UiStrings.moCopyInvoice,
+                  key: const ValueKey('mo-copy-invoice'),
+                  guide: e.awaits(AwaitKind.lock) && !copied,
+                  onPressed: t.holdCode == null
+                      ? null
+                      : () {
+                          e.mostronCopyHoldInvoice(t.order);
+                          Clipboard.setData(ClipboardData(text: t.holdCode!));
+                        },
+                );
+              },
             ),
             TextButton(
               key: const ValueKey('mo-cancel-trade'),
@@ -1525,7 +2082,7 @@ class _TradeChat extends StatelessWidget {
     final o = e.mostronSpec?.order(id);
     final t = e.trade(id);
     final alias = o?.counterpartAlias ?? '';
-    final sats = o?.fixedSats ?? 0;
+    final sats = e.orderSats(id) ?? 0;
     final open = t != null && (TradeStatus.locked.contains(t.status) || t.closed);
     final msgs = e.tradeMessages(id);
     return Column(
@@ -1734,7 +2291,13 @@ class _TradesList extends StatelessWidget {
       onTap: () => e.mostronGo('trade', t.order),
       child: Row(
         children: [
-          _Avatar(o?.counterpartAlias ?? ''),
+          if (_visibleAlias(t, o) case final alias?)
+            _Avatar(alias)
+          else
+            const CircleAvatar(
+              backgroundColor: Color(0xFF3A4152),
+              child: Icon(Icons.person_outline_rounded, color: MoColors.grey),
+            ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -1872,12 +2435,32 @@ class _Settings extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // El dibujito del nodo: el puestecito (`kit/timbiriche`, sin texto).
+                    Center(
+                      child: Image.asset(
+                        'assets/images/kit/timbiriche.webp',
+                        key: const ValueKey('mo-node-picture'),
+                        height: 72,
+                        cacheHeight: 216,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     _Row2(UiStrings.moNode, s?.node ?? ''),
                     if (s?.nodeNote != null)
                       Text(e.text(s!.nodeNote!), style: const TextStyle(color: MoColors.text2, height: 1.35)),
                   ],
                 ),
               ),
+              // La lista de nodos, con el que está "En uso". Tocar otro: `stay_thought`.
+              if (e.nodePicker case final p?)
+                for (final n in p.nodes)
+                  _NodeRow(
+                    n: n,
+                    detail: n.detail == null ? null : e.text(n.detail!),
+                    selected: n.id == e.mostronNode,
+                    inUse: n.id == e.mostronNode,
+                    onTap: () => e.mostronChooseNode(n.id),
+                  ),
               _Card(
                 key: const ValueKey('mo-about'),
                 child: Column(
@@ -1922,4 +2505,257 @@ class _Stars extends StatelessWidget {
       ),
     ],
   );
+}
+
+// --- Elige tu nodo -----------------------------------------------------------------------------
+
+/// El avatar de un nodo: su pieza del kit (Timbiriche) o la inicial sobre un color.
+class _NodeAvatar extends StatelessWidget {
+  const _NodeAvatar(this.n);
+
+  final MostronNodeSpec n;
+  static const size = 40.0;
+
+  static const _colors = [
+    Color(0xFF5B7DB1),
+    Color(0xFFB1785B),
+    Color(0xFF7DB15B),
+    Color(0xFF9B5BB1),
+    Color(0xFFB15B7D),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final img = n.image;
+    if (img != null && img.startsWith('kit/')) {
+      return SizedBox(
+        width: size,
+        height: size,
+        // Mientras no exista la pieza, un círculo liso.
+        child: Image.asset(
+          'assets/images/$img.webp',
+          cacheWidth: (size * 3).round(),
+          fit: BoxFit.contain,
+          errorBuilder: (_, _, _) => _initial(),
+        ),
+      );
+    }
+    return _initial();
+  }
+
+  /// Sin pieza (o mientras no exista): un círculo liso de un color.
+  Widget _initial() =>
+      CircleAvatar(radius: size / 2, backgroundColor: _colors[n.id.runes.fold(0, (a, r) => a + r) % _colors.length]);
+}
+
+/// Una fila de la lista de nodos: avatar, nombre, país y sus etiquetas.
+class _NodeRow extends StatelessWidget {
+  const _NodeRow({
+    required this.n,
+    required this.selected,
+    required this.onTap,
+    this.inUse = false,
+    this.guide = false,
+    this.detail,
+  });
+
+  final MostronNodeSpec n;
+
+  /// `detail`, ya resuelto: la línea gris bajo el nombre.
+  final String? detail;
+  final bool selected;
+  final bool inUse;
+  final bool guide;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => _Card(
+    key: ValueKey('mo-node-${n.id}'),
+    guide: guide,
+    border: selected ? MoColors.lime : null,
+    onTap: onTap,
+    child: Row(
+      children: [
+        _NodeAvatar(n),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(n.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5)),
+              if (n.country.isNotEmpty) Text(n.country, style: const TextStyle(color: MoColors.muted, fontSize: 13)),
+              if (detail != null) Text(detail!, style: const TextStyle(color: MoColors.muted, fontSize: 12.5)),
+              if (n.trusted || n.currency != null || inUse) ...[
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    if (inUse) const _Chip(UiStrings.moInUse, MoColors.lime),
+                    if (n.trusted) const _Chip(UiStrings.moTrusted, MoColors.limeSoft),
+                    if (n.currency case final c?) _Chip(c, MoColors.grey),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+        Icon(
+          selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+          color: selected ? MoColors.lime : MoColors.muted,
+        ),
+      ],
+    ),
+  );
+}
+
+/// "Elige tu nodo": la primera vez, tras Empezar y antes del libro.
+class _NodePicker extends StatefulWidget {
+  const _NodePicker({super.key, required this.e});
+
+  final StoryEngine e;
+
+  @override
+  State<_NodePicker> createState() => _NodePickerState();
+}
+
+class _NodePickerState extends State<_NodePicker> {
+  String? _selected;
+  String? _connecting;
+
+  Future<void> _use() async {
+    final e = widget.e;
+    final id = _selected;
+    if (id == null || _connecting != null) return;
+    if (!e.mostronNodeOk(id)) {
+      // Otro nodo: lo que dice quien está al lado, y vuelve a la lista.
+      setState(() => _selected = null);
+      e.mostronChooseNode(id);
+      return;
+    }
+    setState(() => _connecting = e.nodePicker?.node(id)?.name ?? '');
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    if (!mounted) return;
+    e.mostronChooseNode(id);
+  }
+
+  Future<void> _custom() async {
+    final p = widget.e.nodePicker!;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: MoColors.card,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          key: const ValueKey('mo-custom-node-sheet'),
+          padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                UiStrings.moAddNode,
+                style: TextStyle(color: MoColors.text, fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 10),
+              if (p.customText != null)
+                Text(widget.e.text(p.customText!), style: const TextStyle(color: MoColors.text2, height: 1.4)),
+              const SizedBox(height: 12),
+              // Se ven, pero no se usan: en gris.
+              for (final label in const [UiStrings.moPubKey, UiStrings.moNodeName])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: TextField(
+                    enabled: false,
+                    decoration: InputDecoration(
+                      labelText: label,
+                      border: const OutlineInputBorder(),
+                      labelStyle: const TextStyle(color: MoColors.muted),
+                    ),
+                  ),
+                ),
+              if (p.customWarning != null)
+                _Note(widget.e.text(p.customWarning!), icon: Icons.warning_amber_rounded, color: MoColors.amber),
+              const SizedBox(height: 8),
+              _Btn(
+                UiStrings.close,
+                key: const ValueKey('mo-custom-node-close'),
+                primary: false,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    widget.e.mostronCustomNodeClosed();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final e = widget.e;
+    final p = e.nodePicker!;
+    final want = e.awaits(AwaitKind.chooseNode) ? e.pendingAwait!.value : null;
+    final connecting = _connecting;
+    return Column(
+      children: [
+        _TopBar(e: e, title: UiStrings.moNodesTitle),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+            children: [
+              if (p.intro != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(e.text(p.intro!), style: const TextStyle(color: MoColors.text2, height: 1.35)),
+                ),
+              const SizedBox(height: 6),
+              for (final n in p.nodes)
+                _NodeRow(
+                  n: n,
+                  detail: n.detail == null ? null : e.text(n.detail!),
+                  selected: _selected == n.id,
+                  guide: want == n.id && _selected == null,
+                  onTap: () => setState(() => _selected = n.id),
+                ),
+              // La nota de "De confianza", debajo de la lista de nodos (revisión, 10 dic 2026).
+              if (p.trustedNote != null) ...[const SizedBox(height: 4), _Note(e.text(p.trustedNote!))],
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const ValueKey('mo-add-node'),
+                  style: TextButton.styleFrom(foregroundColor: MoColors.lime),
+                  onPressed: _custom,
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text(UiStrings.moAddNode),
+                ),
+              ),
+            ],
+          ),
+        ),
+        _ActionBar(
+          children: [
+            if (connecting != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  UiStrings.moConnecting(connecting),
+                  key: const ValueKey('mo-connecting'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: MoColors.muted),
+                ),
+              )
+            else
+              _Btn(
+                UiStrings.moUseNode,
+                key: const ValueKey('mo-use-node'),
+                guide: want != null && _selected == want,
+                onPressed: _selected == null ? null : _use,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }

@@ -50,12 +50,14 @@ class MaranonState {
     Set<String>? mints,
     Map<String, List<int>>? tokens,
     Map<String, MintBill>? bills,
+    Map<String, MintBill>? held,
     Set<String>? paper,
     Set<String>? down,
     this.received,
   }) : mints = mints ?? {},
        tokens = tokens ?? {},
        bills = bills ?? {},
+       held = held ?? {},
        paper = paper ?? {},
        down = down ?? {};
 
@@ -69,6 +71,10 @@ class MaranonState {
 
   /// Facturas de Cargar sin pagar: código de la factura → fichas que llegan.
   final Map<String, MintBill> bills;
+
+  /// Facturas retenidas (Mostrón) pagadas con fichas: las fichas quedan pendientes hasta que se
+  /// libera (se van) o se cancela (vuelven). Por código de factura.
+  final Map<String, MintBill> held;
 
   /// Vales en papel en la jaba (ids de `maranon.vouchers`), sin canjear.
   final Set<String> paper;
@@ -152,6 +158,7 @@ class MaranonState {
     mints: Set.of(mints),
     tokens: {for (final e in tokens.entries) e.key: List.of(e.value)},
     bills: Map.of(bills),
+    held: Map.of(held),
     paper: Set.of(paper),
     down: Set.of(down),
     received: received,
@@ -162,6 +169,7 @@ class MaranonState {
     'mints': mints.toList(),
     'tokens': tokens,
     if (bills.isNotEmpty) 'bills': {for (final e in bills.entries) e.key: e.value.toJson()},
+    if (held.isNotEmpty) 'held': {for (final e in held.entries) e.key: e.value.toJson()},
     if (paper.isNotEmpty) 'paper': paper.toList(),
     if (down.isNotEmpty) 'down': down.toList(),
     'received': ?received,
@@ -175,6 +183,7 @@ class MaranonState {
         '${e.key}': [for (final t in e.value as List) (t as num).toInt()],
     },
     bills: {for (final e in ((j['bills'] as Map?) ?? const {}).entries) '${e.key}': MintBill.fromJson(e.value as Map)},
+    held: {for (final e in ((j['held'] as Map?) ?? const {}).entries) '${e.key}': MintBill.fromJson(e.value as Map)},
     paper: {...(j['paper'] as List? ?? const []).cast<String>()},
     down: {...(j['down'] as List? ?? const []).cast<String>()},
     received: (j['received'] as num?)?.toInt(),
@@ -184,9 +193,10 @@ class MaranonState {
 // --- El QR de un vale: un token `cashuB…` con formato válido pero FALSO -------------------------
 //
 // Nunca un token real (script.md §2.8): las firmas y los secretos salen de un SHA-256 del id del
-// vale, y la mint va en un dominio `.invalid`, así que no se puede canjear en ninguna mint. El mismo
-// vale da siempre el mismo QR (en la viñeta, en la foto del grupo y en la mesa). Formato: el de los
-// tokens V4 de Cashu (NUT-00): `cashuB` + base64url sin relleno de un mapa CBOR.
+// vale, y la mint va en un dominio `.kvola` (el del juego, que no existe fuera de él), así que no
+// se puede canjear en ninguna mint. El mismo vale da siempre el mismo QR (en la viñeta, en la foto
+// del grupo y en la mesa). Formato: el de los tokens V4 de Cashu (NUT-00): `cashuB` + base64url
+// sin relleno de un mapa CBOR.
 
 List<int> _sha(String s) => sha256.convert(utf8.encode(s)).bytes;
 

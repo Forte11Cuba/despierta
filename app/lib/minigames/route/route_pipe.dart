@@ -1,4 +1,4 @@
-// "La ruta" con TUBERÍAS (en pruebas, detrás de `--dart-define=ROUTE_PIPE=1`): cada canal es un
+// "La ruta" con TUBERÍAS (aprobada por la persona el 10 dic 2026; sustituye a los carriles): cada canal es un
 // tubo entre las dos casas y las gotas van dentro, en una sola fila, como un ábaco. Las de un
 // extremo son de su dueño; las del otro, del otro; entre los dos grupos, un hueco que se mueve al
 // pagar. El total del tubo no cambia nunca. Las dos cifras de un tubo van del mismo lado, cada una
@@ -28,11 +28,7 @@ import 'dart:ui' show Offset, Path, Radius;
 import 'route_game.dart';
 import 'route_motion.dart' show RoutePulse, routeHopGap, routeHopTiming;
 
-/// El interruptor de compilación: `--dart-define=ROUTE_PIPE=1`.
-const routePipeDefine = String.fromEnvironment('ROUTE_PIPE');
-const routePipeOn = routePipeDefine == '1' || routePipeDefine == 'true';
-
-/// Medidas del tubo de un nivel (informe de escala del 9 dic 2026, art-director). La gota sale de
+/// Medidas del tubo de un nivel (informe de escala del 9 dic 2026). La gota sale de
 /// la casa: `clamp(D × f, 9, 14)`, con D el diámetro de la casa y f según cuántos tubos tenga el
 /// nivel ([forLevel]); el tubo, 1,6 × gota por dentro, sin pasar de 0,55 × D por fuera; las paredes,
 /// con el mismo trazo que el aro de la casa.
@@ -71,6 +67,12 @@ class PipeDims {
   /// Hueco central mínimo, en pasos.
   static const minGapSteps = 2.0;
 
+  /// Tubo compacto (pantalla pequeña, 10 dic 2026): si con la gota de 9 no se llega a las reglas,
+  /// las gotas se juntan hasta tocarse (paso de 1 gota, como las cuentas de un ábaco) y llenan hasta
+  /// el 85 % del tubo, pero siempre con el hueco de dos pasos.
+  static const compactStepFactor = 1.0;
+  static const compactMaxFill = 0.85;
+
   /// Medio ancho interior, si no es el de 1,6 × gota ([forLevel] lo limita por la casa).
   final double? innerHalf;
 
@@ -91,17 +93,19 @@ class PipeDims {
 
   /// El paso de un tubo de largo útil [usable] con [capacity] gotas de [ext] a lo largo: 1,35 gotas;
   /// si las gotas pasan del 65 % del largo, menos (hasta 1,15); si no llegan al 35 %, más. Si ni
-  /// así queda un hueco de dos pasos, se aprietan (pantalla muy pequeña): nunca barra.
+  /// así queda un hueco de dos pasos, se juntan (hasta tocarse, [compactStepFactor]) para que quede;
+  /// si tampoco, se aprietan (pantalla muy pequeña): nunca barra.
   static double stepFor(double usable, int capacity, double ext) {
     if (capacity <= 0) return ext;
     var s = stepFactor * ext;
     if (capacity * s > maxFill * usable) s = math.max(minStepFactor * ext, maxFill * usable / capacity);
     if (capacity * s < minFill * usable) s = minFill * usable / capacity;
     if (usable - capacity * s < minGapSteps * s) {
-      // No queda hueco de dos pasos (pantalla pequeña): primero se achica el hueco (hasta un paso)
-      // con el paso mínimo; si tampoco, se aprietan las gotas (nunca barra).
+      // No queda hueco de dos pasos (pantalla pequeña): primero se juntan las gotas (hasta tocarse)
+      // y queda el hueco de dos pasos; si tampoco, se achica el hueco (hasta un paso) con el paso
+      // mínimo y, al final, se aprietan las gotas (nunca barra).
       final two = usable / (capacity + minGapSteps);
-      s = two >= minStepFactor * ext
+      s = two >= compactStepFactor * ext - 1e-9
           ? two
           : math.max(math.min(minStepFactor * ext, usable / (capacity + 1)), ext * 0.6);
     }
@@ -115,6 +119,16 @@ class PipeDims {
     final s = stepFor(usable, capacity, ext);
     return s >= minStepFactor * ext - 1e-9 &&
         capacity * s <= maxFill * usable + 1e-9 &&
+        usable - capacity * s >= minGapSteps * s - 1e-9;
+  }
+
+  /// Caben como tubo compacto: gotas que se tocan como mucho, hasta el 85 % y con un hueco de dos
+  /// pasos (para pantallas pequeñas, cuando no se llega a [fitsIn] ni con la gota de 9).
+  static bool fitsCompact(double usable, int capacity, double ext) {
+    if (capacity <= 0) return true;
+    final s = stepFor(usable, capacity, ext);
+    return s >= compactStepFactor * ext - 1e-9 &&
+        capacity * s <= compactMaxFill * usable + 1e-9 &&
         usable - capacity * s >= minGapSteps * s - 1e-9;
   }
 
@@ -183,8 +197,11 @@ class PipeTube {
   /// Paso entre apartadas: el de las gotas, y al menos 1,2 gotas.
   late final double heldStep = math.max(step, PipeDims.heldStepFactor * ext);
 
-  /// No caben con las reglas (van apretadas).
-  bool get tight => !PipeDims.fitsIn(usable, capacity, ext);
+  /// Con las reglas no caben y van juntas, tocándose, con el hueco de dos pasos ([PipeDims.fitsCompact]).
+  bool get compact => !PipeDims.fitsIn(usable, capacity, ext) && PipeDims.fitsCompact(usable, capacity, ext);
+
+  /// Ni como tubo compacto: van apretadas.
+  bool get tight => !PipeDims.fitsIn(usable, capacity, ext) && !PipeDims.fitsCompact(usable, capacity, ext);
 
   /// Lo que ocupan las gotas del tubo lleno respecto a su largo útil.
   double get fill => usable <= 0 ? 1 : capacity * step / usable;

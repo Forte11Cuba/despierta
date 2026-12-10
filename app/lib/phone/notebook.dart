@@ -1,4 +1,4 @@
-// La libreta de objetivos (pedida por el director, 8 dic 2026): al tocar el panel de objetivos se
+// La libreta de objetivos (decidido el 8 dic 2026): al tocar el panel de objetivos se
 // abre una hoja de cuaderno cuadriculado, con letra a mano. Una página por capítulo; los
 // objetivos cumplidos van tachados con marcador azul y una palomita; el actual, resaltado. El
 // último objetivo nuevo se escribe con una animación breve (sin ella si se piden menos animaciones).

@@ -369,14 +369,21 @@ class _Composer extends StatelessWidget {
                       constraints: const BoxConstraints(maxHeight: 112),
                       child: SingleChildScrollView(
                         reverse: true,
-                        child: AddressText(
-                          text,
-                          color: dark ? DColors.susMuted : DColors.tvtMuted,
-                          highlight: dark ? Colors.white : Colors.black,
-                          fontSize: 14,
-                          textAlign: TextAlign.left,
-                          startGroups: text.startsWith('ln') ? 0 : highlightedStart,
-                        ),
+                        // Una dirección Lightning es corta y se lee entera: sin grupos (script.md §6).
+                        child: text.contains('@')
+                            ? Text(
+                                text,
+                                key: const ValueKey('chat-composer-ln-address'),
+                                style: TextStyle(color: dark ? Colors.white : Colors.black, fontSize: 15),
+                              )
+                            : AddressText(
+                                text,
+                                color: dark ? DColors.susMuted : DColors.tvtMuted,
+                                highlight: dark ? Colors.white : Colors.black,
+                                fontSize: 14,
+                                textAlign: TextAlign.left,
+                                startGroups: text.startsWith('ln') ? 0 : highlightedStart,
+                              ),
                       ),
                     ),
             ),

@@ -43,10 +43,15 @@ class EscrowView extends StatefulWidget {
   State<EscrowView> createState() => _EscrowViewState();
 }
 
+enum _ResetPhase { none, fromThere, toCan, toPlayer, intoCan }
+
 class _EscrowViewState extends State<EscrowView> {
   late final EscrowGame g = EscrowGame.replay(widget.spec, widget.initialLog);
   Timer? _hintTimer;
+  Timer? _resetTimer;
   bool _hint = false;
+  late int _seenReset = g.resetCount;
+  _ResetPhase _resetPhase = _ResetPhase.none;
 
   @override
   void initState() {
@@ -57,6 +62,7 @@ class _EscrowViewState extends State<EscrowView> {
   @override
   void dispose() {
     _hintTimer?.cancel();
+    _resetTimer?.cancel();
     super.dispose();
   }
 
@@ -68,8 +74,46 @@ class _EscrowViewState extends State<EscrowView> {
     });
   }
 
+  void _startResetAnimation() {
+    _resetTimer?.cancel();
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (still) {
+      _resetPhase = _ResetPhase.none;
+      return;
+    }
+    _resetPhase = _ResetPhase.fromThere;
+    _resetTimer = Timer(const Duration(milliseconds: 30), () {
+      if (!mounted) return;
+      setState(() => _resetPhase = _ResetPhase.toCan);
+      _resetTimer = Timer(const Duration(milliseconds: 380), () {
+        if (!mounted) return;
+        setState(() => _resetPhase = _ResetPhase.toPlayer);
+        _resetTimer = Timer(const Duration(milliseconds: 380), () {
+          if (!mounted) return;
+          if (g.lastResetLocked) {
+            setState(() => _resetPhase = _ResetPhase.intoCan);
+            _resetTimer = Timer(const Duration(milliseconds: 380), () {
+              if (!mounted) return;
+              setState(() => _resetPhase = _ResetPhase.none);
+            });
+          } else {
+            setState(() => _resetPhase = _ResetPhase.none);
+          }
+        });
+      });
+    });
+  }
+
   void _do(void Function() f) {
-    setState(f);
+    _resetTimer?.cancel();
+    _resetPhase = _ResetPhase.none;
+    setState(() {
+      f();
+      if (g.resetCount != _seenReset) {
+        _seenReset = g.resetCount;
+        _startResetAnimation();
+      }
+    });
     widget.onLog?.call(List.of(g.log));
     _armHint();
     if (g.finished) widget.onComplete();
@@ -92,18 +136,20 @@ class _EscrowViewState extends State<EscrowView> {
     final moneyHere = t.moneyHere || g.play == 'money_crosses';
     final goodsCross = g.play == 'goods_cross';
     Rect bean(int i, double y) => Rect.fromLTWH(118 + 26.0 * i, y, 24, 24);
+    final animatingReset = _resetPhase != _ResetPhase.none;
+    final showClosed = animatingReset ? false : t.closed;
     final objects = <TableObject>[
       TableObject(
-        t.closed ? (kit['closed'] ?? 'lata-cerrada') : (kit['open'] ?? 'lata-abierta'),
+        showClosed ? (kit['closed'] ?? 'lata-cerrada') : (kit['open'] ?? 'lata-abierta'),
         const Rect.fromLTWH(140, 360, 80, 80),
-        key: ValueKey('es-can-${t.closed ? 'closed' : 'open'}'),
+        key: ValueKey('es-can-${showClosed ? 'closed' : 'open'}'),
       ),
-      if (t.closed)
+      if (showClosed)
         TableObject(kit['lock'] ?? 'candado', const Rect.fromLTWH(196, 404, 28, 28), key: const ValueKey('es-padlock'))
       else
         TableObject(kit['unlocked'] ?? 'candado-abierto', const Rect.fromLTWH(232, 410, 26, 26)),
       if (there != null) TableObject('hands-${there.id}-apoyadas', const Rect.fromLTWH(100, -10, 160, 120)),
-      // Mayra (la que hace de Mostrón: mediadora y árbitro), sentada a un lado: su mano, con la
+      // Mayra (mediadora solo en la mesa; en la app, la llave es del nodo), sentada a un lado: su mano, con la
       // pulsera de cuentas, entra por el borde derecho y sostiene la llave junto al candado. La
       // pieza `hands-mayra-llave` tiene la manga a la izquierda: se pone en espejo. Sin ella, la
       // llave sola en la mesa.
@@ -118,29 +164,60 @@ class _EscrowViewState extends State<EscrowView> {
         TableObject(kit['key'] ?? 'llave', const Rect.fromLTWH(292, 352, 30, 30)),
     ];
     final beans = <Widget>[
-      for (var i = 0; i < t.here; i++)
-        AnimatedPositioned(
-          key: ValueKey('es-bean-$i'),
-          duration: const Duration(milliseconds: 350),
-          left: bean(i, 0).left,
-          top: goodsCross ? 190 : 500,
-          width: 24,
-          height: 24,
-          child: KitObject('${spec.goodsItem}-${i % 3 + 1}', width: 24),
-        ),
-      for (var i = 0; i < t.there; i++)
-        Positioned.fromRect(
-          key: ValueKey('es-there-$i'),
-          rect: bean(i, 190),
-          child: DecoratedBox(
-            // El brillo naranja tenue: sats que pasan a ser de Rolando.
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [BoxShadow(color: DColors.orange.withValues(alpha: 0.55), blurRadius: 10, spreadRadius: 1)],
-            ),
+      if (animatingReset)
+        for (var i = 0; i < spec.goodsCount; i++)
+          AnimatedPositioned(
+            key: ValueKey('es-bean-$i'),
+            duration: const Duration(milliseconds: 350),
+            left: switch (_resetPhase) {
+              _ResetPhase.toCan || _ResetPhase.intoCan => 152 + i * 8.0,
+              _ => bean(i, 0).left,
+            },
+            top: switch (_resetPhase) {
+              _ResetPhase.fromThere => 190,
+              _ResetPhase.toCan || _ResetPhase.intoCan => 388,
+              _ResetPhase.toPlayer => 500,
+              _ResetPhase.none => 500,
+            },
+            width: 24,
+            height: 24,
+            child: _resetPhase == _ResetPhase.fromThere
+                ? DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(color: DColors.orange.withValues(alpha: 0.55), blurRadius: 10, spreadRadius: 1),
+                      ],
+                    ),
+                    child: KitObject('${spec.goodsItem}-${i % 3 + 1}', width: 24),
+                  )
+                : KitObject('${spec.goodsItem}-${i % 3 + 1}', width: 24),
+          )
+      else ...[
+        for (var i = 0; i < t.here; i++)
+          AnimatedPositioned(
+            key: ValueKey('es-bean-$i'),
+            duration: const Duration(milliseconds: 350),
+            left: bean(i, 0).left,
+            top: goodsCross ? 190 : 500,
+            width: 24,
+            height: 24,
             child: KitObject('${spec.goodsItem}-${i % 3 + 1}', width: 24),
           ),
-        ),
+        for (var i = 0; i < t.there; i++)
+          Positioned.fromRect(
+            key: ValueKey('es-there-$i'),
+            rect: bean(i, 190),
+            child: DecoratedBox(
+              // El brillo naranja tenue: sats que pasan a ser de Rolando.
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [BoxShadow(color: DColors.orange.withValues(alpha: 0.55), blurRadius: 10, spreadRadius: 1)],
+              ),
+              child: KitObject('${spec.goodsItem}-${i % 3 + 1}', width: 24),
+            ),
+          ),
+      ],
       AnimatedPositioned(
         key: const ValueKey('es-money'),
         duration: const Duration(milliseconds: 400),

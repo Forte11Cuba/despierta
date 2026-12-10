@@ -2,7 +2,7 @@
 
 > **APROBADA el 9 de diciembre de 2026.** Al aprobarla, la persona cerró las preguntas de la sección 10 con la recomendación: hueco gris sin texto al final de Historias, portada del Prólogo con la historia terminada e historias desconocidas desactivadas por defecto (opción b).
 >
-> Spec de funcionalidad (no de capítulo). Idea de la persona, aprobada el 9 de diciembre de 2026. **Segunda versión, del mismo día:** aplica la revisión de reviewer y las decisiones de la persona (sección 11). Describe qué hace el menú, qué textos lleva y cómo se comporta; el código lo decide quien lo programa. Lo técnico que falta confirmar va marcado con `# REVISAR`.
+> Spec de funcionalidad (no de capítulo). Idea de la persona, aprobada el 9 de diciembre de 2026. **Segunda versión, del mismo día:** aplica la revisión y las decisiones de la persona (sección 11). Describe qué hace el menú, qué textos lleva y cómo se comporta; el código lo decide quien lo programa. Lo técnico que falta confirmar va marcado con `# REVISAR`.
 
 ## 1. Objetivo
 
@@ -75,7 +75,7 @@ Se reutilizan las portadas que ya están en el juego; **no se encarga ninguna im
 | 7. El anzuelo | `06-the-plaza/IMG-003` |
 | Capítulos siguientes | La `image` de la escena de portada que cierra el capítulo anterior |
 
-- Mejor leerla del guion que fijarla en el código: es la escena `comic` con `image` y el texto "Capítulo N: …" con la que termina el capítulo anterior. `# REVISAR` con flutter-engineer cómo localizarla (hoy no tiene una marca propia en el esquema).
+- Mejor leerla del guion que fijarla en el código: es la escena `comic` con `image` y el texto "Capítulo N: …" con la que termina el capítulo anterior. `# REVISAR` en el motor cómo localizarla (hoy no tiene una marca propia en el esquema).
 - Con la historia **terminada**: vuelve la del Prólogo (`00-prologue/IMG-008`), que cierra el círculo (decidido).
 - Las imágenes son **verticales** (941×1672, 9:16). En el menú van a pantalla completa (`cover`), así que en 360×640 casi no se recortan. **Comprobar en 360×640** que el degradado y los botones no tapan lo importante de cada portada (la ventana de IMG-008, el rayo de 03/IMG-006…). En pantallas anchas (Linux), la imagen se centra con bandas oscuras a los lados.
 - En la tarjeta de Historias (3.6) la misma portada va recortada a una franja horizontal centrada. Comprobar también ese recorte.
@@ -96,7 +96,7 @@ Al confirmar se borran `save` **y** `answers` de la historia elegida (con `SaveS
 - Hoy hay una sola: **Despierta**.
   - Línea: *"Aprende Bitcoin desde cero."*
   - Progreso: *"Sin empezar"*, *"Capítulo 4: El rayo"* o *"Terminada"*. **Sin el total ("de 10")**: el APK aún no trae todos los capítulos y el número total confundiría.
-  - **"Terminada"** = se terminó el **capítulo final de la historia**, que se fija en la ficha de la historia (hoy, una constante para *Despierta*: el capítulo 9, "El faro"; antes "Fuera del Simulador", título cambiado el 9 de diciembre de 2026). **No** es "el último capítulo que trae el APK": quien termina el capítulo 6 de un APK que llega hasta el 6 ve *"Capítulo 6: La plaza"*, no *"Terminada"*.
+  - **"Terminada"** = se terminó el **capítulo final de la historia**, que se fija en la ficha de la historia (`final_chapter` en `content/story.yaml`; para *Despierta*, el capítulo 9, "El faro"; antes "Fuera del Simulador", título cambiado el 9 de diciembre de 2026). **No** es "el último capítulo que trae el APK": quien termina el capítulo 6 de un APK que llega hasta el 6 ve *"Capítulo 6: La plaza"*, no *"Terminada"*.
 - Tocar la tarjeta la elige como historia del menú y vuelve al menú. Continuar, Nueva partida y Borrar la partida actúan siempre sobre la historia elegida. La app **recuerda la última historia elegida** (sección 7).
 - Al final de la lista, el sitio de las historias descargables (sección 6): **un hueco gris, sin texto y que no se puede tocar** (decidido: no se promete nada que no tenga fecha).
 
@@ -140,7 +140,7 @@ Al confirmar se borran `save` **y** `answers` de la historia elegida (con `SaveS
 
 ## 5. Textos de pantalla (`ui_strings.dart`)
 
-Todos sin género del jugador. Propuesta (revisada por reviewer):
+Todos sin género del jugador. Propuesta (revisada):
 
 | Clave (propuesta) | Texto |
 |---|---|
@@ -160,10 +160,11 @@ Todos sin género del jugador. Propuesta (revisada por reviewer):
 | `deleteGameYes` | Borrar |
 | `seeNotice` | Ver el aviso otra vez |
 | `deleteGame` | Borrar la partida |
-| `storyDespiertaTagline` | Aprende Bitcoin desde cero. |
 | `storyNotStarted` | Sin empezar |
 | `storyFinished` | Terminada |
 | `wordsEmpty` | Las palabras aparecen a medida que las aprendes. |
+
+La línea de la tarjeta ("Aprende Bitcoin desde cero.") no está en `ui_strings.dart`: es la clave `tagline` de la ficha de la historia, `content/story.yaml` (decidido el 10 de diciembre de 2026), para que cada historia traiga la suya.
 
 El progreso usa `UiStrings.chapterTitle` (ya existe: "Prólogo: Despierta", "Capítulo 4: El rayo"). El hueco de historias futuras no lleva texto.
 
@@ -287,4 +288,4 @@ Decididas por la persona tras la revisión de la primera versión:
 
 Añadido después por la persona: las dos categorías de historias descargables, confiables (lista dentro del APK; al principio, solo `https://github.com/Forte11Cuba/despierta`) y desconocidas (6.1).
 
-Aplicado de la revisión de reviewer: definición de "hay partida" y motor parado hasta Continuar o Nueva partida (3.1, 3.2, 7); "Terminada" según el capítulo final de la historia (3.6); texto de borrado (3.5); firma comprobada por la app y qué significa "firmada" (6); el botón de depuración de `phone_shell.dart` (3.9); "Esto no es una recomendación" una sola vez, "única pantalla de la app" y enlaces enteros (3.8); Borrar la partida solo con partida (3.9); Atrás en el menú y sus pantallas (3.10); Palabras fuera del teléfono (3.7, 7).
+Aplicado de la revisión: definición de "hay partida" y motor parado hasta Continuar o Nueva partida (3.1, 3.2, 7); "Terminada" según el capítulo final de la historia (3.6); texto de borrado (3.5); firma comprobada por la app y qué significa "firmada" (6); el botón de depuración de `phone_shell.dart` (3.9); "Esto no es una recomendación" una sola vez, "única pantalla de la app" y enlaces enteros (3.8); Borrar la partida solo con partida (3.9); Atrás en el menú y sus pantallas (3.10); Palabras fuera del teléfono (3.7, 7).

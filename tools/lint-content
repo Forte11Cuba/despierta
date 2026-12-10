@@ -30,11 +30,11 @@ KINDS = {"phone", "comic", "minigame", "setup", "quiz"}
 APPS = {"lockscreen", "home", "apklisto", "settings", "messages", "quehay", "teveotodus", "susurro", "tuzona", "map", "notes", "camera",
         "naranjita", "mostron", "cashu", "jade", "maranon"}   # naranjita sustituye a wallet (script.md §2)
 GENDER_KEYS = {"m", "f", "n"}
-PLACEHOLDERS = {"nombre", "salario"}
+PLACEHOLDERS = {"nombre", "salario", "ln_address"}
 RESERVED_TARGETS = {"end", "lose"}         # Destinos especiales de goto/next (script.md §1)
-LINE_ACTIONS = ("text", "choices", "await", "salary", "effect", "objective", "receive", "confirm", "block", "set",
+LINE_ACTIONS = ("text", "quote", "choices", "await", "salary", "effect", "objective", "receive", "confirm", "block", "set",
                 "goto", "new_phone", "seed_word", "receive_ln", "receive_ln_fail", "network", "mint_down",
-                "counterpart_marks", "tuzona_income", "tuzona_outgoing")
+                "counterpart_marks", "tuzona_income", "tuzona_outgoing", "receive_ln_address")
 CLOCK_RE = re.compile(r"(1[0-2]|[1-9]):[0-5]\d")   # "H:MM", reloj de 12 horas (script.md §2.4)
 OBJECTIVE_MAX = 40                          # Aviso si el objetivo pasa de unos 40 caracteres (script.md §10)
 LINE_EFFECTS = {"glitch", "melt", "crack"}
@@ -43,17 +43,19 @@ HUDS = {"salary", "salary_center"}
 AWAIT_SIMPLE = {"tap", "notification", "pay", "retry", "card", "copy_address", "paste", "send",
                 "tx_details", "view_block", "find_tx", "create_wallet", "wipe_wallet", "restore_wallet",
                 "scan", "pay_invoice", "ln_details", "try_pay", "paste_invoice",
-                "submit_invoice", "fiat_sent", "rate", "lock", "release", "release_attempt", "tuzona_movements"}
+                "submit_invoice", "fiat_sent", "rate", "lock", "release", "release_attempt", "tuzona_movements",
+                "copy_ln_address"}
 MARANON_ACTIONS = ("add_mint", "mint_tokens", "melt_quote", "melt")   # Marañón (script.md §6, capítulo 5)
 LN_ACTIONS = ("open_channel", "create_invoice", "scan", "pay_invoice", "ln_details")   # Naranjita 1.3 (script.md §6)
 WALLET_ACTIONS = ("create_wallet", "wipe_wallet", "restore_wallet")   # Naranjita 1.2 (script.md §6)
 AWAIT_KEYED = {"app", "install", "alias", "uninstall", "update", "barter", "open_channel", "create_invoice",
-               "add_mint", "mint_tokens", "melt_quote", "melt", "open_order", "take_order", "create_order"}
+               "add_mint", "mint_tokens", "melt_quote", "melt", "open_order", "take_order", "create_order",
+               "create_ln_address", "choose_node"}
 AWAIT_NO_TEXT = {"copy_address", "paste", "send", "tx_details", "view_block", "find_tx",
                  "create_wallet", "wipe_wallet", "restore_wallet", *LN_ACTIONS, "try_pay", "paste_invoice",
                  "add_mint", "mint_tokens", "melt_quote", "melt",
                  "submit_invoice", "fiat_sent", "rate", "lock", "release", "release_attempt",
-                 "tuzona_movements"}   # Sin `text` (script.md §6)
+                 "tuzona_movements", "create_ln_address", "copy_ln_address", "choose_node"}   # Sin `text` (script.md §6)
 # Mostrón (script.md §6, capítulo 6). `tuzona_movements` va aparte (en TuZona).
 MOSTRON_ACTIONS = ("open_order", "take_order", "create_order", "submit_invoice", "fiat_sent", "rate", "lock",
                    "release", "release_attempt")
@@ -76,9 +78,11 @@ MINIGAME_TYPES = {"barter", "auction", "ledger", "dice", "backup", "channel", "r
                   "escrow", "dispute"}
 # Marañón y `state` del guion en curso, para los minijuegos del capítulo 5 (los pone lint_script).
 MINIGAME_CTX = {"maranon": None, "state": set(), "mostron": {}}
+# Precio y tasas del capítulo, para los sats de las órdenes de pesos fijos (`fixed_cup`): {"usd_btc", "rates"}.
+ORDER_PRICE = {}
 # Capítulo 6, del guion en curso (los pone lint_script): órdenes de Mostrón con `cup` (para
 # {cup:<orden>}), tarjetas (para las cuatro últimas) y números de operación de TuZona.
-SCRIPT_CTX = {"cup_orders": set(), "cards": [], "ops": [], "receipt_ops": []}
+SCRIPT_CTX = {"cup_orders": set(), "fixed_orders": set(), "cards": [], "ops": [], "receipt_ops": [], "nodes": set()}
 IF_RE = re.compile(r"\s*([A-Za-z_]\w*)\s*(==|!=|<=|>=|<|>)\s*(-?\d+)\s*")
 
 errors, warnings = [], []
@@ -117,6 +121,108 @@ glossary = load_yaml(CANON / "glossary.yaml")
 forbidden = load_yaml(CANON / "forbidden-terms.yaml")["terms"]
 
 forbidden_res = [(word_re(t["term"]), t) for t in forbidden]
+
+# Comillas angulares: en ningún texto del juego (decidido por la persona el 10 dic 2026). Se
+# escriben con escapes para que este archivo tampoco las lleve.
+ANGLE_QUOTES_RE = re.compile("[\u00ab\u00bb]")
+
+
+def lint_angle_quotes(paths):
+    """Error por cada línea (también comentarios YAML) con comillas angulares."""
+    for path in paths:
+        if not path.is_file():
+            continue
+        rel = rel_path(path)
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if ANGLE_QUOTES_RE.search(line):
+                err(f"{rel}:{n}", 'comillas angulares: usa comillas rectas "..." o ninguna')
+
+
+# Citas (script.md §8.5): `quote: <id>`. La frase es literal: no pasa por género ni glosario.
+QUOTES_PATH = CANON / "quotes.yaml"
+QUOTE_ID_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+QUOTE_KEYS = {"id", "text", "author", "work", "year", "source", "certainty"}
+try:
+    _quotes_doc = load_yaml(QUOTES_PATH) if QUOTES_PATH.is_file() else {}
+except Exception:
+    _quotes_doc = {}
+QUOTES = {q["id"]: q for q in (_quotes_doc or {}).get("quotes") or []
+          if isinstance(q, dict) and isinstance(q.get("id"), str)}
+
+
+def norm_ws(text):
+    return " ".join(str(text).split())
+
+
+QUOTE_TEXTS = [(qid, norm_ws(q["text"])) for qid, q in QUOTES.items() if isinstance(q.get("text"), str)
+               and q["text"].strip()]
+
+
+def check_quote_literal(where, text, as_warning=False):
+    """Una cita solo entra por `quote`: ningún texto de pantalla la copia a mano."""
+    t = norm_ws(text)
+    for qid, qt in QUOTE_TEXTS:
+        if qt in t:
+            (warn if as_warning else err)(where, f"copia la cita '{qid}': usa una línea 'quote: {qid}' (script.md §8.5)")
+
+
+def check_quote_id(where, qid):
+    q = QUOTES.get(qid)
+    if not isinstance(qid, str) or q is None:
+        err(where, f"quote '{qid}' no existe en content/canon/quotes.yaml")
+    elif q.get("certainty") != "alta":
+        err(where, f"la cita '{qid}' no tiene certainty: alta")
+
+
+def lint_quotes():
+    """content/canon/quotes.yaml (script.md, reglas de los guiños)."""
+    rel = "content/canon/quotes.yaml"
+    if not QUOTES_PATH.is_file():
+        return
+    quotes = (_quotes_doc or {}).get("quotes")
+    if not isinstance(quotes, list) or not quotes:
+        err(rel, "falta la lista 'quotes'")
+        return
+    ids = []
+    for k, q in enumerate(quotes):
+        w = f"{rel} [quotes[{k}]]"
+        if not isinstance(q, dict):
+            err(w, "cada cita es un mapa")
+            continue
+        unknown_keys(w, q, QUOTE_KEYS)
+        qid = q.get("id")
+        if not isinstance(qid, str) or not QUOTE_ID_RE.fullmatch(qid):
+            err(w, "falta 'id' (minúsculas, cifras y guiones)")
+        else:
+            ids.append(qid)
+            w = f"{rel} [{qid}]"
+        for f in ("text", "author", "work", "source"):
+            if not isinstance(q.get(f), str) or not q[f].strip():
+                err(w, f"falta '{f}' (texto simple, no vacío)")
+        if not is_int(q.get("year")):
+            err(w, "falta 'year' (entero)")
+        if "certainty" not in q:
+            err(w, "falta 'certainty'")
+        text = q.get("text")
+        if isinstance(text, str):
+            if ANGLE_QUOTES_RE.search(text):
+                err(f"{w}.text", "sin comillas angulares")
+            check_terms(f"{w}.text", text, errors_as_warnings=True, avoid=False)
+    for d in duplicates(ids):
+        err(rel, f"id repetido '{d}'")
+
+
+def check_manual_quotes(where, text):
+    """En un manual, una frase que empieza como una cita del canon debe copiarla letra por letra."""
+    t = norm_ws(text)
+    for qid, qt in QUOTE_TEXTS:
+        head = " ".join(qt.split()[:5])
+        start = t.find(head)
+        while start >= 0:
+            if t[start:start + len(qt)] != qt:
+                warn(where, f"la cita '{qid}' no coincide letra por letra con content/canon/quotes.yaml")
+                break
+            start = t.find(head, start + 1)
 avoid_res = [(word_re(a), g["term"]) for g in glossary.get("terms", []) for a in g.get("avoid", [])]
 bip39_list = (ROOT / "tools/data/bip39-english.txt").read_text().split()
 bip39_index = {w: i for i, w in enumerate(bip39_list)}
@@ -144,14 +250,65 @@ def check_placeholders(where, text):
     for name in re.findall(r"\{(\w+)\}", text):
         if name not in PLACEHOLDERS:
             err(where, f"placeholder desconocido {{{name}}}")
+        elif name == "ln_address" and not SCRIPT_CTX.get("ln_address_ready"):
+            # Naranjita 1.4 (script.md §2.5): existe desde `create_ln_address` (o heredada / fallback).
+            err(where, "{ln_address} antes de un 'await: create_ln_address' en el capítulo (y sin dirección "
+                       "heredada ni fallback.ln_address)")
     # {cup:<orden>} (capítulo 6): los pesos de una orden de Mostrón con `cup`, ya con "CUP".
+    # {sats:<orden>} y {lock:<orden>}: los sats del mes de una orden de monto fijo (lo bloqueado, con la
+    # media comisión), ya con "sats".
     for name, arg in re.findall(r"\{(\w+):([^{}]*)\}", text):
-        if name != "cup":
+        if name in ("sats", "lock"):
+            if arg not in SCRIPT_CTX["fixed_orders"]:
+                err(where, f"{{{name}:{arg}}}: '{arg}' no es una orden de mostron de monto fijo "
+                           "(fixed_sats o fixed_cup)")
+        elif name != "cup":
             err(where, f"placeholder desconocido {{{name}:{arg}}}")
         elif arg not in SCRIPT_CTX["cup_orders"]:
             err(where, f"{{cup:{arg}}}: '{arg}' no es una orden de mostron (orders o my_orders) con 'cup'")
     if re.search(r"\{cup:[^{}]*\}\s*CUP\b", text):
         warn(where, "{cup:<orden>} ya incluye la moneda (\"770 CUP\"): sobra el \"CUP\" de detrás")
+
+
+# Terminación reservada de todas las webs, mints y direcciones Lightning del juego (decisión del
+# 10 de diciembre de 2026): `naranjita.kvola`, `mostron.kvola`… No existe fuera del juego.
+GAME_TLD = ".kvola"
+# Un nombre de dominio: etiquetas de letras (también con tilde), cifras y guiones, separadas por puntos.
+# Nunca arrastra la puntuación de alrededor (`,;:)"'` ni el punto final de la frase).
+_HOST = r"[\w-]+(?:\.[\w-]+)+"
+URL_HOST_RE = re.compile(r"\bhttps?://([\w-]+(?:\.[\w-]+)*)(?::\d+)?", re.I)   # el `:puerto` no cuenta
+LN_ADDRESS_RE = re.compile(r"[\w.+-]+@(" + _HOST + ")", re.I)
+BARE_DOMAIN_RE = re.compile(r"(?<![\w@/.-])((?:[\w-]+\.)+[^\W\d_]{2,})(?![\w-]|\.\w)", re.I)
+# Lo que parece un dominio y no lo es: nombres de archivo y abreviaturas (EE.UU., p.ej., S.A.).
+FILE_EXTENSIONS = {"apk", "pdf", "jpg", "jpeg", "png", "gif", "webp", "svg", "zip", "rar", "mp3", "mp4",
+                   "ogg", "wav", "txt", "md", "yaml", "yml", "json", "doc", "docx", "xls", "xlsx", "csv", "html"}
+
+
+def game_domains(text):
+    """Los dominios que aparecen en un texto: en enlaces, direcciones Lightning y sueltos."""
+    hosts = URL_HOST_RE.findall(text) + LN_ADDRESS_RE.findall(text)
+    rest = LN_ADDRESS_RE.sub(" ", URL_HOST_RE.sub(" ", text))
+    for d in BARE_DOMAIN_RE.findall(rest):
+        labels = d.split(".")
+        if labels[-1].lower() in FILE_EXTENSIONS or all(len(l) <= 2 for l in labels):
+            continue
+        hosts.append(d)
+    return hosts
+
+
+def check_game_domains(where, node):
+    """Todo texto de un guion (tone.md): sus webs, mints y direcciones Lightning acaban en GAME_TLD.
+    Recorre el valor entero (variantes de género, campos `from`, `forwarded`, `link`, minijuegos…)."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            check_game_domains(f"{where}.{k}", v)
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            check_game_domains(f"{where}[{i}]", v)
+    elif isinstance(node, str):
+        for h in game_domains(node):
+            if not h.lower().endswith(GAME_TLD):
+                err(where, f"las webs, mints y direcciones Lightning del juego acaban en {GAME_TLD} (tiene: {h!r})")
 
 
 def check_text(where, value, errors_as_warnings=False, gendered=True):
@@ -174,11 +331,13 @@ def check_text(where, value, errors_as_warnings=False, gendered=True):
                 continue
             check_placeholders(f"{where}.{k}", v)
             check_terms(f"{where}.{k}", v, errors_as_warnings)
+            check_quote_literal(f"{where}.{k}", v, errors_as_warnings)
     elif isinstance(value, str):
         if not value.strip():
             err(where, "texto vacío")
         check_placeholders(where, value)
         check_terms(where, value, errors_as_warnings)
+        check_quote_literal(where, value, errors_as_warnings)
     else:
         err(where, "el texto debe ser un texto o un bloque m/f/n")
 
@@ -274,6 +433,13 @@ def lint_bank_note(where, node, field):
 def half_fee(sats, fee_pct):
     """Media comisión de Mostrón: round(sats × fee_pct / 200), las mitades hacia arriba (script.md §2.9.5)."""
     return math.floor(Fraction(sats) * Fraction(str(fee_pct)) / 200 + Fraction(1, 2))
+
+
+def sats_for(cup, usd_btc, rate):
+    """Sats de una orden de pesos fijos (`fixed_cup`): round(cup / (usd_btc / 1e8 × tasa)), mitades hacia
+    arriba (script.md §2.9.1, "Órdenes en pesos"). Es lo que calcula la app con la tasa del mes."""
+    v = Fraction(cup) * 10 ** 8 / (Fraction(usd_btc) * Fraction(str(rate)))
+    return math.floor(v + Fraction(1, 2))
 
 
 def cup_for(sats, usd_btc, rate, premium):
@@ -488,7 +654,29 @@ def version_tuple(v):
     return tuple(int(x) for x in v.strip().split("."))
 
 
-NARANJITA_KEYS = {"version", "whats_new", "chain", "fallback", "verify_words", "thoughts", "lightning", "hold"}
+NARANJITA_KEYS = {"version", "whats_new", "chain", "fallback", "verify_words", "thoughts", "lightning", "hold",
+                  "ln_address"}
+# Naranjita 1.4 (script.md §2.5, "Naranjita 1.4"): la dirección Lightning. El apodo: minúsculas y cifras
+# (`mamey27`, decidido el 10 dic 2026); el nombre del jugador lo pasa el motor, con `-` en los espacios.
+LN_NICKNAME_RE = re.compile(r"[a-z0-9]+")
+LN_LOCAL_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")   # Lo que Naranjita admite antes de la @
+LN_DOMAIN_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)+")
+# Nombres de apps del juego, que no pueden ser apodos (spec 06 §7.12).
+LN_NICKNAME_FORBIDDEN = ("naranj", "maranon", "mostron", "tuzona", "apklisto", "susurro", "teveotodus", "quehay")
+
+
+def lint_ln_address(where, addr, domain=None):
+    """Una dirección Lightning completa del juego: `nombre@dominio`, con el dominio en .kvola."""
+    if not isinstance(addr, str) or addr.count("@") != 1:
+        err(where, f"debe ser una dirección Lightning 'nombre@dominio' (tiene: {addr!r})")
+        return
+    local, dom = addr.split("@")
+    if not LN_LOCAL_RE.fullmatch(local):
+        err(where, f"'{local}': antes de la @, minúsculas, cifras y '-' (sin '-' al principio, al final ni seguidos)")
+    if not dom.endswith(GAME_TLD):
+        err(where, f"'{dom}' debe acabar en {GAME_TLD}")
+    if domain is not None and dom != domain:
+        err(where, f"el dominio '{dom}' no es el de naranjita.ln_address.domain ('{domain}')")
 NARANJITA_HOLD = ("pending", "paid", "canceled", "balance")   # Pagos retenidos (script.md §2.5, capítulo 6)
 LIGHTNING_KEYS = {"peer", "no_room", "fee_note"}
 NARANJITA_THOUGHTS = {"later", "restore_without_words", "create_while_restoring"}
@@ -527,7 +715,14 @@ def lint_naranjita(rel, block, store_versions):
         if not isinstance(node, dict):
             err(fw, f"debe ser un mapa con '{inner}'")
             continue
-        unknown_keys(fw, node, {inner, "version", "verified", "channel", "local"} if field == "fallback" else {inner})
+        unknown_keys(fw, node, {inner, "version", "verified", "channel", "local", "ln_address"}
+                     if field == "fallback" else {inner})
+        if field == "fallback" and "ln_address" in node:
+            # La dirección del capítulo jugado suelto (capítulos 7 y siguientes, script.md §2.5).
+            if version_tuple(node.get("version") or "1.0") < (1, 4):
+                err(f"{fw}.ln_address", "solo con fallback.version \"1.4\" o mayor")
+            dom = (block.get("ln_address") or {}).get("domain") if isinstance(block.get("ln_address"), dict) else None
+            lint_ln_address(f"{fw}.ln_address", node["ln_address"], dom)
         if field == "fallback" and "local" in node:
             # Lo que queda de tu lado del canal al jugar el capítulo suelto (script.md §2.5, capítulo 6).
             if "channel" not in node:
@@ -547,8 +742,9 @@ def lint_naranjita(rel, block, store_versions):
             err(fw, f"falta '{inner}'")
         elif not is_pos_int(node[inner]):
             err(f"{fw}.{inner}", f"debe ser un entero positivo (tiene: {node[inner]!r})")
-        if field == "fallback" and "version" in node and node["version"] not in ("1.0", "1.1", "1.2", "1.3"):
-            err(f"{fw}.version", f"debe ser \"1.0\", \"1.1\", \"1.2\" o \"1.3\" (tiene: {node['version']!r})")
+        if field == "fallback" and "version" in node and node["version"] not in ("1.0", "1.1", "1.2", "1.3", "1.4"):
+            err(f"{fw}.version", f"debe ser \"1.0\", \"1.1\", \"1.2\", \"1.3\" o \"1.4\" "
+                                 f"(tiene: {node['version']!r})")
         if field == "fallback" and "verified" in node:
             if not isinstance(node["verified"], bool):
                 err(f"{fw}.verified", "debe ser true o false")
@@ -597,6 +793,44 @@ def lint_naranjita(rel, block, store_versions):
                 text_field(f"{where}.hold", hold, k)
         if parsed is not None and parsed < (1, 3):
             err(f"{where}.hold", "'hold' solo va con version \"1.3\" o mayor (Lightning)")
+    # Naranjita 1.4: la dirección Lightning (script.md §2.5, "Naranjita 1.4").
+    if "ln_address" in block:
+        la = block["ln_address"]
+        lw = f"{where}.ln_address"
+        if not isinstance(la, dict):
+            err(lw, "debe ser un mapa con domain y nicknames")
+        else:
+            unknown_keys(lw, la, {"domain", "nicknames"})
+            dom = la.get("domain")
+            if not isinstance(dom, str) or not dom.strip():
+                err(lw, "falta 'domain' (texto simple: el servidor, por ejemplo naranjita.kvola)")
+            elif "://" in dom or "/" in dom:
+                err(f"{lw}.domain", f"'{dom}': solo el dominio, sin esquema ni '/'")
+            elif not LN_DOMAIN_RE.fullmatch(dom):
+                err(f"{lw}.domain", f"'{dom}' no es un dominio (minúsculas, cifras, '-' y puntos)")
+            elif not dom.endswith(GAME_TLD):
+                err(f"{lw}.domain", f"'{dom}' debe acabar en {GAME_TLD} (tone.md)")
+            nicks = la.get("nicknames")
+            if not isinstance(nicks, list) or not nicks:
+                err(lw, "falta 'nicknames' (lista no vacía de apodos)")
+            else:
+                seen = set()
+                for i, n in enumerate(nicks):
+                    nw = f"{lw}.nicknames[{i}]"
+                    if not isinstance(n, str) or not LN_NICKNAME_RE.fullmatch(n):
+                        err(nw, f"{n!r}: un apodo lleva solo minúsculas y cifras (por ejemplo mamey27)")
+                        continue
+                    if n in seen:
+                        err(nw, f"'{n}' está repetido")
+                    seen.add(n)
+                    if any(f in n for f in LN_NICKNAME_FORBIDDEN):
+                        err(nw, f"'{n}' lleva el nombre de una app del juego")
+                    if len(n) > 64:
+                        err(nw, f"'{n}' es demasiado largo")
+        if parsed is not None and parsed < (1, 4):
+            err(lw, "'ln_address' solo va con version \"1.4\" o mayor")
+    elif parsed is not None and parsed >= (1, 4):
+        err(where, "falta 'ln_address' (obligatorio con version \"1.4\" o mayor)")
     if "chain" in block and parsed is not None and parsed < (1, 1):
         err(f"{where}.chain", "'chain' solo va con version \"1.1\" o mayor (ver bloques)")
     return parsed, "fallback" in block
@@ -2058,14 +2292,46 @@ ROUTE_KEYS = {"type", "labels", "nodes", "levels", "finish", "images"}
 ROUTE_LABELS = ("you", "unit", "pay", "receive", "clear", "next", "finish")
 ROUTE_FEE_LABELS = ("sent", "arrives", "fee")
 ROUTE_SPLIT_LABELS = ("part", "of")
-ROUTE_NODE_KEYS = {"id", "name", "player", "sign", "icon", "big", "edge"}
+ROUTE_NODE_KEYS = {"id", "name", "player", "sign", "icon", "big", "edge"}  # edge: obsoleto, error propio
 ROUTE_LEVEL_KEYS = {"id", "title", "say", "layout", "channels", "payment", "fees", "routes", "after", "hint", "mode",
                     "make_room", "retry", "split"}
 ROUTE_KEYS_ROUTE = {"path", "hops", "valid", "fails_at", "fits", "text"}
 ROUTE_SPLIT_KEYS = {"say", "held", "full", "done", "hint"}
-# Rejilla del plano (esquema §12.9): columnas 0–8, filas 0–12; celdas de unos 40 dp.
-ROUTE_COLS, ROUTE_ROWS, ROUTE_CELL_DP = 9, 13, 40
+# Rejilla del plano (esquema §12.9): columnas 0–8, filas 0–12.
+ROUTE_COLS, ROUTE_ROWS = 9, 13
 ROUTE_MAX_PARTS = 3
+
+
+# Medidas de la vista de tubos (app/lib/minigames/route/route_pipe.dart, PipeDims).
+PIPE_MIN_DROP, PIPE_END_PAD = 9.0, 0.375
+# El papel del plano en un teléfono de 360 × 640 dp: 340 de ancho y, según lo que ocupan los textos
+# del nivel, unos 400–430 de alto (397–432 en el capítulo 4); de referencia, 410.
+PIPE_PAPER = (340.0, 410.0)
+PIPE_STEP, PIPE_MIN_STEP, PIPE_MIN_FILL, PIPE_MAX_FILL, PIPE_MIN_GAP = 1.35, 1.15, 0.35, 0.65, 2.0
+PIPE_COMPACT_STEP, PIPE_COMPACT_FILL = 1.0, 0.85
+
+
+def pipe_step(usable, cap, ext):
+    """El paso entre gotas de un tubo (PipeDims.stepFor)."""
+    s = PIPE_STEP * ext
+    if cap * s > PIPE_MAX_FILL * usable:
+        s = max(PIPE_MIN_STEP * ext, PIPE_MAX_FILL * usable / cap)
+    if cap * s < PIPE_MIN_FILL * usable:
+        s = PIPE_MIN_FILL * usable / cap
+    if usable - cap * s < PIPE_MIN_GAP * s:
+        two = usable / (cap + PIPE_MIN_GAP)
+        s = two if two >= PIPE_COMPACT_STEP * ext - 1e-9 else max(min(PIPE_MIN_STEP * ext, usable / (cap + 1)), ext * 0.6)
+    return s
+
+
+def pipe_fits(usable, cap, ext):
+    """Caben las gotas sin apretarlas: con las reglas (PipeDims.fitsIn) o como tubo compacto, con
+    las gotas tocándose como mucho, hasta el 85 % y con el hueco de dos pasos (PipeDims.fitsCompact)."""
+    if usable <= 0:
+        return False
+    s = pipe_step(usable, cap, ext)
+    return (s >= PIPE_COMPACT_STEP * ext - 1e-9 and cap * s <= PIPE_COMPACT_FILL * usable + 1e-9
+            and usable - cap * s >= PIPE_MIN_GAP * s - 1e-9)
 
 
 def route_paths(graph, a, b):
@@ -2109,17 +2375,6 @@ def route_apply(path, hops, water):
         ch[a] -= hops[k]
         ch[b] += hops[k]
     return out
-
-
-def route_s(radius, rays):
-    """Dónde empiezan los carriles de una casa, desde su centro (dp): max(radio + 8, 14 / tan(θ/2)
-    + 12), con θ el ángulo más pequeño entre dos rayas de la casa (esquema §12.9)."""
-    theta = math.pi
-    for i in range(len(rays)):
-        for j in range(i + 1, len(rays)):
-            theta = min(theta, route_angle(rays[i], rays[j]))
-    by_angle = 0 if theta >= math.pi - 1e-9 else 14 / math.tan(theta / 2) + 12
-    return max(radius + 8, by_angle)
 
 
 def route_angle(u, v):
@@ -2177,13 +2432,6 @@ def lint_route_layout(lw, lv, layout_raw, ids, node_info, player, pairs, water, 
         seen[v] = k
     for k in sorted(needed - set(layout_raw)):
         err(kw, f"falta la casa '{k}' (sale en un canal o en el pago)")
-    for k, (c, r) in pos.items():
-        info = node_info.get(k, {})
-        border = c in (0, ROUTE_COLS - 1) or r in (0, ROUTE_ROWS - 1)
-        if info.get("edge") is True and not border:
-            warn(f"{kw}.{k}", "una casa 'edge' va en el borde (columna 0 u 8, o fila 0 o 12)")
-        if info.get("edge") is not True and border:
-            warn(f"{kw}.{k}", "una casa que no es 'edge' va en las columnas 1–7 y las filas 1–11 (para que quepa su nombre)")
     if player in pos and pos[player][1] != 11:
         warn(f"{kw}.{player}", "la casa del jugador va abajo, en la fila 11")
     rays = {}
@@ -2231,18 +2479,40 @@ def lint_route_layout(lw, lv, layout_raw, ids, node_info, player, pairs, water, 
             if a in pos and b in pos and (pos[b][1] > pos[a][1] or pos[b][0] < pos[a][0]):
                 warn(kw, f"el tramo {a}→{b} de una ruta que paga el jugador baja o va a la izquierda")
                 break
-    for a, b in segs:
-        cap = sum(water.get(frozenset((a, b)), {}).values())
-        if cap <= 0:
-            continue
-        ra = 28 if node_info.get(a, {}).get("big") is True else 20
-        rb = 28 if node_info.get(b, {}).get("big") is True else 20
-        length = math.hypot(pos[b][0] - pos[a][0], pos[b][1] - pos[a][1]) * ROUTE_CELL_DP
-        lane = length - route_s(ra, rays[a]) - route_s(rb, rays[b]) - 20
-        # Una fila si la casilla mide 12 dp o más; si no, dos filas (8 dp menos de largo, la mitad
-        # de casillas, redondeando arriba); si tampoco, barra (esquema §12.9).
-        if lane / cap < 12 and (lane - 8) / ((cap + 1) // 2) < 12:
-            warn(kw, f"el canal {a}–{b} ({cap} gotas) se dibujaría como barra: ni en dos filas caben casillas de 12 dp con celdas de 40 dp")
+    # Gotas de cada tubo con las medidas de la vista de tubos (route_pipe.dart y route_view.dart):
+    # el papel de un teléfono de 360 × 640 dp (PIPE_PAPER), la caja de los
+    # centros estirada a él cada eje por separado (márgenes de radio + 26 dp arriba y abajo y de
+    # radio + 56 dp a los lados, el peor caso: nombre al costado) y ningún tubo de más del 75 % del
+    # alto. Nunca hay barra: si las gotas no caben ni con la gota más pequeña (9 dp) ni como tubo
+    # compacto, el motor las aprieta, y eso es lo que avisa.
+    if segs:
+        house = min(max(PIPE_PAPER[0] * 0.055, 18.0), 24.0)
+        rad = {k: house * (1.35 if node_info.get(k, {}).get("big") is True else 1) for k in pos}
+        cols, rows = [c for c, _ in pos.values()], [r for _, r in pos.values()]
+        long_c = max(abs(pos[a][0] - pos[b][0]) for a, b in segs)
+        long_r = max(abs(pos[a][1] - pos[b][1]) for a, b in segs)
+
+        def side(axis, at, extra):
+            return max(rad[k] for k, p in pos.items() if p[axis] == at) + extra
+
+        def scale(lo, hi, total, margin, long):
+            if hi == lo:
+                return 0.0
+            k = max(0.0, total - margin) / (hi - lo)
+            return min(k, 0.75 * PIPE_PAPER[1] / long) if long else k
+        kx = scale(min(cols), max(cols), PIPE_PAPER[0], side(0, min(cols), 56) + side(0, max(cols), 56), long_c)
+        ky = scale(min(rows), max(rows), PIPE_PAPER[1], side(1, min(rows), 26) + side(1, max(rows), 26), long_r)
+        for a, b in segs:
+            cap = sum(water.get(frozenset((a, b)), {}).values())
+            if cap <= 0:
+                continue
+            dx, dy = (pos[b][0] - pos[a][0]) * kx, (pos[b][1] - pos[a][1]) * ky
+            dist = math.hypot(dx, dy)
+            usable = dist - rad[a] - rad[b] - 2 * PIPE_END_PAD * PIPE_MIN_DROP
+            ext = (abs(dy) + abs(dx) * 0.78) / dist * PIPE_MIN_DROP
+            if not pipe_fits(usable, cap, ext):
+                warn(kw, f"el tubo {a}–{b} ({cap} gotas) se queda corto en un teléfono de 360 × 640 dp: con "
+                         "gotas de 9 dp irían apretadas (pisándose, más del 85 % del tubo o sin hueco de dos pasos)")
     return pos
 
 
@@ -2318,7 +2588,10 @@ def lint_route(w, game):
                 warn(f"{nw}.sign", f"no existe app/assets/images/kit/sign-{n['sign']}.webp: el motor pone un marcador")
             if "icon" in n and not (ICONS / f"{n['icon']}.webp").is_file():
                 warn(f"{nw}.icon", f"no existe app/assets/icons/{n['icon']}.webp")
-            for b in ("big", "edge", "player"):
+            if "edge" in n:
+                err(f"{nw}.edge", "'edge' está obsoleto desde el 10 de diciembre de 2026 (con tubos ninguna casa va "
+                                  "cortada por el borde): quítalo (§12.9)")
+            for b in ("big", "player"):
                 if b in n and not isinstance(n[b], bool):
                     err(f"{nw}.{b}", "debe ser true o false")
         for d in duplicates(ids):
@@ -2601,8 +2874,8 @@ def lint_maranon(rel, block, store_versions, installed=()):
             check_text(f"{mw}.name", m["name"], gendered=False)
         url = m.get("url")
         host = re.sub(r"^https?://", "", url).split("/")[0] if isinstance(url, str) else ""
-        if not isinstance(url, str) or not re.fullmatch(r"https?://[^\s/]+(/\S*)?", url) or not host.endswith(".invalid"):
-            err(f"{mw}.url", f"debe ser una URL en un dominio .invalid (tiene: {url!r})")
+        if not isinstance(url, str) or not re.fullmatch(r"https?://[^\s/]+(/\S*)?", url) or not host.endswith(GAME_TLD):
+            err(f"{mw}.url", f"debe ser una URL en un dominio {GAME_TLD} (tiene: {url!r})")
         units = m.get("units")
         if not isinstance(units, list) or not units or not set(units) <= MINT_UNITS or len(set(units)) != len(units):
             err(f"{mw}.units", "debe ser una lista con sat y/o usd, sin repetir")
@@ -2661,11 +2934,13 @@ TUZONA_KEYS = {"loading", "my_card", "my_bank", "movements"}
 MOVEMENT_KEYS = {"day", "time", "amount", "label", "op"}
 BANK_TIME_RE = re.compile(r"([01]?\d|2[0-3]):[0-5]\d")   # "H:MM" de 24 horas (dato del banco)
 MOSTRON_KEYS = {"version", "node", "fee_pct", "price", "welcome", "node_note", "lock_note", "locked_thoughts",
-                "orders", "my_orders"}
+                "orders", "my_orders", "node_picker"}
+NODE_PICKER_KEYS = {"intro", "trusted_note", "nodes", "custom", "stay_thought"}
+NODE_KEYS = {"id", "name", "country", "trusted", "currency", "image", "refuse", "detail"}
 ORDER_KEYS = {"id", "side", "fixed_sats", "premium", "min", "max", "method", "rating", "reviews", "since_months",
               "new", "cup", "takeable", "alias", "card", "mobile", "refuse", "rate"}
-MY_ORDER_KEYS = {"id", "side", "fixed_sats", "premium", "min", "max", "method", "cup", "prefill", "cancel_thought",
-                 "cancel_set", "taker", "rate"}
+MY_ORDER_KEYS = {"id", "side", "fixed_sats", "fixed_cup", "premium", "min", "max", "method", "cup", "prefill",
+                 "cancel_thought", "cancel_set", "taker", "rate"}
 MONTH_RE = re.compile(r"\d{4}-\d{2}")
 MOMENT_SUFFIX_RE = re.compile(r"(\d{4}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)")
 
@@ -2731,6 +3006,96 @@ def lint_aside(where, v):
         warn(where, f"no existe app/assets/images/kit/sign-{v}.webp: avatar genérico")
 
 
+def lint_node_picker(where, p, node_name):
+    """`mostron.node_picker` ("Elige tu nodo", script.md §2.9.1). Devuelve los ids de los nodos."""
+    ids = set()
+    if not isinstance(p, dict):
+        err(where, "debe ser un mapa con intro, trusted_note, nodes, custom y stay_thought")
+        return ids
+    unknown_keys(where, p, NODE_PICKER_KEYS)
+    for k in ("intro", "trusted_note", "stay_thought"):
+        text_field(where, p, k, required=k != "trusted_note")
+    nodes = p.get("nodes")
+    if not isinstance(nodes, list) or not 2 <= len(nodes) <= 8:
+        err(where, "falta 'nodes' (lista de 2 a 8 nodos: que se vea que hay muchos)")
+        nodes = nodes if isinstance(nodes, list) else []
+    names = set()
+    in_use = []
+    for i, n in enumerate(nodes):
+        nw = f"{where}.nodes[{i}]"
+        if not isinstance(n, dict):
+            err(nw, "debe ser un mapa {id, name, country, trusted, …}")
+            continue
+        unknown_keys(nw, n, NODE_KEYS)
+        nid = n.get("id")
+        if not isinstance(nid, str) or not KIT_ID_RE.fullmatch(nid):
+            err(f"{nw}.id", f"{nid!r}: minúsculas, cifras y guiones")
+        elif nid in ids:
+            err(f"{nw}.id", f"'{nid}' está repetido")
+        else:
+            ids.add(nid)
+        if not isinstance(n.get("name"), str) or not n["name"].strip():
+            err(nw, "falta 'name' (texto simple)")
+        else:
+            check_text(f"{nw}.name", n["name"], gendered=False)
+            names.add(n["name"])
+        if "country" in n:
+            check_text(f"{nw}.country", n["country"], gendered=False)
+        if "detail" in n:
+            check_text(f"{nw}.detail", n["detail"])
+        # Exactamente uno es el de `mostron.node`, sin `refuse`; los demás, con `refuse`.
+        if n.get("name") == node_name:
+            in_use.append(nid)
+            if n.get("refuse"):
+                err(f"{nw}.refuse", "el nodo de mostron.node no lleva 'refuse'")
+        elif not n.get("refuse"):
+            err(nw, "falta 'refuse' (lo que pasa si se elige este nodo)")
+        if "trusted" in n and not isinstance(n["trusted"], bool):
+            err(f"{nw}.trusted", "debe ser true o false")
+        if "currency" in n:
+            # El chip de la moneda que acepta: texto corto.
+            if not isinstance(n["currency"], str) or not n["currency"].strip():
+                err(f"{nw}.currency", "debe ser un texto corto (la moneda: CUP, Solo oro…)")
+            else:
+                check_text(f"{nw}.currency", n["currency"], gendered=False)
+                if len(n["currency"]) > 24:
+                    warn(f"{nw}.currency", "más de 24 caracteres: el chip no cabe en la fila")
+        if "image" in n:
+            img = n["image"]
+            if not (isinstance(img, str) and img.startswith("kit/") and KIT_ID_RE.fullmatch(img[4:])):
+                err(f"{nw}.image", f"{img!r}: una pieza del kit, 'kit/<id>'")
+            elif not (KIT / f"{img[4:]}.webp").is_file():
+                warn(f"{nw}.image", f"no existe app/assets/images/kit/{img[4:]}.webp: círculo liso")
+        refuse = n.get("refuse", [])
+        if not isinstance(refuse, list):
+            err(f"{nw}.refuse", "debe ser una lista de líneas {aside, text}")
+            refuse = []
+        for j, r in enumerate(refuse):
+            rw = f"{nw}.refuse[{j}]"
+            if isinstance(r, dict) and r.get("thought") is True and "text" in r:
+                unknown_keys(rw, r, {"thought", "text"})   # Un pensamiento del jugador
+                check_text(f"{rw}.text", r["text"])
+                continue
+            if not isinstance(r, dict) or "aside" not in r or "text" not in r:
+                err(rw, "debe ser {aside, text} o {thought: true, text}")
+                continue
+            unknown_keys(rw, r, {"aside", "text"})
+            lint_aside(f"{rw}.aside", r["aside"])
+            check_text(f"{rw}.text", r["text"])
+    if isinstance(node_name, str) and nodes and len(in_use) != 1:
+        err(where, f"exactamente un nodo debe llamarse como mostron.node ('{node_name}'); hay {len(in_use)}")
+    SCRIPT_CTX["node_in_use"] = in_use[0] if len(in_use) == 1 else None
+    if "custom" in p:
+        c = p["custom"]
+        if not isinstance(c, dict):
+            err(f"{where}.custom", "debe ser un mapa con text, warning y thought")
+        else:
+            unknown_keys(f"{where}.custom", c, {"text", "warning", "thought"})
+            for k in ("text", "warning", "thought"):
+                text_field(f"{where}.custom", c, k, required=False)
+    return ids
+
+
 def lint_mostron(rel, block, store_versions, state, month_rates):
     """Bloque `mostron` (script.md §2.9.1). Devuelve ({id: orden}, fee_pct); cada orden lleva "_mine"
     (True en my_orders)."""
@@ -2751,6 +3116,8 @@ def lint_mostron(rel, block, store_versions, state, month_rates):
         err(where, "falta 'node' (texto simple)")
     else:
         check_text(f"{where}.node", block["node"], gendered=False)
+    if "node_picker" in block:
+        SCRIPT_CTX["nodes"] = lint_node_picker(f"{where}.node_picker", block["node_picker"], block.get("node"))
     fee = block.get("fee_pct")
     if not is_number(fee) or not 0 <= fee < 100:
         err(f"{where}.fee_pct", f"debe ser un número (%) desde 0 (tiene: {fee!r})")
@@ -2787,6 +3154,8 @@ def lint_mostron(rel, block, store_versions, state, month_rates):
                 check_text(f"{where}.locked_thoughts.{k}", lt[k])
 
     months = sorted(month_rates)
+    ORDER_PRICE.clear()
+    ORDER_PRICE.update(usd_btc=usd_btc, rates={m: month_rates[m] for m in months})
     for field, mine in (("orders", False), ("my_orders", True)):
         raw = block.get(field, [])
         if not isinstance(raw, list):
@@ -2820,13 +3189,17 @@ def lint_order(ow, o, mine, months, month_rates, usd_btc, state):
         err(ow, "falta 'method' (texto simple)")
     else:
         check_text(f"{ow}.method", o["method"], gendered=False)
-    has_fixed, has_prem = "fixed_sats" in o, "premium" in o
+    has_cup_fixed = "fixed_cup" in o
+    has_fixed, has_prem = "fixed_sats" in o or has_cup_fixed, "premium" in o
     ranged = False
-    if has_fixed == has_prem:
-        err(ow, "lleva 'fixed_sats' (monto fijo) o 'premium' con 'min' y 'max', uno de los dos")
+    if has_fixed == has_prem or ("fixed_sats" in o and has_cup_fixed):
+        err(ow, "lleva 'fixed_sats' (sats fijos), 'fixed_cup' (pesos fijos, solo en my_orders) o 'premium' con "
+                "'min' y 'max', uno de los tres")
     if has_fixed:
-        if not is_pos_int(o["fixed_sats"]):
+        if "fixed_sats" in o and not is_pos_int(o["fixed_sats"]):
             err(f"{ow}.fixed_sats", "debe ser un entero positivo de sats")
+        if has_cup_fixed and not is_pos_int(o["fixed_cup"]):
+            err(f"{ow}.fixed_cup", "debe ser un entero positivo de CUP")
         for f in ("min", "max"):
             if f in o:
                 err(f"{ow}.{f}", "solo va con 'premium' (precio de mercado con rango)")
@@ -2891,9 +3264,19 @@ def lint_order(ow, o, mine, months, month_rates, usd_btc, state):
             lint_state_map(f"{ow}.cancel_set", o["cancel_set"], state)
         taker = o.get("taker")
         if not isinstance(taker, dict):
-            err(ow, "falta 'taker' ({alias, rating}: quien la toma)")
+            err(ow, "falta 'taker' ({alias, rating, reviews, since_months}: quien la toma)")
         else:
-            unknown_keys(f"{ow}.taker", taker, {"alias", "rating"})
+            unknown_keys(f"{ow}.taker", taker, {"alias", "rating", "reviews", "since_months"})
+            # Bloquear tus sats: "Desconocido" con toda su reputación (10 dic 2026).
+            if not is_pos_int(taker.get("reviews")):
+                err(f"{ow}.taker.reviews", "debe ser un entero desde 1 (calificaciones recibidas)")
+            if not (is_int(taker.get("since_months")) and taker["since_months"] >= 0):
+                err(f"{ow}.taker.since_months", "debe ser un entero desde 0 (meses antes del mes del indicador)")
+            if is_pos_int(taker.get("reviews")) and is_number(taker.get("rating")) and taker["reviews"] <= 2:
+                # Con pocas calificaciones de 1 a 5, no toda media sale (la primera cuenta la mitad).
+                n = taker["reviews"]
+                if round(taker["rating"] * n * 2) % 1:
+                    warn(f"{ow}.taker.rating", f"revisa que ★ {taker['rating']} cuadre con {n} calificaciones")
             if not isinstance(taker.get("alias"), str) or not taker["alias"].strip():
                 err(f"{ow}.taker", "falta 'alias' (texto simple)")
             else:
@@ -2923,6 +3306,11 @@ def lint_order(ow, o, mine, months, month_rates, usd_btc, state):
         elif not is_pos_int(val):
             err(cw, "debe ser un entero positivo de CUP")
             continue
+        if has_cup_fixed:
+            # Pesos fijos: los mismos pesos todos los meses; los sats salen de la tasa (order_sats).
+            if is_pos_int(o.get("fixed_cup")) and val != o["fixed_cup"]:
+                err(cw, f"con fixed_cup, debe ser {o['fixed_cup']} (los pesos no cambian con el mes)")
+            continue
         rate = month_rates.get(str(month))
         if usd_btc is None or rate is None or not is_number(o.get("premium", 0)):
             continue
@@ -2941,9 +3329,35 @@ def lint_order(ow, o, mine, months, month_rates, usd_btc, state):
                      f"({prem} %): sale {want} (a la decena, mitades hacia arriba)")
 
 
-def order_sats(o):
-    """Los sats de una orden de monto fijo, o None."""
-    return o.get("fixed_sats") if is_pos_int(o.get("fixed_sats")) else None
+def doc_order_price(doc):
+    """{"usd_btc", "rates"} de un guion (para `order_sats` fuera de `lint_mostron`)."""
+    ms = doc.get("mostron") if isinstance(doc.get("mostron"), dict) else {}
+    price = ms.get("price") if isinstance(ms.get("price"), dict) else {}
+    sal = doc.get("salary") if isinstance(doc.get("salary"), dict) else {}
+    rates = {m["id"]: m.get("rate") for m in sal.get("moments") or []
+             if isinstance(m, dict) and isinstance(m.get("id"), str) and MONTH_RE.fullmatch(m["id"])}
+    return {"usd_btc": price.get("usd_btc"), "rates": {k: rates[k] for k in sorted(rates)}}
+
+
+def order_sats(o, month=None, price=None):
+    """Los sats de una orden de monto fijo, o None. Con `fixed_cup`, los del mes [month] (por defecto, el
+    primero del indicador), con `price.usd_btc` y la tasa del mes ([price] o los del capítulo en curso)."""
+    if is_pos_int(o.get("fixed_sats")):
+        return o["fixed_sats"]
+    price = price if price is not None else ORDER_PRICE
+    rates = price.get("rates") or {}
+    if not is_pos_int(o.get("fixed_cup")) or not is_pos_int(price.get("usd_btc")) or not rates:
+        return None
+    rate = rates.get(month if month is not None else next(iter(rates)))
+    return sats_for(o["fixed_cup"], price["usd_btc"], rate) if is_number(rate) and rate > 0 else None
+
+
+def order_sats_months(o):
+    """Los sats de la orden en cada mes del indicador (uno solo si no depende del mes)."""
+    if not is_pos_int(o.get("fixed_cup")):
+        s = order_sats(o)
+        return [s] if s is not None else []
+    return [x for x in (order_sats(o, m) for m in ORDER_PRICE.get("rates") or {}) if x is not None]
 
 
 BLACKOUT_KEYS = {"type", "images", "torch", "mint", "labels", "intro", "lights", "spots", "required", "goal",
@@ -3275,8 +3689,190 @@ VOUCHERS_STEPS = ("think", "say", "choice", "scan", "other_scan", "pass", "ask",
 VOUCHERS_HINTS = {"scan", "ask", "keep", "choice", "finish"}
 
 
+ENVELOPE_KEYS = {"type", "view", "images", "mint", "amount", "labels", "seats", "steps", "hints", "hotspots"}
+ENVELOPE_KIT = ("slip", "envelope", "stamp", "book", "booth", "photo")
+ENVELOPE_LABELS = ("paid", "spent", "forged", "finish")
+ENVELOPE_STEPS = ("think", "say", "ask", "write", "seal", "stamp", "open", "give", "redeem", "quote", "finish")
+ENVELOPE_ORDER = ("write", "seal", "stamp", "open")   # Una vez cada uno, en este orden, antes de give/redeem
+ENVELOPE_HINTS = {"write", "seal", "stamp", "ask", "open", "give", "redeem", "finish"}
+
+
+def lint_seats(w, game):
+    """`seats` de los minijuegos de mesa: ids únicos, name y sign. Devuelve los ids."""
+    seats = []
+    for k, s in enumerate(game.get("seats") or []):
+        sw = f"{w}.seats[{k}]"
+        if not isinstance(s, dict) or not isinstance(s.get("id"), str) or not NODE_ID_RE.fullmatch(s["id"]) \
+                or s["id"] in ("tu", "other"):
+            err(sw, "cada sitio necesita 'id' (minúsculas, distinto de 'tu' y 'other')")
+            continue
+        unknown_keys(sw, s, {"id", "name", "sign"})
+        seats.append(s["id"])
+        text_field(sw, s, "name")
+        if not isinstance(s.get("sign"), str):
+            err(sw, "falta 'sign'")
+        elif not (KIT / f"sign-{s['sign']}.webp").is_file():
+            warn(f"{sw}.sign", f"no existe app/assets/images/kit/sign-{s['sign']}.webp")
+    for d in duplicates(seats):
+        err(f"{w}.seats", f"id repetido '{d}'")
+    return seats
+
+
+def lint_think_field(kw, val, required=True):
+    """`think` de un paso: texto o lista no vacía de textos."""
+    if val is None:
+        if required:
+            err(kw, "falta 'think'")
+        return
+    if isinstance(val, list):
+        if not val:
+            err(kw, "lista vacía")
+        for i, t in enumerate(val):
+            check_text(f"{kw}[{i}]", t)
+    else:
+        check_text(kw, val)
+
+
+def lint_envelope(w, game, nj=None, state=()):
+    """Vista `envelope` de `type: vouchers` ("El sobre", script.md §12.11.1)."""
+    unknown_keys(w, game, ENVELOPE_KEYS)
+    mints = nj["mints"] if nj else {}
+    if game.get("mint") not in mints:
+        err(f"{w}.mint", f"'{game.get('mint')}' no es una de maranon.mints")
+    if not is_pow2(game.get("amount")):
+        err(f"{w}.amount", "debe ser un entero potencia de 2 (el valor de la ficha)")
+    lint_labels(f"{w}.labels", game.get("labels"), ENVELOPE_LABELS)
+    images = game.get("images")
+    if not isinstance(images, dict) or not isinstance(images.get("kit"), dict):
+        err(f"{w}.images", f"falta images.kit con {', '.join(ENVELOPE_KIT)}")
+    else:
+        unknown_keys(f"{w}.images", images, {"background", "kit"})
+        if "background" in images:
+            lint_image_field(f"{w}.images.background", images["background"])
+        kit = images["kit"]
+        unknown_keys(f"{w}.images.kit", kit, set(ENVELOPE_KIT))
+        for k in ENVELOPE_KIT:
+            v = kit.get(k)
+            if not isinstance(v, str) or not KIT_ID_RE.fullmatch(v):
+                err(f"{w}.images.kit", f"falta '{k}' (id de app/assets/images/kit/)")
+            elif not kit_item_exists(v):
+                warn(f"{w}.images.kit.{k}", f"no existe app/assets/images/kit/{v}.webp")
+    seats = lint_seats(w, game)
+    if "hotspots" in game:
+        lint_hotspots(w, game["hotspots"])
+    steps = game.get("steps")
+    if not isinstance(steps, list) or not steps:
+        err(f"{w}.steps", "debe ser una lista no vacía de pasos")
+        return
+    used, seen_order, first_give = set(), [], None
+    paid_done = False
+    names = ["tu", *seats]
+    for j, st in enumerate(steps):
+        kw = f"{w}.steps[{j}]"
+        keys = [k for k in (st or {}) if k != "if"] if isinstance(st, dict) else []
+        if len(keys) != 1 or keys[0] not in ENVELOPE_STEPS:
+            err(kw, f"cada paso es un mapa con una sola clave ({', '.join(ENVELOPE_STEPS)}), más 'if' opcional")
+            continue
+        if "if" in st:
+            m = IF_RE.fullmatch(st["if"]) if isinstance(st["if"], str) else None
+            if not m or m.group(1) not in state:
+                err(f"{kw}.if", f"'{st['if']}' no válido o usa una variable que no está en 'state'")
+        key, val = keys[0], st[keys[0]]
+        if key in ENVELOPE_HINTS:
+            used.add(key)
+        if key in ENVELOPE_ORDER:
+            if key in seen_order:
+                err(kw, f"'{key}' solo una vez")
+            elif first_give is not None:
+                err(kw, f"'{key}' va antes de cualquier give o redeem")
+            seen_order.append(key)
+            if not isinstance(val, dict):
+                err(kw, f"{key} debe ser {{think}}")
+                continue
+            unknown_keys(f"{kw}.{key}", val, {"think"})
+            lint_think_field(f"{kw}.{key}.think", val.get("think"), required=key != "open")
+        elif key in ("give", "redeem") and first_give is None:
+            first_give = j
+        if key == "think":
+            check_text(f"{kw}.think", val)
+        elif key == "quote":
+            err(kw, "el paso 'quote' está obsoleto: usa 'hotspots' (§8.5)")
+        elif key == "say":
+            lint_say(f"{kw}.say", val, names)
+        elif key == "ask":
+            if not isinstance(val, dict):
+                err(kw, "ask debe ser {thought, options, wrong}")
+                continue
+            unknown_keys(f"{kw}.ask", val, {"thought", "options", "wrong"})
+            text_field(f"{kw}.ask", val, "thought")
+            opts = val.get("options")
+            if not isinstance(opts, list) or len(opts) < 2 or \
+                    sum(1 for o in opts if isinstance(o, dict) and o.get("correct") is True) != 1:
+                err(f"{kw}.ask.options", "al menos dos opciones y exactamente una con 'correct: true'")
+            else:
+                for i, o in enumerate(opts):
+                    unknown_keys(f"{kw}.ask.options[{i}]", o, {"text", "correct"})
+                    text_field(f"{kw}.ask.options[{i}]", o, "text")
+            lint_say(f"{kw}.ask.wrong", val.get("wrong"), names)
+        elif key == "give":
+            if not isinstance(val, dict) or val.get("to") not in seats:
+                err(kw, "give debe ser {to: <de seats>, say}")
+                continue
+            unknown_keys(f"{kw}.give", val, {"to", "say"})
+            if "say" in val:
+                lint_say(f"{kw}.give.say", val["say"], names)
+        elif key == "redeem":
+            if not isinstance(val, dict):
+                err(kw, "redeem debe ser {by, result, photo, forged, think}")
+                continue
+            unknown_keys(f"{kw}.redeem", val, {"by", "result", "photo", "forged", "think"})
+            if val.get("by") != "other" and val.get("by") not in seats:
+                err(f"{kw}.redeem.by", f"'{val.get('by')}' no es 'other' ni un id de seats")
+            for b in ("photo", "forged"):
+                if b in val and not isinstance(val[b], bool):
+                    err(f"{kw}.redeem.{b}", "debe ser true o false")
+            forged = val.get("forged") is True
+            if forged and val.get("photo") is True:
+                err(f"{kw}.redeem", "'photo' y 'forged' no van juntos")
+            want = "forged" if forged else ("spent" if paid_done else "paid")
+            if not forged:
+                paid_done = True
+            if val.get("result") != want:
+                err(f"{kw}.redeem.result", f"debe ser '{want}' (el primero sin forged cobra; los demás, ya cobrados; "
+                                           "con forged, sello falso)")
+            lint_think_field(f"{kw}.redeem.think", val.get("think"), required=False)
+        elif key == "finish":
+            if val is not True:
+                err(kw, "finish debe ser 'true'")
+            if j != len(steps) - 1:
+                err(kw, "'finish' es el último paso")
+    missing = [k for k in ENVELOPE_ORDER if k not in seen_order]
+    if missing:
+        err(f"{w}.steps", f"faltan los pasos {', '.join(missing)} (una vez cada uno y en ese orden)")
+    elif seen_order != list(ENVELOPE_ORDER):
+        err(f"{w}.steps", f"el orden es {', '.join(ENVELOPE_ORDER)}")
+    if not (isinstance(steps[-1], dict) and "finish" in steps[-1]):
+        err(f"{w}.steps", "el último paso es 'finish: true'")
+    hints = game.get("hints")
+    if not isinstance(hints, dict):
+        err(f"{w}.hints", "debe ser un mapa con una pista por tipo de paso")
+    else:
+        unknown_keys(f"{w}.hints", hints, ENVELOPE_HINTS)
+        for k in sorted(used):
+            if k not in hints:
+                err(f"{w}.hints", f"falta la pista de '{k}'")
+        for k, h in hints.items():
+            check_text(f"{w}.hints.{k}", h)
+
+
 def lint_vouchers(w, game, nj=None, state=()):
     """`type: vouchers` (script.md §12.11), sin la cuenta de fichas (va en la escena)."""
+    if "view" in game:
+        if game["view"] != "envelope":
+            err(f"{w}.view", f"'{game['view']}' no válido (solo 'envelope')")
+            return
+        lint_envelope(w, game, nj, state)
+        return
     unknown_keys(w, game, VOUCHERS_KEYS)
     mints = nj["mints"] if nj else {}
     vouchers = nj["vouchers"] if nj else {}
@@ -3410,8 +4006,10 @@ def lint_vouchers(w, game, nj=None, state=()):
 
 def vouchers_flow(w, game, have, vouchers):
     """La cuenta de fichas de "Los vales": scan suma las del vale; check, fichas del teléfono;
-    keep.balance cuadra."""
+    keep.balance cuadra. La vista `envelope` no mueve fichas."""
     cur = list(have)
+    if game.get("view") == "envelope":
+        return cur
     for j, st in enumerate(game.get("steps") or []):
         if not isinstance(st, dict):
             continue
@@ -3842,6 +4440,7 @@ def ln_end_state(doc):
     ms = doc.get("mostron") if isinstance(doc.get("mostron"), dict) else {}
     fee = ms.get("fee_pct") if is_number(ms.get("fee_pct")) else None
     my = {o.get("id"): o for o in ms.get("my_orders") or [] if isinstance(o, dict)}
+    op = doc_order_price(doc)
     games = doc.get("minigames") if isinstance(doc.get("minigames"), dict) else {}
     held, taken = {}, None
     for sc in doc.get("scenes") or []:
@@ -3856,8 +4455,9 @@ def ln_end_state(doc):
             if l.get("counterpart_marks") == "take":
                 taken = l.get("trade")
             k0, _ = parse_await(l.get("await"))
-            if k0 == "lock" and fee is not None and isinstance(my.get(taken), dict) and order_sats(my[taken]):
-                held[taken] = order_sats(my[taken]) + half_fee(order_sats(my[taken]), fee)
+            if k0 == "lock" and fee is not None and isinstance(my.get(taken), dict) and order_sats(my[taken], price=op):
+                sats = order_sats(my[taken], price=op)
+                held[taken] = sats + half_fee(sats, fee)
             elif k0 == "release" and local is not None:
                 local -= held.pop(taken, 0)
             inv = l.get("invoice")
@@ -3877,6 +4477,14 @@ def ln_end_state(doc):
                 local -= bill
             if is_pos_int(l.get("receive_ln")) and local is not None:
                 local += l["receive_ln"]
+            # Naranjita 1.4: un cobro a la dirección Lightning (entero o lo bloqueado en una orden).
+            rla = l.get("receive_ln_address")
+            if is_pos_int(rla) and local is not None:
+                local += rla
+            elif isinstance(rla, dict) and local is not None and fee is not None \
+                    and isinstance(my.get(rla.get("lock")), dict) and order_sats(my[rla["lock"]], price=op):
+                sats = order_sats(my[rla["lock"]], price=op)
+                local += sats + half_fee(sats, fee)
     return (cap, local) if cap is not None else None
 
 
@@ -3966,6 +4574,10 @@ class Chapter:
         self.detour_lines = None           # Ids de línea de la escena de desvío en curso (o None)
         # Capítulo 6: Mostrón, TuZona y los pagos retenidos (script.md §2.3.1, §2.5, §2.9).
         self.ln_held = 0                   # Sats retenidos por `lock` (no se pueden enviar)
+        # Capítulo 6, E6b: Naranjita 1.4 y la dirección Lightning (script.md §2.5, "Naranjita 1.4").
+        self.nj_live = None                # Versión de Naranjita en este punto (antes y después de `update`)
+        self.ln_addr = False               # Hay dirección: create_ln_address antes, heredada o fallback
+        self.choose_nodes = []             # Los `await: {choose_node: …}` del capítulo
         self.nj_hold = False               # El bloque naranjita tiene `hold`
         self.orders = {}                   # mostron.orders y my_orders (id → orden, con "_mine")
         self.fee_pct = None                # mostron.fee_pct
@@ -4214,12 +4826,17 @@ def lint_script(path):
     for field in ("chapter", "id", "title", "scenes"):
         if field not in doc:
             err(rel, f"falta el campo '{field}'")
+    unknown_keys(rel, doc, SCRIPT_KEYS)
+    check_game_domains(rel, doc)
     # Capítulo 6: las órdenes con `cup` valen para {cup:<orden>} en todos los textos del guion.
     ms_raw = doc.get("mostron") if isinstance(doc.get("mostron"), dict) else {}
     SCRIPT_CTX.update(cards=[], ops=[], receipt_ops=[], cup_orders={
         o.get("id") for f in ("orders", "my_orders") for o in (ms_raw.get(f) or [] if isinstance(ms_raw.get(f), list) else [])
-        if isinstance(o, dict) and isinstance(o.get("cup"), dict)})
+        if isinstance(o, dict) and isinstance(o.get("cup"), dict)}, fixed_orders={
+        o.get("id") for f in ("orders", "my_orders") for o in (ms_raw.get(f) or [] if isinstance(ms_raw.get(f), list) else [])
+        if isinstance(o, dict) and ("fixed_sats" in o or "fixed_cup" in o)})
     MINIGAME_CTX["mostron"] = {}
+    ORDER_PRICE.clear()
 
     # La seña de quien da las pistas (`hint_sign`, script.md §6.1): como la de `aside`.
     if "hint_sign" in doc:
@@ -4304,6 +4921,16 @@ def lint_script(path):
     ch.new_phone_store = store if uses_new_phone else set()
     prev_nj = prev.get("nj_version") if prev else None
     ch.wallet_created = bool(prev_nj and prev_nj >= (1, 2))
+    # Naranjita 1.4: la versión al empezar (heredada o la de fallback) y la dirección Lightning.
+    fb0 = (doc.get("naranjita") or {}).get("fallback") if isinstance(doc.get("naranjita"), dict) else None
+    fb0 = fb0 if isinstance(fb0, dict) else {}
+    ch.nj_live = prev_nj or version_tuple(fb0.get("version")) or nj_version
+    prev_doc = prev.get("doc") if prev else None
+    ch.ln_addr = "ln_address" in fb0 or bool(prev_doc and any(
+        parse_await(l.get("await"))[0] == "create_ln_address"
+        for sc in prev_doc.get("scenes") or [] if isinstance(sc, dict)
+        for l in sc.get("lines") or [] if isinstance(l, dict)))
+    SCRIPT_CTX["ln_address_ready"] = ch.ln_addr
     # Hay un movimiento confirmado al empezar: por `fallback` o heredado del capítulo anterior.
     ch.confirmed = nj_fallback or bool(prev and prev["confirmed"])
     nj_block = doc.get("naranjita") if isinstance(doc.get("naranjita"), dict) else {}
@@ -4367,7 +4994,16 @@ def lint_script(path):
         if t["held"]:
             warn(rel, f"la operación '{tid}' termina el capítulo con {t['held']} sats retenidos (sin release "
                       "ni dispute)")
+    # "Elige tu nodo": con `node_picker`, exactamente un `choose_node` (script.md §2.9.1).
+    ms_np = ms_raw.get("node_picker") if isinstance(ms_raw, dict) else None
+    if ms_np is not None and len(ch.choose_nodes) != 1:
+        err(f"{rel} [mostron].node_picker", f"con node_picker, el capítulo lleva exactamente un "
+                                            f"'await: {{choose_node: …}}' (tiene {len(ch.choose_nodes)})")
     SCRIPT_CTX["cup_orders"] = set()
+    SCRIPT_CTX["fixed_orders"] = set()
+    SCRIPT_CTX["nodes"] = set()
+    SCRIPT_CTX["node_in_use"] = None
+    SCRIPT_CTX["ln_address_ready"] = False
 
     if ch.ln_pending:
         warn(getattr(ch, "ln_open_where", rel), "await open_channel sin una línea 'block' después en el capítulo: "
@@ -4450,6 +5086,105 @@ def scene_exit_without(lines, blockers):
     return None
 
 
+# Campos de cada nivel del guion (script.md). Un campo que no está aquí es una errata (`awiat:`) o
+# algo que el motor no lee: error.
+SCRIPT_KEYS = {"chapter", "id", "title", "status", "state", "inherit", "salary", "phone", "minigames", "scenes",
+               "naranjita", "maranon", "mostron", "tuzona", "hint_sign"}
+SCENE_KEYS = {"id", "kind", "app", "image", "minigame", "quiz", "next", "on_skip", "skippable", "hud", "effect",
+              "overlays", "transfer", "clock", "battery", "title_card", "detour", "props", "hotspots", "lines"}
+LINE_KEYS = set(LINE_ACTIONS) | {"id", "speaker", "if", "hint", "hint_sign", "input", "options", "notify", "from",
+                                 "sender", "thought", "aside", "photo", "surface", "title", "receipt", "invoice",
+                                 "mint_link", "voucher", "trade", "seed"}
+CHOICE_KEYS = {"text", "goto"}
+OVERLAY_KEYS = {"zone", "cards"}
+
+PROP_KEYS = {"kit", "rect", "calendar"}
+CALENDAR_KEYS = {"month", "first_column", "days"}
+
+
+HOTSPOT_KEYS = {"quote", "rect", "kit", "label", "thought"}
+
+
+def lint_hotspots(where, spots):
+    """`hotspots` (script.md §8.5): lista no vacía de cuadritos con una cita."""
+    if not isinstance(spots, list) or not spots:
+        err(f"{where}.hotspots", "debe ser una lista no vacía de {quote, rect, kit, label, thought}")
+        return
+    for k, q in enumerate(spots):
+        lint_quote_spot(f"{where}.hotspots[{k}]", q)
+
+
+def lint_quote_spot(where, spot):
+    """Un guiño (script.md §8.5). Se toca si uno se fija; no para la historia."""
+    if not isinstance(spot, dict):
+        err(where, "debe ser un mapa {quote, rect, kit, label, thought}")
+        return
+    QUOTE_SPOT_KEYS = HOTSPOT_KEYS
+    unknown_keys(where, spot, QUOTE_SPOT_KEYS)
+    check_quote_id(f"{where}.quote", spot.get("quote"))
+    r = spot.get("rect")
+    if not (isinstance(r, list) and len(r) == 4 and all(is_number(v) and 0 <= v <= 1 for v in r)):
+        err(f"{where}.rect", "debe ser [x, y, ancho, alto], cuatro números de 0 a 1")
+    elif r[0] + r[2] > 1 or r[1] + r[3] > 1:
+        err(f"{where}.rect", "se sale: x + ancho y y + alto no pasan de 1")
+    kit = spot.get("kit")
+    if kit is not None:
+        if not isinstance(kit, str) or not KIT_ID_RE.fullmatch(kit):
+            err(f"{where}.kit", "id de app/assets/images/kit/")
+        elif not (KIT / f"{kit}.webp").is_file():
+            warn(f"{where}.kit", f"no existe app/assets/images/kit/{kit}.webp")
+    if "label" in spot:
+        lb = spot["label"]
+        if not isinstance(lb, str) or not lb.strip() or len(lb) > 40:
+            err(f"{where}.label", "texto simple de hasta 40 caracteres")
+        else:
+            check_terms(f"{where}.label", lb)
+    if "thought" in spot:
+        check_text(f"{where}.thought", spot["thought"])
+
+
+def lint_props(where, props, kind):
+    """`props` (script.md §8.6): piezas del kit sobre la imagen de una escena comic."""
+    if kind != "comic":
+        err(where, "'props' solo va en escenas comic")
+    if not isinstance(props, list) or not props:
+        err(f"{where}.props", "debe ser una lista no vacía de piezas {kit, rect, calendar}")
+        return
+    for k, p in enumerate(props):
+        pw = f"{where}.props[{k}]"
+        if not isinstance(p, dict):
+            err(pw, "cada pieza es un mapa {kit, rect, calendar}")
+            continue
+        unknown_keys(pw, p, PROP_KEYS)
+        kit = p.get("kit")
+        if not isinstance(kit, str) or not KIT_ID_RE.fullmatch(kit):
+            err(pw, "falta 'kit' (id de app/assets/images/kit/)")
+        elif not (KIT / f"{kit}.webp").is_file():
+            warn(f"{pw}.kit", f"no existe app/assets/images/kit/{kit}.webp")
+        r = p.get("rect")
+        if not (isinstance(r, list) and len(r) == 4 and all(is_number(v) and 0 <= v <= 1 for v in r)):
+            err(f"{pw}.rect", "debe ser [x, y, ancho, alto], cuatro números de 0 a 1")
+        elif r[0] + r[2] > 1 or r[1] + r[3] > 1:
+            err(f"{pw}.rect", "se sale de la imagen: x + ancho y y + alto no pasan de 1")
+        if "calendar" in p:
+            c = p["calendar"]
+            cw = f"{pw}.calendar"
+            if not isinstance(c, dict):
+                err(cw, "debe ser un mapa {month, first_column, days}")
+                continue
+            unknown_keys(cw, c, CALENDAR_KEYS)
+            if not isinstance(c.get("month"), str) or not c["month"].strip():
+                err(cw, "falta 'month' (texto simple)")
+            else:
+                check_terms(f"{cw}.month", c["month"])
+            fc = c.get("first_column")
+            if not (is_int(fc) and 1 <= fc <= 7):
+                err(f"{cw}.first_column", "debe ser un entero de 1 a 7")
+            d = c.get("days")
+            if not (is_int(d) and 28 <= d <= 31):
+                err(f"{cw}.days", "debe ser un entero de 28 a 31")
+
+
 def lint_scene(rel, scene, i, ch, is_last):
     sid = scene.get("id") or f"#{i}"
     where_s = f"{rel} [{sid}]"
@@ -4471,6 +5206,20 @@ def lint_scene(rel, scene, i, ch, is_last):
                          "línea que esperaba")
         if scene.get("skippable") is True:
             err(where_s, "una escena de desvío (detour: true) no se puede saltar (quita 'skippable: true')")
+
+    unknown_keys(where_s, scene, SCENE_KEYS)
+    if "props" in scene:
+        lint_props(where_s, scene["props"], kind)
+    if "hotspots" in scene:
+        if kind != "comic":
+            err(where_s, "'hotspots' solo va en escenas comic (o en la vista envelope)")
+        lint_hotspots(where_s, scene["hotspots"])
+        # La historia no anuncia el guiño.
+        for line in scene.get("lines") or []:
+            t = line.get("text") if isinstance(line, dict) else None
+            for v in (t.values() if isinstance(t, dict) else [t]):
+                if isinstance(v, str) and re.search(r"(?i)\b(cuadrito|placa|tarja)\b", v):
+                    warn(f"{where_s}/{line.get('id')}", "la línea anuncia el guiño (cuadrito, placa, tarja): la historia no lo dice")
 
     if kind == "phone" and not (detour and "app" not in scene) and scene.get("app") not in APPS:
         err(where_s, f"app '{scene.get('app')}' no válida (usar: {', '.join(sorted(APPS))})")
@@ -4748,6 +5497,7 @@ def lint_overlays(where_s, overlays, kind, ch):
     if not isinstance(overlays, dict):
         err(wo, "debe ser un mapa con zone y cards")
         return
+    unknown_keys(wo, overlays, OVERLAY_KEYS)
     if overlays.get("zone") not in OVERLAY_ZONES:
         err(wo, f"zone '{overlays.get('zone')}' no válida (usar: {', '.join(sorted(OVERLAY_ZONES))})")
     cards = overlays.get("cards")
@@ -4776,10 +5526,22 @@ def lint_line(rel, sid, line, j, kind, targets, screen_apps, has_overlays, skipp
     if "id" not in line:
         err(where, "la línea no tiene 'id'")
 
+    unknown_keys(where, line, LINE_KEYS)
+
     # Qué hace la línea
     if not any(f in line for f in LINE_ACTIONS):
         err(where, "la línea no hace nada: necesita al menos uno de " + ", ".join(LINE_ACTIONS))
     has_text, has_choices = "text" in line, "choices" in line
+    if "quote" in line:
+        err(where, "la línea 'quote' está obsoleta: usa 'hotspots' (§8.5)")
+        check_quote_id(f"{where}.quote", line["quote"])
+        if kind != "comic":
+            err(where, "'quote' solo va en escenas comic")
+        if line.get("speaker") != "system":
+            err(where, "una línea 'quote' lleva speaker: system")
+        for f in ("text", "choices", "notify", "from", "thought", "await"):
+            if f in line:
+                err(where, f"una línea 'quote' no lleva '{f}'")
     if has_text and has_choices:
         err(where, "una línea no puede llevar 'text' y 'choices' a la vez")
     if has_choices and "await" in line:
@@ -4813,6 +5575,7 @@ def lint_line(rel, sid, line, j, kind, targets, screen_apps, has_overlays, skipp
             if not isinstance(choice, dict):
                 err(cw, "la opción debe ser un mapa con text y goto")
                 continue
+            unknown_keys(cw, choice, CHOICE_KEYS)
             check_text(cw, choice.get("text"))
             check_target(cw, "goto", choice.get("goto"), targets, ch.detours)
             check_detour_goto(cw, choice.get("goto"), ch)
@@ -4836,6 +5599,8 @@ def lint_line(rel, sid, line, j, kind, targets, screen_apps, has_overlays, skipp
             err(where, "set debe ser un mapa variable: entero, por ejemplo { salto: 1 }")
         else:
             for var, value in values.items():
+                if var == "derrotas":
+                    err(where, "'derrotas' solo la cambia 'lose' (script.md §1): no va en un 'set'")
                 if var not in ch.state:
                     err(where, f"set usa la variable '{var}', que no está declarada en 'state'")
                 if not is_int(value):
@@ -4963,6 +5728,13 @@ def lint_line(rel, sid, line, j, kind, targets, screen_apps, has_overlays, skipp
             warn(where, "'mint_down' en una escena que se puede saltar (ponle 'skippable: false')")
     if ("receive_ln" in line or "receive_ln_fail" in line) and not ch.online:
         err(where, "receive_ln necesita datos (network: online)")
+
+    # Naranjita 1.4: un cobro a la dirección Lightning (script.md §2.5, "Naranjita 1.4").
+    if "receive_ln_address" in line:
+        lint_receive_ln_address(where, line["receive_ln_address"], skippable, ch)
+        ch.uses_naranjita.append(f"receive_ln_address en {sid}/{lid}")
+    if line.get("await") is not None and parse_await(line.get("await"))[0] == "create_ln_address" and skippable:
+        warn(where, "'create_ln_address' en una escena que se puede saltar (ponle 'skippable: false')")
 
     # Naranjita 1.3: cobros de Lightning y facturas de otros (script.md §2.5)
     for field in ("receive_ln", "receive_ln_fail"):
@@ -5320,6 +6092,48 @@ def lint_setup_line(where, line):
         err(where, "'options' debe ser un mapa m/f/n")
 
 
+def lint_receive_ln_address(where, value, skippable, ch):
+    """Línea `receive_ln_address: <sats | {lock: <orden>}>`: cabe en "Puedes recibir" y sube el cubo."""
+    rw = f"{where}.receive_ln_address"
+    if not ch.online:
+        err(where, "receive_ln_address necesita datos (network: online)")
+    if ch.nj_live is None or ch.nj_live < (1, 4):
+        err(where, "receive_ln_address solo con Naranjita 1.4 o mayor (después del update a la 1.4)")
+    if not ch.ln_addr:
+        err(where, "receive_ln_address sin un 'await: create_ln_address' antes (ni dirección heredada)")
+    if skippable:
+        err(where, "receive_ln_address en una escena que se puede saltar (ponle 'skippable: false')")
+    amounts = []
+    if is_pos_int(value):
+        amounts = [value]
+    elif isinstance(value, dict) and set(value) == {"lock"}:
+        o = ch.orders.get(value["lock"]) if isinstance(value["lock"], str) else None
+        if o is None or not o.get("_mine"):
+            err(rw, f"'{value['lock']}' no es una orden de mostron.my_orders")
+            return
+        if ch.fee_pct is None:
+            return
+        amounts = [s + half_fee(s, ch.fee_pct) for s in (order_sats_months(o) or [])]
+        base = order_sats(o)
+        if base is None:
+            return
+        amounts.insert(0, base + half_fee(base, ch.fee_pct))   # El mes de la cuenta del cubo
+    else:
+        err(rw, f"debe ser un entero positivo de sats o {{lock: <orden>}} (tiene: {value!r})")
+        return
+    if ch.ln_capacity is None:
+        err(where, "receive_ln_address sin un canal (canal heredado o fallback.channel)")
+        return
+    first = amounts[0]
+    for a in amounts:
+        # En otro mes, lo de tu lado es lo de este mes más lo que cambia lo bloqueado entre meses.
+        room = ch.ln_capacity - (ch.ln_local - (a - first))
+        if a > room:
+            err(where, f"receive_ln_address {a} no cabe: puedes recibir {room}")
+            return
+    ch.ln_local += first
+
+
 def lint_await(where, line, screen_apps, has_overlays, ch):
     value = line["await"]
     kind_a, arg = parse_await(value)
@@ -5361,7 +6175,22 @@ def lint_await(where, line, screen_apps, has_overlays, ch):
             if ch.chat_barters[arg] not in screen_apps:
                 err(where, f"await barter solo va donde la app en pantalla puede ser "
                            f"'{ch.chat_barters[arg]}' (la app del trueque)")
+    elif kind_a in ("create_ln_address", "copy_ln_address"):
+        lint_ln_address_await(where, kind_a, arg, screen_apps, ch)
+    elif kind_a == "choose_node":
+        ch.choose_nodes.append(where)
+        if "mostron" not in screen_apps:
+            err(where, "await choose_node solo va donde la app en pantalla puede ser 'mostron'")
+        if not isinstance(ms_node_picker_ids(), set) or not ms_node_picker_ids():
+            err(where, "await choose_node sin mostron.node_picker")
+        elif arg not in ms_node_picker_ids():
+            err(f"{where}.await.choose_node", f"'{arg}' no es un nodo de mostron.node_picker.nodes")
+        elif SCRIPT_CTX.get("node_in_use") and arg != SCRIPT_CTX["node_in_use"]:
+            err(f"{where}.await.choose_node", f"'{arg}' no es el nodo de mostron.node "
+                                              f"('{SCRIPT_CTX['node_in_use']}')")
     elif kind_a == "update":
+        if arg == "naranjita":
+            ch.nj_live = ch.naranjita_version
         if arg not in ch.updates:
             err(where, f"await update '{arg}': la app no está en phone.store con 'version' y en phone.installed")
         if not ({"apklisto"} & (ch.opened_before | ch.notified_before)):
@@ -5411,8 +6240,8 @@ def lint_await(where, line, screen_apps, has_overlays, ch):
             err(where, "await paste solo va donde la app en pantalla puede ser una mensajería "
                        f"({', '.join(sorted(CHAT_APPS))})")
         if not ch.copied:
-            err(where, "await paste sin un 'await: copy_address' o 'create_invoice' antes en el capítulo: "
-                       "no hay nada copiado")
+            err(where, "await paste sin un 'await: copy_address', 'create_invoice' o 'copy_ln_address' antes en "
+                       "el capítulo: no hay nada copiado")
         ch.pasted_in_scene = True
     elif kind_a == "send":
         if not ch.pasted_in_scene:
@@ -5431,6 +6260,44 @@ def lint_await(where, line, screen_apps, has_overlays, ch):
 
 
 FEE_KEYS = ("low", "normal", "high")
+
+
+def ms_node_picker_ids():
+    """Los ids de mostron.node_picker.nodes del guion que se revisa."""
+    return SCRIPT_CTX.get("nodes") or set()
+
+
+def lint_ln_address_await(where, kind_a, arg, screen_apps, ch):
+    """`create_ln_address` y `copy_ln_address` (script.md §6; Naranjita 1.4, capítulo 6, E6b)."""
+    ch.uses_naranjita.append(f"await {kind_a} en {where.rsplit('[', 1)[-1].rstrip(']')}")
+    if "naranjita" not in screen_apps:
+        err(where, f"await {kind_a} solo va donde la app en pantalla puede ser 'naranjita'")
+    if ch.nj_live is None or ch.nj_live < (1, 4):
+        err(where, f"await {kind_a} solo con Naranjita 1.4 o mayor: después del 'await: {{update: naranjita}}' a "
+                   "la 1.4 (o con la 1.4 heredada)")
+    if kind_a == "create_ln_address":
+        if not ch.online:
+            err(where, "await create_ln_address necesita datos (network: online)")
+        aw = f"{where}.await.create_ln_address"
+        if arg is not None:
+            if not isinstance(arg, dict):
+                err(aw, "debe ser un mapa {thoughts: {name, nickname}}")
+            else:
+                unknown_keys(aw, arg, {"thoughts"})
+                th = arg.get("thoughts")
+                if th is not None:
+                    if not isinstance(th, dict):
+                        err(f"{aw}.thoughts", "debe ser un mapa {name, nickname}")
+                    else:
+                        unknown_keys(f"{aw}.thoughts", th, {"name", "nickname"})
+                        for k in ("name", "nickname"):
+                            text_field(f"{aw}.thoughts", th, k, required=False)
+        ch.ln_addr = True
+        SCRIPT_CTX["ln_address_ready"] = True
+    else:
+        if not ch.ln_addr:
+            err(where, "await copy_ln_address sin un 'await: create_ln_address' antes (ni dirección heredada)")
+        ch.copied = True
 
 
 def lint_maranon_await(where, kind_a, arg, screen_apps, ch):
@@ -5573,11 +6440,14 @@ def lint_mostron_await(where, kind_a, arg, screen_apps, ch):
         sats = order_sats(ch.orders[tid])
         if sats is not None and ch.fee_pct is not None:
             held = sats + half_fee(sats, ch.fee_pct)
+            # Con pesos fijos, lo retenido cambia con el mes: tiene que caber el mayor.
+            big = max(order_sats_months(ch.orders[tid]) or [sats])
+            big_held = big + half_fee(big, ch.fee_pct)
             if ch.ln_capacity is None:
                 err(where, "await lock sin canal (await: open_channel antes, canal heredado o fallback.channel)")
-            elif held > ch.ln_local - ch.ln_held:
-                err(where, f"await lock: {held} ({sats} + {held - sats} de comisión) no cabe en lo que puedes "
-                           f"enviar ({ch.ln_local - ch.ln_held})")
+            elif big_held > ch.ln_local - ch.ln_held:
+                err(where, f"await lock: {big_held} ({big} + {big_held - big} de comisión) no cabe en lo que "
+                           f"puedes enviar ({ch.ln_local - ch.ln_held})")
             else:
                 ch.ln_held += held
                 t["held"] = held
@@ -5788,6 +6658,8 @@ def lint_questions(path):
                 err(wq, f"necesita exactamente una opción 'No lo sé' con 'dont_know: true' (tiene {len(dont_know)})")
             elif options[-1] is not dont_know[0]:
                 err(wq, "la opción 'No lo sé' (dont_know: true) tiene que ser la última")
+            if len(dont_know) == 1 and dont_know[0].get("text") != "No lo sé":
+                err(wq, f"la opción dont_know dice literalmente \"No lo sé\" (tiene: {dont_know[0].get('text')!r})")
 
 
 # --- Otros textos (manuales, preguntas) ----------------------------------------
@@ -5809,6 +6681,8 @@ def lint_other(path):
         # El manual del alumno explica a propósito las variantes que el glosario evita en la
         # historia ("también se llama frase de recuperación"): no se buscan.
         manual = path.name == "student-manual.md"
+        if manual:
+            check_manual_quotes(str(rel), path.read_text(encoding="utf-8"))
         for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             # En manuales y preguntas se puede nombrar una marca para advertir
             # ("nunca envíes tu semilla por WhatsApp"): todo es aviso.
@@ -5958,12 +6832,18 @@ def main():
         scripts = paths
         for p in scripts:
             lint_script(p)
+        lint_angle_quotes(scripts)
     else:
         # El ejemplo del esquema también se valida: sirve de prueba del validador.
         scripts = [CONTENT / "schema/example.yaml"] + sorted(CHAPTERS.glob("*/script.yaml"))
         for p in scripts:
             lint_script(p)
         lint_glossary()
+        lint_quotes()
+        lint_angle_quotes(
+            sorted(CHAPTERS.glob("*/script.yaml")) + sorted(CHAPTERS.glob("*/questions.yaml"))
+            + sorted(CHAPTERS.glob("*/student-manual.md"))
+            + [CANON / "apps.yaml", CANON / "glossary.yaml", CANON / "quotes.yaml"])
         for p in sorted(CHAPTERS.glob("*/*")):
             if p.name == "questions.yaml":
                 lint_questions(p)

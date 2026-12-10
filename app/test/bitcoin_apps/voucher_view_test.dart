@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 final VoucherDrawing voucher = (
   id: 'vale-test',
-  token: fakeCashuToken('vale-test', 'https://mint.laesquina.invalid', 500),
+  token: fakeCashuToken('vale-test', 'https://mint.laesquina.kvola', 500),
   amount: 500,
   mint: 'La Esquina',
   screen: null,

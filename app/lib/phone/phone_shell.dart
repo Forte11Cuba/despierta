@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../bitcoin_apps/naranjita/features.dart';
 import '../bitcoin_apps/naranjita/naranjita_app.dart';
 import '../engine/model.dart';
 import '../engine/story_engine.dart';
@@ -14,12 +16,14 @@ import '../minigames/auction/auction_rope_view.dart';
 import '../minigames/auction/auction_view.dart';
 import '../bitcoin_apps/naranjita/naranjita_backup.dart' show Nj12Actions;
 import '../bitcoin_apps/naranjita/lightning/ln_screens.dart' show NjLnActions;
+import '../bitcoin_apps/naranjita/lightning/ln_address_screens.dart' show NjLnAddressActions;
 import '../bitcoin_apps/maranon/maranon_app.dart';
 import '../minigames/blackout/blackout_game.dart';
 import '../minigames/blackout/blackout_view.dart';
 import '../minigames/channel/channel_game.dart';
 import '../minigames/vouchers/vouchers_game.dart';
 import '../minigames/vouchers/vouchers_view.dart';
+import '../minigames/vouchers/envelope_view.dart';
 import '../minigames/channel/channel_view.dart';
 import '../minigames/route/route_game.dart';
 import '../minigames/route/route_view.dart';
@@ -49,6 +53,7 @@ import 'quiz_view.dart';
 import 'secure_screen.dart';
 import '../minigames/table/table_stage.dart' show TablePaper, TableInk, hand;
 import 'setup_screen.dart';
+import 'share_sheet.dart';
 import 'apps/barter_chat_view.dart' show SignAvatar;
 import 'apps/tuzona_details.dart';
 import '../engine/tuzona_state.dart' show time12, tzAmount;
@@ -69,31 +74,61 @@ const _captionScreens = {'home', 'apklisto', 'settings', 'naranjita', 'notes'};
 
 /// El teléfono del juego. En pantallas anchas (Linux) se dibuja con forma de teléfono.
 class PhoneFrame extends StatelessWidget {
-  const PhoneFrame({super.key, required this.child, this.onInfo, this.sheet});
+  const PhoneFrame({super.key, required this.child, this.onMenu, this.sheet});
 
   final Widget child;
 
   /// "Tu hoja" (las 12 palabras a mano): fuera del marco, como un papel en la mesa. Null: no se ve.
   final List<String>? sheet;
 
-  /// Créditos y aviso (fuera del teléfono simulado). En pantallas anchas, un "i" junto al marco;
-  /// en un teléfono de verdad, uno pequeño en el centro de la barra de estado, que es del sistema
-  /// y no de ninguna app.
-  final VoidCallback? onInfo;
+  /// Vuelve al menú de inicio (fuera del teléfono simulado, specs/menu.md §3.10). En pantallas
+  /// anchas, tres rayas junto al marco; en un teléfono de verdad, unas pequeñas en la barra de
+  /// estado, que es del sistema y no de ninguna app.
+  final VoidCallback? onMenu;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, c) {
-        final info = onInfo == null
+        final narrow = c.maxWidth < 600;
+        // Fuera del teléfono simulado: una pastilla oscura con borde (ninguna app del teléfono la
+        // usa). En pantallas anchas, con la palabra "Menú" junto al marco.
+        final info = onMenu == null
             ? null
-            : IconButton(
-                key: const ValueKey('credits-button'),
-                tooltip: UiStrings.credits,
-                visualDensity: VisualDensity.compact,
-                iconSize: c.maxWidth < 600 ? 16 : 22,
-                icon: const Icon(Icons.info_outline, color: Color(0x99FFFFFF)),
-                onPressed: onInfo,
+            : Semantics(
+                button: true,
+                label: UiStrings.menuButton,
+                excludeSemantics: true,
+                child: Tooltip(
+                  message: UiStrings.menuButton,
+                  child: GestureDetector(
+                    key: const ValueKey('menu-button'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onMenu,
+                    child: Container(
+                      height: narrow ? 26 : 40,
+                      padding: EdgeInsets.symmetric(horizontal: narrow ? 8 : 14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xCC101214),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xB3FFFFFF)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.menu, color: Colors.white, size: narrow ? 16 : 20),
+                          if (!narrow) ...[
+                            const SizedBox(width: 8),
+                            const Text(
+                              UiStrings.menuButton,
+                              style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               );
         final words = sheet;
         if (c.maxWidth < 600) {
@@ -110,16 +145,16 @@ class PhoneFrame extends StatelessWidget {
                 ),
             ],
           );
-          // El "i", en la barra de estado junto a la batería (el centro-izquierda es del indicador
+          // Las tres rayas, en la barra de estado junto a la batería (el centro-izquierda es del indicador
           // "Tu dinero").
           return Stack(
             children: [
               phone,
               if (info != null)
                 Positioned(
-                  top: MediaQuery.paddingOf(context).top - 4,
+                  top: math.max(0, MediaQuery.paddingOf(context).top - 1),
                   right: 58,
-                  child: SizedBox(height: 36, child: info),
+                  child: info,
                 ),
             ],
           );
@@ -151,7 +186,8 @@ class PhoneFrame extends StatelessWidget {
                     ),
                 ],
               ),
-              if (info != null) Positioned(top: 12, right: 12, child: info),
+              // Arriba a la izquierda, fuera del marco del teléfono.
+              if (info != null) Positioned(top: 16, left: 16, child: info),
             ],
           ),
         );
@@ -259,6 +295,7 @@ class PhoneShell extends StatelessWidget {
                         battery: e.battery,
                       ),
                       ObjectivePanel(text: objective, onTap: () => openNotebook(context, c)),
+                      if (e.banner != null) const SizedBox(height: 68),
                       Expanded(
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
@@ -382,7 +419,7 @@ class PhoneShell extends StatelessWidget {
                     ),
                   if (e.banner != null)
                     Positioned(
-                      top: 30,
+                      top: 28 + (objective == null ? 0 : ObjectivePanel.height) + 2,
                       left: 8,
                       right: 8,
                       child: _Banner(banner: e.banner!, onTap: e.tapBanner),
@@ -433,19 +470,8 @@ class PhoneShell extends StatelessWidget {
       case Phase.quizDone:
         return QuizView(set: e.quizSet!, stage: QuizStage.done, text: e.text, onDone: e.advance);
       case Phase.ended:
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            EndView(scene: e.scene, text: e.endText, folder: e.chapter.folder, tapHint: c.canContinue),
-            if (kDebugMode)
-              // Solo en depuración: no es texto del juego.
-              Positioned(
-                top: 8,
-                left: 8,
-                child: TextButton(onPressed: c.newGame, child: const Text('debug: nueva partida')),
-              ),
-          ],
-        );
+        // El botón de depuración "nueva partida" se mudó a Ajustes del menú (specs/menu.md §3.9).
+        return EndView(scene: e.scene, text: e.endText, folder: e.chapter.folder, tapHint: c.canContinue);
       case Phase.story:
         if (e.scene.kind == 'comic') return ComicView(key: ValueKey('comic-${e.scene.id}'), c: c);
         final mg = e.minigame;
@@ -512,12 +538,26 @@ class PhoneShell extends StatelessWidget {
             tokens: e.blackoutTokens(mg),
             paper: e.maranon?.paper ?? const {},
             mintName: mint?.name ?? mg.mint,
-            mintUrl: mint?.url ?? 'https://mint.invalid',
+            mintUrl: mint?.url ?? 'https://mint.kvola',
             battery: e.battery,
             folder: e.chapter.folder,
             gender: e.gender.name,
             voucher: e.voucherDrawing,
             onComplete: e.completeMaranonMinigame,
+          );
+        }
+        if (mg is VouchersSpec && mg.view == 'envelope') {
+          // "El sobre" (script.md §12.11.1): no toca las fichas ni los vales del jugador.
+          return EnvelopeView(
+            key: ValueKey('envelope-${e.scene.id}'),
+            spec: mg,
+            quotes: c.quotes,
+            onQuoteRead: e.quoteRead,
+            text: e.text,
+            vars: e.state.vars,
+            folder: e.chapter.folder,
+            gender: e.gender.name,
+            onComplete: e.completeMinigame,
           );
         }
         if (mg is VouchersSpec) {
@@ -640,7 +680,7 @@ class PhoneShell extends StatelessWidget {
             guideFindTx: e.awaits(AwaitKind.findTx),
             today: e.chapter.number,
             onPage: (p) => e.setNaranjitaPage(p.name),
-            v12: compareVersions(wallet.version, '1.2') < 0
+            v12: !wallet.has(Feature.backup)
                 ? null
                 : Nj12Actions(
                     create: e.naranjitaCreate,
@@ -658,7 +698,7 @@ class PhoneShell extends StatelessWidget {
             // Naranjita 1.3: Lightning (script.md §2.5 y §6).
             offline: e.offline,
             onTryPay: e.naranjitaTryPay,
-            ln: compareVersions(wallet.version, '1.3') < 0
+            ln: !wallet.has(Feature.lightning)
                 ? null
                 : NjLnActions(
                     openChannel: e.naranjitaOpenChannel,
@@ -680,9 +720,10 @@ class PhoneShell extends StatelessWidget {
                     suggestAmount: e.lnSuggestAmount,
                     suggestNote: e.lnSuggestNote,
                     guideOpen: e.awaits(AwaitKind.openChannel),
-                    guideReceiveLn: e.awaits(AwaitKind.createInvoice),
+                    guideReceiveLn: e.awaits(AwaitKind.createInvoice) || e.awaits(AwaitKind.createLnAddress),
                     guideCreate: e.awaits(AwaitKind.createInvoice),
                     guideCopy: e.awaits(AwaitKind.createInvoice),
+                    guidePay: e.holdInvoiceCopied,
                     guideScan: e.awaits(AwaitKind.scan),
                     guidePayConfirm: e.awaits(AwaitKind.payInvoice) || e.awaits(AwaitKind.lock),
                     hold: switch (e.chapter.naranjita?.hold) {
@@ -695,6 +736,29 @@ class PhoneShell extends StatelessWidget {
                       null => null,
                     },
                     guideDetails: e.awaits(AwaitKind.lnDetails),
+                  ),
+            // Naranjita 1.4: la dirección Lightning (spec 06 §7.12).
+            lnAddress: !wallet.has(Feature.lnAddressReceive) || e.lnAddressSpec == null
+                ? null
+                : NjLnAddressActions(
+                    address: wallet.lnAddress,
+                    domain: e.lnAddressSpec!.domain,
+                    name: e.lnAddressOptions.name,
+                    nameLabel: e.state.name,
+                    nickname: e.lnAddressOptions.nickname,
+                    create: e.naranjitaCreateLnAddress,
+                    copy: () {
+                      e.naranjitaCopyLnAddress();
+                      final a = wallet.lnAddress;
+                      if (a != null) Clipboard.setData(ClipboardData(text: a));
+                    },
+                    share: (context) {
+                      final a = wallet.lnAddress;
+                      if (a != null) showShareSheet(context, e, a);
+                    },
+                    guideCreate: e.awaits(AwaitKind.createLnAddress),
+                    guideCopy: e.awaits(AwaitKind.copyLnAddress),
+                    guideShare: e.awaits(AwaitKind.copyLnAddress),
                   ),
             onCopy: (a) {
               e.copyAddress();

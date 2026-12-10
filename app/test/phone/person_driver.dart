@@ -2,12 +2,36 @@
 // widgets: arrancar en una escena, esperar, tocar por clave y hacer lo de siempre (avisos, abrir
 // apps, instalar, pensamientos, viñetas, decisiones, pegar y enviar).
 
+import 'dart:io';
+
 import 'package:despierta/engine/model.dart';
 import 'package:despierta/engine/storage/save_store.dart';
 import 'package:despierta/main.dart';
 import 'package:despierta/phone/game_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// Las fuentes de verdad (Patrick Hand y Roboto de Flutter) en lugar de la de los tests, que es
+/// más ancha y desborda filas que en el teléfono caben. Para `setUpAll`.
+Future<void> loadTestFonts() async {
+  Future<void> load(String family, List<String> files) async {
+    final loader = FontLoader(family);
+    for (final f in files) {
+      final bytes = File(f).readAsBytesSync();
+      loader.addFont(Future.value(ByteData.view(bytes.buffer)));
+    }
+    await loader.load();
+  }
+
+  final root = Platform.environment['FLUTTER_ROOT'] ?? '';
+  final mf = '$root/bin/cache/artifacts/material_fonts';
+  await load('Handwriting', ['assets/fonts/PatrickHand-Regular.ttf']);
+  if (File('$mf/Roboto-Regular.ttf').existsSync()) {
+    await load('Roboto', ['$mf/Roboto-Regular.ttf', '$mf/Roboto-Bold.ttf', '$mf/Roboto-Italic.ttf']);
+    await load('MaterialIcons', ['$mf/MaterialIcons-Regular.otf']);
+  }
+}
 
 /// Teléfono de 360 × 640 dp.
 Future<GameController> bootAt(WidgetTester tester, String start) async {

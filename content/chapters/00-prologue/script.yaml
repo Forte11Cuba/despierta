@@ -304,7 +304,7 @@ scenes:
         text: Y en la tienda también hay copias. Fíjate en quién la publica.
       - id: l13
         speaker: unknown
-        text: "Luego añade a: faro"
+        text: Luego añádeme. Mi alias es faro.
 
       # --- Instalar Susurro desde Apklisto y abrirla (sin enlace, sin archivo)
       # `hint` (esquema §6.1): globo de ayuda opcional si el jugador se queda parado.
@@ -319,7 +319,7 @@ scenes:
         hint: Toca Abrir, o el icono de Susurro en el inicio.
       - id: l17
         await: { alias: faro }
-        hint: "Toca Añadir por alias y escribe: faro"
+        hint: Toca Añadir por alias y escribe faro.
       - id: l18
         speaker: system
         text: Susurro no pidió tu número.
@@ -346,7 +346,7 @@ scenes:
         text: Si un desconocido te pide cambiar de app, desconfía.
       - id: l23
         speaker: guide
-        text: "De mí también. No me creas: compruébalo."
+        text: "De mí también. No me creas, compruébalo."
       - id: l24
         speaker: guide
         text: Hoy fíjate en tu dinero. Solo eso.
@@ -597,8 +597,8 @@ scenes:
         await: pay
         hint:
           home: Toca Transferir.
-          transfer: Elige A un amigo o A una tarjeta.
-          card: "Escribe aquí la tarjeta de Yunior o pégala con Pegar: está en su chat. Si no la tienes, vuelve con la flecha y elige A un amigo."
+          transfer: 'Elige "A un amigo" o "A una tarjeta".'
+          card: 'Escribe aquí la tarjeta de Yunior o pégala con Pegar. Está en su chat. Si no la tienes, vuelve con la flecha y elige "A un amigo".'
           friends: Toca a Yunior.
           form: Revisa los datos y toca ACEPTAR.
       - id: l3
@@ -833,7 +833,7 @@ scenes:
       - id: l2
         if: "salto >= 1"
         speaker: guide
-        text: "Míralo en elTope. No me creas: compruébalo."
+        text: "Míralo en elTope. No me creas, compruébalo."
       - id: l3
         speaker: guide
         text: Mañana seguimos.   # Antes: "Mañana te presento a alguien del barrio." (8 dic 2026: el cap. 1 no tiene guía local)
@@ -949,7 +949,7 @@ scenes:
         text: Tienes a 40 personas delante.
       - id: l2
         speaker: system
-        text: "Llegas al cajero. Otra vez: SIN EFECTIVO."
+        text: Llegas al cajero. Otra vez, SIN EFECTIVO.
     next: j1-tuzona
 
   - id: j1-tuzona
@@ -977,8 +977,8 @@ scenes:
         await: pay
         hint:
           home: Toca Transferir.
-          transfer: Elige A un amigo o A una tarjeta.
-          card: "Escribe aquí la tarjeta de Yunior o pégala con Pegar: está en su chat. Si no la tienes, vuelve con la flecha y elige A un amigo."
+          transfer: 'Elige "A un amigo" o "A una tarjeta".'
+          card: 'Escribe aquí la tarjeta de Yunior o pégala con Pegar. Está en su chat. Si no la tienes, vuelve con la flecha y elige "A un amigo".'
           friends: Toca a Yunior.
           form: Revisa los datos y toca ACEPTAR.
       - id: l3
@@ -1097,8 +1097,8 @@ scenes:
         await: pay
         hint:
           home: Toca Transferir.
-          transfer: Elige A un amigo o A una tarjeta.
-          card: "Escribe aquí la tarjeta de Yunior o pégala con Pegar: está en su chat. Si no la tienes, vuelve con la flecha y elige A un amigo."
+          transfer: 'Elige "A un amigo" o "A una tarjeta".'
+          card: 'Escribe aquí la tarjeta de Yunior o pégala con Pegar. Está en su chat. Si no la tienes, vuelve con la flecha y elige "A un amigo".'
           friends: Toca a Yunior.
           form: Revisa los datos y toca ACEPTAR.
       - id: l3

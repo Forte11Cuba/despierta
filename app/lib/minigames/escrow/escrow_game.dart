@@ -211,6 +211,12 @@ class EscrowGame {
   /// Animación en curso de `choose` (`money_crosses`, `goods_cross`), mientras se lee la respuesta.
   String? play;
 
+  /// Cuántas veces se ejecutó `reset` (la interfaz anima el regreso de los mismos frijoles).
+  int resetCount = 0;
+
+  /// Si el último `reset` volvió a cerrar los frijoles en la lata (`lock: true`).
+  bool lastResetLocked = false;
+
   bool finished = false;
 
   EscrowStep? get step => index < spec.steps.length ? spec.steps[index] : null;
@@ -343,9 +349,14 @@ class EscrowGame {
       switch (s.kind) {
         case EscrowStepKind.reset:
           table
+            ..there = 0
+            ..inCan = 0
             ..here = s.goods
+            ..closed = false
             ..moneyHere = false;
           if (s.lockReset) _lockGoods();
+          resetCount++;
+          lastResetLocked = s.lockReset;
           index++;
         case EscrowStepKind.cancel:
           table

@@ -6,6 +6,7 @@
 // Al final: 7 798 en Naranjita y 500 en fichas.
 
 import 'package:despierta/engine/model.dart';
+import 'package:despierta/phone/comic_view.dart' show ThoughtCloud;
 import 'package:despierta/phone/game_controller.dart';
 import 'package:despierta/minigames/table/table_stage.dart' show TableButton;
 import 'package:despierta/phone/ui_strings.dart';
@@ -77,7 +78,7 @@ Future<void> playVales(WidgetTester tester, GameController c) async {
       await wait(tester, 200);
     } else if (has('vo-question') && has('vo-option-0')) {
       // ask (la buena es la 0) o keep (la buena es la 1).
-      final keep = find.text('Lo del pan: 500.').evaluate().isNotEmpty;
+      final keep = find.text('Lo del pan, 500.').evaluate().isNotEmpty;
       if (!keep && !wrongTried) {
         await tapKey(tester, 'vo-option-1');
         expect(has('vo-feedback'), isTrue);
@@ -102,6 +103,88 @@ Future<void> playVales(WidgetTester tester, GameController c) async {
     }
   }
   expect(wrongTried, isTrue);
+}
+
+Finder _redeemItem() =>
+    find.byWidgetPredicate((w) => w.key is ValueKey && '${(w.key as ValueKey).value}'.startsWith('en-redeem-item'));
+
+/// "El sobre", con toques y un arrastre: escribir, meter el papelito en el sobre (arrastrando),
+/// llevar el sobre a la ventanilla (dos toques), abrirlo, dárselo a Yunior (dos toques) y los tres
+/// cobros (pagado, ya cobrado, sello falso). En cada pregunta, primero la mala.
+Future<void> playSobre(WidgetTester tester, GameController c) async {
+  // Lo que se hace cuando la mesa espera una acción, en orden.
+  final plan = <Future<void> Function()>[
+    () => tapKey(tester, 'en-slip'),
+    () async {
+      final from = tester.getCenter(find.byKey(const ValueKey('en-slip')));
+      final to = tester.getCenter(find.byKey(const ValueKey('en-envelope')));
+      final g = await tester.startGesture(from);
+      await tester.pump(const Duration(milliseconds: 50));
+      await g.moveTo(from + const Offset(10, -10));
+      await tester.pump(const Duration(milliseconds: 50));
+      await g.moveTo(to);
+      await tester.pump(const Duration(milliseconds: 50));
+      await g.up();
+      await wait(tester, 200);
+    },
+    () async {
+      await tapKey(tester, 'en-envelope');
+      await tapKey(tester, 'en-booth');
+      expect(has('en-amount'), isTrue);
+    },
+    () => tapKey(tester, 'en-envelope-stamped'),
+    () async {
+      await tapKey(tester, 'en-slip');
+      await tapKey(tester, 'en-seat-yunior');
+    },
+    for (var i = 0; i < 3; i++)
+      () async {
+        await tester.tap(_redeemItem());
+        await wait(tester, 200);
+        expect(find.byKey(const ValueKey('en-seal-check-yes')).evaluate().length +
+            find.byKey(const ValueKey('en-seal-check-no')).evaluate().length, 1);
+      },
+  ];
+  final notices = <String>{};
+  final asked = <String>{};
+  var photo = false, forged = false, quote = false;
+  for (var i = 0; i < 120 && c.engine.scene.id == 's4-sobre'; i++) {
+    expect(tester.takeException(), isNull);
+    for (final r in ['paid', 'spent', 'forged']) {
+      if (has('en-notice-$r')) notices.add(r);
+    }
+    if (has('en-photo')) photo = true;
+    if (has('en-forged-stamp')) forged = true;
+    // El cuadrito: se toca una vez, se lee la cita y se cierra; el minijuego sigue igual.
+    if (!quote && has('en-hotspot-0') && !has('en-option-0')) {
+      await tester.tap(find.byKey(const ValueKey('en-hotspot-0')), warnIfMissed: false);
+      await wait(tester, 200);
+      quote = has('quote-marti-conocer');
+      await tester.tap(find.byKey(const ValueKey('envelope-table')));
+      await wait(tester, 200);
+      continue;
+    }
+    if (has('en-question') && has('en-option-0')) {
+      final q = (tester.widget(find.byKey(const ValueKey('en-question'))) as ThoughtCloud).text;
+      if (asked.add(q)) {
+        await tapKey(tester, 'en-option-1');
+        expect(has('en-feedback'), isTrue);
+      } else {
+        await tapKey(tester, 'en-option-0');
+      }
+    } else if (has('en-finish')) {
+      await tapKey(tester, 'en-finish');
+    } else if (has('en-hint')) {
+      await plan.removeAt(0)();
+    } else {
+      await tester.tap(find.byKey(const ValueKey('envelope-table')));
+      await wait(tester, 200);
+    }
+  }
+  expect(plan, isEmpty);
+  expect(asked, hasLength(2));
+  expect(notices, {'paid', 'spent', 'forged'});
+  expect((photo, forged, quote), (true, true, true));
 }
 
 void main() {
@@ -211,6 +294,15 @@ void main() {
     expect(has('mr-paying'), isTrue);
     await wait(tester, 1200);
     expect(e.maranon!.balance('la-esquina'), 500);
+
+    await until(tester, c, () => e.scene.id == 's4-sobre');
+    await wait(tester);
+    await playSobre(tester, c);
+    expect(e.maranon!.balance('la-esquina'), 500, reason: 'El sobre no toca las fichas');
+    // Vuelve a Susurro, sin pantalla de bloqueo.
+    expect(e.scene.id, 's4-faro2');
+    expect(e.screenApp, 'susurro');
+    expect(has('lock-clock'), isFalse);
 
     await until(tester, c, () => e.scene.id == 's5-happypay');
     expect(w.lightning.sendable, 7798);

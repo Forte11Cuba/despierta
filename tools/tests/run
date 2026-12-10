@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Pruebas del validador: cada guion de fixtures/ debe dar los errores que se esperan.
+# Uso: tools/tests/run   (sale con 1 si falta alguno)
+cd "$(dirname "$0")/../.." || exit 2
+out=$(tools/lint-content tools/tests/fixtures/unknown-fields.yaml 2>&1)
+fail=0
+expect() {
+  if ! grep -qF -- "$1" <<<"$out"; then
+    echo "FALTA: $1"
+    fail=1
+  fi
+}
+expect "campo desconocido 'statuss'"
+expect "campo desconocido 'nextt'"
+expect "campo desconocido 'awiat'"
+expect "campo desconocido 'gotoo'"
+expect "'derrotas' solo la cambia 'lose'"
+out=$(tools/lint-content tools/tests/fixtures/route-edge.yaml 2>&1)
+expect "nodes[1].edge: 'edge' está obsoleto"
+if [ "$fail" -eq 0 ]; then echo "tools/tests: todo bien."; fi
+exit "$fail"

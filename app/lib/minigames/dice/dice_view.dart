@@ -126,6 +126,26 @@ class _DiceViewState extends State<DiceView> {
     if (game.finished) widget.onComplete();
   }
 
+  /// Manos de un sitio de la mesa (0–4), con los dedos hacia arriba y la manga desvanecida.
+  Widget _seatHands(int i, String kit, {double top = 222, double height = 62}) => Positioned(
+    left: 3 + i * 72.0,
+    top: top,
+    width: 66,
+    height: height,
+    child: IgnorePointer(
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (r) => const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: [0.6, 1],
+          colors: [Colors.white, Colors.transparent],
+        ).createShader(r),
+        child: RotatedBox(quarterTurns: 2, child: KitObject(kit, width: 66)),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
@@ -194,9 +214,19 @@ class _DiceViewState extends State<DiceView> {
         folder: widget.folder,
         lamp: const Alignment(0.9, -0.95),
         objects: [
-          // Las manos de cada minero detrás de su cubilete: tiran cuando ya hay dados.
           for (var i = 0; i < widget.spec.miners.length && i < 4; i++)
             TableObject(
+              game.dice.isEmpty ? 'cubilete-pie' : 'cubilete-volcado',
+              Rect.fromLTWH(14 + i * 72.0, 188, 48, 52),
+            ),
+        ],
+        writing: [
+          // Las manos de cada uno delante de su cubilete, desde su lado de la mesa: los dedos hacia el
+          // cubilete (la pieza tiene la manga arriba: media vuelta) y la manga que se desvanece. Tiran
+          // cuando ya hay dados. Quien solo comprueba, en el mismo sitio, con la lupa.
+          for (var i = 0; i < widget.spec.miners.length && i < 4; i++)
+            _seatHands(
+              i,
               widget.spec.miners[i].player
                   ? playerHands(widget.gender, game.dice.isEmpty ? 'apoyadas' : 'tira')
                   : neighborHands(
@@ -204,23 +234,16 @@ class _DiceViewState extends State<DiceView> {
                       game.dice.isEmpty ? 'apoyadas' : 'tira',
                       fallback: const ['apoyadas'],
                     ),
-              Rect.fromLTWH(4 + i * 72.0, 206, 66, 52),
             ),
-          for (var i = 0; i < widget.spec.miners.length && i < 4; i++)
-            TableObject(
-              game.dice.isEmpty ? 'cubilete-pie' : 'cubilete-volcado',
-              Rect.fromLTWH(14 + i * 72.0, 188, 48, 52),
-            ),
-          // Quien solo comprueba: sus manos con la lupa (o la lupa sola si aún no hay manos).
           if (widget.spec.checkers.isNotEmpty)
-            TableObject(
+            _seatHands(
+              4,
               tableKit.contains(neighborHands(widget.spec.checkers.first.id, 'lupa'))
                   ? neighborHands(widget.spec.checkers.first.id, 'lupa')
                   : 'lupa',
-              const Rect.fromLTWH(298, 184, 60, 62),
+              top: 196,
+              height: 78,
             ),
-        ],
-        writing: [
           Positioned(
             left: 8,
             top: 6,
@@ -248,7 +271,7 @@ class _DiceViewState extends State<DiceView> {
             Positioned(
               left: 294,
               top: 162,
-              width: 62,
+              width: 66,
               height: 128,
               child: _CheckerCard(
                 name: name(widget.spec.checkers[i].id),
@@ -526,13 +549,18 @@ class _CheckerCard extends StatelessWidget {
           color: TableInk.paper,
           child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: hand(14)),
         ),
-        const Spacer(),
-        Text(
-          note,
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          style: hand(12.5, color: const Color(0xFFE9E4D8)),
+        const SizedBox(height: 2),
+        // Entera, sin cortar: en dos líneas y, si no cabe, más pequeña.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            note.replaceFirst(' ', '\n'),
+            key: const ValueKey('dice-checker-note'),
+            textAlign: TextAlign.center,
+            style: hand(12.5, color: const Color(0xFFE9E4D8)).copyWith(shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 3)]),
+          ),
         ),
+        const Spacer(),
         SizedBox(height: 20, child: checked ? const HandMark(MarkKind.ok) : null),
       ],
     );

@@ -13,7 +13,7 @@ import '../../engine/model.dart';
 import '../ledger/ledger_game.dart' show LedgerSay;
 
 class RouteNode {
-  const RouteNode(this.id, {this.name, this.player = false, this.sign, this.icon, this.big = false, this.edge = false});
+  const RouteNode(this.id, {this.name, this.player = false, this.sign, this.icon, this.big = false});
 
   final String id;
   final GText? name;
@@ -21,7 +21,6 @@ class RouteNode {
   final String? sign;
   final String? icon;
   final bool big;
-  final bool edge;
 }
 
 /// Clave de un canal: sus dos casas en orden.
@@ -184,7 +183,7 @@ class RouteSpec {
           sign: n['sign']?.toString(),
           icon: n['icon']?.toString(),
           big: n['big'] == true,
-          edge: n['edge'] == true,
+          // `edge` (obsoleto desde el 10 dic 2026) no se lee: si un guion lo trae, lint-content da error.
         ),
     ],
     levels: [for (final l in (m['levels'] as List).cast<Map>()) RouteLevel.parse(l)],

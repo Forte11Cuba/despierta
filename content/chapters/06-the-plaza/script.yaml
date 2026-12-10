@@ -2,36 +2,55 @@
 # Fuente: specs/06-the-plaza.md (aprobada el 9 de diciembre de 2026, tercera versión).
 # Guion APROBADO por la persona el 9 de diciembre de 2026 (con "Raidel Pérez Castillo" y "Hoy sí.";
 # después se añadió el mensaje de Tía Marta en el grupo del barrio, hoy s7-noche/t1; el chat de la
-# tía de fuera se llama "Tía Carmen", antes "Familia"; alias de Mostrón con guiños, 9 dic 2026).
+# tía de fuera se llama "Tía Carmen", antes "Familia").
 # CAMBIO tras la aprobación (decisión de la persona, 9 dic 2026): en este capítulo Faro ya no aparece.
 # Es el principio de su retirada, que acaba con su despedida en el capítulo 9. La pregunta de quién
 # paga primero pasa a Mayra en el portal (s2-portal); el cierre lo hace Rolando, que pregunta, y el
 # jugador, que explica (s7-noche, antes s7-faro); el gancho del capítulo 7 lo da Mayra (s7-gancho).
 # CAMBIOS tras jugar el capítulo (decisión de la persona, 9 dic 2026; spec §16, "Tras jugar el capítulo"):
 #   - Mayra es la maestra del capítulo (guía local): da las lecciones, las pistas (`hint_sign: mayra`) y
-#     los `aside`. En la lata es la mediadora y el árbitro: la llave está en SU mano.
-#   - Mayra es también el árbitro de la disputa real: el nodo "La Plaza" es suyo (minijuego "Las pruebas").
-#   - El botón de quien compra se llama «Fiat enviado» (antes "Ya envié el pago").
+#     los `aside`. En la lata hace de mediadora con la llave en la mano, solo como ejemplo de mesa.
+#   - El botón de quien compra se llama "Fiat enviado" (antes "Ya envié el pago").
 #   - Pestañas del libro: "Comprar BTC" y "Vender BTC", como en Mostro.
 #   - La bienvenida de Mostrón tiene una sola tarjeta; lo de orden y libro lo cuenta Mayra (s3-comprar/b0).
-#   - Chat con grunch-tocororo reescrito (sin "me marcas"); el jugador escribe tras pagar y al terminar.
+#   - Chat con tocororo-puntual reescrito (sin "me marcas"); el jugador escribe tras pagar y al terminar.
 #   - TuZona: a un desconocido, solo "A una tarjeta"; importe exacto; Detalles de la transferencia.
 #   - Calificar: la app lo pide al terminar (pista y "?").
+# CAMBIOS tras la segunda partida (decisión de la persona, 9 dic 2026):
+#   - Mayra es una usuaria más de Mostrón: NO lleva un nodo, NO es el árbitro y no es contraparte. Nadie
+#     conoce a quien lleva el nodo ni a sus árbitros: el árbitro es un desconocido que solo habla por el
+#     chat de la disputa (de usted, sin nombre ni seña). Mayra enseña que la llave la tiene el nodo, que
+#     sus árbitros deciden las peleas y que se elige un nodo con buena reputación.
+#   - Alias sin nombres de nadie: solo animal de Cuba + adjetivo (tocororo-puntual, sijú-amable,
+#     zunzún-sereno). Fuera los guiños al equipo de Mostro.
+#   - La venta, en pesos: la abuela necesita 2 500 CUP; la orden se publica por 2 500 CUP (cifra redonda,
+#     la misma en todos los meses) y Mostrón calcula los sats con la tasa del mes. Ningún texto dice
+#     cuántos sats se venden (cambian con el mes). Ver CIFRAS.
+# CAMBIOS aprobados por la persona el 10 dic 2026 (spec §4.6b, §7.12 y §16):
+#   - Nueva escena E6b, s6-direccion (entre s6-venta y s7-noche): Tía Carmen repone {lock:venta2} a la
+#     dirección Lightning del jugador, que actualiza Naranjita a la 1.4 y la crea (nombre o apodo).
+#     Pistas neutras (sin la seña de Mayra). La pantalla "Novedades de la versión" se queda.
+#   - "Comprador: Desconocido" al bloquear, con toda la reputación (★, calificaciones y "desde"), como
+#     en Mostro; el alias aparece después de pagar la factura retenida, con el chat (`taker`).
+# CAMBIO pedido por la persona el 10 dic 2026 (spec §7.2 y §16): la primera vez que se abre Mostrón
+#   sale "Elige tu nodo", una lista de tres nodos "De confianza" inventados: Timbiriche (Cuba, CUP) y
+#   dos de broma que no cambian por pesos (el "Nodo de Satoshi", oro; Cráter Rojo, pesos marcianos). El jugador elige Timbiriche (s3-comprar/nd1–nd3).
 # Pendiente de revisión y de nueva aprobación.
 # Esquema: content/schema/script.md (ampliado para este capítulo: §2.3.1, §2.5, §2.9, §7.3, §12.12 y §12.13).
 #
 # Reglas del capítulo:
 #   - Mostrón es la app P2P del juego: imita a Mostro con código y dibujos propios, sin su mascota.
 #     Mostro se nombra solo en Mostrón › Ajustes › Acerca de (texto del motor) y en el manual.
-#   - Faro no aparece (decisión de la persona, 9 dic 2026). El jugador aprende con la gente del barrio:
-#     Mayra enseña y Rolando pregunta; al final, el jugador le explica a Rolando lo que aprendió (anticipa
-#     el "Ahora te toca a ti" del capítulo 9). Su único rastro es un pensamiento del jugador en E1 que
-#     recuerda el "Mañana, la plaza." del capítulo 5. Susurro no se abre en todo el capítulo.
+#   - Faro no aparece ni se le menciona (decisión de la persona, 9 y 10 dic 2026): su retirada empieza
+#     en el cap. 4 y él no sabe nada de la plaza. El jugador aprende con la gente del barrio: Mayra enseña
+#     y Rolando pregunta; al final, el jugador le explica a Rolando lo que aprendió (anticipa el "Ahora te
+#     toca a ti" del capítulo 9). Susurro no se abre en todo el capítulo.
 #   - Las contrapartes (`counterpart`) nunca se dibujan. Su alias sale de cada operación: no aparece
-#     en el libro. El árbitro solo habla en el chat de la disputa (minijuego 2): es Mayra (9 dic 2026).
+#     en el libro. El árbitro solo habla en el chat de la disputa (minijuego 2): es un desconocido del
+#     nodo, sin nombre (decisión de la persona, 9 dic 2026).
 #   - Mayra y Rolando hablan con `system` (raya en viñetas, `from` en chats, `aside` en el teléfono).
-#   - Mayra es la maestra: las pistas del capítulo llevan su seña (`hint_sign`, esquema §6.1) y en la
-#     disputa el árbitro es ella (La Plaza es su nodo). Fuera de Mostrón no habla de la disputa.
+#   - Mayra es la maestra: las pistas del capítulo llevan su seña (`hint_sign`, esquema §6.1), salvo las
+#     de la disputa (neutras). Mayra es una usuaria más de Mostrón: no lleva el nodo ni arbitra.
 #   - Vocabulario del canon: sats, wallet, árbitro (la app real dice BTC, billetera, resolutor).
 #   - Nadie comenta el precio de bitcoin. Los pesos los escribe el guion por mes (mostron.orders[].cup)
 #     y el motor elige el del momento del indicador.
@@ -54,22 +73,44 @@
 #   `release_attempt` y `tuzona_movements` (§6) · momentos del indicador con sufijo (`2026-03-compra`,
 #   §4) · minijuegos `type: escrow` (§12.12, con `hint` por paso) y `type: dispute` (§12.13) ·
 #   `mostron.my_orders[].cancel_set` y `mostron.locked_thoughts` (§2.9.1).
+# Campos nuevos del 10 dic 2026 (esquema §2.5 "Naranjita 1.4", §2.9.1 y §6; PENDIENTES en lint-content):
+#   `naranjita.ln_address` (`domain`, `nicknames`) · Naranjita 1.4 en `phone.store` · await
+#   `{create_ln_address: {thoughts}}` y `copy_ln_address` (Compartir lo cumple también) · `paste` de
+#   la dirección · línea `receive_ln_address` · placeholder `{ln_address}` (sin uso en el texto de este
+#   capítulo) · `taker.reviews` y `taker.since_months`.
+# Campos nuevos del 10 dic 2026, "Elige tu nodo" (esquema §2.9.1 y §6; PENDIENTES en lint-content):
+#   `mostron.node_picker` (`intro`, `trusted_note`, `nodes`, `custom`, `stay_thought`) · await
+#   `{choose_node: <id>}`.
 #
 # CIFRAS (spec §10). Precio fijo del guion: 100 000 USD por bitcoin, cifra de referencia del juego,
 # diciembre de 2026 (decidido el 9 dic 2026; está en `mostron.price`).
 # CUP = sats × 100 000 / 100 000 000 × tasa del mes × (1 + prima), redondeado a la decena.
 #                      Marzo (515)   Junio (590)   Septiembre (730)
 #   Compra 1 500 (0 %)     770           890            1 100
-#   Venta 5 000 (0 %)    2 580         2 950            3 650
-# Comisión de Mostrón 0,6 % a medias: compra 1 500 → recibes 1 495 (Tocororo bloquea 1 505);
-# venta 5 000 → bloqueas 5 015 (quien compra recibe 4 985). Comisión de ruta: 0 (la del bloqueo, regla
-# del nodo de Naranjita, capítulos 4 y 5; la del pago al comprador la paga el nodo de Mostrón).
-# Naranjita (canal de 9 800):     Lightning   Disponible   Hueco   Retenido   Fichas
-#   Al empezar                      7 798        7 798      2 002      —        500
-#   s3: recibe 1 495                9 293        9 293        507      —        500
-#   s4: bloquea para Sijú           9 293        4 278        507    5 015      500
-#   s5: disputa cancelada           9 293        9 293        507      —        500
-#   s6: bloquea y libera            4 278        4 278      5 522      —        500
+# VENTA EN PESOS (decisión de la persona, 9 dic 2026): la abuela necesita 2 500 CUP y la orden se
+# publica por 2 500 CUP en todos los meses. Los sats salen de la tasa del mes:
+# sats = 2 500 / (100 000 / 100 000 000 × tasa), al sat más cercano (y comprobado: vuelven a dar 2 500).
+#                      Marzo (515)   Junio (590)   Septiembre (730)
+#   Venta 2 500 CUP     4 854 sats    4 237 sats     3 425 sats
+#   Media comisión          15            13             10
+#   Bloqueas             4 869         4 250          3 435
+#   Quien compra recibe  4 839         4 224          3 415
+# El peso se derrite también aquí: los mismos 2 500 pesos son menos sats en septiembre.
+# venta1 y venta2 llevan `fixed_cup: 2500`: el motor calcula los sats y el bloqueo de cada mes
+# (placeholders {sats:<orden>} y {lock:<orden>}).
+# Comisión de Mostrón 0,6 % a medias: compra 1 500 → recibes 1 495 (Tocororo bloquea 1 505). Comisión de
+# ruta: 0 (la del bloqueo, regla del nodo de Naranjita, capítulos 4 y 5; la del pago al comprador la
+# paga el nodo de Mostrón).
+# Naranjita (canal de 9 800), marzo:  Lightning   Disponible   Hueco   Retenido   Fichas
+#   Al empezar                          7 798        7 798      2 002      —        500
+#   s3: recibe 1 495                    9 293        9 293        507      —        500
+#   s4: bloquea para Sijú               9 293        4 424        507    4 869      500
+#   s5: disputa cancelada               9 293        9 293        507      —        500
+#   s6: bloquea y libera                4 424        4 424      5 376      —        500
+#   s6-direccion: Carmen repone 4 869   9 293        9 293        507      —        500
+# Tras liberar, junio: 5 043 de tu lado y 4 757 de hueco; septiembre: 5 858 y 3 942. Tras E6b, en
+# cualquier mes, 9 293 y 507 (la tía repone {lock:venta2}: 4 869 · 4 250 · 3 435). El capítulo 7
+# empieza ahí, con Naranjita 1.4 y la dirección elegida.
 # TuZona ("Tu dinero", 7 074 al empezar): − compra (s3) → + venta (s6, Zunzún) → − venta (s6, a la
 # abuela, fuera de cámara, con su línea `tuzona_outgoing`). Al final: 7 074 − compra. Momentos del
 # indicador: `<mes>`, `<mes>-compra` y `<mes>-venta` (bloque `salary`).
@@ -93,10 +134,12 @@
 # Tocororo) · TZ8821D3467 (falso) · TZ8823F0951 · TZ8824H2210.
 #
 # Duración, contada paso a paso (spec §4.0: 5 s por mensaje o pensamiento, 6 s por toque, 8 s por
-# decisión): E1 0:30 · E2 0:45 · minijuego 1 1:51 · E3 4:35 · E4 3:16 · minijuego 2 1:22 · E6 1:52 ·
-# E7 2:02 → 16:13 + fallos ≈ 1:00 → ≈ 17:13, como referencia (recontado el 9 dic 2026 tras los cambios
+# decisión): E1 0:30 · E2 0:45 · minijuego 1 1:51 · E3 4:57 · E4 3:16 · minijuego 2 1:22 · E6 1:52 ·
+# E6b 2:51 · E7 2:02 → 19:26 + fallos ≈ 1:20 → ≈ 20:46 (el cuadrito del portal de Mayra es
+# opcional y no cuenta, 10 dic 2026; con "Elige tu nodo", 10 dic 2026: E3 +0:22 y
+# un fallo probable más, tocar otro nodo; antes 19:04 + 1:10 ≈ 20:14; antes de E6b, 16:13 + 1:00 ≈ 17:13), como referencia (recontado el 9 dic 2026 tras los cambios
 # de la persona: Mayra en el libro, chat con Tocororo, formulario de TuZona que se rellena, Detalles,
-# calificar, la línea de Mayra mediadora y la de quién resolvió la disputa en E7): la duración no es un límite y no se
+# calificar y la línea de Mayra mediadora; el 9 dic 2026, E4 gana f3a y E7 pierde j2b: el total no cambia): la duración no es un límite y no se
 # recorta nada por tiempo (decisión de la persona, 9 dic 2026). Recontado el 9 dic 2026 al quitar a
 # Faro: E1 pierde la charla con Faro, E2 gana tres líneas de Mayra y Rolando, y en E7 pregunta
 # Rolando (con un aviso que tocar y las respuestas del jugador). (E3 lleva 26 s más que la spec: el
@@ -125,6 +168,7 @@ state:
 # Llega del capítulo 5: Susurro con Faro (aquí no se abre), Naranjita 1.3 con su canal y Marañón con
 # 500 en fichas.
 # Apklisto ofrece Mostrón. Sin copia falsa (las apps falsas son del capítulo 7).
+# Y, desde E6b (s6-direccion), la actualización de Naranjita a la 1.4 (dirección Lightning; spec §7.12).
 phone:
   installed: [teveotodus, tuzona, apklisto, settings, susurro, naranjita, maranon]
   store:
@@ -132,6 +176,11 @@ phone:
       publisher: Equipo Mostrón
       version: "1.0"
       text: Compra y vende sats por pesos con otras personas. Sin cuentas. Sin custodia.
+    # Actualización (esquema §2.1): aparece en Apklisto desde s6-direccion/u0. Novedades: naranjita.whats_new.
+    - app: naranjita
+      publisher: Equipo Naranjita
+      version: "1.4"
+      text: Wallet de Bitcoin.
   contacts:
     - { name: Mayra, sign: mayra }       # Libreta con elástico · pulsera de cuentas · moño
     - { name: Rolando, sign: rolando }   # Taza de peltre · manga de cuadros
@@ -141,14 +190,18 @@ phone:
       - { name: Grupo del barrio, preview: "Ya hay corriente. Y datos.", sender: Mayra }
       - { name: Tía Carmen, preview: "¿Cómo pasaron el apagón?" }
 
-# --- Naranjita 1.3, sin versión nueva (esquema §2.5) ---------------------------------
+# --- Naranjita: la 1.3 al empezar y la 1.4 desde E6b (esquema §2.5) ---------------------
+# La 1.3 paga el bloqueo de Mostrón sin cambiar de versión (spec §7.7). La 1.4 llega en s6-direccion
+# (decisión de la persona, 10 dic 2026; spec §7.12): la dirección Lightning para cobrar. Pagar a una
+# dirección Lightning también viene en la 1.4, pero no se usa en este capítulo ni en el 7.
+# `version` es la versión a la que llega el capítulo (la de `phone.store`); la heredada es la 1.3.
 naranjita:
-  version: "1.3"
-  whats_new: "Lightning: abre un canal y paga al momento."
+  version: "1.4"
+  whats_new: "Llega tu dirección Lightning. Te pagan con un nombre, como un correo. Y paga a una dirección Lightning."
   verify_words: 3
   lightning:
     peer: Nodo de Naranjita
-    no_room: "No cabe: tu canal está lleno de tu lado."
+    no_room: "No cabe. Tu canal está lleno de tu lado."
     fee_note: "Hoy, el nodo de Naranjita no cobra por pasar tus pagos. Normalmente se paga una comisión pequeña."
   # Pagos a una factura retenida (el bloqueo de Mostrón). Textos de pantalla (spec §7.7).
   hold:
@@ -156,7 +209,15 @@ naranjita:
     paid: Pagado · Mostrón
     canceled: Cancelado · no salió de tu wallet
     balance: Retenidos
-  # Capítulo jugado suelto: la 1.3 con el canal de 9 800 y 7 798 de tu lado (hueco de 2 002).
+  # Dirección Lightning (esquema §2.5, "Naranjita 1.4"; spec §7.12). El dominio va fijo y acaba en
+  # .kvola (tone.md). El jugador elige entre su nombre (`{nombre}` en minúsculas, sin tildes ni signos)
+  # y un apodo de esta lista (fruta y dos cifras, sin guion: decisión de la persona, 10 dic 2026; sin animales, para no confundirlos con los alias de
+  # Mostrón, y sin "maranon" ni "naranja", que son apps del juego). Se hereda la que elija.
+  ln_address:
+    domain: naranjita.kvola
+    nicknames: [mamey27, guayaba14, caimito08, mango52, zapote63, guanabana19]
+  # Capítulo jugado suelto: la 1.3 con el canal de 9 800 y 7 798 de tu lado (hueco de 2 002). La 1.4
+  # llega igual, en s6-direccion, desde Apklisto.
   fallback:
     version: "1.3"
     channel: 9800
@@ -170,7 +231,7 @@ maranon:
   mints:
     - id: la-esquina
       name: La Esquina
-      url: https://mint.laesquina.invalid
+      url: https://mint.laesquina.kvola
       units: [sat]
   fallback:
     mint: la-esquina
@@ -198,7 +259,7 @@ tuzona:
 # su equipo (paleta, disposición y etiquetas cortas; spec §7.10). Sin mascota. Icono: ICON-mostron.
 mostron:
   version: "1.0"
-  node: La Plaza
+  node: Timbiriche                # El nodo que usa Mayra (y el jugador). Antes "La Plaza" (10 dic 2026).
   fee_pct: 0.6
   # Única fuente de `usd_btc` en el guion (de aquí salen las cifras de `cup`). Decidido el 9 dic 2026.
   price:
@@ -206,10 +267,71 @@ mostron:
     date: "Cifra de referencia del juego, diciembre de 2026"
   # La tarjeta del jugador está solo en `tuzona.my_card` (decidido el 9 dic 2026).
   # La pantalla de primera vez (spec §7.2). Una sola tarjeta (decisión de la persona, 9 dic 2026): lo de
-  # orden y libro lo cuenta Mayra al abrir el libro (s3-comprar/b0); lo del nodo, en la lata.
+  # orden y libro lo cuenta Mayra al abrir el libro (s3-comprar/b0); lo del nodo, en la lata. El nodo
+  # "Timbiriche" no es de nadie conocido: nadie en la historia sabe quién lo lleva (9 dic 2026).
   welcome:
     - Mostrón no te pide nombre, ni teléfono, ni carné. No guarda tus sats; quien vende los bloquea en su propia wallet hasta que se completa la operación.
   node_note: El nodo no guarda tus sats, pero sus árbitros deciden las disputas. Elige un nodo de confianza.
+  # "ELIGE TU NODO" (cambio pedido por la persona, 10 dic 2026; spec §7.2 y §16). Primera vez que se
+  # abre Mostrón, tras la bienvenida y antes del libro: una lista de nodos para que quede que hay
+  # muchos. El jugador elige Timbiriche (`await: {choose_node: timbiriche}`, s3-comprar/nd3) porque se
+  # lo recomienda Mayra y es el de Cuba. Con otro: su pensamiento (`refuse`) y vuelve a la lista, sin
+  # castigo. Como en la app real de Mostro (v2): "Elegir nodo", "Usar este nodo", etiqueta
+  # "De confianza" en la lista fija (la de mostro.community) y "Agregar nodo propio". En Mostro también
+  # se elige la primera vez que se abre (con "Saltar"), y se cambia en Ajustes › Nodo Mostro. En
+  # Mostrón no se salta ni se cambia: siempre Timbiriche (decisión de la persona, 10 dic 2026).
+  # Textos cortos del motor (ui_strings.dart): título "Elige tu nodo", chip "De confianza", chip de moneda,
+  # botón "Usar este nodo", enlace "Agregar nodo propio", campos "Clave pública" y "Nombre", "Cerrar",
+  # "Conectando con {nodo}…" (≈ 1 s) y, en Ajustes, chip "En uso".
+  # REVISAR: que ningún nombre coincida con un nodo real de Mostro (lo comprueba la persona).
+  node_picker:
+    intro: Cada nodo tiene su libro, sus monedas, sus comisiones y sus árbitros. Elige uno de confianza.
+    # REVISAR: en Mostro, "De confianza" marca los nodos de la lista de mostro.community (código de la
+    # app v2, rust/src/config.rs). Que "los revisó el equipo" sea una forma justa de decirlo.
+    trusted_note: '"De confianza" son nodos que conoce el equipo de Mostrón. Aun así, mira su reputación.'
+    # Tres filas, las tres "De confianza" (decisión final de la persona, 10 dic 2026). Lo que descarta
+    # a los otros dos es la moneda: cada nodo acepta las suyas (`fiat_currencies_accepted` en mostrod)
+    # y hay que elegir uno que cambie por CUP. Con ellos, un pensamiento del jugador y vuelta a la lista.
+    # `currency`: chip de la fila con la moneda que acepta (como el "SIN {moneda}" de Mostro v2).
+    # `detail`: línea gris (texto de pantalla). REVISAR: Mostro v2 enseña por nodo "N órdenes ahora" y
+    # "comisión"; "desde…" y "Última conexión" son licencia del juego.
+    # Logos (`image`, encargos de imagen, 10 dic 2026): kit/timbiriche (hecho); kit/nodo-satoshi y
+    # kit/nodo-marte (encargadas; mientras, el motor pinta un círculo liso).
+    nodes:
+      - id: timbiriche
+        name: Timbiriche          # = mostron.node
+        country: Cuba
+        trusted: true
+        currency: CUP
+        detail: 24 órdenes ahora · desde 2023
+        image: kit/timbiriche
+      # Su último mensaje conocido es de abril de 2011.
+      - id: satoshi
+        name: Nodo de Satoshi
+        country: Sin país
+        trusted: true
+        currency: Solo oro
+        detail: "Operado por Satoshi Nakamoto · Última conexión: 2011"
+        image: kit/nodo-satoshi
+        refuse:
+          - { thought: true, text: "¿Bitcoin por oro? En la bodega no aceptan pepitas. Y el nombre de Satoshi se lo pone cualquiera." }
+      - id: crater-rojo
+        name: Cráter Rojo
+        country: Marte
+        trusted: true
+        currency: Solo pesos marcianos
+        detail: Sin órdenes · desde 2087
+        image: kit/nodo-marte
+        refuse:
+          - { thought: true, text: "¿Pesos marcianos? Eso no lo cogen ni en el agro." }
+    # "Agregar nodo propio": se ve y se abre, pero no se usa (campos en gris, solo "Cerrar").
+    custom:
+      text: Para usar un nodo que no está en la lista, pega su clave pública. Te la da quien lo lleva.
+      warning: Confirma la clave con quien lleva el nodo. Con una clave equivocada, tus órdenes irían a otro nodo.
+      thought: No conozco a nadie que lleve un nodo. Me quedo con uno de la lista.
+    # Ajustes › Nodo: la lista con Timbiriche "En uso". Tocar otro y "Usar este nodo": este pensamiento,
+    # y sigue en Timbiriche (el guion no cambia de nodo).
+    stay_thought: Me quedo en Timbiriche. Es el de aquí y el que usa Mayra.
   # Línea fija en Bloquear tus sats, sin número ni cuenta atrás (spec §7.6).
   lock_note: La factura vence en unos minutos.
   # Con los sats ya bloqueados, Cancelar (de mutuo acuerdo) y Abrir disputa muestran su hoja real;
@@ -217,14 +339,11 @@ mostron:
   locked_thoughts:
     cancel: Cancelar ahora necesita que los dos estemos de acuerdo. Sigo.
     dispute: Antes de abrir una disputa, primero hablo por el chat.
-  # ALIAS (decidido por la persona el 9 dic 2026; spec §7.11, `tone.md`). Formato de Mostro, en
-  # español: minúsculas y guion. Los que salen al azar son animal de Cuba + adjetivo ("sijú-amable");
-  # unos cuantos son un guiño al equipo que hace Mostro: siempre su handle público de GitHub tal
-  # cual, en minúsculas, + un animal de la fauna cubana ("grunch-tocororo", "catrya-zunzún"). Guiño autorizado
-  # por la persona, que es del equipo. Un guiño no dice nada de la persona: en Mostrón, como en
-  # Mostro, el alias sale al azar y le puede tocar a cualquiera, honrado o no. Lo avisa el motor
-  # junto al alias (spec §7.11). En los comentarios se sigue llamando a cada contraparte por su
-  # animal (Tocororo, Sijú, Zunzún).
+  # ALIAS (spec §7.11, `tone.md`; cambiado por la persona el 9 dic 2026: sin nombres del equipo de
+  # Mostro). Formato de Mostro, en español: minúsculas y guion, siempre un animal de Cuba + un adjetivo
+  # que concuerda ("tocororo-puntual", "sijú-amable", "zunzún-sereno"). El alias sale al azar y le
+  # puede tocar a cualquiera, honrado o no. Lo avisa el motor junto al alias (spec §7.11). En los
+  # comentarios se sigue llamando a cada contraparte por su animal (Tocororo, Sijú, Zunzún).
   # El libro: pestañas "Comprar BTC" y "Vender BTC", como en Mostro (decisión de la persona, 9 dic 2026).
   # Una orden tomada desaparece del libro (spec §7.3). Sin alias en las tarjetas (spec §3). `since_months`: meses antes del mes
   # del indicador ("desde mar 2026"); `new: true` = "★ Nuevo". `cup`: pesos por mes, escritos.
@@ -238,7 +357,7 @@ mostron:
       since_months: 10
       cup: { 2026-03: 770, 2026-06: 890, 2026-09: 1100 }
       takeable: true
-      alias: grunch-tocororo             # Guiño: grunch, fundador de Mostro. Solo desde que se toma. Nunca sale en TuZona.
+      alias: tocororo-puntual            # Solo desde que se toma. Nunca sale en TuZona.
       card: "0000 0000 0000 2093"         # NO pasa Luhn (6). La pasa por el chat (s3-comprar/t5).
     # Cebo (spec §7.3): "★ Nuevo", más barato que nadie. No se puede tomar.
     - id: barata
@@ -281,40 +400,46 @@ mostron:
       refuse:
         - { aside: mayra, text: "Mayra: —Esa vende mínimo 50 000." }
   # Las órdenes que publica el jugador (`create_order`), con quien las toma.
+  # Venta en pesos (decisión de la persona, 9 dic 2026): 2 500 CUP en todos los meses, a precio de
+  # mercado y prima 0; el jugador escribe 2 500 en "Cuánto recibes" (modo Mercado, como abre hoy la
+  # pantalla) y Mostrón pone los sats con la tasa del mes (`fixed_cup`: 4 854 · 4 237 · 3 425, ver CIFRAS).
   my_orders:
     - id: venta1
       side: sell
-      fixed_sats: 5000
+      fixed_cup: 2500                     # Pesos fijos: sats = round(2 500 / (0,001 × tasa)): 4 854 · 4 237 · 3 425
       method: TuZona
-      cup: { 2026-03: 2580, 2026-06: 2950, 2026-09: 3650 }
+      cup: { 2026-03: 2500, 2026-06: 2500, 2026-09: 2500 }
       # Cancelar antes del bloqueo se puede y no es un error (spec §4.4, 5). El guion no la completa:
       # sale el diálogo real y, con "Sí, cancelar", este pensamiento y `cancel_set`.
       cancel_thought: Podría cancelar, y estaría en mi derecho. Pero hasta que yo libere, no se lleva nada. Sigo, con cuidado.
       cancel_set: { quiso_cancelar: 1 }
-      # Bloquear tus sats muestra de quien toma solo el alias y las ★, como en Mostro real
-      # (decidido el 9 dic 2026): sin calificaciones ni "desde".
-      taker: { alias: sijú-amable, rating: 3.8 }   # Reservado para el estafador: fuera del decorado y del minijuego (spec §7.11)
+      # Bloquear tus sats, como en Mostro real (decisión de la persona, 10 dic 2026; antes, alias y ★):
+      # "Comprador: Desconocido · ★ 3,8 · 2 calificaciones · desde {mes} 2026", con toda la reputación
+      # y SIN alias. El alias llega después de pagar la factura retenida, con el chat. En Mostro el
+      # primer voto cuenta la mitad: dos votos de 5 dan ★ 3,8. `since_months: 0`: desde este mes.
+      taker: { alias: sijú-amable, rating: 3.8, reviews: 2, since_months: 0 }   # Alias reservado para el estafador: fuera del decorado y del minijuego (spec §7.11)
       rate: false               # Se cancela: no hay calificación
     - id: venta2
       side: sell
-      fixed_sats: 5000
+      fixed_cup: 2500                     # Como venta1 (ver arriba)
       method: TuZona
-      cup: { 2026-03: 2580, 2026-06: 2950, 2026-09: 3650 }
+      cup: { 2026-03: 2500, 2026-06: 2500, 2026-09: 2500 }
       prefill: venta1           # El formulario recuerda la última orden (simplificación, spec §16.17)
       cancel_thought: Podría cancelar. Pero hasta que yo libere, no se lleva nada. Sigo.
       cancel_set: { quiso_cancelar: 1 }
       # Sin `card`: en tu Historial, el ingreso no dice de dónde viene (s6-venta/z0).
-      taker: { alias: catrya-zunzún, rating: 4.9 }   # Guiño: catrya, del equipo de Mostro
+      # Bloquear tus sats: "Comprador: Desconocido · ★ 4,9 · 112 calificaciones · desde {mes −12}".
+      taker: { alias: zunzún-sereno, rating: 4.9, reviews: 112, since_months: 12 }
       rate: false               # Ya se calificó en E3 (spec §4.6, 8)
 
 # --- Indicador "Tu dinero" (spec §10) ----------------------------------------------
 # COPIA del bloque del capítulo 5 (que copia el de los capítulos 4, 3, 2, 1 y el Prólogo), con dos
-# momentos más por mes: `-compra` (tras pagar a Tocororo) y `-venta` (tras cobrar de Zunzún). Si
+# momentos más por mes: `-compra` (tras pagar a Tocororo) y `-venta` (tras cobrar 2 500 de Zunzún). Si
 # cambia un dato allí, hay que cambiarlo aquí también. Se ve en E1 y E7.
 # Regla de redondeo: USD = saldo / tasa, hacia abajo al céntimo. Unidades = saldo / precio, hacia abajo.
-#   Marzo:  7074 → 13,73 · 50 · 19 | 7074 − 770 = 6304 → 12,24 · 45 · 17 | 6304 + 2580 = 8884 → 17,25 · 63 · 25
-#   Junio:  7074 → 11,98 · 39 · 15 | 7074 − 890 = 6184 → 10,48 · 34 · 13 | 6184 + 2950 = 9134 → 15,48 · 50 · 19
-#   Sept.:  7074 →  9,69 · 29 · 11 | 7074 − 1100 = 5974 → 8,18 · 24 · 9  | 5974 + 3650 = 9624 → 13,18 · 40 · 15
+#   Marzo:  7074 → 13,73 · 50 · 19 | 7074 − 770 = 6304 → 12,24 · 45 · 17 | 6304 + 2500 = 8804 → 17,09 · 62 · 24
+#   Junio:  7074 → 11,98 · 39 · 15 | 7074 − 890 = 6184 → 10,48 · 34 · 13 | 6184 + 2500 = 8684 → 14,71 · 48 · 18
+#   Sept.:  7074 →  9,69 · 29 · 11 | 7074 − 1100 = 5974 → 8,18 · 24 · 9  | 5974 + 2500 = 8474 → 11,60 · 35 · 13
 salary:
   title: Tu dinero
   rate_label: Tasa informal en elTope
@@ -360,13 +485,13 @@ salary:
   moments:
     - { id: 2026-03, label: Marzo de 2026, rate: 515, usd: 13.73, prices: { huevo: 140, arroz: 355 }, units: { huevo: 50, arroz: 19 } }
     - { id: 2026-03-compra, label: Marzo de 2026, rate: 515, cup: 6304, usd: 12.24, prices: { huevo: 140, arroz: 355 }, units: { huevo: 45, arroz: 17 } }
-    - { id: 2026-03-venta, label: Marzo de 2026, rate: 515, cup: 8884, usd: 17.25, prices: { huevo: 140, arroz: 355 }, units: { huevo: 63, arroz: 25 } }
+    - { id: 2026-03-venta, label: Marzo de 2026, rate: 515, cup: 8804, usd: 17.09, prices: { huevo: 140, arroz: 355 }, units: { huevo: 62, arroz: 24 } }
     - { id: 2026-06, label: Junio de 2026, rate: 590, usd: 11.98, prices: { huevo: 180, arroz: 460 }, units: { huevo: 39, arroz: 15 } }
     - { id: 2026-06-compra, label: Junio de 2026, rate: 590, cup: 6184, usd: 10.48, prices: { huevo: 180, arroz: 460 }, units: { huevo: 34, arroz: 13 } }
-    - { id: 2026-06-venta, label: Junio de 2026, rate: 590, cup: 9134, usd: 15.48, prices: { huevo: 180, arroz: 460 }, units: { huevo: 50, arroz: 19 } }
+    - { id: 2026-06-venta, label: Junio de 2026, rate: 590, cup: 8684, usd: 14.71, prices: { huevo: 180, arroz: 460 }, units: { huevo: 48, arroz: 18 } }
     - { id: 2026-09, label: Septiembre de 2026, rate: 730, usd: 9.69, prices: { huevo: 240, arroz: 620 }, units: { huevo: 29, arroz: 11 } }
     - { id: 2026-09-compra, label: Septiembre de 2026, rate: 730, cup: 5974, usd: 8.18, prices: { huevo: 240, arroz: 620 }, units: { huevo: 24, arroz: 9 } }
-    - { id: 2026-09-venta, label: Septiembre de 2026, rate: 730, cup: 9624, usd: 13.18, prices: { huevo: 240, arroz: 620 }, units: { huevo: 40, arroz: 15 } }
+    - { id: 2026-09-venta, label: Septiembre de 2026, rate: 730, cup: 8474, usd: 11.60, prices: { huevo: 240, arroz: 620 }, units: { huevo: 35, arroz: 13 } }
 
 # --- Minijuegos (esquema §12) ------------------------------------------------------
 minigames:
@@ -374,13 +499,14 @@ minigames:
   # Minijuego 1: "La lata con candado" (spec §5; esquema §12.12, type: escrow).
   # Plano "mesa", de día: la mesa del portal de Mayra. Tus manos abajo (según tu género), las de
   # Rolando arriba (manga de cuadros), las de Mayra a un lado (pulsera de cuentas) CON LA LLAVE.
-  # Mayra es la mediadora y el árbitro (decisión de la persona, 9 dic 2026): la llave está siempre en
-  # su mano; cierra el candado, abre hacia Rolando cuando el jugador libera y abre hacia el jugador si
-  # se cancela. La lata no se abre sola: la abre quien tiene la llave. En Mostrón, ese papel es el del
-  # nodo, y La Plaza es el nodo de Mayra (paso de la llave).
+  # En la mesa, Mayra hace de mediadora: la llave está siempre en su mano; cierra el candado, abre
+  # hacia Rolando cuando el jugador libera y abre hacia el jugador si se cancela. La lata no se abre
+  # sola: la abre quien tiene la llave. Es solo el ejemplo de la mesa: en Mostrón ese papel es del
+  # nodo, que no es de Mayra ni de nadie que conozcan (decisión de la persona, 9 dic 2026). Ella es
+  # una usuaria más y lo dice en el paso de la llave.
   # Su propia metáfora: los frijoles son "tus sats" en esta mesa; NO se dice que sean como los de otro
   # capítulo. Sin la libreta (decidido el 9 dic 2026). La llave (paso 7) va en la versión mínima.
-  # Cuentas: 5 frijoles tuyos → lata → Rolando (5). Otros 5 → lata → vuelven a ti (5).
+  # Cuentas: 5 frijoles tuyos → lata → Rolando (5). Esos mismos 5 regresan a la lata → vuelven a ti → se cierran de nuevo en la lata → vuelven a ti (5).
   # Exactitud: en Mostro, si quien compra no paga, el nodo cancela la factura retenida y los sats nunca
   # salieron de la wallet de quien vende; si hay pelea, decide el árbitro del nodo.
   lata:
@@ -395,7 +521,7 @@ minigames:
       release: Liberar
     seats:
       - { id: rolando, name: Rolando, sign: rolando, side: there }
-      - { id: mayra, name: Mayra, sign: mayra, side: key }   # La llave, en la mano de Mayra (manos IMG-005)
+      - { id: mayra, name: Mayra, sign: mayra, side: key }   # La llave, en la mano de Mayra solo en la mesa (manos IMG-005)
     goods: { item: frijol, count: 5 }        # Delante de ti
     money: { item: billete, seat: rolando }  # Delante de Rolando
     steps:
@@ -410,12 +536,12 @@ minigames:
               play: goods_cross
               reply: { name: mayra, text: "—¿Y si el otro ahora no manda nada?" }
             - text: Ninguno de los dos
-              reply: { name: mayra, text: "—Eso. Ninguno. Para eso está la lata. Y para eso estoy yo." }
-      - say: { name: mayra, text: "—Tus frijoles, a la lata. La lata se queda de tu lado; la llave, conmigo." }
+              reply: { name: mayra, text: "—Eso. Ninguno. Para eso está la lata con candado." }
+      - say: { name: mayra, text: "—Tus frijoles, a la lata. La lata se queda de tu lado. En esta mesa, la llave la llevo yo." }
       - lock: true                           # Botón Bloquear: entran los 5; Mayra cierra y se queda la llave
       - say: { name: mayra, text: "—Siguen siendo tuyos, pero ya no los puedes gastar. Y Rolando ve desde Santiago que están ahí." }
-      - say: { name: mayra, text: "—Yo hago de mediadora. Abro hacia Rolando cuando tú me lo digas. Y si ustedes se pelean, decido yo." }
-      - say: { name: mayra, text: "—Ahora Rolando puede pagar tranquilo: lo que compra ya está en la lata." }
+      - say: { name: mayra, text: "—Aquí hago de mediadora. Abro hacia Rolando cuando tú me lo digas. Y si se pelean, decido yo." }
+      - say: { name: mayra, text: "—Ahora Rolando puede pagar tranquilo, porque lo que compra ya está en la lata." }
       - pay_fiat: { from: rolando }          # Los billetes cruzan la raya directos a tu mano (no a la lata)
       - say: { name: mayra, text: "—Los pesos van de él a ti, por TuZona. ¿Te llegaron?" }
       - ask:
@@ -427,27 +553,29 @@ minigames:
                 - { name: mayra, text: "—Rolando dice muchas cosas." }
                 - { name: rolando, text: "—¡Oye!" }
       - release: { to: rolando }             # Botón Liberar: Mayra gira la llave y abre del lado de Rolando (brillo naranja)
-      - say: { name: mayra, text: "—Tú dices «libera» y yo abro hacia él. Es lo único que haces al final. Y solo cuando has contado." }
-      # P2 (spec §9): si no paga. La respuesta pasa por la llave de Mayra (la persona: "Mayra es el mediador").
-      - reset: { goods: 5, lock: true }      # Mayra pone otros cinco delante de ti y los cierra en la lata
+      - say: { name: mayra, text: "—Tú dices \"libera\" y yo abro hacia él. Es lo único que haces al final. Y solo cuando has contado." }
+      # P2 (spec §9): si no paga. La respuesta pasa por la llave de la mesa, en la mano de Mayra.
+      - reset: { goods: 5, lock: true }      # Los mismos 5 frijoles regresan a la lata, vuelven a tu lado y se cierran de nuevo en la lata
       - say: { name: mayra, text: "—Otra vez. Pero ahora Rolando no paga. ¿Qué hago yo con tus frijoles?" }
       - ask:
           hint: Rolando no pagó. ¿Hacia qué lado abre Mayra la lata?
           options:
-            - { text: "Me los devuelve: nunca salieron de mi lado.", correct: true, reply: { name: mayra, text: "—Eso. Sin pago, no abro hacia él." } }
+            - { text: "Me los devuelve. Nunca salieron de mi lado.", correct: true, reply: { name: mayra, text: "—Eso. Sin pago, no abro hacia él." } }
             - text: Se los da a Rolando igual, porque ya estaban en la lata.
               wrong: [{ name: mayra, text: "—¿Sin que pague? La llave la tengo yo, y sin pago no abro hacia él." }]
             - text: Se pierden.
               wrong: [{ name: mayra, text: "—Aquí no se pierde nada. Si no hay trato, abro hacia ti." }]
       - cancel: true                         # Mayra gira la llave hacia ti: vuelven los 5
       - say: { name: mayra, text: "—Se cancela y abro hacia ti. Nunca salieron de tu lado." }
-      # La llave (versión mínima incluida). La Plaza es el nodo de Mayra (decisión de la persona,
-      # 9 dic 2026): ella es también el árbitro de la disputa real (minijuego "Las pruebas").
+      # La llave (versión mínima incluida). Mayra es una usuaria más (decisión de la persona, 9 dic
+      # 2026): no lleva el nodo ni lo conoce. Enseña quién tiene la llave en la app y cómo se elige nodo.
       - say: { name: tu, text: "—¿Y la llave? ¿Por qué la tiene usted?" }
-      - say: { name: mayra, text: "—Porque aquí la mediadora soy yo. En Mostrón, la llave la tiene el nodo: el que junta las órdenes de todos. Yo llevo uno: La Plaza." }
-      - say: { name: mayra, text: "—El nodo no te guarda los sats: la lata está de tu lado. Pero con la llave decide las peleas, y podría abrirla hacia el suyo." }
-      - say: { name: mayra, text: "—Y a mí tampoco me creas porque me conozcas: mira cuánto lleva el nodo y cómo decide." }
-      - say: { name: mayra, text: "—Yo no me fío de nadie. Por eso uso la lata." }
+      - say: { name: mayra, text: "—Porque en esta mesa hago yo de mediadora. En la app, la llave la tiene el nodo, el que junta las órdenes de todos." }
+      - say: { name: mayra, text: "—El nodo no te guarda los sats. La lata está de tu lado. Pero sus árbitros deciden las peleas, y con la llave podría abrirla hacia su lado." }
+      # Cualquiera puede montar su propio nodo; Mayra usa Timbiriche (decisión de la persona, 10 dic 2026).
+      - say: { name: mayra, text: "—Y nodos hay muchos. Cualquiera puede montar el suyo. Yo uso Timbiriche." }
+      - say: { name: mayra, text: "—A quien lo lleva no lo conozco. Por eso lo elegí por su reputación. Lleva tiempo y la gente dice que decide bien." }
+      - say: { name: mayra, text: "—De la otra parte no me fío, porque no la conozco. Por eso uso la lata." }
       - finish: true
     hints:                      # Por tipo de paso; un `hint` dentro del paso manda sobre estas.
       choose: Elige quién paga primero.
@@ -458,29 +586,25 @@ minigames:
 
   # Minijuego 2: "Las pruebas" (spec §6; esquema §12.13, type: dispute).
   # Plano "teléfono": Mostrón › Chat › Disputas, chat aparte entre el jugador y el árbitro.
-  # EL ÁRBITRO ES MAYRA (decisión de la persona, 9 dic 2026): La Plaza es su nodo y la disputa la toma
-  # ella. En el chat sale con su nombre y su seña (avatar sign-mayra en lugar de la balanza): campo
-  # `arbiter` del esquema §12.13 (lo admite lint-content desde el 9 dic 2026).
-  # Los pasos siguen usando `name: arbitro` (el papel). Mayra habla como árbitro: corta, solo por este
-  # chat, y deja claro que conocer al jugador no cambia nada (decide con pruebas). Tutea, como siempre.
+  # EL ÁRBITRO ES UN DESCONOCIDO DEL NODO (decisión de la persona, 9 dic 2026; antes era Mayra). Sin
+  # `arbiter`: sin nombre y con la balanza gris del motor. No conoce a ninguna de las partes, habla de
+  # usted, corto y solo por este chat, y decide con pruebas.
   # Sin la vista "Comparar" (pasa al capítulo 7, decidido al aprobar la spec).
   pruebas:
     type: dispute
     trade: venta1
-    # Pistas NEUTRAS, sin la seña de Mayra (revisión del 9 dic 2026): aquí Mayra es el árbitro y no
-    # puede soplarle a una parte. El motor nunca pone seña en las pistas de `type: dispute` (esquema
-    # §6.1). `hint_sign: none` en el bloque de un minijuego está definido, pendiente en lint-content.
-    # Regla: Mayra nunca arbitra una operación en la que ella es parte (spec §6).
-    arbiter: { name: Mayra, sign: mayra }
+    # Pistas NEUTRAS, sin la seña de Mayra: el motor nunca pone seña en las pistas de `type: dispute`
+    # (esquema §6.1). En una disputa nadie le sopla a una parte.
     labels:
-      header: "Disputa · Le vendes 5 000 sats · 5 015 sats bloqueados"
+      # Los sats y el bloqueo del mes los pone el motor (marzo: 4 854 sats · 4 869 sats).
+      header: "Disputa · Le vendes {sats:venta1} · {lock:venta1} bloqueados"
       waiting: Esperando a que se asigne un árbitro.
-      taken: Mayra, de La Plaza, ha tomado tu disputa.
+      taken: Un árbitro de Timbiriche ha tomado tu disputa.
       attach: Adjuntar
     steps:
       - wait_arbiter: true                   # ≈ 1 s de interfaz
-      - say: { name: arbitro, text: "Buenas tardes. Esta disputa la llevo yo: La Plaza es mi nodo. Aquí hago de árbitro y hablo solo por este chat." }
-      - say: { name: arbitro, text: "Que nos conozcamos no cambia nada: decido con pruebas. La otra parte dice que pagó. ¿Qué pruebas tienes?" }
+      - say: { name: arbitro, text: "Buenas tardes. Me asignaron esta disputa. Solo hablo con usted por este chat." }
+      - say: { name: arbitro, text: "No conozco a ninguna de las dos partes. Decido con pruebas. La otra parte dice que pagó. ¿Qué pruebas tiene?" }
       # Una captura también se puede falsificar (problema 15 de la revisión). Lo que pesa es el
       # detalle de una transferencia en el banco, con su No.Operación: eso es lo que el árbitro le
       # pide a la otra parte. El manual lo explica (y que en la realidad se pide a las dos partes).
@@ -490,11 +614,11 @@ minigames:
             - { id: historial, text: Captura de mi Historial de TuZona, correct: true }
             - id: comprobante
               text: El comprobante que me mandó
-              wrong: { name: arbitro, text: Ese comprobante lo hizo la otra parte. Necesito lo que tú ves en tu banco. }
+              wrong: { name: arbitro, text: Ese comprobante lo hizo la otra parte. Necesito lo que usted ve en su banco. }
             # Nadie pide las palabras: el jugador se frena solo.
             - id: palabras
               text: Mis 12 palabras, para que vea mi wallet
-              wrong: { name: tu, thought: true, text: "No. Las 12 palabras no se dan. Ni a un árbitro, ni a Mayra. Quien te las pide, te quiere robar." }
+              wrong: { name: tu, thought: true, text: "No. Las 12 palabras no se dan. Ni a un árbitro. Quien te las pide, te quiere robar." }
       - think: Aunque su foto estuviera perfecta, la foto no es el pago. Solo vale lo que veo en mi Historial.
       - write: { text: No me llegó nada. En mi Historial de TuZona no hay ningún ingreso suyo. }
       - say: { name: arbitro, text: "Gracias. Le he pedido a la otra parte el detalle de su transferencia en el banco, con el número de operación." }
@@ -504,7 +628,7 @@ minigames:
       # wallet." Naranjita: el pendiente pasa a `naranjita.hold.canceled`. Disponible otra vez 9 293.
       - result: cancel
       - think: Nunca salieron.
-      - think: Mañana se hará otra cuenta. «Nuevo», otra vez.
+      - think: Mañana se hará otra cuenta. "Nuevo", otra vez.
       - finish: true
     hints:
       attach: "¿Qué prueba sale de tu banco y no de su foto?"
@@ -547,7 +671,7 @@ scenes:
       - id: r2
         speaker: system
         from: Rolando
-        text: "Con lo que me sobró de la turbina abrí un canal, como tú. Se me fue en el mercado antes del apagón: el cubo tiene hueco."
+        text: "Con lo que me sobró de la turbina abrí un canal, como tú. Se me fue en el mercado antes del apagón. Ahora el cubo tiene hueco."
       - id: r3
         speaker: system
         from: Rolando
@@ -556,25 +680,30 @@ scenes:
         speaker: player
         from: Rolando
         text: Voy. A las diez, allí.
-      # El único rastro de Faro en el capítulo: el jugador recuerda el gancho del capítulo 5
-      # (05-the-blackout, s7-cierre/g5: "Mañana, la plaza."). Faro no escribe.
+      # Sin rastro de Faro: él no sabe nada de la plaza.
       - id: j2
         speaker: player
         thought: true
-        text: "Faro dijo: «Mañana, la plaza». Será esto."
+        text: A ver cómo hace Mayra para comprar y vender sats sin dejárselos a nadie.
         objective: Ve al portal de Mayra
     next: s2-portal
 
   # === E2. El portal de Mayra (spec §4.2) ==========================================
-  # Duración: viñeta 0:35 · minijuego 1:46 · cierre 0:10.
+  # Duración: viñeta 0:35 (el cuadrito, opcional, no cuenta) · minijuego 1:46 · cierre 0:10.
   # IMG-001: Mayra de perfil (moño, pulsera de cuentas, libreta cerrada, teléfono boca abajo);
   # Rolando de espaldas (cuadros, taza de peltre). Nadie de frente. Nada naranja.
   # La pregunta de quién paga primero (antes de Faro, en E1) la plantea Mayra y la hace Rolando. No hay
   # decisión aquí: la comprueba el minijuego en su paso 2 (Rolando paga primero · Yo mando primero ·
   # Ninguno de los dos), que juega los dos riesgos con frijoles y billetes.
+  # Un cuadrito en la pared del portal, entre la reja y la columna, que se puede tocar (esquema §8.5).
+  # Ninguna línea lo menciona.
   - id: s2-portal
     kind: comic
     image: IMG-001
+    hotspots:
+      - quote: marti-libertad
+        rect: [0.655, 0.08, 0.07, 0.07]
+        kit: cuadrito-pared
     lines:
       - id: l1
         speaker: system
@@ -597,7 +726,7 @@ scenes:
         text: "Rolando: —Como Happy Pay. Y ahí se quedó lo mío."
       - id: l7
         speaker: system
-        text: "Mayra: —Hay otra forma: sin que nadie te guarde nada y sin fiarse del otro. A la mesa."
+        text: "Mayra: —Hay otra forma, sin que nadie te guarde nada y sin fiarse del otro. A la mesa."
     next: s2-lata
 
   # Datos y textos: minigames.lata.
@@ -618,8 +747,8 @@ scenes:
     next: s3-comprar
 
   # === E3. Comprar (spec §4.3 y §7.3) ===============================================
-  # Duración: Apklisto 0:18 · primera vez 0:06 · libro, Mayra, pensamiento y tarjeta 0:29 · detalle, Mayra
-  # y tomar 0:22 · Naranjita 0:36 · pegar y enviar 0:18 · bloqueado y Mayra 0:10 · chat 0:21 → 2:45
+  # Duración: Apklisto 0:18 · primera vez 0:06 · elige tu nodo 0:22 · libro, Mayra, pensamiento y tarjeta 0:29 · detalle, Mayra
+  # y tomar 0:22 · Naranjita 0:36 · pegar y enviar 0:18 · bloqueado y Mayra 0:10 · chat 0:21 → 3:07
   # (sigue en s3-pagar y s3-recibido).
   # En el portal de Mayra: Mayra comenta al lado (`aside`), sin salir del teléfono.
   - id: s3-comprar
@@ -635,10 +764,25 @@ scenes:
       - id: i2
         await: { install: mostron }
         hint: Busca Mostrón, mira quién la publica y toca Instalar.
-      # Primera vez (mostron.welcome, una tarjeta) → Empezar → Libro › Comprar BTC.
+      # Primera vez (mostron.welcome, una tarjeta) → Empezar → Elige tu nodo → Libro › Comprar BTC.
       - id: i3
         await: { app: mostron }
         hint: Toca Abrir y después Empezar.
+
+      # "Elige tu nodo" (mostron.node_picker; cambio pedido por la persona, 10 dic 2026). Sale tras
+      # Empezar. Mayra lo dijo en la lata ("Yo uso Timbiriche"); aquí lo señala en la lista.
+      # Duración: Mayra 5 · pensamiento 5 · tocar Timbiriche 6 · Usar este nodo 6 → 0:22.
+      - id: nd1
+        aside: mayra
+        speaker: system
+        text: "Mayra: —¿Ves? Nodos hay muchos. Timbiriche es el que te dije, el de Cuba, el que cambia por pesos."
+      - id: nd2
+        speaker: player
+        thought: true
+        text: Cada nodo cambia por sus monedas. Yo necesito uno que cambie por CUP.
+      - id: nd3
+        await: { choose_node: timbiriche }
+        hint: Toca Timbiriche y después Usar este nodo.
 
       # Libro: cuatro tarjetas sin alias. Las que no se pueden tomar dicen su `refuse` (Mayra).
       # Lo de orden y libro, que antes iba en la bienvenida, lo cuenta Mayra (decisión de la persona,
@@ -646,7 +790,11 @@ scenes:
       - id: b0
         aside: mayra
         speaker: system
-        text: "Mayra: —Cada tarjeta es una orden: alguien que vende sats por pesos. El libro es la lista de todas."
+        text: "Mayra: —Cada tarjeta es una orden, alguien que vende sats por pesos. El libro es la lista de todas."
+      - id: b0b
+        aside: mayra
+        speaker: system
+        text: "Mayra: —Ese porcentaje es la prima. Con +1,0 % pagas más que en el mercado; con −6,0 %, menos."
       - id: b1
         speaker: player
         thought: true
@@ -658,10 +806,11 @@ scenes:
       # Detalle: "Compras sats" · Pagas {cup} CUP · Recibes 1 500 sats · Pagas con TuZona · nota
       # "Al tomarla, quien vende bloquea los sats. Solo pagas cuando estén bloqueados." · Tomar orden.
       # Mayra comenta con el detalle abierto (globo encima de la barra de acciones, §7.3).
+      # Nota para el motor: en b3 se resalta visualmente el bloque de calificaciones del vendedor.
       - id: b3
         aside: mayra
         speaker: system
-        text: "Mayra: —Esa. Ochenta y siete calificaciones, y desde hace meses. Poquito, la primera vez."
+        text: "Mayra: —Esa. Ochenta y siete calificaciones, y desde hace meses. Compra poquito la primera vez."
       - id: b4
         speaker: player
         thought: true
@@ -676,7 +825,7 @@ scenes:
         hint: Vuelve al inicio con Atrás y abre Naranjita.
       - id: n2
         await: { create_invoice: { suggest: { amount: 1495, note: Mostrón }, other_amount: "Mostrón pide una factura de 1 495." } }
-        hint: "En Naranjita: Recibir, Lightning, 1 495, y copia la factura."
+        hint: En Naranjita, toca Recibir y Lightning, escribe 1 495 y copia la factura.
       - id: n3
         await: { app: mostron }
         hint: Vuelve al inicio con Atrás y abre Mostrón.
@@ -712,11 +861,11 @@ scenes:
       - id: t6
         speaker: counterpart
         trade: tocororo
-        text: "Móvil a confirmar: no hace falta."
+        text: 'El "Móvil a confirmar" no hace falta.'
       - id: t6b
         speaker: counterpart
         trade: tocororo
-        text: Cuando haga la transferencia, dele en Mostrón a «Fiat enviado». En cuanto lo vea en mi banco, libero.
+        text: Cuando haga la transferencia, dele en Mostrón a "Fiat enviado". En cuanto lo vea en mi banco, libero.
       - id: t7
         await: { app: tuzona }
         hint: "Mantén pulsada la tarjeta para copiarla. Después, vuelve al inicio y abre TuZona."
@@ -758,21 +907,21 @@ scenes:
       - id: y1
         aside: mayra
         speaker: system
-        text: "Mayra: —A quien no conoces, por «A una tarjeta». «A un amigo» es para tus contactos guardados."
+        text: 'Mayra: —A quien no conoces, por "A una tarjeta". "A un amigo" es para tus contactos guardados.'
       - id: y2
         aside: mayra
         speaker: system
-        text: "Mayra: —Y en la descripción, nada de sats ni bitcoin. «Pago», o nada."
+        text: 'Mayra: —Y en la descripción, nada de sats ni bitcoin. "Pago", o nada.'
       - id: l1
         speaker: tuzona
         text: "Saldo disponible: {salario}"
         await: pay
         hint:
           home: Toca Transferir.
-          transfer: Elige A una tarjeta. A un amigo es solo para tus contactos guardados.
-          friends: Aquí solo salen tus contactos guardados. Vuelve con la flecha y elige A una tarjeta.
-          card: Toca Pegar. La tarjeta de grunch-tocororo está en el chat de Mostrón.
-          form: "Pega la tarjeta de grunch-tocororo, escribe {cup:tocororo} y toca ACEPTAR."
+          transfer: 'Elige "A una tarjeta". "A un amigo" es solo para tus contactos guardados.'
+          friends: 'Aquí solo salen tus contactos guardados. Vuelve con la flecha y elige "A una tarjeta".'
+          card: Toca Pegar. La tarjeta de tocororo-puntual está en el chat de Mostrón.
+          form: "Pega la tarjeta de tocororo-puntual, escribe {cup:tocororo} y toca ACEPTAR."
       # Con `tuzona.loading: 1`, la ruedita dura un segundo y sale bien: "Transferencia realizada" y,
       # encima, Detalles de la transferencia (pantalla del motor, esquema §2.3.1).
       - id: l2
@@ -806,7 +955,7 @@ scenes:
       - id: l1
         await: { app: mostron }
         hint: Vuelve al inicio con Atrás y abre Mostrón.
-      # El botón de quien compra se llama «Fiat enviado» (término de la persona, del equipo de Mostro).
+      # El botón de quien compra se llama "Fiat enviado" (término de la persona, como en Mostro).
       - id: l2
         await: fiat_sent
         hint: Toca Fiat enviado.
@@ -814,20 +963,22 @@ scenes:
       - id: l2b
         speaker: player
         trade: tocororo
-        text: Hola, ya envié el dinero y le di a «Fiat enviado». Cuando pueda, revise.
+        text: Hola, ya envié el dinero y le di a "Fiat enviado". Cuando pueda, revise.
       # "Esperando a que el vendedor libere tus sats."
       - id: l3
         speaker: counterpart
         trade: tocororo
         text: Me llegó. Libero.
       # Operación completada. Mostrón paga la factura del jugador (comisión de ruta: la paga el nodo).
+      # El aviso es de Mostrón y no nombra la wallet (10 dic 2026): la factura puede ser de Naranjita
+      # o de Marañón, y el jugador sigue en Mostrón para calificar.
       - id: l4
         trade: tocororo
         counterpart_marks: release
         receive_ln: 1495
         speaker: system
-        notify: naranjita
-        text: Recibidos 1 495 sats por Lightning.
+        notify: mostron
+        text: Mostrón pagó tu factura de 1 495 sats.
       # Al completarse (textos de la persona, 9 dic 2026). Tocororo ya calificó; ahora el jugador.
       - id: l5a
         speaker: player
@@ -840,9 +991,9 @@ scenes:
       - id: l5c
         aside: mayra
         speaker: system
-        text: "Mayra: —Ahora tú. Califica: así el siguiente sabe con quién trata."
+        text: "Mayra: —Ahora tú. Califica, que así el siguiente sabe con quién trata."
       # La app lo pide: al llegar aquí, Mostrón abre Calificar sola (esquema §6, `rate`): "Operación
-      # completada" · "Califica a grunch-tocororo" · "Tu calificación se suma a su reputación: así otras
+      # completada" · "Califica a tocororo-puntual" · "Tu calificación se suma a su reputación: así otras
       # personas saben con quién tratan." · estrellas de 1 a 5 · Enviar calificación (sin "Cerrar"
       # mientras el guion lo espera). Textos del motor.
       - id: l5
@@ -857,7 +1008,8 @@ scenes:
   # === E4. Vender (spec §4.4) =======================================================
   # Duración: transición 0:05 · Tía Carmen 0:16 · pensamiento 0:05 · crear orden 0:30 · tomada 0:16 ·
   # bloquear 0:23 · chat y QueHay 0:30 · comprobante y prisa 0:15 · pensamiento 0:05 · Historial 0:17 ·
-  # Sijú 0:11 · esperar 0:08 · disputa 0:10 · pensamiento 0:05 → 3:16.
+  # Sijú 0:11 · esperar 0:08 · disputa 0:10 · pensamiento 0:05 → 3:16, más 0:05 del pensamiento f3a
+  # (9 dic 2026) → 3:21.
   - id: s4-tarde
     kind: phone
     app: home
@@ -869,57 +1021,78 @@ scenes:
         speaker: player
         thought: true
         text: Por la tarde, ya en casa.
-      # Tía Carmen, la de fuera (la del capítulo 4): no puede mandar pesos, pero sí reponer sats.
+      # Tía Carmen, la de fuera (la del capítulo 4): la abuela necesita 2 500 pesos (decisión de la
+      # persona, 9 dic 2026: una cifra redonda, la misma que se escribe en Mostrón). El jugador vende sats
+      # suyos por esos pesos, que le llegan a SU tarjeta, y después se los pasa a la abuela (s6-venta/a0).
+      # La tía le repone los sats esa misma tarde, a su dirección Lightning (s6-direccion).
       - id: f1
         speaker: system
         notify: teveotodus
         from: Tía Carmen
-        text: "La abuela necesita pesos hoy y no tengo cómo mandárselos. ¿Vendes 5 000 sats y se los pasas? Yo te los repongo."
+        text: "La abuela necesita 2 500 pesos hoy, y desde aquí no tengo cómo mandárselos."
         await: notification
         hint: Toca el aviso de TeVeoTodus, arriba.
       - id: f2
         speaker: player
         from: Tía Carmen
-        text: Dale. Hoy aprendí cómo.
+        text: "Yo vendo sats por 2 500 pesos. Me llegan a mi tarjeta y se los paso a la abuela."
+      - id: f2b
+        speaker: system
+        from: Tía Carmen
+        text: "¡Qué bien! Vende de los tuyos, que yo te los repongo."
+      - id: f2c
+        speaker: player
+        from: Tía Carmen
+        text: Dale, ahora mismo.
+      # El puente entre pesos y sats: el jugador escribe pesos y Mostrón pone los sats.
+      - id: f3a
+        speaker: player
+        thought: true
+        text: En Mostrón pongo que quiero recibir 2 500 pesos. Los sats los calcula la app.
       - id: f3
         speaker: player
         thought: true
-        text: Ahora me toca vender. A un desconocido. La lata la cierro yo.
-        objective: Vende 5 000 sats en Mostrón
+        text: Me toca vender. A un desconocido. La lata la cierro yo.
+        objective: Vende sats por 2 500 CUP en Mostrón
 
-      # Crear orden: Vender · 5 000 sats · "Recibes {cup} CUP" (lo rellena el juego, sin prima) ·
-      # TuZona (único método, ya marcado) → Publicar orden. La orden pública solo lleva el método.
+      # Nueva orden (como en Mostro; abre en modo Mercado, prima 0 %): Vender BTC · "Cuánto recibes":
+      # 2 500 CUP · TuZona, ya marcado → Publicar orden. El resumen de la pantalla une las dos cifras:
+      # "Vendes 4 854 sats por 2 500 CUP" (marzo). La orden aparece en el libro y solo muestra el método.
       - id: o1
         await: { app: mostron }
         hint: Vuelve al inicio con Atrás y abre Mostrón.
       - id: o2
         await: { create_order: venta1 }
-        hint: Toca +, elige Vender, pon 5 000 y toca Publicar orden.
+        hint: "Toca +, elige Vender BTC y escribe 2 500 en Cuánto recibes. TuZona ya está marcado. Toca Publicar orden."
 
-      # La toma Sijú: "Esperando la factura del comprador…" (≈ 1 s) → Bloquear tus sats: A pagar 5 015 ·
-      # Incluye 15 sats de comisión · nota del candado · `mostron.lock_note` · Comprador sijú-amable
-      # ★ 3,8 (solo alias y estrellas, como en Mostro) · Abrir en mi wallet · Cancelar operación.
+      # La orden aparece en el libro y la toma Sijú → aviso de pagar la factura retenida → Bloquear
+      # tus sats: A pagar 4 869 · Incluye 15 sats de comisión (marzo) · nota del candado · `mostron.lock_note` ·
+      # "Comprador: Desconocido · ★ 3,8 · 2 calificaciones · desde {mes} 2026" (como en Mostro: el alias
+      # sale después de pagar la factura retenida, con el chat; decisión de la persona, 10 dic 2026) ·
+      # Copiar factura · Cancelar operación. El pensamiento o4 se apoya en la reputación, que sí se ve.
       - id: o3
         trade: venta1
         counterpart_marks: take
         speaker: system
         notify: mostron
-        text: Tomaron tu orden.
+        text: "Tomaron tu orden. Paga la factura para bloquear tus sats."
         await: notification
         hint: Toca el aviso de Mostrón.
       - id: o4
         speaker: player
         thought: true
-        text: Tres coma ocho. En el libro, nadie bajaba de cuatro y medio. Ojo.
-      # Abrir en mi wallet → Naranjita con la factura retenida: "5 015 sats · Mostrón" → Pagar →
-      # `naranjita.hold.pending`. Disponible: 4 278.
+        # Con los tres datos de la reputación (revisión del guion E6b, 10 dic 2026, problema 6).
+        text: Tres coma ocho. Dos calificaciones, y desde este mes. Ojo.
+      # Copiar la factura retenida en Mostrón → abrir Naranjita › Enviar › Lightning › Pegar factura →
+      # "4 869 sats · Mostrón" (marzo) → Pagar → `naranjita.hold.pending`. Disponible: 4 424.
       - id: o5
         await: lock
-        hint: Toca Abrir en mi wallet y paga con Naranjita.
+        hint: "Copia la factura en Mostrón, abre Naranjita › Enviar › Lightning, pégala y paga."
       - id: o6
         await: { app: mostron }
         hint: Vuelve al inicio con Atrás y abre Mostrón.
       # Activa: "Esperando a que el comprador envíe {cup} CUP." · "Pásale tus datos de TuZona por el chat."
+      # Ahora, por primera vez en esta operación, el alias: sijú-amable (cabecera del chat y la operación).
 
       # El chat se abre con los sats bloqueados.
       - id: s1
@@ -950,7 +1123,7 @@ scenes:
         trade: venta1
         text: "Mejor seguimos por aquí. Mi tarjeta de TuZona: 0000 0000 0000 4821"
 
-      # «Fiat enviado», el comprobante falso y la prisa.
+      # "Fiat enviado", el comprobante falso y la prisa.
       - id: s3
         trade: venta1
         counterpart_marks: fiat_sent   # "sijú-amable marcó: Fiat enviado."
@@ -1065,27 +1238,30 @@ scenes:
         speaker: player
         thought: true
         text: La orden no vuelve sola. Publico otra.
-        objective: Vende 5 000 sats en Mostrón
-      # El formulario recuerda la última orden (`prefill`): basta Publicar orden.
+        objective: Vende sats por 2 500 CUP en Mostrón
+      # El formulario recuerda la última orden (`prefill`): Vender BTC · 2 500 CUP en Cuánto recibes ·
+      # TuZona → Publicar orden. La orden aparece primero en el libro.
       - id: l2
         await: { create_order: venta2 }
-        hint: Toca + y después Publicar orden.
+        hint: "Toca +. Ya está todo: Vender BTC, 2 500 en Cuánto recibes y TuZona. Toca Publicar orden."
       - id: l3
         trade: venta2
         counterpart_marks: take
         speaker: system
         notify: mostron
-        text: Tomaron tu orden.
+        text: "Tomaron tu orden. Paga la factura para bloquear tus sats."
         await: notification
         hint: Toca el aviso de Mostrón.
-      # Bloquear tus sats: Comprador catrya-zunzún ★ 4,9 (solo alias y estrellas).
+      # Bloquear tus sats: "Comprador: Desconocido · ★ 4,9 · 112 calificaciones · desde {mes −12}".
+      # El alias, zunzún-sereno, sale tras pagar la factura retenida, con el chat (10 dic 2026).
       - id: l4
         speaker: player
         thought: true
         text: Cuatro coma nueve. Esto es otra cosa.
+      # Copiar la factura retenida en Mostrón → abrir Naranjita › Enviar › Lightning › Pegar factura → Pagar.
       - id: l5
         await: lock
-        hint: Toca Abrir en mi wallet y paga con Naranjita.
+        hint: "Copia la factura en Mostrón, abre Naranjita › Enviar › Lightning, pégala y paga."
       - id: l6
         await: { app: mostron }
         hint: Vuelve al inicio con Atrás y abre Mostrón.
@@ -1097,7 +1273,7 @@ scenes:
         speaker: counterpart
         trade: venta2
         text: Buenas. Ya transferí por TuZona. Cuando lo veas en tu banco, liberas. Sin apuro.
-      # "catrya-zunzún marcó: Fiat enviado."
+      # "zunzún-sereno marcó: Fiat enviado."
       - id: l9
         trade: venta2
         counterpart_marks: fiat_sent
@@ -1130,7 +1306,7 @@ scenes:
         await: { app: mostron }
         hint: Vuelve al inicio con Atrás y abre Mostrón.
       # Confirmar y liberar sats → hoja → Sí, liberar → "Liberando…" → "Operación completada."
-      # Naranjita: el pendiente pasa a `naranjita.hold.paid`. Lightning 4 278; hueco 5 522.
+      # Naranjita: el pendiente pasa a `naranjita.hold.paid`. Marzo: Lightning 4 424; hueco 5 376 (CIFRAS).
       - id: r2
         await: release
         hint: Toca Confirmar y liberar sats.
@@ -1144,7 +1320,7 @@ scenes:
         speaker: player
         thought: true
         text: Y los pesos, a la abuela.
-      # Tarjeta de la abuela: NO pasa Luhn (4). Sin móvil a confirmar. Importe = {cup:venta2} del mes.
+      # Tarjeta de la abuela: NO pasa Luhn (4). Sin móvil a confirmar. Importe = {cup:venta2}: 2 500.
       - id: a0
         tuzona_outgoing: { order: venta2, to_card: "0000 0000 0000 5086", bank: Banco Unánime, note: Para la abuela, op: "TZ8824H2210" }
       - id: a1
@@ -1156,6 +1332,165 @@ scenes:
       - id: a3
         if: "salto == 2"
         salary: 2026-09-compra
+    next: s6-direccion
+
+  # === E6b. Tía Carmen repone: la dirección Lightning (spec §4.6b y §7.12) ==========
+  # Nueva (decisión de la persona, 10 dic 2026; antes, capítulo 7, E2). La tía repone el mismo día,
+  # cuando la abuela ya tiene sus pesos. El jugador tiene que CREAR su dirección Lightning para cobrar:
+  # actualiza Naranjita a la 1.4, elige su nombre o un apodo, la copia (o la comparte) y se la pega a
+  # la tía. Enviar a una dirección Lightning sigue fuera (más adelante).
+  # Pistas NEUTRAS (`hint_sign: none`, aprobado el 10 dic 2026): Mayra no está ni sabe de Naranjita;
+  # enseña la plaza, no la wallet.
+  # Sin variantes de género: ninguna línea se refiere al jugador con género.
+  # Cifras (spec §10.1): la tía repone lo que el jugador bloqueó en la venta, {lock:venta2} (marzo
+  # 4 869 · junio 4 250 · septiembre 3 435). Siempre cabe: la venta dejó justo ese hueco. Tras cobrar,
+  # en cualquier mes, 9 293 de tu lado y 507 de hueco, como tras la compra. El capítulo 7 empieza ahí.
+  # OJO: {lock:<orden>} ya lleva la unidad ("4 869 sats"): no se escribe "sats" detrás.
+  # Exactitud (spec §4.6b): la dirección `nombre@dominio` (LUD-16) la atiende el servidor del dominio,
+  # que entrega una factura nueva para cada pago (LNURL-pay, LUD-06); quien paga elige el importe. En
+  # Naranjita, el servidor le pide la factura al teléfono del jugador: sin datos no se cobra (aquí hay).
+  # Duración: aviso de Apklisto 0:05 · Tía Carmen, banner y 3 mensajes 0:15 · pensamiento y objetivo
+  # 0:05 · Apklisto: abrir 0:06, ficha y Actualizar 0:12, pensamiento 0:05, Abrir y Seguir 0:12 ·
+  # Naranjita: Recibir, Lightning, Crear mi dirección 0:18, elegir 0:08, pensamiento 0:05, leer la
+  # tarjeta 0:05, 2 pensamientos 0:10 · Copiar 0:06 · TeVeoTodus: abrir 0:06, chat y Pegar 0:12,
+  # pensamiento 0:05, Enviar 0:06 · tía 0:05 · jugador 0:05 · tía 0:05 · recibidos 0:05 · tía 0:05 ·
+  # pensamiento 0:05 → 2:51 (spec: 2:44), más un fallo probable (pegarla en otro chat) ≈ 0:10.
+  - id: s6-direccion
+    kind: phone
+    app: lockscreen
+    clock: "6:15"
+    battery: 56          # Una hora después de s6-venta (57), revisión del 10 dic 2026.
+    skippable: false
+    lines:
+      # Una notificación tranquila de Apklisto, en la pantalla de bloqueo, sin `await`: no se toca
+      # ahora (spec §4.6b, paso 1). Desde aquí, la 1.4 sale en Apklisto (esquema §2.1).
+      - id: u0
+        speaker: system
+        notify: apklisto
+        text: Naranjita tiene una actualización.
+      # Tía Carmen, por su chat de siempre. Una idea por mensaje.
+      - id: c1
+        speaker: system
+        notify: teveotodus
+        from: Tía Carmen
+        text: "La abuela ya me llamó. Le llegaron los pesos. ¡Gracias!"
+        await: notification
+        hint: Toca el aviso de TeVeoTodus.
+        hint_sign: none
+      - id: c2
+        speaker: system
+        from: Tía Carmen
+        text: Ahora te repongo lo tuyo. Mándame una factura para pagarte…
+      - id: c3
+        speaker: system
+        from: Tía Carmen
+        text: "O mejor, mándame tu dirección Lightning. Mi amiga me enseñó y es súper sencillo."
+      - id: c4
+        speaker: player
+        thought: true
+        text: "¿Mi dirección Lightning? Naranjita tiene una actualización. Miro qué trae."
+        objective: Mándale tu dirección Lightning a la tía
+
+      # Apklisto: ficha de Naranjita, "Desarrollador: Equipo Naranjita", "Versión 1.4" y Novedades
+      # (`naranjita.whats_new`) → Actualizar (no borra nada) → Abrir → "Novedades de la versión 1.4"
+      # → Seguir (se queda: decisión de la persona, 10 dic 2026).
+      - id: u1
+        await: { app: apklisto }
+        hint: Vuelve al inicio con Atrás y abre Apklisto.
+        hint_sign: none
+      - id: u2
+        await: { update: naranjita }
+        hint: Busca Naranjita, mira quién la publica y toca Actualizar.
+        hint_sign: none
+      # Con la ficha aún a la vista (ya con Abrir). El hábito del Prólogo, como con Mostrón en E3.
+      - id: u3
+        speaker: player
+        thought: true
+        text: De la tienda, y la publica el Equipo Naranjita. Como Mostrón esta mañana.
+      - id: u4
+        await: { app: naranjita }
+        hint: Toca Abrir y después Seguir.
+        hint_sign: none
+
+      # Recibir › Lightning: arriba, nuevo, "Tu dirección Lightning" → Crear mi dirección →
+      # "Elige el nombre de tu dirección" · "Lo verá quien tenga tu dirección." · {nombre} (pasado a
+      # minúsculas, sin tildes ni signos) o un apodo de `naranjita.ln_address.nicknames` → Crear.
+      # Ninguna opción es mala: tras elegir, su pensamiento (`thoughts`) y sigue.
+      - id: a1
+        await:
+          create_ln_address:
+            thoughts:
+              name: Quien la vea sabrá que es mía.
+              nickname: "Así, quien la vea no sabe que es mía. Tía Carmen sí, porque se la mando yo."
+        hint: "Toca Recibir, Lightning y Crear mi dirección. Tu nombre o el apodo, los dos valen."
+        hint_sign: none
+      # La tarjeta "Tu dirección Lightning" (motor): {ln_address} entera, sin recortar, con lo de
+      # después de la @ en negrita, su QR, Copiar y Compartir, y los textos del motor "Sirve siempre.
+      # Cada vez que alguien te paga, tu teléfono hace una factura nueva." · "Quien la tenga puede
+      # pagarte. Y el servidor de Naranjita ve cuánto te pagan y cuándo." · enlace ¿Cómo funciona?
+      - id: a2
+        speaker: player
+        thought: true
+        text: Como un correo. La factura sirve una vez; esto, siempre.
+      - id: a3
+        speaker: player
+        thought: true
+        text: "Lo de antes de la @ lo elegí yo. Lo de después es el servidor, el de Naranjita."
+      # Copiar, o Compartir (hoja del motor → TeVeoTodus → Tía Carmen): Compartir cumple esta línea,
+      # u5 y u6 a la vez y deja la dirección escrita en el chat, sin enviar (esquema §6).
+      - id: a4
+        await: copy_ln_address
+        hint: Toca Copiar y pégala en el chat de Tía Carmen.
+        hint_sign: none
+      - id: a5
+        await: { app: teveotodus }
+        hint: Vuelve al inicio con Atrás y abre TeVeoTodus.
+        hint_sign: none
+      # Se pega en el chat del último mensaje de TeVeoTodus: Tía Carmen (esquema §6, `paste`).
+      - id: a6
+        await: paste
+        hint: En el chat de Tía Carmen, toca Pegar.
+        hint_sign: none
+      - id: a7
+        speaker: player
+        thought: true
+        text: Se la pego, no se la escribo. Una letra cambiada y es la de otro.
+      - id: a8
+        await: send
+        hint: Toca Enviar.
+        hint_sign: none
+
+      # La tía paga a la dirección lo que el jugador bloqueó en la venta.
+      - id: k1
+        speaker: system
+        from: Tía Carmen
+        text: "¿Cuántos fueron, con la comisión?"
+      - id: k2
+        speaker: player
+        from: Tía Carmen
+        text: "{lock:venta2}."
+      - id: k3
+        speaker: system
+        from: Tía Carmen
+        text: Ahí van. Y ni una factura te tuve que pedir.
+      # Un cobro a la dirección, sin factura previa del jugador: el servidor de Naranjita le pidió al
+      # teléfono una factura nueva para este pago. Movimiento "Recibido · a tu dirección Lightning".
+      # Marzo: Lightning 4 424 → 9 293; hueco 5 376 → 507.
+      - id: k4
+        receive_ln_address: { lock: venta2 }
+        speaker: system
+        notify: naranjita
+        text: "Recibidos {lock:venta2} en tu dirección Lightning."
+        objective: null
+      - id: k5
+        speaker: system
+        from: Tía Carmen
+        text: Listo. Guárdala, que la próxima vez te mando sin preguntarte. Un beso a la abuela.
+      # Justo antes de que Tía Marta presuma en el grupo (s7-noche/t1). Nadie lo subraya.
+      - id: k6
+        speaker: player
+        thought: true
+        text: "Mi dirección Lightning es la misma siempre, y el importe lo pone quien paga. A Tía Carmen, sí. En el grupo, no."
     next: s7-noche
 
   # === E7. Rolando pregunta y cierre (spec §4.7) =====================================
@@ -1168,7 +1503,8 @@ scenes:
   # propio jugador se corrige: Rolando nunca da la respuesta. Las ramas confluyen en la respuesta de Rolando (p3ok, p4ok).
   # Duración: banner de Tía Marta 0:05 · Rolando y abrir 0:11 · jugador 0:10 · Rolando y P3 0:13 ·
   # Rolando 0:05 · Rolando y P4 0:13 · Rolando 0:05 · jugador y Rolando 0:10 → 1:22 (contando el toque
-  # del aviso, 6 s, y las respuestas del jugador, 5 s cada una), más 0:05 de j2b. E7 entero, con viñeta, gancho y fin: 2:02.
+  # del aviso, 6 s, y las respuestas del jugador, 5 s cada una). E7 entero, con viñeta, gancho y fin: 1:57
+  # (sin j2b, quitado el 9 dic 2026).
   - id: s7-noche
     kind: phone
     app: home
@@ -1180,7 +1516,7 @@ scenes:
       # salen, en el capítulo 7, el número del jugador, lo de los sats y la foto de Marta (spec 07
       # §4.1–4.3, P1). El juego no lo subraya: un banner sin `await`, sin pensamiento ni comentario de
       # nadie. Dos tías (decidido el 9 dic 2026): Tía Carmen vive fuera, pidió la venta (E4) y
-      # repondrá los sats en el capítulo 7; Tía Marta vive en el barrio, cerca de la abuela, y por eso
+      # ya repuso los sats a la dirección Lightning (s6-direccion); Tía Marta vive en el barrio, cerca de la abuela, y por eso
       # sabe que ya tiene sus pesos. Sin variante "sobrine": la `n` nombra sin género.
       - id: t1
         speaker: system
@@ -1190,7 +1526,7 @@ scenes:
         text:
           m: "Mi sobrino {nombre} vendió sats y la abuela ya tiene sus pesos. ¡Ya sabe de eso! Qué orgullo."
           f: "Mi sobrina {nombre} vendió sats y la abuela ya tiene sus pesos. ¡Ya sabe de eso! Qué orgullo."
-          n: "Orgullo de tía: {nombre} vendió sats y la abuela ya tiene sus pesos. ¡Ya sabe de eso!"
+          n: "Qué orgullo de tía. {nombre} vendió sats y la abuela ya tiene sus pesos. ¡Ya sabe de eso!"
       # Rolando mira su teléfono (lo que se ve después en la viñeta IMG-002).
       - id: r1
         speaker: system
@@ -1202,17 +1538,12 @@ scenes:
       - id: j1
         speaker: player
         from: Rolando
-        text: Vendí 5 000 sats en Mostrón, para mandarle pesos a mi abuela.
+        text: Vendí sats en Mostrón por 2 500 pesos, para mi abuela.
       - id: j2
         speaker: player
         from: Rolando
-        text: "El primero, «sijú-amable», quería seguir por QueHay, me mandó un comprobante falso y me metió prisa. Abrió una disputa y la perdió: los sats nunca salieron de mi wallet."
-      # Mayra fue el árbitro (La Plaza es su nodo; decisión de la persona, 9 dic 2026). Rolando no lo
-      # sabía: lo cuenta el jugador.
-      - id: j2b
-        speaker: player
-        from: Rolando
-        text: "La disputa la resolvió Mayra. La Plaza es su nodo."
+        text: 'El primero, "sijú-amable", quería seguir por QueHay, me mandó un comprobante falso y me metió prisa. Abrió una disputa y la perdió. Los sats nunca salieron de mi wallet.'
+      # Quitado j2b ("La disputa la resolvió Mayra…"): el árbitro es un desconocido del nodo (9 dic 2026).
 
       # P3 (spec §9).
       - id: q3
@@ -1225,12 +1556,12 @@ scenes:
             goto: p3b
           - text: No lo sabía. Si llega la foto, se libera.
             goto: p3c
-          - text: "En mi Historial no había nada: una foto no es un pago."
+          - text: "En mi Historial no había nada. Una foto no es un pago."
             goto: p3a
       - id: p3a
         speaker: player
         from: Rolando
-        text: "En mi Historial no había nada: una foto no es un pago."
+        text: "En mi Historial no había nada. Una foto no es un pago."
         goto: p3ok
       - id: p3b
         speaker: player
@@ -1256,14 +1587,15 @@ scenes:
       - id: p3c3
         speaker: player
         from: Rolando
-        text: "Porque en mi Historial no había nada. La foto no es el pago: el pago es lo que llega a mi banco."
+        text: "Porque en mi Historial no había nada. La foto no es el pago. El pago es lo que llega a mi banco."
       - id: p3ok
         speaker: system
         from: Rolando
         text: O sea, que miro mi banco, no su foto.
 
       # P4 (spec §9). En boca de Rolando, que perdió lo suyo en Happy Pay (capítulo 5). La llave es
-      # de la mesa de Mayra: Rolando estaba allí. Y el nodo, La Plaza, es de Mayra (9 dic 2026).
+      # de la mesa de Mayra: Rolando estaba allí. En la app, la llave la tiene el nodo, y nadie sabe
+      # quién lo lleva: por eso se elige uno con buena reputación (9 dic 2026).
       - id: q4
         speaker: system
         from: Rolando
@@ -1272,14 +1604,14 @@ scenes:
         choices:
           - text: Sí, como Happy Pay guardaba tus dólares.
             goto: p4b
-          - text: "No: siguen en mi wallet hasta que libero. Pero si hay pelea, decide el árbitro del nodo."
+          - text: "No. Siguen en mi wallet hasta que libero. Pero si hay pelea, decide el árbitro del nodo."
             goto: p4a
           - text: No, y nadie decide nada nunca.
             goto: p4c
       - id: p4a
         speaker: player
         from: Rolando
-        text: "No: siguen en mi wallet hasta que libero. Pero si hay pelea, decide el árbitro del nodo."
+        text: "No. Siguen en mi wallet hasta que libero. Pero si hay pelea, decide el árbitro del nodo."
         goto: p4ok
       - id: p4b
         speaker: player
@@ -1292,7 +1624,7 @@ scenes:
       - id: p4b3
         speaker: player
         from: Rolando
-        text: "En mi wallet. Mostrón no guarda nada: quien vende los tiene en su wallet hasta que libera. Pero si hay pelea, decide el árbitro del nodo."
+        text: "En mi wallet. Mostrón no guarda nada. Quien vende los tiene en su wallet hasta que libera. Pero si hay pelea, decide el árbitro del nodo."
         goto: p4ok
       - id: p4c
         speaker: player
@@ -1305,11 +1637,11 @@ scenes:
       - id: p4c3
         speaker: player
         from: Rolando
-        text: "Mayra, que hizo de árbitro. El nodo no me guarda los sats, pero si hay pelea, decide."
+        text: "Un árbitro del nodo, que no me conocía, y decidió con pruebas. El nodo no me guarda los sats, pero si hay pelea, decide."
       - id: p4ok
         speaker: system
         from: Rolando
-        text: O sea, que la llave la tiene Mayra. Por eso hay que conocer a quien lleva el nodo.
+        text: O sea, que la llave la tiene el nodo. Por eso hay que elegir uno con buena reputación.
 
       # La regla del capítulo (antes, Faro en f1), ahora la dice el jugador.
       - id: j3
@@ -1337,9 +1669,9 @@ scenes:
     next: s7-gancho
 
   # Gancho del capítulo 7 (antes, dos banners de Faro en Susurro). Por su privado de TeVeoTodus, sin
-  # `await`. Mayra fue el árbitro de la disputa (9 dic 2026), así que FUERA de Mostrón no habla de ella:
-  # el árbitro solo habla dentro de la app (lección del capítulo 7: quien te escribe por fuera sobre tu
-  # disputa puede ser un impostor). Habla en general de la plaza. Duración: Mayra 0:10 · pensamiento
+  # `await`. Mayra no fue el árbitro (es una usuaria más, 9 dic 2026) y no habla de la disputa del
+  # jugador: habla en general de la plaza. Lección del capítulo 7: el árbitro solo habla dentro de la
+  # app; quien te escribe por fuera sobre tu disputa puede ser un impostor. Duración: Mayra 0:10 · pensamiento
   # 0:05 → 0:15.
   - id: s7-gancho
     kind: phone

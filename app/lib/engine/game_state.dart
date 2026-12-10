@@ -37,7 +37,9 @@ class GameState {
     this.offline = false,
     this.mostron,
     this.tuzona,
+    Set<String>? quotesRead,
   }) : seen = seen ?? <String>{},
+       quotesRead = quotesRead ?? <String>{},
        phone = phone ?? PhoneState(),
        inherited = inherited ?? {},
        objectiveLog = objectiveLog ?? [],
@@ -57,6 +59,9 @@ class GameState {
 
   /// Escenas ya vistas en cualquier intento: muestran el botón Saltar.
   Set<String> seen;
+
+  /// Citas de los guiños que el jugador ya abrió (script.md §8.5). Se hereda de capítulo en capítulo.
+  Set<String> quotesRead;
   bool ended;
 
   /// Última línea mostrada antes de `end` (`escena/línea`): al retomar, el final se queda en esa
@@ -173,6 +178,7 @@ class GameState {
       phoneLook: prev.phoneLook,
       maranon: prev.maranon?.copy(),
       mostron: prev.mostron?.copy(),
+      quotesRead: Set.of(prev.quotesRead),
     );
   }
 
@@ -204,6 +210,7 @@ class GameState {
     offline: offline,
     mostron: mostron?.copy(),
     tuzona: tuzona?.copy(),
+    quotesRead: Set.of(quotesRead),
   );
 
   Map<String, Object?> toJson() => {
@@ -235,6 +242,7 @@ class GameState {
     if (offline) 'offline': true,
     'mostron': ?mostron?.toJson(),
     'tuzona': ?tuzona?.toJson(),
+    if (quotesRead.isNotEmpty) 'quotes_read': quotesRead.toList()..sort(),
   };
 
   /// Devuelve null si el guardado no es de este capítulo. Si la escena guardada ya no existe, se
@@ -285,6 +293,7 @@ class GameState {
         offline: (j['offline'] as bool?) ?? false,
         mostron: j['mostron'] == null ? null : MostronState.fromJson(j['mostron'] as Map),
         tuzona: j['tuzona'] == null ? null : TuzonaState.fromJson(j['tuzona'] as Map),
+        quotesRead: {...(j['quotes_read'] as List? ?? const []).cast<String>()},
       );
     } catch (_) {
       return null;

@@ -44,7 +44,7 @@ No hay guía local en el Prólogo ni en el capítulo 1: en el capítulo 1 guía 
 
 **Voz de Faro:** mensajes cortos, una idea por mensaje, humor seco, pregunta más de lo que responde. **Nunca habla de sí con género:** nada de "estoy cansado/a", "soy tu amigo/a". Usa formas como "Te escribo porque…", "Llevo tiempo mirando…".
 
-**Faro es de fiar.** No se le pone bajo sospecha en ningún momento del juego. Su lección es "no me creas: compruébalo".
+**Faro es de fiar.** No se le pone bajo sospecha en ningún momento del juego. Su lección es "no me creas, compruébalo".
 
 ### Las dos apps de mensajería
 
@@ -146,7 +146,7 @@ Se hace como la configuración de un teléfono nuevo, no como un formulario fuer
 6. **Interacción, abrir:** el jugador abre Susurro desde su icono (o con **Abrir** en Apklisto). Susurro abre sin pedir número, con la lista vacía y el botón "Añadir por alias". El jugador escribe **faro** (o toca un botón que confirma el alias ya sugerido) y confirma. **No hay enlace que tocar ni archivo que abrir** (ver 4.1.1).
 7. `system`, pequeño: *"Susurro no pidió tu número."* El contacto no tiene nombre, solo el avatar del faro con su haz naranja.
 8. **Decisión** (dos opciones, misma respuesta): *"¿Cómo te llamo?"* / *"¿Quién eres?"* → `unknown`: *"Como quieras. Ya viste el alias."* Desde aquí habla `guide` y el contacto se llama Faro.
-9. `guide`: *"Si un desconocido te pide cambiar de app, desconfía."* · *"De mí también. No me creas: compruébalo."*
+9. `guide`: *"Si un desconocido te pide cambiar de app, desconfía."* · *"De mí también. No me creas, compruébalo."*
 10. `guide`: *"Hoy fíjate en tu dinero. Solo eso."* · *"¿Y quién decide cuánto vale?"*
 11. **El hambre.** Pensamiento del protagonista (nube): *"Tengo hambre. A ver qué hay para desayunar."*
 12. **La nevera vacía** (`s1-nevera`, viñeta IMG-002): `system`: *"La nevera está vacía."* · pensamiento: *"Nada. Ni un huevo."* Aparece el primer objetivo: **Consigue algo de comer**.
@@ -160,7 +160,7 @@ Un desconocido que te pide instalar una app es una señal de estafa, y un enlace
 - **Búscala tú en la tienda del teléfono.** El número desconocido no manda ni enlace ni archivo: da el nombre de la app y el jugador la busca en Apklisto.
 - **Nunca instales una APK que te pase un desconocido**, ni por Zapya, ni por un chat, ni con un enlace. Se dice en TeVeoTodus, antes de instalar.
 - **En la tienda también hay copias: fíjate en quién la publica.** La ficha de Apklisto muestra el desarrollador (*Equipo Susurro*).
-- **Desconfía de quien te pide cambiar de app, también de Faro.** Se dice en Susurro, ya instalada: *"No me creas: compruébalo."*
+- **Desconfía de quien te pide cambiar de app, también de Faro.** Se dice en Susurro, ya instalada: *"No me creas, compruébalo."*
 
 En el juego, Faro es de fiar; la lección es que el jugador no lo sabe todavía y hace bien en comprobarlo. El capítulo 7 trabaja las APK falsas y cómo comprobar que una app es auténtica.
 
@@ -262,7 +262,7 @@ Ver sección 7. Al terminar el diagnóstico (o al elegir "Ahora no"):
 - Si se hizo: `guide`: *"Gracias. Ya sé por dónde empezar."*
 - Si se dejó para luego: `guide`: *"Vale. Cuando quieras, está en Ajustes."*
 - Al seguir la luz se oculta el panel de objetivos (`objective: null` en `s6-diagnostico-intro`).
-- **Si el jugador llegó aquí tras uno o dos saltos** (`salto >= 1`): `guide`: *"Ese dólar que viste subir mes a mes no es un cuento."* · *"Míralo en elTope. No me creas: compruébalo."* Así quien sigue la luz tras ignorarla sabe que la subida del dólar es real y se puede comprobar. Faro habla de la tendencia, no de cifras exactas (son aproximadas), y nunca nombra el juego (regla de inmersión, 9 de diciembre de 2026).
+- **Si el jugador llegó aquí tras uno o dos saltos** (`salto >= 1`): `guide`: *"Ese dólar que viste subir mes a mes no es un cuento."* · *"Míralo en elTope. No me creas, compruébalo."* Así quien sigue la luz tras ignorarla sabe que la subida del dólar es real y se puede comprobar. Faro habla de la tendencia, no de cifras exactas (son aproximadas), y nunca nombra el juego (regla de inmersión, 9 de diciembre de 2026).
 - `guide`: *"Mañana seguimos."* · *"Trae tus preguntas. Yo traigo las mías."* (último mensaje de Faro en Susurro, justo antes de la viñeta). La despedida "Duerme, {nombre}…" se quitó: repetía la noche de tormenta de la viñeta siguiente.
 - **Cierre: el faro** (`s7-faro`). Viñeta IMG-009: el faro de El Morro en una noche de tormenta, con el haz naranja. Es la recompensa por seguir la luz: por fin se ve quién escribe y que hay alguien guiando. Sin `grayscale` y **sin indicador** (`hud`): la viñeta se ve limpia. Solo se llega por este camino, nunca desde la derrota.
   - `system`: *"Esa noche hay tormenta. El barrio sigue a oscuras."* · *"Pero sobre el mar gira una luz naranja."* · *"Ahora ves quién te escribe. Alguien alumbra el camino."*
@@ -493,7 +493,7 @@ Reglas para todas: ilustración plana o cómic; **primera persona**; el protagon
 | IMG-004 | E2 | La misma cola, una hora después y más cerca del cajero. Sol más alto, sombras cortas; gente sentada en el contén, alguien se abanica con la mano. |
 | IMG-005 | E2 | Primer plano en primera persona frente al cajero. La pantalla en gris con un icono sencillo de billete tachado (sin letras). Una mano a punto de tocar el teclado. |
 | IMG-006 | E4 | Fondo de un mercado de barrio **con desabastecimiento**: puestos casi vacíos, tablas desnudas, cajas y sacos vacíos; lo poco que hay es un saco de arroz a medias, uno o dos cartones de huevo y unas pocas viandas; un vendedor sentado esperando. **Sin precios ni tablillas**: la app pone los precios en tarjetas en una zona fija de la pantalla, fuera de la imagen. Dejar el tercio superior o inferior tranquilo (poco detalle) para que las tarjetas no tapen nada importante. Ligeramente desaturado. |
-| IMG-007 | E4 | En primera persona, en el puesto de IMG-006: una mano entrega al vendedor un fajo grueso de billetes contados y recibe a cambio un solo cartón de huevos. Billetes estilizados, sin cifras, rostros ni textos legibles (no reproducir billetes reales). Desaturado. |
+| IMG-007 | E4 | En primera persona, en el puesto de IMG-006: una mano entrega al vendedor un fajo grueso de billetes contados y recibe a cambio un solo cartón de huevos **y una bolsita de arroz pequeña** (que se vean las dos compras del objetivo "Compra huevos y arroz en la placita", y lo poco que alcanza). Billetes estilizados, sin cifras, rostros ni textos legibles (no reproducir billetes reales). Desaturado. |
 | IMG-008 | E5 | La calle del barrio al salir del mercado, al anochecer y en apagón: casas y postes a oscuras, cielo azul gris apagado. Al fondo de la calle, una sola ventana (o una puerta entreabierta) con luz cálida naranja que se derrama un poco sobre la acera. Es el único color vivo de la viñeta. Nada de rayos, chispas ni cables con corriente. Sin panel solar ni planta a la vista: no se explica de dónde sale la luz. |
 | IMG-002 | E1 (`s1-nevera`) | La nevera vacía, en primera persona: la puerta abierta de un refrigerador viejo, apagado por el apagón (sin luz interior), con las baldas vacías; como mucho, una jarra de agua o un pomo vacío. Una mano sujeta la puerta, sin rasgos que marquen género. Luz de amanecer azul gris, como IMG-001. Sin texto ni marcas legibles. |
 | IMG-011 | Derrota | El mismo cuarto de IMG-001, en gris total. El móvil apagado sobre una mesa. Una ventana con luz de mañana. Tranquilo, no dramático. |
@@ -581,7 +581,7 @@ No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hast
 - [ ] Solo se instalan apps desde Apklisto, buscadas por el jugador. Antes de instalar se advierte de no instalar nunca una APK que te pase un desconocido (por Zapya, por un chat o con un enlace) y de fijarse en quién publica la app, porque en la tienda también hay copias. La ficha de Apklisto muestra el desarrollador.
 - [ ] "App" se usa en general; "APK", solo para el archivo que se pasa de un teléfono a otro.
 - [ ] En el Prólogo, Faro no pide dinero, datos personales, códigos, fotos ni ninguna palabra de la semilla.
-- [ ] Faro avisa en Susurro: *"Si un desconocido te pide cambiar de app, desconfía."* · *"De mí también. No me creas: compruébalo."*
+- [ ] Faro avisa en Susurro: *"Si un desconocido te pide cambiar de app, desconfía."* · *"De mí también. No me creas, compruébalo."*
 
 **Imágenes**
 - [ ] Ninguna imagen tiene texto ni muestra al protagonista.

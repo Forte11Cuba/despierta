@@ -8,7 +8,6 @@ import 'package:despierta/engine/model.dart';
 import 'package:despierta/minigames/channel/channel_game.dart';
 import 'package:despierta/minigames/channel/channel_view.dart';
 import 'package:despierta/minigames/route/route_game.dart';
-import 'package:despierta/minigames/route/route_pipe.dart' show routePipeOn;
 import 'package:despierta/minigames/route/route_view.dart';
 import 'package:despierta/minigames/table/table_stage.dart' show TablePaper;
 import 'package:flutter/material.dart';
@@ -504,14 +503,14 @@ void main() {
           final name = tester.getRect(find.byKey(ValueKey('route-name-$id')));
           expect(paper.contains(name.topLeft) && paper.contains(name.bottomRight), isTrue, reason: '${lv.id}: $id');
           rects['name-$id'] = name;
-          if (!node.edge) {
-            final c = tester.getCenter(find.byKey(ValueKey('route-node-$id')));
-            // Con tuberías (`ROUTE_PIPE=1`), el radio sale del ancho del papel.
-            final r = routePipeOn
-                ? RoutePlan.pipeHouse(tester.getSize(find.byType(TablePaper))) * (node.big ? RoutePlan.bigScale : 1)
-                : (node.big ? 28.0 : 20.0);
-            rects['house-$id'] = Rect.fromCircle(center: c, radius: r);
-          }
+          // Todas las casas enteras dentro del papel, con margen (ninguna cortada por el borde, decisión
+          // de la persona del 10 dic 2026; antes la Tía de "Recibir" salía cortada arriba).
+          final c = tester.getCenter(find.byKey(ValueKey('route-node-$id')));
+          final r = RoutePlan.pipeHouse(tester.getSize(find.byType(TablePaper))) * (node.big ? RoutePlan.bigScale : 1);
+          final house = Rect.fromCircle(center: c, radius: r);
+          expect(paper.deflate(2).contains(house.topLeft) && paper.deflate(2).contains(house.bottomRight), isTrue,
+              reason: '${lv.id}: la casa de $id, entera');
+          rects['house-$id'] = house;
         }
         if (lv.split) {
           final tag = tester.getRect(find.byKey(const ValueKey('route-part-tag')));

@@ -41,7 +41,7 @@ sealed class GlossaryPicture {
   ///   jugador, que se cambia por el género) o `<capítulo>/IMG-NNN`. Sin lista de assets (tests),
   ///   vale la primera referencia.
   ///
-  /// `image_idea` es texto libre para el director de arte: esto solo reconoce esas formas.
+  /// `image_idea` es texto libre para quien encarga las imágenes: esto solo reconoce esas formas.
   static GlossaryPicture? resolve(String? idea, {Set<String>? assets}) {
     if (idea == null) return null;
     final lower = idea.toLowerCase();

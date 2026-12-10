@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../engine/game_state.dart';
@@ -6,7 +5,6 @@ import '../../engine/model.dart';
 import '../../engine/quiz.dart';
 import '../app_icons.dart';
 import '../game_controller.dart';
-import '../phone_navigator.dart';
 import '../quiz_view.dart';
 import '../theme.dart';
 import '../ui_strings.dart';
@@ -72,37 +70,7 @@ class SettingsApp extends StatelessWidget {
               onTap: () => openLaterQuiz(context, c, quizSet),
             ),
           ],
-          if (kDebugMode) ...[
-            const SizedBox(height: 16),
-            // Solo en depuración: no es texto del juego.
-            TextButton.icon(
-              icon: const Icon(Icons.restart_alt),
-              label: const Text('debug: nueva partida'),
-              onPressed: c.newGame,
-            ),
-            TextButton.icon(
-              key: const ValueKey('debug-goto'),
-              icon: const Icon(Icons.skip_next),
-              label: const Text('debug: ir a escena…'),
-              onPressed: () async {
-                final id = await showPhoneDialog<String>(
-                  context: context,
-                  builder: (ctx) => SimpleDialog(
-                    title: Text(e.chapter.folder),
-                    children: [
-                      for (final s in e.chapter.scenes)
-                        SimpleDialogOption(
-                          key: ValueKey('debug-scene-${s.id}'),
-                          onPressed: () => Navigator.pop(ctx, s.id),
-                          child: Text('${s.id} · ${s.kind}'),
-                        ),
-                    ],
-                  ),
-                );
-                if (id != null) c.debugGoTo(id);
-              },
-            ),
-          ],
+          // Los botones de depuración se mudaron a Ajustes del menú (specs/menu.md §3.9).
         ],
       ),
     );

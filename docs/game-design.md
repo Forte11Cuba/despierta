@@ -36,7 +36,7 @@ Los detalles técnicos están en [architecture.md](architecture.md).
 | 3 | **Las 12 palabras** | Claves, semillas, autocustodia | Recuperar la wallet tras "perder el móvil" |
 | 4 | **El rayo** | Lightning | Serie de minijuegos "La ruta" (ver abajo) |
 | 5 | **El apagón** | Cashu y ElCaju sin internet | Giro: Rolando no puede sacar de Happy Pay (exchange de custodia inventado) |
-| 6 | **La plaza** | P2P sin KYC con Mostro | **Prioritario.** Comprar, vender y una disputa como jefe final |
+| 6 | **La plaza** | P2P sin KYC con Mostro; dirección Lightning | **Prioritario.** Elegir nodo (Timbiriche), comprar, vender y una disputa como jefe final; al cerrar, crear tu dirección Lightning para que Tía Carmen te reponga |
 | 7 | **El anzuelo** | Estafas y phishing | Capítulo propio con Los Agentes, que recoge lo que ya se repartió (Naranjita Max en el 1, la palabra 3 en el 3, Sijú en el 6) |
 | 8 | **La fortaleza** | On-chain, comisiones, hardware wallet | "La subasta de la mempool" |
 | 9 | **El faro** | Graduación: llevarte lo tuyo, la despedida de Faro y despertar a otro | Antes "Fuera del Simulador" (título cambiado el 9 de diciembre de 2026). Borrador en [specs/09-the-lighthouse.md](../specs/09-the-lighthouse.md); sustituiría la "Mecánica de las 12 palabras" (pendiente de decisión) |
@@ -66,7 +66,7 @@ Decidido el 7 de diciembre de 2026.
 
 - **Faro** es el número desconocido que te despierta y el hilo de toda la historia. Nunca enseña la cara ni dice su nombre real; su foto de perfil es un faro naranja. Escribe mensajes cortos, con algo de misterio y humor seco, y hace preguntas en lugar de dar respuestas ("¿Y quién decide cuántos billetes hay?"). Nunca habla de sí en masculino ni en femenino.
 - **Cada capítulo puede tener su guía local:** alguien del barrio que domina ese tema y a quien Faro te presenta (hasta el capítulo 5; después, el jugador ya conoce al barrio). Aprendes de una red de personas, no de una autoridad única, como en Bitcoin.
-- **Faro es de fiar.** No se le pone bajo sospecha en el giro final. Su lección es "no me creas: compruébalo".
+- **Faro es de fiar.** No se le pone bajo sospecha en el giro final. Su lección es "no me creas, compruébalo".
 - **Faro se va retirando** (decidido el 9 de diciembre de 2026). Desde el capítulo 6 aparece cada vez menos y el protagonista aprende con la gente del barrio y empieza a explicar por su cuenta (en el cierre del 6, Rolando pregunta y el jugador explica). En el capítulo 9 Faro se despide, como Satoshi ("Voy a estar en otras cosas"), y su chat queda en silencio. El final: "Ahora te toca a ti despertar a alguien."
 
 ### Apps de mensajería

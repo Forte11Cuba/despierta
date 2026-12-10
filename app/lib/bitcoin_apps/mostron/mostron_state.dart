@@ -28,7 +28,23 @@ abstract final class TradeStatus {
 /// Una operación: la de una orden del libro que tomó el jugador o la de una orden suya que tomó
 /// otra persona. Su id es el de la orden.
 class MostronTrade {
-  MostronTrade({required this.order, required this.buy, required this.status, this.holdCode, this.stars, this.at = 0});
+  MostronTrade({
+    required this.order,
+    required this.buy,
+    required this.status,
+    this.holdCode,
+    this.stars,
+    this.at = 0,
+    this.invoiceCode,
+    this.toMaranon = false,
+  });
+
+  /// La factura que dio el jugador para recibir (compra). Puede ser de Naranjita o de Marañón.
+  String? invoiceCode;
+
+  /// La compra se cobró en Marañón (su factura): la línea `receive_ln` del guion ya no paga a
+  /// Naranjita por ella.
+  bool toMaranon;
 
   final String order;
 
@@ -47,13 +63,24 @@ class MostronTrade {
 
   bool get closed => TradeStatus.closed.contains(status);
 
-  MostronTrade copy() => MostronTrade(order: order, buy: buy, status: status, holdCode: holdCode, stars: stars, at: at);
+  MostronTrade copy() => MostronTrade(
+    order: order,
+    buy: buy,
+    status: status,
+    holdCode: holdCode,
+    stars: stars,
+    at: at,
+    invoiceCode: invoiceCode,
+    toMaranon: toMaranon,
+  );
 
   Map<String, Object?> toJson() => {
     'order': order,
     'buy': buy,
     'status': status,
     'hold': ?holdCode,
+    'invoice': ?invoiceCode,
+    if (toMaranon) 'to_maranon': true,
     'stars': ?stars,
     'at': at,
   };
@@ -63,13 +90,18 @@ class MostronTrade {
     buy: j['buy'] == true,
     status: '${j['status']}',
     holdCode: j['hold'] as String?,
+    invoiceCode: j['invoice'] as String?,
+    toMaranon: (j['to_maranon'] as bool?) ?? false,
     stars: (j['stars'] as num?)?.toInt(),
     at: (j['at'] as num?)?.toInt() ?? 0,
   );
 }
 
 class MostronState {
-  MostronState({this.welcomed = false, Map<String, MostronTrade>? trades}) : trades = trades ?? {};
+  MostronState({this.welcomed = false, Map<String, MostronTrade>? trades, this.node}) : trades = trades ?? {};
+
+  /// El nodo elegido en "Elige tu nodo" (id de `node_picker.nodes`). Null: aún sin elegir.
+  String? node;
 
   /// Ya se tocó **Empezar** en la pantalla de la primera vez.
   bool welcomed;
@@ -85,15 +117,17 @@ class MostronState {
   List<MostronTrade> get ordered => trades.values.toList()..sort((a, b) => b.at.compareTo(a.at));
 
   MostronState copy() =>
-      MostronState(welcomed: welcomed, trades: {for (final e in trades.entries) e.key: e.value.copy()});
+      MostronState(welcomed: welcomed, node: node, trades: {for (final e in trades.entries) e.key: e.value.copy()});
 
   Map<String, Object?> toJson() => {
     'welcomed': welcomed,
+    'node': ?node,
     'trades': [for (final t in trades.values) t.toJson()],
   };
 
   static MostronState fromJson(Map j) => MostronState(
     welcomed: j['welcomed'] == true,
+    node: j['node'] as String?,
     trades: {
       for (final t in ((j['trades'] as List?) ?? const []).cast<Map>()) '${t['order']}': MostronTrade.fromJson(t),
     },

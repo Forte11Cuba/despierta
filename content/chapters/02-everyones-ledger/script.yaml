@@ -168,7 +168,7 @@ minigames:
       payment:                         # Por niveles, en cada pago que espera Anotar / No le alcanza
         - Mira en tu cuaderno cuántos puntos tiene quien paga.
         - Si le alcanza, toca Anotar. Si no, No le alcanza.
-      double_spend: "Yosvany tiene 50: no le alcanza para pagar 40 dos veces."
+      double_spend: "Yosvany tiene 50. No le alcanza para pagar 40 dos veces."
       finish: Toca Terminar.
     steps:
       # Paso 1
@@ -192,7 +192,7 @@ minigames:
           line: Mercy paga 50 a Rolando
           valid: false
           wrong: { name: mayra, text: "—Mira cuánto tiene Mercy." }
-      - say: { name: mayra, text: "—Nadie lo apunta: Mercy no tiene 50." }
+      - say: { name: mayra, text: "—Nadie lo apunta. Mercy no tiene 50." }
       - say: { name: mercy, text: "—Era para ver quién se fijaba." }
       # Paso 4.
       # "Tengo", no "tiene": quien paga es la propia Mayra.
@@ -227,10 +227,10 @@ minigames:
               option: Anotar el de Rolando
               balances: { yosvany: 10, rolando: 70 }
           both: Anotar los dos
-          both_wrong: "A Yosvany no le alcanza para los dos: tiene 50."
+          both_wrong: "A Yosvany no le alcanza para los dos. Tiene 50."
           split: { mercy: a-mercy, yosvany: a-mercy, rolando: a-rolando, mayra: a-rolando }
       - say: { name: mayra, text: "—Ahora los cuadernos no coinciden." }
-      - say: { name: rolando, text: "—Nadie hizo trampa al apuntar: cada uno oyó uno primero." }
+      - say: { name: rolando, text: "—Nadie hizo trampa al apuntar. Cada uno oyó uno primero." }
       # Paso 7. El jabón: guiño al trueque del capítulo 1; prepara la lección de la ronda 1 de los dados.
       - say: { name: mercy, text: "—¡Yo ya le di el jabón!" }
       - say: { name: yosvany, text: "—Era jarana, Mercy. Espérate." }
@@ -305,8 +305,8 @@ minigames:
     hints:
       roll: Toca Tirar.
       check: Toca Comprobar.
-      copy: "Mira la lista: si todo tiene ✓, copia la página."
-      reject: "Hay un ✗: mira el premio. Rechaza la página."
+      copy: "Mira la lista. Si todo tiene ✓, copia la página."
+      reject: "Hay un ✗. Mira el premio y rechaza la página."
       tamper: Toca A ver qué pasa.      # No está en la spec: hacía falta una por botón
       predict: Elige lo que crees que va a pasar.
       schedule: Toca Pasar páginas.
@@ -332,8 +332,8 @@ minigames:
           valid: true
           # Al copiarla, en los cuadernos se tacha el pago que ya no vale.
           strike: { from: yosvany, to: mercy, amount: 40, text: Yosvany paga 40 a Mercy }
-          wrong: "Mira la lista: todo tiene ✓."   # Si toca Rechazar
-      - say: { name: mayra, text: "—Ya hay orden: vale lo que está en la página. Si apuntaste el de Mercy, táchalo." }
+          wrong: "Mira la lista. Todo tiene ✓."   # Si toca Rechazar
+      - say: { name: mayra, text: "—Ya hay orden. Vale lo que está en la página. Si apuntaste el de Mercy, táchalo." }
       - say: { name: mercy, text: "—¿Y mis 40?" }
       - say: { name: rolando, text: "—Nunca fueron tuyos. Yosvany no tenía para los dos." }
       - say: { name: mayra, text: "—Por eso, antes de entregar nada, espera a que el pago esté en una página." }
@@ -342,7 +342,7 @@ minigames:
       # Quién paga el premio (9 dic 2026): nadie. Puntos nuevos, con regla y cada vez menos.
       # Prepara la página tramposa de Yosvany.
       - say: { name: yosvany, text: "—Oye, ¿y los 50 de Rolando, quién se los paga?" }
-      - say: { name: mayra, text: "—Nadie. Son puntos nuevos: el pago por escribir la página." }
+      - say: { name: mayra, text: "—Nadie. Son puntos nuevos, el pago por escribir la página." }
       - say: { name: mayra, text: "—Así salieron todos los puntos, desde la primera página. Con regla, y cada vez menos." }
 
       # --- Ronda 2: la página tramposa (spec §6.3)
@@ -388,7 +388,7 @@ minigames:
           remove: { from: yosvany, to: rolando, amount: 40 }
           broken: 5                    # Opcional: sin la ronda del jugador, no hay página 5
       # La tirada que se pierde es la de Rolando, que escribió la página 4 (no la de Yosvany).
-      - say: { name: mayra, text: "—Cambiaste la página: la tirada de Rolando ya no vale. Hay que tirar otra vez." }
+      - say: { name: mayra, text: "—Cambiaste la página, así que la tirada de Rolando ya no vale. Hay que tirar otra vez." }
       - say: { name: mayra, text: "—Para colarte, tendrías que volver a tirar la 4 y todas las de encima, más rápido que todos juntos." }
       - say: { name: rolando, text: "—Cada página que se pone encima hace más difícil cambiar las de abajo." }
 
@@ -411,10 +411,10 @@ minigames:
             - { from: 17, to: 20, reward: 3.125 }
           limit: 400                   # 4 × 50 × 2: el tope al que se acerca y que no alcanza
       - verdict:
-          right: "Eso: hay un máximo. Nunca habrá más de 400."
-          wrong: "Mira la barra: se acerca a 400 y no lo pasa."
-      - say: { name: mayra, text: "—Y no lo decido yo: lo comprueba cada cuaderno." }
-      - say: { name: mayra, text: "—Los puntos se pueden partir, como un bitcoin en sats. Cada vez la mitad: nunca llegan a 400." }
+          right: "Eso. Hay un máximo. Nunca habrá más de 400."
+          wrong: "Mira la barra. Se acerca a 400 y no lo pasa."
+      - say: { name: mayra, text: "—Y no lo decido yo. Lo comprueba cada cuaderno." }
+      - say: { name: mayra, text: "—Los puntos se pueden partir, como un bitcoin en sats. Cada vez la mitad, y nunca llegan a 400." }
       - finish: true
 
 scenes:
@@ -515,11 +515,11 @@ scenes:
         text: "Rolando: —¿Te acuerdas de la lámpara? Mira qué bien alumbra."
       - id: l2
         speaker: system
-        text: "Mayra: —Toma tu cuaderno, igual que el de todos. Acabas de llegar: tienes cero puntos."
+        text: "Mayra: —Toma tu cuaderno, igual que el de todos. Acabas de llegar, así que tienes cero puntos."
         objective: Lleva la cuenta en tu cuaderno
       - id: l4
         speaker: system
-        text: "Mayra: —Las reglas: quien paga lo dice en voz alta, y cada uno lo apunta en su cuaderno si le alcanza."
+        text: "Mayra: —Las reglas son así. Quien paga lo dice en voz alta, y cada uno lo apunta en su cuaderno si le alcanza."
       - id: l5
         speaker: system
         text: "Mayra: —Y aquí nadie manda en el cuaderno de nadie."
@@ -589,7 +589,7 @@ scenes:
         text: Porque el cuaderno de Rolando es el que manda.
       - id: p1x
         speaker: guide
-        text: "Ningún cuaderno manda, y nadie prohíbe nada. Todos ven que tiene 50: no le alcanza para los dos."
+        text: "Ningún cuaderno manda, y nadie prohíbe nada. Todos ven que tiene 50 y que no le alcanza para los dos."
 
       # El problema que queda abierto: el orden.
       - id: l10
@@ -600,7 +600,7 @@ scenes:
         text: Ahí está el problema de verdad.
       - id: l13
         speaker: guide
-        text: "Todos tienen el libro. Pero, ¿quién decide cuál fue primero?"
+        text: "Todos tienen el libro. Pero ¿quién decide cuál fue primero?"
       - id: l14
         speaker: guide
         text: Si lo decide uno, vuelves a TuZona.
@@ -610,9 +610,15 @@ scenes:
     next: s3-dados
 
   # IMG-003: la mesa del portal con los dados (también es el fondo del minijuego 2).
+  # Un cuadrito en la pared del portal, entre la persiana y la columna, que se puede tocar
+  # (esquema §8.5). Ninguna línea lo menciona.
   - id: s3-dados
     kind: comic
     image: IMG-003
+    hotspots:
+      - quote: marti-hacer
+        rect: [0.19, 0.10, 0.08, 0.07]
+        kit: cuadrito-pared
     lines:
       - id: l1
         speaker: system
@@ -665,7 +671,7 @@ scenes:
         text: Con dados.
       - id: l2
         speaker: player
-        text: "Quien saca 3 o menos escribe la página y cobra un premio. Mercy no tira: solo comprueba."
+        text: "Quien saca 3 o menos escribe la página y cobra un premio. Mercy no tira. Solo comprueba."
       - id: l4
         speaker: player
         text: Yosvany se puso más premio del que tocaba. Nadie copió su página.
@@ -682,29 +688,29 @@ scenes:
       # Las equivalencias, una por mensaje. Cada palabra se explica al salir.
       - id: l7
         speaker: guide
-        text: "El libro de todos: la cadena de bloques."
+        text: "El libro de todos es la cadena de bloques."
       # Por qué "cadena": el sello del minijuego 2.
       - id: l7b
         speaker: guide
-        text: "Por eso se llama cadena: cada bloque guarda el sello del anterior."
+        text: "Por eso se llama cadena. Cada bloque guarda el sello del anterior."
       - id: l8
         speaker: guide
-        text: "Cada página: un bloque. Sale uno cada diez minutos, más o menos."
+        text: "Cada página es un bloque. Sale uno cada diez minutos, más o menos."
       # Ajuste de dificultad, simplificado: en Bitcoin se ajusta cada 2016 bloques (lo da el manual).
       # l9 lleva la primera mitad de la antigua l10, partida en dos (revisión del 9 dic 2026).
       - id: l9
         speaker: guide
-        text: "Tirar los dados: minar. Si entran más mineros, la regla se pone más difícil."
+        text: "Tirar los dados es minar. Si entran más mineros, la regla se pone más difícil."
       - id: l10
         speaker: guide
         text: Como pedir 2 en vez de 3. Así siguen saliendo cada diez minutos.
       - id: l11
         speaker: guide
-        text: "Quien comprueba cada página, como Mercy: un nodo."
+        text: "Quien comprueba cada página, como Mercy, es un nodo."
       # P2 (spec §9): qué hace un minero. La correcta va en primer lugar.
       - id: l12
         speaker: guide
-        text: "Dime con tus palabras: ¿qué hace un minero?"
+        text: "Dime con tus palabras. ¿Qué hace un minero?"
       - id: c2
         choices:
           - text: Compite por escribir el bloque siguiente y, si gana, cobra el premio.
@@ -730,7 +736,7 @@ scenes:
       # La corrección cubre los dos distractores (fabricar y guardar).
       - id: p2x
         speaker: guide
-        text: "No fabrica bitcoin cuando quiere: los nuevos solo salen del premio, y el premio tiene regla."
+        text: "No fabrica bitcoin cuando quiere. Los nuevos solo salen del premio, y el premio tiene regla."
       - id: p2x2
         speaker: guide
         text: Tampoco guarda los de nadie. Compite por escribir el bloque siguiente.
@@ -776,7 +782,7 @@ scenes:
         text: Quien creó Bitcoin.
       - id: p3x
         speaker: guide
-        text: "Si lo decidiera el minero, Yosvany se llevaba su premio. Y quien lo creó tampoco manda: lo decide cada nodo, por su cuenta."
+        text: "Si lo decidiera el minero, Yosvany se llevaba su premio. Y quien lo creó tampoco manda. Lo decide cada nodo, por su cuenta."
 
       # 21 millones, una idea por mensaje.
       # REVISAR (exactitud, spec §4.5): 50 → 25 (2012) → 12,5 (2016) → 6,25 (2020) → 3,125 (abril
@@ -801,7 +807,7 @@ scenes:
       # pregunta 2 del diagnóstico (spec §4.5).
       - id: l34
         speaker: guide
-        text: "¿Y si un minero se pone más premio? Lo mismo que Yosvany: ningún nodo copia ese bloque."
+        text: "¿Y si un minero se pone más premio? Le pasa lo mismo que a Yosvany. Ningún nodo copia ese bloque."
 
       # La energía, una vez y con honestidad (spec §16, resuelta).
       - id: l40
@@ -820,10 +826,10 @@ scenes:
       # El gancho de Naranjita: Faro se lo mandó en el capítulo 1 ("Confirmado: ya está apuntado").
       - id: l50
         speaker: guide
-        text: "Ayer te dije: «ya está apuntado». ¿Apuntado dónde? En un bloque."
+        text: "Ayer te dije \"ya está apuntado\". ¿Apuntado dónde? En un bloque."
       - id: l51
         speaker: guide
-        text: "No me creas: búscalo."
+        text: "No me creas, búscalo."
         objective: Busca tu pago en un bloque
     next: s6-naranjita
 
@@ -841,7 +847,7 @@ scenes:
       - id: a1
         speaker: system
         notify: apklisto
-        text: "Naranjita: actualización disponible."
+        text: Hay una actualización de Naranjita.
         await: notification
         hint: Toca el aviso de Apklisto, arriba.
       # El hábito, sin sermón.
@@ -877,7 +883,7 @@ scenes:
       - id: b3
         speaker: player
         thought: true
-        text: "Confirmaciones: el bloque de mi pago y todos los que tiene encima."
+        text: Las confirmaciones son el bloque de mi pago y todos los que tiene encima.
       - id: b4
         await: view_block
         hint: Toca Ver el bloque.
@@ -939,11 +945,11 @@ scenes:
             goto: p5b
           - text: Que mi pago se envió muchas veces.
             goto: p5c
-          - text: "Que cambiar mi pago es casi imposible: habría que rehacer todos esos bloques."
+          - text: "Que cambiar mi pago es casi imposible, porque habría que rehacer todos esos bloques."
             goto: p5a
       - id: p5a
         speaker: player
-        text: "Que cambiar mi pago es casi imposible: habría que rehacer todos esos bloques."
+        text: "Que cambiar mi pago es casi imposible, porque habría que rehacer todos esos bloques."
       - id: p5a2
         speaker: guide
         text: Exacto.
@@ -958,7 +964,7 @@ scenes:
       # Cubre los dos distractores: ya llegó, y una sola vez.
       - id: p5x
         speaker: guide
-        text: "Ya llegó, y una sola vez. Cada bloque encima es más trabajo que habría que rehacer: cuantos más, más seguro."
+        text: "Ya llegó, y una sola vez. Cada bloque encima es más trabajo que habría que rehacer. Cuantos más, más seguro."
 
       # P4 (spec §9): por qué nadie puede imprimir más. No copia el enunciado de la pregunta 2 del
       # diagnóstico. La correcta va en segundo lugar.

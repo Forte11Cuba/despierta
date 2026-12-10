@@ -6,7 +6,30 @@
 import '../../engine/model.dart';
 import '../ledger/ledger_game.dart' show LedgerSay;
 
-enum VouchersStepKind { think, say, choice, scan, otherScan, pass, ask, keep, finish }
+enum VouchersStepKind {
+  think,
+  say,
+  choice,
+  scan,
+  otherScan,
+  pass,
+  ask,
+  keep,
+  finish,
+  // Vista `envelope` ("El sobre", script.md §12.11.1): envelope_game.dart.
+  write,
+  seal,
+  stamp,
+  open,
+  give,
+  redeem,
+
+  /// La tarjeta de una cita (script.md §8.5); espera un toque.
+  quote,
+}
+
+/// Lo que pasa al cobrar en la ventanilla (`redeem.result`).
+enum RedeemResult { paid, spent, forged }
 
 class VouchersOption {
   const VouchersOption(this.text, {this.correct = false, this.amount = 0, this.reply});
@@ -31,6 +54,12 @@ class VouchersStep {
     this.amount = 0,
     this.options = const [],
     this.wrong,
+    this.texts = const [],
+    this.by,
+    this.result,
+    this.photo = false,
+    this.forged = false,
+    this.quote,
   });
 
   final VouchersStepKind kind;
@@ -47,6 +76,25 @@ class VouchersStep {
   final int amount;
   final List<VouchersOption> options;
   final LedgerSay? wrong;
+
+  /// `think` de `write`, `seal`, `stamp`, `open` y `redeem` (texto o lista), en orden.
+  final List<GText> texts;
+
+  /// `redeem.by`: un id de `seats` u `other` (una mano anónima).
+  final String? by;
+  final RedeemResult? result;
+  final bool photo;
+  final bool forged;
+
+  /// `quote`: id de `content/canon/quotes.yaml`.
+  final String? quote;
+
+  static List<GText> _texts(Object? v) => [
+    if (v is List)
+      for (final t in v) ?gtextOf(t)
+    else if (v != null)
+      ?gtextOf(v),
+  ];
 
   static VouchersStep parse(Map m) {
     final cond = m['if'] == null ? null : Condition.tryParse('${m['if']}');
@@ -99,6 +147,27 @@ class VouchersStep {
         amount: (v['balance'] as num?)?.toInt() ?? 0,
         options: opts(v['options']),
       ),
+      'write' || 'seal' || 'stamp' || 'open' => VouchersStep(
+        VouchersStepKind.values.byName(key),
+        condition: cond,
+        texts: _texts((v as Map?)?['think']),
+      ),
+      'give' => VouchersStep(
+        VouchersStepKind.give,
+        condition: cond,
+        to: '${(v as Map)['to']}',
+        say: say(v['say']),
+      ),
+      'redeem' => VouchersStep(
+        VouchersStepKind.redeem,
+        condition: cond,
+        by: '${(v as Map)['by']}',
+        result: RedeemResult.values.byName('${v['result']}'),
+        photo: v['photo'] == true,
+        forged: v['forged'] == true,
+        texts: _texts(v['think']),
+      ),
+      'quote' => VouchersStep(VouchersStepKind.quote, condition: cond, quote: '$v'),
       _ => VouchersStep(VouchersStepKind.finish, condition: cond),
     };
   }
@@ -121,7 +190,23 @@ class VouchersSpec {
     required this.steps,
     this.hints = const {},
     this.background,
+    this.view,
+    this.amount = 0,
+    this.kit = const {},
+    this.hotspots = const [],
   });
+
+  /// Vista `envelope`: cuadritos con una cita que se pueden tocar (fracciones del lienzo de la mesa).
+  final List<QuoteSpot> hotspots;
+
+  /// `envelope` ("El sobre", script.md §12.11.1) o null (la mesa de "Los vales").
+  final String? view;
+
+  /// Valor de la ficha del sobre (`envelope`).
+  final int amount;
+
+  /// Piezas del kit de la vista `envelope` (`slip`, `envelope`, `stamp`, `book`, `booth`, `photo`).
+  final Map<String, String> kit;
 
   final String mint;
   final Map<String, GText> labels;
@@ -142,6 +227,10 @@ class VouchersSpec {
     steps: [for (final s in (m['steps'] as List).cast<Map>()) VouchersStep.parse(s)],
     hints: {for (final e in ((m['hints'] as Map?) ?? const {}).entries) '${e.key}': gtextOf(e.value)!},
     background: (m['images'] as Map?)?['background']?.toString(),
+    view: m['view']?.toString(),
+    amount: (m['amount'] as num?)?.toInt() ?? 0,
+    kit: {for (final e in (((m['images'] as Map?)?['kit'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'},
+    hotspots: [for (final q in ((m['hotspots'] as List?) ?? const [])) ?QuoteSpot.parse(q)],
   );
 }
 

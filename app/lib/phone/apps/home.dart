@@ -40,7 +40,10 @@ class HomeScreen extends StatelessWidget {
               app: app,
               name: appLabel(engine, app),
               icon: engine.appIcon(app),
-              highlighted: awaited == app || (engine.awaits(AwaitKind.uninstall) && engine.pendingAwait!.value == app),
+              highlighted:
+                  awaited == app ||
+                  (engine.awaits(AwaitKind.uninstall) && engine.pendingAwait!.value == app) ||
+                  (app == 'naranjita' && engine.holdInvoiceCopied),
               onTap: () => engine.openApp(app),
               onLongPress: (pos) => _menu(context, pos, app),
             ),

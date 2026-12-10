@@ -25,16 +25,18 @@
 #   id           Id de la app en el motor (script.md §2) si existe; si no, un id en inglés.
 #   name         Nombre tal como sale en el teléfono.
 #   chapter      Capítulo donde aparece por primera vez (0 = Prólogo). Entero.
-#   does         Qué hace en el juego. 1–2 frases.
+#   does         Qué hace en el juego. 1–2 frases. Se omite si la ficha lleva `honest`.
 #   parodies     (Opcional) La app o web real que parodia. Solo nombre.
 #   inspired_by  (Opcional) La app real en la que se inspira sin parodiarla. Solo nombre.
-#   honest       (Solo TeVeoTodus) Texto que sustituye a los equivalentes reales.
+#   honest       (Solo TeVeoTodus) Texto único de la ficha: sustituye a `does`, a `parodies`
+#                y a los equivalentes reales.
 #   note         (Opcional) Una frase sobre la vida real cuando no hay equivalentes.
 #   real_life    (Opcional) Equivalentes en la vida real: apps en las que se inspiró en parte
 #                la del juego. No son recomendaciones. Cada uno:
 #     name         Nombre de la app real.
 #     what         Qué es, en 1–2 frases.
 #     custody      self (autocustodia: tus claves, tus sats) · custodial (otro guarda tus sats)
+#                  · noncustodial (no es una wallet y nunca guarda tus sats, p. ej. un mercado P2P)
 #                  · depends (según el servidor o el momento) · none (no maneja sats).
 #     layer        Lista: onchain · lightning · ecash. Vacía si no maneja sats.
 #     get          Lista de enlaces: { where: <texto corto>, url: <enlace> }. Primero la web
@@ -52,7 +54,7 @@ intro: >-
   Las apps del juego son de mentira, y sus sats no tienen valor.
   Algunas se inspiraron en parte en apps de la vida real. Aquí tienes qué hace cada una
   en la historia y sus equivalentes reales.
-  Esto no es una recomendación: investiga por tu cuenta antes de usar cualquiera,
+  Esto no es una recomendación. Investiga por tu cuenta antes de usar cualquiera,
   y empieza con poco.
 
 tips:
@@ -66,7 +68,7 @@ tips:
     Nunca instales un APK que te pasen por Zapya o por chat si no puedes comprobarlo con lo
     que publica el propio proyecto.
   - >-
-    Nadie de verdad te pide tus 12 palabras: ni por chat, ni por teléfono, ni en una web.
+    Nadie de verdad te pide tus 12 palabras, ni por chat, ni por teléfono, ni en una web.
     Solo se escriben dentro de la propia wallet, para recuperarla.
   - >-
     Cada wallet te da sus propias 12 palabras. Algunas son compatibles entre sí (lo cuenta
@@ -80,14 +82,12 @@ apps:
   - id: teveotodus
     name: TeVeoTodus
     chapter: 0
-    does: >-
-      La mensajería de todos los días en el barrio. Por ahí te escribe Faro la primera vez,
-      hasta que te dice: "Aquí no."
-    parodies: toDus
     # Decidido por la persona (8 dic 2026): sin equivalentes reales ni nombres alternativos.
     # Sátira, sin acusar de hechos concretos.
+    # Decidido por la persona (10 dic 2026): la ficha es solo esta frase. Sin `does` ni
+    # `parodies` (no se muestra "Parodia de toDus").
     honest: >-
-      TeVeoTodus: el nombre que tendría si quienes la hicieron fueran honestos.
+      TeVeoTodus es el nombre que tendría si quienes la hicieron fueran honestos.
 
   - id: susurro
     name: Susurro
@@ -113,14 +113,14 @@ apps:
       - name: SimpleX Chat
         what: >-
           Mensajería cifrada de punta a punta que no pide número ni nombre de usuario.
-          Es la más parecida a Susurro: tiene sentido si no quieres dar tu número.
+          Es la más parecida a Susurro, y tiene sentido si no quieres dar tu número.
         custody: none
         layer: []
         get:
           - { where: Web oficial, url: "https://simplex.chat" }
           - { where: GitHub, url: "https://github.com/simplex-chat/simplex-chat/releases" }
         note: >-
-          Para hablar con alguien, se pasan un enlace o un QR. Es pesada: ocupa bastante
+          Para hablar con alguien, se pasan un enlace o un QR. Es pesada. Ocupa bastante
           y gasta más batería que otras.
         # REVISAR: "gasta más batería" (avisos de la propia app sobre el modo en segundo plano).
 
@@ -129,33 +129,25 @@ apps:
     chapter: 6
     does: >-
       La mensajería que usa medio barrio. Cifra los mensajes, pero la empresa sabe con quién
-      hablas y cuándo. En el capítulo 6, un estafador te pide seguir por ahí.
+      hablas y cuándo.
     parodies: WhatsApp
-    note: >-
-      Lo que enseña: en una compraventa, no salgas de la app donde está la garantía.
 
   # --- Dinero y tasa -------------------------------------------------------------
 
   - id: tuzona
     name: TuZona
     chapter: 0
+    # Decidido por la persona (10 dic 2026): la ficha no dice a quién parodia (sin `parodies`).
     does: >-
-      El banco del teléfono. A veces no carga, a veces "Servicio no disponible". En el
-      capítulo 6, por fin funciona, y su Historial es la prueba de que te pagaron.
-    parodies: EnZona
-    note: >-
-      Aquí no hablamos de bancos. Lo que enseña sirve para cualquiera: un pago es lo que ves
-      en tu Historial, no una foto de un comprobante.
+      El banco del teléfono. A veces no carga, a veces el servicio no está disponible…
+      Vaya, demasiado realista para un juego.
 
   - id: eltope
     name: elTope
     chapter: 0
     does: >-
-      La web de la tasa informal del dólar. Faro te dice: "No me creas: compruébalo."
+      La web de la tasa informal del dólar. Faro te dice: "No me creas, compruébalo."
     parodies: elTOQUE
-    note: >-
-      Las tasas del indicador del juego salen de la tasa informal que publica elTOQUE.
-      Son aproximadas.
 
   # --- Teléfono --------------------------------------------------------------------
 
@@ -163,11 +155,9 @@ apps:
     name: Apklisto
     chapter: 0
     does: >-
-      La tienda de apps del teléfono. Enseña a mirar quién publica una app antes de instalarla.
+      La tienda de apps de este universo. Enseña a mirar quién publica una app antes de
+      instalarla.
     parodies: Apklis
-    note: >-
-      Para las apps de Bitcoin de esta lista, la fuente es la web oficial de cada proyecto.
-    # REVISAR: si alguna de las apps de esta lista está publicada oficialmente en Apklis.
 
   - id: notes
     name: Mis notas
@@ -175,8 +165,8 @@ apps:
     does: >-
       Las notas del teléfono. Ahí está la lista de lo que tienes que hacer en cada capítulo.
     note: >-
-      Lo que enseña el capítulo 3: las 12 palabras nunca van en las notas del teléfono,
-      ni en una foto, ni en la nube. Van en papel.
+      Las 12 palabras nunca van en las notas del teléfono, ni en una foto, ni en la nube.
+      Van en papel.
 
   # --- Bitcoin -------------------------------------------------------------------
 
@@ -184,10 +174,8 @@ apps:
     name: Naranjita
     chapter: 1
     does: >-
-      La wallet del juego. Crece con cada actualización: recibir sats (1.0, capítulo 1),
-      ver tu pago en su bloque (1.1, capítulo 2), las 12 palabras y recuperar la wallet
-      (1.2, capítulo 3) y Lightning con su canal (1.3, capítulo 4). Es de autocustodia:
-      los sats son tuyos y salen de tus 12 palabras.
+      La wallet del juego. Recibe sats y crece con cada actualización. Es de autocustodia,
+      así que los sats son tuyos.
     real_life:
       - name: Phoenix
         what: >-
@@ -202,22 +190,23 @@ apps:
         note: >-
           Lo primero que recibes paga la apertura de tu canal. No empieces con una cantidad
           tan pequeña que se la coma la comisión. ACINQ cobra también su propia comisión al
-          enviar y al ampliar el canal: mírala en la app antes de confirmar. Para cobrar, ten
+          enviar y al ampliar el canal. Mírala en la app antes de confirmar. Para cobrar, ten
           la app abierta y con datos. Tu canal es siempre con ACINQ.
         # REVISAR: disponibilidad en Cuba. No poner cifras de comisión sin confirmarlas.
 
       - name: LaChispa
         what: >-
           Wallet Lightning sencilla. Se conecta a un servidor LNbits, y tu saldo vive en ese
-          servidor. Es la que usa Mercy en el capítulo 4.
+          servidor.
         custody: custodial
         layer: [lightning]
         get:
           - { where: Web oficial, url: "https://app.lachispa.me" }
           - { where: GitHub, url: "https://github.com/lachispame/lachispa/releases" }
         note: >-
-          Es custodia: quien lleva el servidor LNbits guarda tus sats. Para el día a día,
-          con poco. Solo es tuya del todo si el LNbits va sobre tu propio nodo.
+          Es custodia. Quien lleva el servidor LNbits guarda tus sats. Para el día a día,
+          con poco. Solo es tuya del todo si el LNbits va sobre tu propio nodo. Puedes tener
+          dirección Lightning. No te la dan hecha. La creas tú, con el nombre que quieras.
         # REVISAR: que app.lachispa.me sea la web oficial del proyecto (es la que enlaza su GitHub).
 
       - name: Muun
@@ -229,12 +218,12 @@ apps:
         get:
           - { where: Web oficial, url: "https://muun.com" }
         note: >-
-          No tiene APK oficial: solo está en Google Play. Si no puedes bajarla de ahí, no la
+          No tiene APK oficial. Solo está en Google Play. Si no puedes bajarla de ahí, no la
           instales desde un APK que te pasen.
-          No usa 12 palabras: su copia tiene dos partes, un código de recuperación y un
+          No usa 12 palabras. Su copia tiene dos partes, un código de recuperación y un
           "Kit de emergencia". El kit va cifrado, pero la app te propone guardarlo en la nube
-          o en tu correo: guárdalo tú, en papel o sin conexión, junto con el código.
-          Paga por Lightning con intercambios desde la cadena: los pagos pequeños pueden
+          o en tu correo. Guárdalo tú, en papel o sin conexión, junto con el código.
+          Paga por Lightning con intercambios desde la cadena, así que los pagos pequeños pueden
           salir caros.
         # Decidido por la persona (9 dic 2026): se queda, con estas advertencias.
         # REVISAR: si el Kit de emergencia se puede imprimir o guardar sin la nube, y cómo se
@@ -249,7 +238,7 @@ apps:
           - { where: Web oficial, url: "https://bluewallet.io" }
           - { where: GitHub, url: "https://github.com/BlueWallet/BlueWallet/releases" }
         note: >-
-          Para cantidades pequeñas. Para guardar mucho, mejor una hardware wallet (capítulo 8).
+          Para cantidades pequeñas. Para guardar mucho, mejor una hardware wallet.
         # REVISAR: Lightning. BlueWallet dejó de ofrecer su servidor Lightning propio
         # (¿2023?); hoy solo funciona conectando un servidor LNDHub. Por eso aquí solo on-chain.
 
@@ -274,7 +263,7 @@ apps:
     does: >-
       La copia falsa de Naranjita en Apklisto. Promete duplicar tus sats si se los envías.
     note: >-
-      No tiene equivalente: es una estafa. En la vida real, mira siempre quién publica la app
+      No tiene equivalente. Es una estafa. En la vida real, mira siempre quién publica la app
       y desconfía de quien promete duplicar tu dinero.
 
   - id: maranon
@@ -282,8 +271,8 @@ apps:
     chapter: 5
     does: >-
       La wallet de fichas (ecash) del juego. Las fichas se pasan sin conexión, pero no hay
-      garantía de que valgan hasta que se canjean en la mint. Los sats los guarda la mint:
-      por eso, poco y por poco tiempo.
+      garantía de que valgan hasta que se canjean en la mint. Los sats los guarda la mint.
+      Por eso, poco y por poco tiempo.
     real_life:
       - name: ElCaju
         what: >-
@@ -295,7 +284,7 @@ apps:
           - { where: Web oficial, url: "https://elcaju.me" }   # REVISAR: no respondió al comprobarla.
           - { where: GitHub, url: "https://github.com/Forte11Cuba/elcaju/releases" }
         note: >-
-          Copia con 12 palabras: recuperan tus fichas solo si la mint sigue en pie. Las fichas
+          Tiene copia con 12 palabras, que recuperan tus fichas solo si la mint sigue en pie. Las fichas
           en dólares valen lo que diga el cambio de la mint.
 
       - name: cashu.me
@@ -308,9 +297,9 @@ apps:
           - { where: Web oficial, url: "https://cashu.me" }
           - { where: GitHub, url: "https://github.com/cashubtc/cashu.me" }
         note: >-
-          Es la única excepción a "las palabras nunca en una web": aquí la web es la wallet.
+          Es la única excepción a "las palabras nunca en una web". Aquí la web es la wallet.
           Escribe tú la dirección cashu.me; no entres desde un enlace que te pasen.
-          Te da sus propias 12 palabras. Son solo suyas: nunca escribas ahí las de otra wallet.
+          Te da sus propias 12 palabras. Son solo suyas. Nunca escribas ahí las de otra wallet.
           Los datos del navegador se borran fácil, y con ellos tus fichas. Guarda sus palabras
           en papel y usa poco.
         # Decidido por la persona (9 dic 2026): se queda, con este aviso.
@@ -332,8 +321,7 @@ apps:
     chapter: 6
     does: >-
       Compra y venta de sats entre personas, sin dar tu nombre. Quien vende bloquea sus sats
-      antes de que le paguen, y solo los libera cuando ve los pesos en su banco. Si hay pelea,
-      decide un árbitro.
+      antes de que le paguen, y solo los libera cuando ve los pesos en su banco.
     parodies: Mostro
     # El capítulo 6 está en borrador: la spec todavía dice "Trato". Nombre decidido el 9 dic 2026.
     real_life:
@@ -341,7 +329,7 @@ apps:
         what: >-
           Mercado para comprar y vender bitcoin entre personas, sin dar tu nombre ni tus
           documentos. Funciona sobre Nostr, una red de mensajes que no tiene dueño.
-        custody: depends
+        custody: noncustodial
         layer: [lightning]
         get:
           - { where: Web oficial, url: "https://mostro.network/app/" }
@@ -353,7 +341,7 @@ apps:
         note: >-
           Mientras dura el trato, los sats de quien vende quedan retenidos en un pago pendiente.
           Quien lleva el nodo de Mostro tiene la llave de ese pago. Cuando quien vende libera,
-          el nodo cobra ese pago y le paga a quien compra: para quien usa la app es al momento,
+          el nodo cobra ese pago y le paga a quien compra. Para quien usa la app es al momento,
           y los sats pasan por el nodo unos segundos.
           Si hay disputa, decide el nodo. Elige un nodo de confianza.
           Necesitas una wallet Lightning que pueda dejar un pago pendiente y recibir.

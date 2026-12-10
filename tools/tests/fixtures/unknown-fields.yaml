@@ -1,0 +1,23 @@
+# Guion de prueba del validador: campos desconocidos y 'derrotas' en un 'set'. Debe dar error.
+chapter: 99
+id: prueba
+title: Prueba
+statuss: draft
+state:
+  derrotas: 0
+phone:
+  installed: [home]
+scenes:
+  - id: s1
+    kind: phone
+    app: home
+    nextt: s2
+    lines:
+      - id: l1
+        speaker: system
+        text: Hola.
+        awiat: { app: home }
+      - id: l2
+        set: { derrotas: 1 }
+        choices:
+          - { text: Sí, goto: end, gotoo: end }

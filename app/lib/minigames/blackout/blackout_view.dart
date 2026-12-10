@@ -34,7 +34,7 @@ class BlackoutView extends StatefulWidget {
     required this.onComplete,
     this.paper = const {},
     this.mintName = '',
-    this.mintUrl = 'https://mint.invalid',
+    this.mintUrl = 'https://mint.kvola',
     this.battery,
     this.folder = '',
     this.gender = 'n',

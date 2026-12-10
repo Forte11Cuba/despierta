@@ -27,17 +27,12 @@ class NoticeScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    UiStrings.appTitle,
+                  // Solo "Despierta.": la primera vez aún no hay nombre (decidido el 10 dic 2026).
+                  Text(
+                    UiStrings.outsideNotice(),
+                    key: const ValueKey('notice-text'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 24),
-                  const Text(
-                    UiStrings.outsideNotice,
-                    key: ValueKey('notice-text'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white, fontSize: 17, height: 1.45),
+                    style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 32),
                   FilledButton(
@@ -62,24 +57,3 @@ class NoticeScreen extends StatelessWidget {
     );
   }
 }
-
-/// Créditos: el aviso, la licencia y Cuba Bitcoin.
-Future<void> showCredits(BuildContext context) => showDialog<void>(
-  context: context,
-  builder: (ctx) => AlertDialog(
-    key: const ValueKey('credits'),
-    title: const Text(UiStrings.appTitle),
-    content: const Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(UiStrings.outsideNotice),
-        SizedBox(height: 14),
-        Text(UiStrings.creditsLicense),
-        SizedBox(height: 14),
-        Text(UiStrings.creditsBy, style: TextStyle(fontWeight: FontWeight.w600)),
-      ],
-    ),
-    actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text(UiStrings.close))],
-  ),
-);

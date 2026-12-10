@@ -1,16 +1,16 @@
 # Spec del capítulo 8: "La fortaleza"
 
-> **BORRADOR, segunda versión del 9 de diciembre de 2026. No aprobado.** **Revisado el mismo día** (`reports/2026-12-09-revision-spec-cap8.md` del estudio) y corregido con las elecciones del director (sección 17.1). Las preguntas abiertas para la persona, con una recomendación en cada una, están en la sección 17.2.
+> **BORRADOR, segunda versión del 9 de diciembre de 2026. No aprobado.** **Revisado el mismo día** y corregido (sección 17.1). Las preguntas abiertas para la persona, con una recomendación en cada una, están en la sección 17.2.
 >
 > Spec de diseño. Describe qué se aprende, qué pasa en pantalla y qué hace falta para construirlo. El guion (`content/chapters/08-the-fortress/script.yaml`) se escribe después, a partir de esta spec. Los textos de ejemplo marcan la voz; no son el guion final. El formato y las reglas del teléfono están en las specs de los capítulos 0 a 7; aquí solo se repite lo que cambia o se añade. Lo técnico que falta confirmar va marcado con `# REVISAR`.
 >
-> **Lo que se hereda del capítulo 7** (borrador, sin aprobar): Naranjita **1.3** con su canal de 9 800 (**9 278** de tu lado, **522** de hueco), **0** en la cadena y **Enviar › On-chain en gris** (*"Llega en una versión próxima."*); **500 sats en fichas** de La Esquina en Marañón; Mostrón 1.0; **bloqueo de pantalla con PIN** (`pin_set`: el PIN se pide al empezar el capítulo); Pedrito en los contactos de Susurro; los Agentes marcados con su anzuelo; **el navegador** (nombre por decidir en el capítulo 7). El gancho: Rolando quiere *"algo más fuerte que el teléfono para guardar lo mío"*, y Pedrito: *"Mañana pásense por el taller. Estoy armando una cajita."* De capítulos anteriores: la lección de Rolando, que **pagó por la cadena con la comisión más baja y se quedó en «Pendiente»** (capítulo 4, en el taller de Tomás), la caja fuerte de dos llaves de Tomás (capítulo 4), el portal de Rolando con los cuadernos y los dados (capítulo 2), y las promesas de los manuales: el capítulo 2 dejó la **mempool** para aquí; el 3, **las placas de metal, los repartos bien hechos de la semilla y qué dejar dicho por si faltas**; el 4, **cómo acelerar un pago atascado**.
+> **Lo que se hereda del capítulo 7** (borrador, sin aprobar): Naranjita **1.4** (con la dirección Lightning del capítulo 6; cambiado el 10 de diciembre de 2026, antes del capítulo 7) con su canal de 9 800 (**9 293** de tu lado, **507** de hueco), **0** en la cadena y **Enviar › On-chain en gris** (*"Llega en una versión próxima."*); **500 sats en fichas** de La Esquina en Marañón; Mostrón 1.0; **bloqueo de pantalla con PIN** (`pin_set`: el PIN se pide al empezar el capítulo); Pedrito en los contactos de Susurro; los Agentes marcados con su anzuelo; **el navegador** (nombre por decidir en el capítulo 7). El gancho: Rolando quiere *"algo más fuerte que el teléfono para guardar lo mío"*, y Pedrito: *"Mañana pásense por el taller. Estoy armando una cajita."* De capítulos anteriores: la lección de Rolando, que **pagó por la cadena con la comisión más baja y se quedó en «Pendiente»** (capítulo 4, en el taller de Tomás), la caja fuerte de dos llaves de Tomás (capítulo 4), el portal de Rolando con los cuadernos y los dados (capítulo 2), y las promesas de los manuales: el capítulo 2 dejó la **mempool** para aquí; el 3, **las placas de metal, los repartos bien hechos de la semilla y qué dejar dicho por si faltas**; el 4, **cómo acelerar un pago atascado**.
 
 ## 1. Resumen
 
-Al día siguiente del capítulo 7, el jugador y Rolando van al taller de Pedrito. **La cajita** es una **hardware wallet** hecha a mano: una wallet que vive en un aparato aparte, sin internet, sin Bluetooth y sin cable de datos, con una pantallita, dos botones y una cámara. **Las 12 palabras nacen dentro y no salen nunca**; el teléfono solo puede *mirar* lo que hay en ella. Ese mismo día llega **Naranjita 1.4**, que por fin deja **enviar por la cadena** (*"Por la cadena, a una dirección."*) y **usar una hardware wallet**.
+Al día siguiente del capítulo 7, el jugador y Rolando van al taller de Pedrito. **La cajita** es una **hardware wallet** hecha a mano: una wallet que vive en un aparato aparte, sin internet, sin Bluetooth y sin cable de datos, con una pantallita, dos botones y una cámara. **Las 12 palabras nacen dentro y no salen nunca**; el teléfono solo puede *mirar* lo que hay en ella. Ese mismo día llega **Naranjita 1.5**, que por fin deja **enviar por la cadena** (*"Por la cadena, a una dirección."*) y **usar una hardware wallet**.
 
-1. **La mañana.** Pantalla de bloqueo con el PIN (seis toques). Apklisto avisa: **Naranjita 1.4**. Pedrito: *"Las cajitas están listas."* Faro pregunta qué va a guardar ahí y qué va a dejar en el teléfono (P1): **en el teléfono, lo del día; en la fortaleza, lo que ahorras.**
+1. **La mañana.** Pantalla de bloqueo con el PIN (seis toques). Apklisto avisa: **Naranjita 1.5**. Pedrito: *"Las cajitas están listas."* Faro pregunta qué va a guardar ahí y qué va a dejar en el teléfono (P1): **en el teléfono, lo del día; en la fortaleza, lo que ahorras.**
 2. **El taller.** Pedrito pone dos cajitas en el banco, una para Rolando y otra para el jugador. *"No te fíes de mí: las palabras nacen hoy, delante de ti. Y el programa que lleva dentro es libre, con su sello."* **Minijuego 1, "La cajita":** PIN, crear la wallet, ver las 12 palabras **en la pantallita**, nunca en el teléfono, **y sin que nadie más las vea** (Pedrito se da la vuelta; Rolando espera fuera su turno). **Minijuego 2, "La chapa":** las palabras se estampan con punzones en **una chapa de acero** sujeta en el tornillo de banco, **las cuatro primeras letras de cada una**, en orden. Se comprueba la chapa en la cajita. Después se **conecta** la cajita a Naranjita con un QR que **solo deja mirar**.
 3. **Guardar.** Naranjita › Enviar › On-chain › **a la dirección de la cajita**; antes de enviar, lo pegado se compara **con la pantallita** (principio, medio y final). *"Pedrito: —Con mucho, se prueba primero con poco. Hoy, con esto, vale."* Antes de elegir la comisión, el jugador mira **la cola** (la mempool) en el navegador: hoy hay poca. **Sin prisa: la baja.** Entra en el siguiente bloque. Rolando hace lo mismo más tarde, también con la baja: *"Esta vez no hay turbina esperando."*
 4. **Probar que se puede sacar.** *"Una cajita de la que nunca has sacado, no sabes si te deja sacar."* **Minijuego 3, "La firma":** Naranjita prepara el pago y lo enseña en un QR; la cajita lo lee con su cámara, **enseña en su pantallita a dónde va de verdad**, el jugador lo firma con el botón y Naranjita lee la firma y lo envía. Antes, Pedrito le pone **una trampa en su teléfono de pruebas**: la copia de Mostrón de ayer **cambia la dirección al copiar**. El teléfono miente; la cajita, no. El jugador manda 1 000 sats de vuelta a Naranjita, **con la baja**, sin volver a mirar la cola.
@@ -79,9 +79,9 @@ Sin personajes nuevos en el canon.
 
 | App | Estado | Qué hace en el capítulo |
 |---|---|---|
-| Naranjita | **1.3 → 1.4** (E1, desde Apklisto) | **Enviar › On-chain** activado; la comisión con `sat/vB`; **Acelerar**; **hardware wallet** en modo **solo mirar** y firma por QR (sección 9). |
-| Apklisto | Instalada | E1: la actualización a la 1.4. |
-| **Navegador** (nombre del capítulo 7, por decidir) | Instalado (capítulo 7) | **La Cola** (`lacola.invalid`), un explorador de bloques: la mempool, tu pago y sus confirmaciones (sección 9.6). |
+| Naranjita | **1.4 → 1.5** (E1, desde Apklisto) | **Enviar › On-chain** activado; la comisión con `sat/vB`; **Acelerar**; **hardware wallet** en modo **solo mirar** y firma por QR (sección 9). |
+| Apklisto | Instalada | E1: la actualización a la 1.5. |
+| **Navegador** (nombre del capítulo 7, por decidir) | Instalado (capítulo 7) | **La Cola** (`lacola.kvola`), un explorador de bloques: la mempool, tu pago y sus confirmaciones (sección 9.6). |
 | Susurro | Instalada | Faro (E1, E5, E8) y Pedrito (E1). |
 | TeVeoTodus | Instalada | Rolando (E5, E7, E8), *Grupo del barrio* (Mayra convoca el portal, E5). |
 | Marañón | 500 sats en fichas | Sin uso; Pedrito y Faro la nombran (el bolsillo). |
@@ -98,7 +98,7 @@ Sin personajes nuevos en el canon.
 
 ```
 E0 Pantalla de bloqueo: PIN del teléfono (seis toques)
-E1 La mañana: Apklisto → Naranjita 1.4 (Novedades; Enviar › On-chain ya se puede tocar) → Pedrito: "Las cajitas están listas" → Faro: P1 (qué guardar dónde)
+E1 La mañana: Apklisto → Naranjita 1.5 (Novedades; Enviar › On-chain ya se puede tocar) → Pedrito: "Las cajitas están listas" → Faro: P1 (qué guardar dónde)
 E2 El taller (IMG-001): dos cajitas; "las palabras nacen delante de ti"; el programa libre y su sello → minijuego 1 "La cajita" (PIN, crear, palabras en la pantallita; Pedrito de espaldas, Rolando fuera) → minijuego 2 "La chapa" (cuatro letras, en orden; comprobar 3 palabras) → conectar la cajita a Naranjita (solo mirar)
 E3 Guardar: Naranjita › Enviar › On-chain → pegar la dirección de la cajita → "Ver la cola" (poca) → comisión baja → Resumen: lo pegado, comparado con la pantallita → Pendiente → un bloque → en la cajita. Rolando, después de comer, también con la baja
 E4 Probar que se puede sacar: minijuego 3 "La firma" (la trampa de Pedrito; QR → cajita → firmar → QR → enviar) → la cola ya se está llenando, pero el jugador no la mira → 1 000 sats a Naranjita, con la baja (2 sat/vB) → Pendiente
@@ -132,7 +132,7 @@ E8 Faro lo ordena (P3, P4, P5) → gancho del capítulo 9 → "Fin del capítulo
 ### 4.1 E0 y E1 — La mañana
 
 1. **Pantalla de bloqueo** (7:40, 81 %; hay corriente y datos). Seis puntos: el PIN del teléfono (`pin_set`, capítulo 7). Indicador (`hud: salary`).
-2. Banner de **Apklisto**: *"Naranjita tiene una actualización."* → ficha: **Versión 1.4**, *"Desarrollador: Equipo Naranjita"*, **Novedades:** *"Enviar por la cadena, eligiendo la comisión. Guardar con una hardware wallet."* → **Actualizar** → **Abrir** → pantalla **Novedades de la versión 1.4** → **Seguir**.
+2. Banner de **Apklisto**: *"Naranjita tiene una actualización."* → ficha: **Versión 1.5**, *"Desarrollador: Equipo Naranjita"*, **Novedades:** *"Enviar por la cadena, eligiendo la comisión. Guardar con una hardware wallet."* → **Actualizar** → **Abrir** → pantalla **Novedades de la versión 1.5** → **Seguir**.
 3. Pensamiento: *"Enviar › On-chain ya no está en gris."* (Objetivo oculto.)
 4. Banners de **Susurro**, Pedrito: *"Las cajitas están listas. Una para Rolando y otra para ti."* · *"A las diez, en el taller. Trae tu teléfono con batería."*
 5. Banner de TeVeoTodus, Rolando: *"¿Tú vas? Yo voy con la taza."*
@@ -143,7 +143,7 @@ E8 Faro lo ordena (P3, P4, P5) → gancho del capítulo 9 → "Fin del capítulo
 
 ### 4.2 E2 — El taller
 
-1. **Viñeta IMG-001** (10:00): el banco de Pedrito con dos cajitas, una chapa de acero, los punzones y un martillo. `system`:
+1. **Viñeta IMG-001** (10:00): el banco de Pedrito con dos cajitas, una chapa de acero, los punzones y un martillo. **En la pared del fondo, una hoja de calendario** (pieza del kit superpuesta, sección 17.3). `system`:
    - *"El taller de Pedrito, por la mañana."*
    - *"Pedrito: —Una wallet que no tiene internet, ni Bluetooth, ni cable de datos. El cable, solo para la corriente. Una pantallita, dos botones y una cámara."*
    - *"Pedrito: —Las palabras nacen aquí dentro. Y de aquí no salen. Ni al teléfono."*
@@ -164,10 +164,10 @@ E8 Faro lo ordena (P3, P4, P5) → gancho del capítulo 9 → "Fin del capítulo
 
 1. *"Pedrito: —¿Cuánto vas a guardar?"* · *"Pedrito: —Deja en el teléfono lo del día."* · *"Pedrito: —Con mucho, se prueba primero con poco. Hoy, con esto, vale."* Objetivo: **Manda tus ahorros a la cajita**.
 2. **La dirección.** Naranjita › tarjeta **Cajita** › **Recibir** → **Copiar**: la dirección, con el principio, un grupo del medio y el final destacados (esquema §2.5, ampliado).
-3. **Enviar › On-chain** (ya activo): *"Por la cadena, a una dirección."* → **Pegar** (la dirección de la cajita; el motor la destaca igual) → **Importe: 7 000** (autocompletado, §6 del esquema) → **Sale de:** *On-chain · 0* (gris) / *Lightning · 9 278* ✔, con la línea del motor *"El nodo de Naranjita lo manda por la cadena. Tú se lo pagas por Lightning."* (sección 9.2).
+3. **Enviar › On-chain** (ya activo): *"Por la cadena, a una dirección."* → **Pegar** (la dirección de la cajita; el motor la destaca igual) → **Importe: 7 000** (autocompletado, §6 del esquema) → **Sale de:** *On-chain · 0* (gris) / *Lightning · 9 293* ✔, con la línea del motor *"El nodo de Naranjita lo manda por la cadena. Tú se lo pagas por Lightning."* (sección 9.2).
 4. **La comisión.** Tres opciones con las etiquetas de la cola tranquila (`mempool: calm`, sección 9.2): **Baja · 1 sat/vB · 140 sats** (*"hoy hay poca cola: entra pronto"*), **Normal · 2 sat/vB · 280** (*"entra pronto"*), **Alta · 4 sat/vB · 560** (*"en el próximo bloque"*) y el enlace **Ver la cola**.
    - *"Pedrito: —¿Tienes prisa?"* Pensamiento: *"No. Son ahorros. Pero antes de elegir, miro la cola."*
-   - **Ver la cola** → se abre el navegador en **La Cola** (`lacola.invalid`, sección 9.6): *"Hoy hay poca cola. Para entrar en el próximo bloque basta 1 sat/vB."* Pensamiento: *"Lo mismo que dice Naranjita: con poca cola, hasta la baja entra pronto."* · Atrás.
+   - **Ver la cola** → se abre el navegador en **La Cola** (`lacola.kvola`, sección 9.6): *"Hoy hay poca cola. Para entrar en el próximo bloque basta 1 sat/vB."* Pensamiento: *"Lo mismo que dice Naranjita: con poca cola, hasta la baja entra pronto."* · Atrás.
    - **Baja** ✔. Con **Normal** o **Alta**: *"Pedrito: —¿Pagar de más para llegar antes a guardar? Hoy no hay cola."* y se vuelve a elegir (variable `alta_tentado`).
    - `aside`, Pedrito, la primera vez que se ve `sat/vB`: *"Eso es lo que pagas por cada trocito de espacio que ocupa tu pago en el bloque. Mandes 7 000 o mandes un millón, ocupa lo mismo."*
 5. **Resumen:** a quién (la dirección pegada, destacada), importe 7 000, comisión 140, total 7 140. *"Pedrito: —Esa es la que pegaste. ¿Y si el teléfono la cambió al copiar? Pídesela a la cajita."* En la cajita: **Recibir** → la dirección en la pantallita. El jugador compara **lo pegado** con la pantallita y toca **Coinciden** (con **No coinciden**: *"Mira otra vez: principio, medio y final."*). Pensamiento: *"La misma. La que pegué es la de la cajita."* → **Enviar** → movimiento **Enviado · 7 000 · Pendiente**; el agua del cubo baja.
@@ -355,11 +355,11 @@ Un aparato pequeño, **hecho a mano**, que no se parece a ninguna marca: una pla
 
 > **Exactitud:** una hardware wallet real guarda la semilla en su memoria (a veces en un chip seguro) y la protege con el PIN; algunas, como SeedSigner, **no guardan nada** y leen la semilla de un QR cada vez (comprobado en la revisión: SeedSigner no guarda la semilla, funciona por QR y deja crear la semilla con dados). La cajita del juego sigue el modelo más común (guarda y pide PIN). **El PIN para a un ladrón normal, no a quien tenga un laboratorio:** sobre todo en un aparato hecho a mano, sin chip seguro, alguien con medios podría sacar la semilla; por eso, si te la quitan, se mueven los sats con la chapa (lo dice Pedrito en E2). Las hardware wallets **hechas a mano con una placa ESP32** existen: el programa de Blockstream Jade se puede instalar en algunas placas baratas (`# REVISAR` qué placas, si llevan cámara y qué protección pierden frente al aparato oficial: según la revisión, Jade no usa un chip seguro sino un "elemento seguro virtual" con un servidor de PIN; confirmarlo). **La confianza está también en el programa:** que sea libre y que su sello coincida con el que publica quien lo hizo (Pedrito lo dice en E2). Nada de esto sale en la historia con nombres: Pedrito no nombra marcas ni placas.
 
-## 9. Naranjita 1.4 y lo nuevo en el teléfono
+## 9. Naranjita 1.5 y lo nuevo en el teléfono
 
 ### 9.1 La versión
 
-**Naranjita 1.4** (recomendado frente a la "4.0" de las specs 01 y 02; sección 17.2, pregunta 1). Novedades: *"Enviar por la cadena, eligiendo la comisión. Guardar con una hardware wallet."* Ajustes de la app: *"Versión 1.4 · Recibir, ver bloques, copia de seguridad, Lightning, enviar por la cadena y hardware wallet."* Actualizar no borra nada.
+**Naranjita 1.5** (recomendado frente a la "4.0" de las specs 01 y 02; sección 17.2, pregunta 1). Novedades: *"Enviar por la cadena, eligiendo la comisión. Guardar con una hardware wallet."* Ajustes de la app: *"Versión 1.5 · Recibir, ver bloques, copia de seguridad, Lightning, dirección Lightning, enviar por la cadena y hardware wallet."* (La 1.4 del capítulo 6 trajo la dirección Lightning; cambiado el 10 de diciembre de 2026: hasta entonces, esta versión era la 1.4.) Actualizar no borra nada.
 
 ### 9.2 Enviar › On-chain
 
@@ -395,13 +395,13 @@ Un aparato pequeño, **hecho a mano**, que no se parece a ninguna marca: una pla
 
 > **Exactitud:** el QR de Conectar lleva la **llave pública extendida** de la cuenta (un *xpub*/*zpub* o, mejor, un *descriptor*; `# REVISAR` el formato que usa cada aparato real). Con ella se ven todas las direcciones y saldos de esa wallet, pero no se puede gastar. Por eso **es privada aunque no sea secreta**.
 
-### 9.5 Ajustes de Naranjita 1.4
+### 9.5 Ajustes de Naranjita 1.5
 
-*"Versión 1.4 · …"* · **Canales** · **Hardware wallet** (la cajita, con **Quitar**: deja de mirarla; no borra nada en la cajita) · copia de seguridad (como en la 1.3) · **Acerca de**.
+*"Versión 1.5 · …"* · **Canales** · **Hardware wallet** (la cajita, con **Quitar**: deja de mirarla; no borra nada en la cajita) · copia de seguridad (como en la 1.3) · **Acerca de**.
 
 ### 9.6 La Cola, el explorador (en el navegador)
 
-**Recomendado:** una página del navegador del capítulo 7, **La Cola**, en `lacola.invalid` (sección 17.2, pregunta 7). La mempool, en la historia, es **la cola de los pagos**: en Cuba todo el mundo sabe lo que es una cola, y lo gracioso es que en esta **no se pregunta quién es el último**.
+**Recomendado:** una página del navegador del capítulo 7, **La Cola**, en `lacola.kvola` (sección 17.2, pregunta 7). La mempool, en la historia, es **la cola de los pagos**: en Cuba todo el mundo sabe lo que es una cola, y lo gracioso es que en esta **no se pregunta quién es el último**.
 
 - **Qué tiene:** arriba, **la cola**: los pagos que esperan, como una pila de franjas, **ordenados por lo que ofrecen por cada trocito de espacio**, y la raya de **lo que cabe en el próximo bloque**; el texto del motor *"Para entrar en el próximo bloque: desde N sat/vB."* y *"Pagos esperando: muchos / pocos"* (sin cifras que parezcan exactas). Debajo, **los últimos bloques** (como "Ver el bloque" de Naranjita 1.1). Y, si se abre desde un pago, **Tu pago**: *"En la cola · ofrece 2 sat/vB · Delante tiene muchos que ofrecen más."* o *"En el bloque N · M confirmaciones"*. Los bloques que salen mientras tu pago espera se ven en la lista, **sin tu pago**.
 - **Estados de la cola** (los pone el guion con la línea `mempool`, sección 15): `calm` (poca cola; basta 1) y `full` (llena; desde 4). La cola se llena al empezar E4 (sin aviso: el jugador no la mira) y vuelve a `calm` pasadas las once de la noche; entonces el pago de prueba, si no se aceleró, entra.
@@ -441,14 +441,14 @@ Canal de 9 800 (capítulo 4). "Hueco" = lo que puede recibir por Lightning. La c
 
 | Momento | Lightning | Hueco | On-chain (Naranjita) | Cajita | Fichas |
 |---|---|---|---|---|---|
-| Al empezar | **9 278** | 522 | 0 | — | 500 |
-| E3: 7 000 a la cajita, comisión 140 (sale de Lightning) | **2 138** | 7 662 | 0 | 7 000 Pendiente | 500 |
-| E3: `block: 1` | 2 138 | 7 662 | 0 | **7 000** | 500 |
-| E4: 1 000 a Naranjita, comisión 280 (2 sat/vB; firmado en la cajita) | 2 138 | 7 662 | 1 000 Pendiente | 5 720 + 1 pendiente | 500 |
-| E7, **Acelerar** a 560 (4 sat/vB) | 2 138 | 7 662 | **1 000** | **5 440** | 500 |
-| E7, **Esperar** (entra pasadas las once) | 2 138 | 7 662 | **1 000** | **5 720** | 500 |
+| Al empezar | **9 293** | 507 | 0 | — | 500 |
+| E3: 7 000 a la cajita, comisión 140 (sale de Lightning) | **2 153** | 7 647 | 0 | 7 000 Pendiente | 500 |
+| E3: `block: 1` | 2 153 | 7 647 | 0 | **7 000** | 500 |
+| E4: 1 000 a Naranjita, comisión 280 (2 sat/vB; firmado en la cajita) | 2 153 | 7 647 | 1 000 Pendiente | 5 720 + 1 pendiente | 500 |
+| E7, **Acelerar** a 560 (4 sat/vB) | 2 153 | 7 647 | **1 000** | **5 440** | 500 |
+| E7, **Esperar** (entra pasadas las once) | 2 153 | 7 647 | **1 000** | **5 720** | 500 |
 
-- Cuenta: 9 278 − 7 000 − 140 = 2 138; 522 + 7 140 = 7 662. Cajita: 7 000 − 1 000 − 280 = 5 720 (o, acelerando, 7 000 − 1 000 − 560 = 5 440). El reemplazo cumple la regla de RBF: 560 ≥ 280 + 140.
+- Cuenta: 9 293 − 7 000 − 140 = 2 153; 507 + 7 140 = 7 647. Cajita: 7 000 − 1 000 − 280 = 5 720 (o, acelerando, 7 000 − 1 000 − 560 = 5 440). El reemplazo cumple la regla de RBF: 560 ≥ 280 + 140.
 - **Comisiones pagadas en el día:** 420 (con Esperar) o 700 (con Acelerar), de 9 778 sats en total. El manual lo usa: con poco dinero, la cadena cuesta; por eso lo del día va por Lightning (pregunta 16).
 - **El capítulo 9 recibe** dos estados posibles de la cajita (5 440 o 5 720). El motor lleva los saldos; el guion del capítulo 9 no debería escribir la cifra de la cajita (o usar `acelero`).
 
@@ -477,13 +477,14 @@ Canal de 9 800 (capítulo 4). "Hueco" = lo que puede recibir por Lightning. La c
 
 ## 13. Imágenes necesarias
 
-Reglas de siempre: ilustración plana o cómic, contorno negro limpio, primera persona, **el protagonista nunca se dibuja**, **sin texto** (ni letreros, ni números, ni letras estampadas, ni marcas, ni pantallas con contenido), fiat desaturado y lo que es Bitcoin en naranja, barrio ficticio inspirado en Cuba, vertical 9:16, WebP ligero. **Ninguna cara de frente.** **Los personajes que hablan contigo, solo manos y antebrazos por el borde**, con su seña. **Las manos del protagonista, en tres variantes** (`IMG-NNN-m/f/n`, esquema §8.0). Luz de lámparas crema pálida, nunca ámbar. Numeración propia del capítulo (`art/requests/08-the-fortress/`), desde IMG-001.
+Reglas de siempre: ilustración plana o cómic, contorno negro limpio, primera persona, **el protagonista nunca se dibuja**, **sin texto** (ni letreros, ni números, ni letras estampadas, ni marcas, ni pantallas con contenido), fiat desaturado y lo que es Bitcoin en naranja, barrio ficticio inspirado en Cuba, vertical 9:16, WebP ligero. **Ninguna cara de frente.** **Los personajes que hablan contigo, solo manos y antebrazos por el borde**, con su seña. **Las manos del protagonista, en tres variantes** (`IMG-NNN-m/f/n`, esquema §8.0). Luz de lámparas crema pálida, nunca ámbar. Numeración propia del capítulo, desde IMG-001.
 
 **La cajita tiene que ser la misma en todas:** la de la portada ya encargada (`07-the-hook/IMG-002`: placa en una carcasa sencilla, pantallita y dos botones) **más una cámara pequeña**, que aquí hace falta (sección 17.2, pregunta 21).
 
 | Id | Escena | Qué muestra | Naranja |
 |---|---|---|---|
-| IMG-001 | E2 · el taller por la mañana | Luz de día que entra de lado. El banco de trabajo de Pedrito, de madera gastada, visto desde donde está el jugador. En el centro, **dos cajitas iguales** (sección 8.1), con la pantallita apagada; al lado, **una chapa de acero en blanco**, una cajita de **punzones de letras** y un **martillo** pequeño; al fondo del banco, un soldador y teléfonos abiertos. **Por el borde izquierdo**, los antebrazos de Pedrito: camisa de trabajo arremangada, un destornillador pequeño en la mano. **Por el borde derecho**, el antebrazo de Rolando con su **manga de cuadros** y su **taza de peltre** apoyada en el banco. Nadie más. | Un brillo naranja muy tenue en las pantallitas |
+| IMG-001 | E2 · el taller por la mañana | Luz de día que entra de lado. El banco de trabajo de Pedrito, de madera gastada, visto desde donde está el jugador. En el centro, **dos cajitas iguales** (sección 8.1), con la pantallita apagada; al lado, **una chapa de acero en blanco**, una cajita de **punzones de letras** y un **martillo** pequeño; al fondo del banco, un soldador y teléfonos abiertos. **Por el borde izquierdo**, los antebrazos de Pedrito: camisa de trabajo arremangada, un destornillador pequeño en la mano. **Por el borde derecho**, el antebrazo de Rolando con su **manga de cuadros** y su **taza de peltre** apoyada en el banco. Nadie más. **Detrás del banco, un trozo de pared encalada y gastada, con un clavo y un hueco libre** del tamaño de una hoja de cuaderno, a la altura de los ojos y sin nada colgado: ahí el motor pone una pieza del kit (sección 17.3). | Un brillo naranja muy tenue en las pantallitas |
+| *(kit)* `calendario-pared` | E2 · sobre IMG-001 | Pieza suelta, con fondo transparente: **una hoja de calendario de pared, vieja**, de papel amarillento, con las esquinas gastadas, colgada de un clavo. Arriba, una franja **vacía** (ahí el motor escribe el mes). Debajo, una **cuadrícula de 7 columnas y 5 filas, vacía**: sin letras ni números. **Una sola casilla marcada, la de la segunda fila y la última columna**, con un trazo de **rotulador rojo oscuro**, como un círculo hecho deprisa; sin gotas ni salpicaduras. Sin año, sin dibujos ni publicidad. Misma luz que IMG-001. | Ninguno |
 | IMG-002 | E7 · la carta de Rolando | De noche, sin corriente, a la luz de la **lámpara recargable** (crema pálida). Una mesa: **el antebrazo de Rolando entra por el borde derecho** (manga de cuadros; no se ve nada más de él) y su mano escribe en una hoja con un bolígrafo; **la hoja sin letras legibles** (solo trazos). Su **taza de peltre** al lado y un sobre abierto. Sin cajita ni chapa a la vista. Sin cara. | Ninguno |
 | IMG-003 | E2 · fondo del minijuego 2 "La chapa" (**tres variantes**: `-m`, `-f`, `-n`) | Primer plano en primera persona sobre el banco: **un tornillo de banco** sujeta **una chapa de acero en blanco** (sin ninguna letra ni número). **Las manos del jugador**: una sujeta **un punzón de letra** vertical sobre la chapa; la otra, **un martillo** levantado. **Nadie más en el cuadro** (ni manos ni antebrazos de otros: mientras se estampa, nadie mira). Las manos del jugador según la variante (como las del kit `hands-jugador-<m|f|n>-…`). Hueco libre en la chapa para que el motor dibuje las letras. | Ninguno |
 | IMG-004 *(kit)* | Minijuegos 1 a 3 · lámina | Piezas sueltas sobre fondo liso: **la cajita** de frente (pantalla **en blanco**, dos botones), **la cajita de espaldas** (con la cámara), **la chapa de acero en blanco** (rectangular, con dos agujeros para atornillar), **un punzón** y **un martillo**. Sin letras ni números. Piezas `kit/cajita-frente`, `kit/cajita-espalda`, `kit/chapa`, `kit/punzon`, `kit/martillo`. | Ninguno (la pantalla la pinta el motor) |
@@ -493,7 +494,7 @@ Reglas de siempre: ilustración plana o cómic, contorno negro limpio, primera p
 
 **Nadie ve las palabras:** ninguna imagen enseña a otra persona mirando la cajita encendida o la chapa estampada.
 
-**No se encargan (lo hace el motor):** las pantallas de la cajita y de Naranjita 1.4, los QR, La Cola, la chapa con sus letras, los papelitos y la página del minijuego 4, el PIN.
+**No se encargan (lo hace el motor):** las pantallas de la cajita y de Naranjita 1.5, los QR, La Cola, la chapa con sus letras, los papelitos y la página del minijuego 4, el PIN.
 
 **Presupuesto:** 3 viñetas (una con tres variantes) ≈ 450–650 KB; la lámina del kit ≈ 60–100 KB.
 
@@ -523,25 +524,28 @@ Reglas de siempre: ilustración plana o cómic, contorno negro limpio, primera p
 Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin personajes nuevos en el canon.**
 
 1. **App `jade` → `cajita`** en la lista de apps del esquema (§2): `jade` es una marca real y el juego no la usa en la historia. La cajita no es una app del teléfono: es un **aparato** que el motor dibuja junto a él (como el teléfono de pruebas del capítulo 7). Propuesta: `device: cajita` en la escena, o una vista del motor que abren los minijuegos y `await`.
-2. **Naranjita 1.4:**
+2. **Naranjita 1.5:**
    ```yaml
    naranjita:
-     version: "1.4"
+     version: "1.5"
      whats_new: "Enviar por la cadena, eligiendo la comisión. Guardar con una hardware wallet."
      onchain:
        vsize: 140                     # Tamaño fijo de un pago en el juego
        swap_note: "Hoy, el nodo de Naranjita no cobra por el cambio. Solo pagas la comisión de la cadena."
      hw:
        name: Cajita                   # Nombre con el que sale la tarjeta
+     ln_address:                      # Desde la 1.4 (capítulo 6, spec 06 §7.12); se hereda igual
+       domain: naranjita.kvola        # Terminación del juego (spec 07 §16.4, 10 dic 2026)
      fallback:
-       version: "1.3"
+       version: "1.4"
        channel: 9800
-       local: 9278
+       local: 9293
        verified: true
+       ln_address: mamey27@naranjita.kvola   # Dirección por defecto si se juega suelto (el apodo de la lista)
    ```
-   Lint: `onchain` y `hw` solo con `version` ≥ 1.4.
+   Lint: `onchain` y `hw` solo con `version` ≥ 1.5.
 3. **Línea `mempool: calm | full`**: cambia, desde esa línea, el estado de la cola: lo que enseña La Cola, la raya para entrar en un bloque y **las comisiones y etiquetas** que ofrece Naranjita (tabla de la sección 9.2). Opcional, **`fees: { low, normal, high }`** (sat/vB, enteros, `low < normal < high`) para cambiar las cifras de un estado. Se aplican como `receive`.
-4. **Acciones nuevas (`await`):** `send_onchain: { to: cajita | naranjita, amount, source: lightning | onchain, fee: low | normal | high }` (el guion fija la comisión buena; las otras disparan los `thoughts`); `hw_add` (Añadir hardware wallet); `hw_receive_check` (tocar **Coinciden**); `sign: { device: cajita }` (QR de ida, firmar, QR de vuelta y Enviar); `accelerate: { fee }` (solo desde quien envía: la On-chain de Naranjita o la tarjeta de la cajita; lint: `fee` mayor que la del pendiente y con la regla de RBF) y la rama de esperar; `browser: lacola.invalid` (ya existe en el capítulo 7).
+4. **Acciones nuevas (`await`):** `send_onchain: { to: cajita | naranjita, amount, source: lightning | onchain, fee: low | normal | high }` (el guion fija la comisión buena; las otras disparan los `thoughts`); `hw_add` (Añadir hardware wallet); `hw_receive_check` (tocar **Coinciden**); `sign: { device: cajita }` (QR de ida, firmar, QR de vuelta y Enviar); `accelerate: { fee }` (solo desde quien envía: la On-chain de Naranjita o la tarjeta de la cajita; lint: `fee` mayor que la del pendiente y con la regla de RBF) y la rama de esperar; `browser: lacola.kvola` (ya existe en el capítulo 7).
 5. **`naranjita.thoughts`** admite claves nuevas: `fee_too_high`, `wrong_source`… (textos de pantalla, como en la 1.2).
 6. **Movimientos on-chain salientes** y el **cambio**: `block` confirma los pagos pendientes (entrantes y salientes) **que ofrecen al menos la raya de la cola** en ese momento (`calm`: 1 sat/vB; `full`: 4); los demás siguen Pendientes y La Cola enseña esos bloques sin ellos. Con `accelerate`, el pendiente viejo se sustituye. Lint: cada pago pendiente que el guion da por confirmado entra en un `block` con la cola a su favor.
 7. **Minijuegos nuevos:** `type: hw_setup` ("La cajita": `pin`, `create`, `words`, `verify: 3` con autocompletar a la cuarta letra y **Listo** para las de tres, `hints`); `type: plate` ("La chapa": `letters: 4`, `rows: 12`, `minimal_rows: 3`, `hints`); `type: sign` ("La firma": `trap: { from: Pedrito, amount: 500, differ: tail }` opcional, `amount`, `fee`, `hints`); `type: auction` ya existe (§12.4, la imprenta) y **no** se reutiliza: `type: mempool` ("La subasta": `lines: 8`, `slips: [{ who, amount, lines, offer }]`, `goal`, `your_offer_options`, `bump_to`, `hints`). Lint: en `mempool`, `goal` es el máximo de la mochila y deja fuera a quien diga el guion (`left_out: Rolando`).
@@ -550,11 +554,20 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 10. **La cajita se hereda** como Naranjita (§13): su semilla, su PIN puesto (`cajita_pin_set`), sus direcciones y su saldo; y la tarjeta de Naranjita.
 11. **Imágenes con variantes** (§8.0): IMG-003 como fondo de minijuego con `-m/-f/-n`.
 
+12. **Piezas del kit sobre la viñeta** (`props`, esquema §8.6, ya documentado; pendiente en `lint-content` y en el motor): en `s2-taller` (o como se llame la escena de IMG-001 en E2), la hoja de calendario de la sección 17.3:
+    ```yaml
+    props:
+      - kit: calendario-pared
+        rect: [0.70, 0.08, 0.18, 0.22]   # Provisional: se mide cuando llegue IMG-001
+        calendar: { month: Julio, first_column: 4, days: 31 }
+    ```
+    `# REVISAR`: si las hojas de calendario de pared en Cuba empiezan la semana en lunes o en domingo. Con domingo, `first_column: 5`, y la casilla marcada de la pieza pasa a la primera columna de la tercera fila.
+
 **Canon y documentos (pendiente de decisión):**
 - `glossary.yaml`: **hardware wallet** (evitar *billetera fría*, *monedero de hardware*, *cold wallet*), **mempool** (se explica como "la cola de los pagos"), **sat/vB**, **acelerar** (RBF solo en el manual), **firmar**, **solo mirar**, **cambio** (lo que vuelve a tu wallet), **chapa** / **respaldo en metal**.
 - `docs/curriculum.md` y `docs/game-design.md`: ya dicen "La subasta de la mempool" y "Firmar con una hardware wallet en el Simulador"; añadir que la hardware wallet del juego es **la cajita** y quitar las marcas de la fila 8 si la persona quiere que las marcas solo estén en los manuales.
 - `docs/architecture.md` §5: nombra Jade y SeedSigner como modelos de flujo; puede quedarse (no es contenido del juego).
-- `specs/01-melting-money.md` §15 (tabla con "3.0" y "4.0"), `specs/02-everyones-ledger.md` decisión 7 ("4.0") y `content/canon/apps.yaml` (`naranjita.does`): actualizar a **1.4** cuando se decida.
+- `specs/01-melting-money.md` §15 (tabla con "3.0" y "4.0"), `specs/02-everyones-ledger.md` decisión 7 ("4.0") y `content/canon/apps.yaml` (`naranjita.does`): actualizar a **1.5** cuando se decida.
 - `specs/06-the-plaza.md` §15: **hecho** (9 de diciembre de 2026): el gancho del capítulo 8 ya no dice "vender o comprar por la cadena" (Mostro solo funciona por Lightning).
 
 ## 16. Criterios de aceptación
@@ -594,7 +607,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 
 **Técnica**
 - [ ] Funciona sin conexión.
-- [ ] Jugado suelto: Naranjita 1.3 con el canal de 9 800 (9 278 de tu lado), 0 en la cadena, copia comprobada; Marañón con 500 fichas; `pin_set`.
+- [ ] Jugado suelto: Naranjita 1.4 con el canal de 9 800 (9 293 de tu lado), 0 en la cadena, copia comprobada; Marañón con 500 fichas; `pin_set`.
 - [ ] La semilla de la cajita se genera con un generador seguro, no se guarda en la copia automática de Android, no sale en registros y Naranjita no la conoce.
 - [ ] Si se cierra la app a mitad de un minijuego, se retoma al principio de ese minijuego con la misma semilla.
 - [ ] Las cuentas de la sección 11.1 cuadran en las dos ramas (Acelerar y Esperar).
@@ -606,7 +619,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 - La **cajita** y la **chapa** se heredan; el jugador sabe **enviar por la cadena, firmar y acelerar**: justo lo que pide el último reto (mover los fondos de una semilla comprometida a una wallet propia). El destino natural de ese reto es **la cajita** (`# REVISAR` con la spec del capítulo 9). **Nota (9 de diciembre de 2026):** el borrador del capítulo 9, "El faro", cambia ese reto: el jugador manda lo grande a la cajita antes de emigrar, la borra y la recupera con la chapa al llegar; el cebo sustituye a la semilla con premio (sección 16.2, pregunta 1, de esa spec).
 - **La semilla que te dan nunca es tuya** (capítulo 7, estafa del cebo): Pedrito ya lo dijo aquí de las cajitas (*"si alguien te da una cajita con las palabras ya puestas, es suya"*).
 - **Las 12 palabras del premio:** este capítulo no da ninguna (decisión 12 del capítulo 3: la mecánica se rediseña aparte).
-- **Hoja de ruta de Naranjita:** 1.4 = enviar por la cadena y hardware wallet.
+- **Hoja de ruta de Naranjita:** 1.5 = enviar por la cadena y hardware wallet.
 
 ### 17.1 Decididas (heredadas)
 
@@ -618,7 +631,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 - **Sin derrota** y nada avanza solo por tiempo.
 - **Los ids internos no cambian** (`sign-kiko` sigue siendo el avatar de Pedrito).
 
-**Aplicado de la revisión del 9 de diciembre de 2026** (`reports/2026-12-09-revision-spec-cap8.md` del estudio), con las elecciones del director:
+**Aplicado de la revisión del 9 de diciembre de 2026**:
 - **Nadie ve las palabras:** Rolando espera fuera, Pedrito se da la vuelta, la chapa va en un tornillo de banco (IMG-003 sin manos de otros) y hay criterio de aceptación.
 - **El pago de prueba se atasca porque el jugador no vuelve a mirar la cola** (opción B): la cola se llena al empezar E4, la baja ya es 2 sat/vB, y en E5 el jugador piensa *"La miré esta mañana, no ahora."* Cifras rehechas (cajita 5 720 o 5 440; comisiones del día 420 o 700).
 - **Las etiquetas de comisión dependen del estado de la cola** (sección 9.2).
@@ -638,13 +651,13 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 
 ### 17.2 Abiertas (para la persona; con la recomendación del revisor cuando la hay)
 
-1. **Nombre de la versión: "1.4" o "4.0".** Las specs 01 y 02 decían "4.0" (y "3.0" para Lightning, que acabó siendo 1.3). **Recomendación (y del revisor): 1.4**; actualizar la tabla de la spec 01, la decisión 7 de la spec 02 y `apps.yaml`.
+1. **Nombre de la versión: "1.5" o "4.0".** Las specs 01 y 02 decían "4.0" (y "3.0" para Lightning, que acabó siendo 1.3). Esta spec recomendaba "1.4"; desde el 10 de diciembre de 2026 la 1.4 es la de la dirección Lightning (capítulo 6, E6b; primero se pensó para el capítulo 7), así que la de este capítulo pasa a **1.5**. **Recomendación: 1.5**; actualizar la tabla de la spec 01, la decisión 7 de la spec 02 y `apps.yaml`.
 2. **De dónde salen los sats para la cadena:** Enviar › On-chain "sale de Lightning" con un intercambio atómico con el nodo de Naranjita (el agua del cubo baja y vuelve el hueco). Alternativas: cerrar el canal o que alguien pague por la cadena. **Recomendación (y del revisor): el intercambio atómico.**
 3. **Comisión del nodo por el intercambio: 0** en el juego, con `swap_note`, como la comisión de ruta de los capítulos 4 a 7. **Recomendación (y del revisor): 0, y el manual dice que en la vida real se cobra.**
 4. **"La cajita"** como nombre en la historia y `jade` → `cajita` en el esquema. **Recomendación:** sí a las dos cosas (`jade` es una marca real).
 5. **Crear la semilla de la cajita con dados**, como deja SeedSigner (une con los dados del capítulo 2 y enseña que el azar se puede comprobar). Costaría unas 50 tiradas, o una versión corta. **El revisor lo propone.** **Mi recomendación:** en el manual por ahora; si la persona lo quiere en la historia, como paso opcional del minijuego 1 con una versión corta.
 6. **Comprobar el programa de la cajita con el sello, como paso jugable** (Pedrito enseña el sello y el jugador lo compara en el navegador). Ya está la línea de Pedrito en E2. **Recomendación:** dejar solo la línea y el manual hasta confirmar cómo se comprueba de verdad el programa de una cajita hecha a mano.
-7. **El explorador "La Cola"** (`lacola.invalid`) en el navegador del capítulo 7, con bloques dinámicos del motor. **Recomendación (y del revisor): sí.** La línea de privacidad de Pedrito, solo en el manual.
+7. **El explorador "La Cola"** (`lacola.kvola`) en el navegador del capítulo 7, con bloques dinámicos del motor. **Recomendación (y del revisor): sí.** La línea de privacidad de Pedrito, solo en el manual.
 8. **Acelerar a elección** (Acelerar o Esperar, las dos valen). **Recomendación (y del revisor): sí.** Coste: dos saldos posibles de la cajita (5 440 o 5 720) para el capítulo 9.
 9. **Marcas de hardware wallets en el manual** (Blockstream Jade, SeedSigner, Jade en placas ESP32): `tone.md` pide consultar toda marca que no sea una app. **Recomendación (y del revisor, que pide consultarlo):** sí, solo en el manual, sin recomendar, con la web oficial y sin precios.
 10. **La trampa de la dirección cambiada** en "La firma". **Recomendación (y del revisor): dejarla.**
@@ -669,9 +682,16 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
    - Sección 3 (`guide`: solo E8), Susurro, sección 10 y la duración se rehacen si la persona lo acepta.
    - **Capítulo 9:** Faro vuelve para la puerta (E1) y la despedida (E8); se propone que sus preguntas intermedias (P2, el cebo; P3, el hueco del cubo) pasen también a Pedrito o a Rolando, para que Faro solo abra y cierre. La persona decide.
 
+### 17.3 Decorado del taller (decidido por la persona, 10 de diciembre de 2026)
+
+- En E2, sobre IMG-001, **una hoja de calendario de pared** colgada en la pared del fondo: la pieza del kit `calendario-pared` (sección 13), superpuesta con `props` (sección 15, punto 12; esquema §8.6). El motor escribe *"Julio"* arriba y los números del mes; sin año. **Nadie lo comenta** y no sale en ninguna línea ni en el manual.
+- **No va pintado en IMG-001**, para que la imagen se pueda reutilizar sin él: **en el capítulo 9 (E6), que reutiliza IMG-001, no se pone** (spec 09, sección 4.6).
+- **Duración:** sin cambio (no tiene texto).
+
 ### Imágenes necesarias (resumen)
 
-- **IMG-001** · E2 · el taller por la mañana: dos cajitas, chapa, punzones y martillo; antebrazos de Pedrito (izquierda) y de Rolando con su taza (derecha).
+- **IMG-001** · E2 · el taller por la mañana: dos cajitas, chapa, punzones y martillo; antebrazos de Pedrito (izquierda) y de Rolando con su taza (derecha); detrás, un trozo de pared con un clavo y un hueco libre.
+- **`kit/calendario-pared`** *(kit)* · E2 · una hoja de calendario de pared vieja y amarillenta, cuadrícula vacía de 7 × 5, una casilla (segunda fila, última columna) marcada con rotulador rojo oscuro; fondo transparente.
 - **IMG-002** · E7 · la carta de Rolando: su antebrazo por el borde derecho, la mano escribiendo a la luz de la lámpara, hoja sin letras, taza de peltre.
 - **IMG-003** · E2 · fondo de "La chapa" (`-m`, `-f`, `-n`): la chapa en blanco en un tornillo de banco y las manos del jugador con punzón y martillo; nadie más en el cuadro.
 - **IMG-004** *(kit)* · lámina: cajita de frente y de espaldas (con cámara), chapa en blanco, punzón, martillo.

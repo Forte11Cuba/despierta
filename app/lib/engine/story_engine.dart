@@ -6,6 +6,8 @@
 // la interfaz reproduce sin frenar la historia.
 
 import '../bitcoin_apps/naranjita/naranjita_state.dart';
+import '../bitcoin_apps/naranjita/features.dart';
+import '../bitcoin_apps/naranjita/lightning/ln_address.dart';
 import '../bitcoin_apps/maranon/maranon_state.dart';
 import '../bitcoin_apps/mostron/mostron_state.dart';
 import '../minigames/dispute/dispute_game.dart' show DisputeSpec;
@@ -356,10 +358,22 @@ class StoryEngine {
 
   String? get awaitedApp => awaits(AwaitKind.app) ? pendingAwait!.value : null;
 
+  /// La factura retenida de Mostrón ya está en el portapapeles mientras se espera `await: lock`.
+  bool get holdInvoiceCopied {
+    if (!awaits(AwaitKind.lock) || clipboard == null) return false;
+    return state.mostron?.trades.values.any((t) => t.status == TradeStatus.waitingPayment && t.holdCode == clipboard) ??
+        false;
+  }
+
   /// La historia espera que el jugador vuelva al inicio para abrir otra app: Atrás se resalta.
   bool get suggestsBack {
     final a = awaitedApp;
-    return a != null && scene.kind == 'phone' && screenApp != 'home' && screenApp != 'lockscreen';
+    // Ya en la app que se espera (la bienvenida de Naranjita, que se cumple con Empezar): Atrás no.
+    if (a != null && a != screenApp && scene.kind == 'phone' && screenApp != 'home' && screenApp != 'lockscreen') {
+      return true;
+    }
+    if (holdInvoiceCopied && screenApp == 'mostron') return true;
+    return false;
   }
 
   /// Pista de la línea que espera (script.md §6.1), ya resuelta; null si no hay. Con `await: pay`
@@ -490,13 +504,34 @@ class StoryEngine {
   String fill(String s) => keepNumbersTogether(
     s
         .replaceAll('{nombre}', state.name ?? '')
+        .replaceAll('{ln_address}', state.naranjita?.lnAddress ?? '')
         .replaceAll('{salario}', '${chapter.salary?.cupAt(state.momentId) ?? ''} CUP')
-        .replaceAllMapped(_cupPlaceholder, (m) => cupText(m[1]!)),
+        .replaceAllMapped(_cupPlaceholder, (m) => cupText(m[1]!))
+        .replaceAllMapped(_satsPlaceholder, (m) {
+          final s = m[1] == 'lock' ? mostronLock(m[2]!) : orderSats(m[2]!) ?? 0;
+          return UiStrings.sats(s);
+        }),
   );
 
   /// Lo que ofrece Apklisto ahora: nada hasta [GameState.storeOpen]. Las copias de una app dejan
   /// de salir cuando la buena ya está instalada.
-  List<StoreItem> get storeItems => state.storeOpen ? chapter.phone.store : const [];
+  List<StoreItem> get storeItems => state.storeOpen
+      ? [
+          for (final i in chapter.phone.store)
+            if (!_updateHeld(i)) i,
+        ]
+      : const [];
+
+  /// Una actualización no sale en Apklisto hasta la escena del guion que la pide (`await: {update:
+  /// X}`): en el capítulo 6, la 1.4 de Naranjita llega en E6b aunque Apklisto se abra en E3 para
+  /// instalar Mostrón. Si el capítulo no la pide en ninguna escena, sale desde el principio.
+  bool _updateHeld(StoreItem i) {
+    if (!updateAvailable(i)) return false;
+    bool asks(Scene sc) => sc.lines.any((l) => l.awaitSpec?.kind == AwaitKind.update && l.awaitSpec?.value == i.app);
+    final scenes = chapter.scenes.where(asks).toList();
+    if (scenes.isEmpty) return false;
+    return !scenes.any((sc) => sc == scene || state.seen.contains(sc.id));
+  }
 
   /// La lista de la pantalla de inicio de Apklisto: lo que ofrece ahora el capítulo y lo que
   /// ofrecían los anteriores (sin repetir; las copias de los capítulos anteriores ya no salen).
@@ -610,13 +645,15 @@ class StoryEngine {
   void tapBanner() {
     final b = banner;
     if (b == null) return;
-    if (!b.opensApp) {
-      // Sin `await`, tocar el banner solo lo cierra; la historia sigue con el toque normal.
+    if (!b.opensApp || !awaits(AwaitKind.notification)) {
+      // Sin `await` (o con otro): tocar el banner abre su app, y el chat si es de mensajería, como
+      // en un teléfono (decidido por la persona, 10 dic 2026). La historia sigue con el toque
+      // normal; si el guion espera abrir esa app, se cumple como al tocar su icono.
       banner = null;
+      _openFromBanner(b);
       _changed();
       return;
     }
-    if (!awaits(AwaitKind.notification)) return;
     banner = null;
     if (b.app == 'mostron') {
       // El aviso de Mostrón abre el chat de la operación o la operación (script.md §2.9.2).
@@ -648,6 +685,19 @@ class StoryEngine {
     }
     _awaitDone = true; // El mensaje ya está en el chat: se lee y se toca para seguir.
     _changed();
+  }
+
+  void _openFromBanner(NotificationBanner b) {
+    if (phase != Phase.story || scene.kind != 'phone' || !isInstalled(b.app)) return;
+    openApp(b.app);
+    if (screenApp != b.app) return;
+    final k = b.chatKey;
+    if (b.app == 'mostron') {
+      if (k != null && k.startsWith('chat:')) mostronGo('chat', k.substring(5), notify: false);
+      if (k != null && k.startsWith('trade:')) mostronGo('trade', k.substring(6), notify: false);
+    } else if (k != null && chatApps.contains(b.app)) {
+      openChat(k);
+    }
   }
 
   /// Atrás, como en Android. Nunca hace avanzar la historia:
@@ -1010,7 +1060,7 @@ class StoryEngine {
     if (app == 'naranjita' && state.naranjita == null) {
       final version = chapter.naranjitaVersion ?? '1.0';
       // Desde la 1.2, instalar no crea la wallet: la Bienvenida ofrece crear o recuperar.
-      final w = compareVersions(version, '1.2') >= 0
+      final w = naranjitaHas(version, Feature.backup)
           ? NaranjitaState(version: version)
           : NaranjitaState(mnemonic: newGameMnemonic(), version: version);
       state.naranjita = w;
@@ -1165,6 +1215,8 @@ class StoryEngine {
     AwaitKind.lnDetails: 'naranjita',
     AwaitKind.tryPay: 'naranjita',
     AwaitKind.pasteInvoice: 'naranjita',
+    AwaitKind.createLnAddress: 'naranjita',
+    AwaitKind.copyLnAddress: 'naranjita',
     AwaitKind.addMint: 'maranon',
     AwaitKind.mintTokens: 'maranon',
     AwaitKind.meltQuote: 'maranon',
@@ -1174,6 +1226,7 @@ class StoryEngine {
     AwaitKind.pay: 'tuzona',
     AwaitKind.retry: 'tuzona',
     AwaitKind.tuzonaMovements: 'tuzona',
+    AwaitKind.chooseNode: 'mostron',
     AwaitKind.openOrder: 'mostron',
     AwaitKind.takeOrder: 'mostron',
     AwaitKind.submitInvoice: 'mostron',
@@ -1254,7 +1307,18 @@ class StoryEngine {
       _requestAddress(w);
     }
     final c = spec.confirmations;
-    if (c != null && compareVersions(spec.version, '1.1') >= 0) state.naranjita?.ensureChain(c);
+    if (c != null && naranjitaHas(spec.version, Feature.blocks)) state.naranjita?.ensureChain(c);
+    // Naranjita 1.4 sin dirección heredada (capítulo 7 o siguiente jugado suelto): la de
+    // `ln_address` (el primer apodo, o `fallback.ln_address`). En el capítulo que la crea, no.
+    final w = state.naranjita;
+    final addr = spec.lnAddress;
+    if (w != null && addr != null && w.has(Feature.lnAddressReceive) && w.lnAddress == null && !_createsLnAddress) {
+      final fb = addr.fallbackAddress;
+      if (fb != null) {
+        final (name, domain) = splitLnAddress(fb);
+        w.createLnAddress(name, domain);
+      }
+    }
   }
 
   /// Naranjita tiene una pantalla que hay que tocar antes de cumplir `await: {app: naranjita}`:
@@ -1263,7 +1327,7 @@ class StoryEngine {
   bool _naranjitaGate(NaranjitaState? w) {
     if (w == null) return false;
     if (w.whatsNewPending) return true;
-    return compareVersions(w.version, '1.2') < 0 && !w.welcomed;
+    return !w.has(Feature.backup) && !w.welcomed;
   }
 
   // --- Naranjita 1.2: copia de seguridad, borrar y recuperar (script.md §2.5) ---
@@ -1713,10 +1777,15 @@ class StoryEngine {
     final m = state.maranon, w = state.naranjita, mint = maranonMint;
     if (m == null || w == null || mint == null) return null;
     final inv = w.lightning.find(code);
-    if (inv == null || !inv.mine || inv.paid) return null;
+    // Una factura de Naranjita (pasar a tu wallet) o la retenida de Mostrón (bloquear al vender).
+    if (inv == null || inv.paid || !(inv.mine || inv.hold)) return null;
     final spec = _meltSpec;
     final fee = spec?.fee ?? maranonQuote?.$2 ?? _meltFee;
-    final tokens = spec != null && spec.tokens.isNotEmpty ? spec.tokens : m.exact(mint, inv.sats + fee);
+    // Con datos, la mint da el cambio: si no hay fichas que sumen justo, salen las que menos pasan
+    // y vuelve la diferencia en fichas nuevas (ver [maranonMelt]).
+    final tokens = spec != null && spec.tokens.isNotEmpty
+        ? spec.tokens
+        : m.exact(mint, inv.sats + fee) ?? m.suggest(mint, inv.sats + fee);
     if (tokens == null) return null;
     return (inv.sats, fee, tokens);
   }
@@ -1724,18 +1793,63 @@ class StoryEngine {
   /// Enviar › Lightning › **Pagar**: las fichas salen de Marañón y pagan la factura de Naranjita. La factura se cobra
   /// con la línea `receive_ln` siguiente (script.md §6). Cumple `melt`.
   bool maranonMelt(String code) {
-    final m = state.maranon, mint = maranonMint;
+    final m = state.maranon, mint = maranonMint, w = state.naranjita;
     final p = maranonMeltPreview(code);
-    if (m == null || mint == null || p == null || state.offline || m.down.contains(mint)) return false;
+    if (m == null || w == null || mint == null || p == null || state.offline || m.down.contains(mint)) return false;
+    final target = w.lightning.find(code);
+    if (target != null && target.hold) return _maranonPayHold(code, p);
+    final scripted = awaits(AwaitKind.melt);
+    // Fuera del guion la factura se cobra ya: antes de sacar fichas, que Naranjita pueda recibirla.
+    if (!scripted) {
+      final inv = w.lightning.find(code);
+      if (inv == null || inv.expiredAt(gameMinutes(chapter.number, state.clock))) return false;
+      if (w.lightning.checkReceive(inv.sats) != null) return false;
+    }
     if (!m.take(mint, p.$3)) return false;
+    // El cambio, si las fichas pasan de lo que cuesta (con datos, la mint lo devuelve).
+    final change = p.$3.fold(0, (a, t) => a + t) - p.$1 - p.$2;
+    if (change > 0) m.tokens[mint] = [...m.of(mint), ...powersOfTwo(change)];
     maranonQuote = null;
-    if (awaits(AwaitKind.melt)) {
+    if (scripted) {
+      // En el guion, la factura se cobra con la línea `receive_ln` siguiente (script.md §6).
       _storyHere();
+      _finishLine();
+    } else {
+      // Juego libre: Naranjita cobra su factura ahora (sale en su historial de Lightning).
+      w.receiveInvoice(code, day: chapter.number, clock: state.clock);
+      _changed();
+    }
+    return true;
+  }
+
+  /// La factura retenida de Mostrón pagada con fichas: las fichas quedan pendientes en Marañón
+  /// (como el pago retenido en Naranjita) hasta que se libera o se cancela; la operación pasa a
+  /// Activa y se cumple `lock`. En la vida real depende de la mint (lo cuenta el manual).
+  bool _maranonPayHold(String code, (int, int, List<int>) p) {
+    final m = state.maranon!, mint = maranonMint!, w = state.naranjita!;
+    final inv = w.lightning.find(code)!;
+    if (!m.take(mint, p.$3)) return false;
+    final change = p.$3.fold(0, (a, t) => a + t) - p.$1 - p.$2;
+    if (change > 0) m.tokens[mint] = [...m.of(mint), ...powersOfTwo(change)];
+    m.held[normalizeInvoice(code)] = MintBill(mint, powersOfTwo(p.$1 + p.$2));
+    inv.paid = true;
+    maranonQuote = null;
+    final t = state.mostron?.trades.values.where((t) => t.holdCode == normalizeInvoice(code)).firstOrNull;
+    if (t != null) t.status = TradeStatus.active;
+    if (awaits(AwaitKind.lock)) {
       _finishLine();
     } else {
       _changed();
     }
     return true;
+  }
+
+  /// Libera ([paid]) o cancela el pago retenido de [code], esté en Naranjita o en Marañón.
+  void _settleHold(String code, {required bool paid}) {
+    state.naranjita?.settleHold(code, paid: paid);
+    final m = state.maranon;
+    final h = m?.held.remove(normalizeInvoice(code));
+    if (m != null && h != null && !paid) m.add(h.mint, h.tokens);
   }
 
   /// Fin de "La cuadra a oscuras" o de "Los vales": las fichas y los vales en papel con los que
@@ -1782,7 +1896,7 @@ class StoryEngine {
     final spec = chapter.maranon?.voucher(id);
     if (spec == null) return null;
     final mint = chapter.maranon?.mint(spec.mint);
-    final url = mint?.url ?? 'https://mint.invalid';
+    final url = mint?.url ?? 'https://mint.kvola';
     return (
       id: id,
       token: fakeCashuToken(id, url, spec.amount, tokens: spec.tokens),
@@ -1801,7 +1915,128 @@ class StoryEngine {
   LnError? lnReceive(int sats) {
     final w = state.naranjita;
     if (w == null) return LnError.noChannel;
+    // La compra de Mostrón se cobra en Marañón (dio su factura): el `receive_ln` del guion no paga
+    // a Naranjita; las fichas llegan con la liberación (`counterpart_marks: release`).
+    final bills = state.maranon?.bills ?? const {};
+    final viaMr = state.mostron?.trades.values
+        .where((t) => t.buy && bills.containsKey(t.invoiceCode) && mostronReceive(t.order) == sats)
+        .firstOrNull;
+    if (viaMr != null ||
+        (state.mostron?.trades.values.any((t) => t.toMaranon && mostronReceive(t.order) == sats) ?? false)) {
+      for (final t in state.mostron!.trades.values) {
+        if (t.toMaranon && mostronReceive(t.order) == sats) t.toMaranon = false;
+      }
+      return null;
+    }
     return w.receiveLn(sats, day: chapter.number, clock: state.clock);
+  }
+
+  // --- Naranjita 1.4: la dirección Lightning (specs/06-the-plaza.md §7.12) ---
+
+  /// El capítulo pide crear la dirección (`await: create_ln_address`).
+  bool get _createsLnAddress =>
+      chapter.scenes.any((sc) => sc.lines.any((l) => l.awaitSpec?.kind == AwaitKind.createLnAddress));
+
+  /// `naranjita.ln_address` del capítulo (dominio y apodos).
+  LnAddressSpec? get lnAddressSpec => chapter.naranjita?.lnAddress;
+
+  /// Las dos opciones de **Crear mi dirección**: el nombre del jugador pasado a nombre de dirección
+  /// (null si queda vacío) y el apodo que propone Naranjita (siempre el mismo para esta wallet).
+  ({String? name, String? nickname}) get lnAddressOptions {
+    final spec = lnAddressSpec;
+    final w = state.naranjita;
+    final key = w?.mnemonic == null ? (state.name ?? '') : seedPrint(w!.mnemonic!);
+    return (name: lnNameFromPlayer(state.name), nickname: lnNicknameFor(spec?.nicknames ?? const [], key));
+  }
+
+  /// **Crear** en Crear mi dirección: con su nombre o con el apodo. Cumple `create_ln_address` y
+  /// saca su pensamiento (`thoughts.name` o `thoughts.nickname`). Null si no se creó.
+  String? naranjitaCreateLnAddress({required bool nickname}) {
+    final w = state.naranjita;
+    final spec = lnAddressSpec;
+    if (!_inNaranjita || w == null || spec == null || !w.has(Feature.lnAddressReceive)) return null;
+    final o = lnAddressOptions;
+    final name = nickname ? o.nickname : (o.name ?? o.nickname);
+    if (name == null) return null;
+    final had = w.lnAddress != null;
+    final a = w.createLnAddress(name, spec.domain);
+    if (a == null || had) return a;
+    if (awaits(AwaitKind.createLnAddress)) {
+      final data = pendingAwait!.data;
+      final th = data is CreateLnAddressAwait ? (nickname ? data.thoughtNickname : data.thoughtName) : null;
+      _storyHere();
+      _finishLine();
+      _flash(th);
+    } else {
+      _changed();
+    }
+    return a;
+  }
+
+  /// Tu dirección Lightning → **Copiar**: pasa al portapapeles del juego (y vale para `paste`).
+  void naranjitaCopyLnAddress() {
+    final a = state.naranjita?.lnAddress;
+    if (!_inNaranjita || a == null) return;
+    clipboard = a;
+    if (awaits(AwaitKind.copyLnAddress)) {
+      _storyHere();
+      _finishLine();
+    } else {
+      _changed();
+    }
+  }
+
+  /// **Compartir**: las mensajerías instaladas y sus conversaciones (la hoja del sistema).
+  List<({String app, List<Conversation> chats})> get shareTargets => [
+    for (final app in chatApps)
+      if (isInstalled(app)) (app: app, chats: conversations(app)),
+  ];
+
+  /// Compartir → [chatKey]: deja [text] escrito en la caja de esa conversación, sin enviar
+  /// (script.md §2.5, "Naranjita 1.4"). Cuenta como Copiar + abrir esa mensajería + Pegar: cumple
+  /// `copy_ln_address`, y las líneas `await: {app: <esa mensajería>}` y `paste` que siguen pasan
+  /// solas si el chat es el que toca. Si no es el que toca, solo lo abre. Las mensajerías que la
+  /// historia no abre en este capítulo (Susurro en el 6) no hacen nada: false.
+  bool shareTo(String chatKey, String text) {
+    if (phase != Phase.story || scene.kind != 'phone') return false;
+    final c = conversation(chatKey);
+    if (c == null) return false;
+    final expected = chatKey == pasteChat;
+    if (!expected && !_shareOpens(c.app)) return false;
+    clipboard = text;
+    screenApp = c.app;
+    openChatKey = chatKey;
+    if (expected && (awaits(AwaitKind.copyLnAddress) || awaits(AwaitKind.paste))) {
+      composer = text;
+      storyApp = c.app;
+      storyChat = chatKey;
+      _sharedInto = chatKey;
+      _finishLine();
+    } else if (awaits(AwaitKind.copyLnAddress)) {
+      // Otro chat: la dirección queda copiada (cumple `copy_ln_address`) y `paste` espera.
+      _finishLine();
+    } else {
+      _changed();
+    }
+    return true;
+  }
+
+  /// Conversación donde Compartir dejó la dirección escrita: el `paste` que sigue pasa solo.
+  String? _sharedInto;
+
+  /// Una mensajería que se puede abrir ahora: la que usa la historia en este capítulo (alguna escena
+  /// o línea suya), no una que solo está instalada (Susurro en el capítulo 6).
+  bool _shareOpens(String app) => chapter.scenes.any((sc) => sc.app == app || sc.lines.any((l) => l.notify == app));
+
+  /// Lo que cobra una línea `receive_ln_address` (sats o lo bloqueado en `{lock: <orden>}`).
+  int? receiveLnAddressSats(Line l) =>
+      l.receiveLnAddress ?? (l.receiveLnAddressLock == null ? null : mostronLock(l.receiveLnAddressLock!));
+
+  /// Línea `receive_ln_address`: un cobro a la dirección Lightning del jugador.
+  LnError? lnReceiveAddress(int sats) {
+    final w = state.naranjita;
+    if (w == null) return LnError.noChannel;
+    return w.receiveLnAddress(sats, day: chapter.number, clock: state.clock);
   }
 
   /// Línea `invoice`: la factura de otra persona, para escanear o pegar.
@@ -1953,6 +2188,10 @@ class StoryEngine {
 
   static final _cupPlaceholder = RegExp(r'\{cup:([a-z0-9-]+)\}');
 
+  /// `{sats:<orden>}` ("4 854 sats") y `{lock:<orden>}` (lo bloqueado, con la media comisión: "4 869
+  /// sats") de una orden de monto fijo, con la tasa del mes.
+  static final _satsPlaceholder = RegExp(r'\{(sats|lock):([a-z0-9-]+)\}');
+
   /// La tarjeta y el banco del jugador (script.md §2.3.1): `tuzona.my_card` o la de siempre.
   String get myCard => chapter.tuzona?.myCard ?? UiStrings.tzMyCardNumber;
   String get myBank => chapter.tuzona?.myBank ?? UiStrings.tzMyBank;
@@ -2003,6 +2242,69 @@ class StoryEngine {
     }
   }
 
+  // --- "Elige tu nodo" (script.md §2.9.1, `mostron.node_picker`) ---
+
+  /// La lista de nodos, si el capítulo la trae.
+  NodePickerSpec? get nodePicker => chapter.mostron?.nodePicker;
+
+  /// Tras Empezar, Mostrón pide elegir nodo antes del libro. Una partida que ya operaba sin elegir
+  /// (guardada antes de esta pantalla) no la ve.
+  bool get mostronNeedsNode {
+    final m = state.mostron;
+    return m != null && m.welcomed && nodePicker != null && m.node == null && m.trades.isEmpty;
+  }
+
+  /// El nodo en uso: el elegido o, en partidas de antes, el primero de la lista con el nombre de
+  /// `mostron.node`.
+  String? get mostronNode =>
+      state.mostron?.node ??
+      nodePicker?.nodes.where((n) => n.name == chapter.mostron?.node).firstOrNull?.id ??
+      nodePicker?.nodes.firstOrNull?.id;
+
+  /// ¿"Usar este nodo" con [id] se queda (empieza "Conectando con…")? False: el guion espera
+  /// otro, o es el de Ajustes (el guion no cambia de nodo).
+  bool mostronNodeOk(String id) {
+    if (!mostronNeedsNode) return false;
+    if (awaits(AwaitKind.chooseNode)) return pendingAwait!.value == id;
+    return nodePicker?.node(id)?.refuse.isEmpty ?? false;
+  }
+
+  /// **Usar este nodo**. En la primera vez: el nodo que toca se queda (cumple `choose_node`); otro
+  /// dice sus `refuse` y vuelve a la lista. En Ajustes: `stay_thought` y sigue en el mismo.
+  void mostronChooseNode(String id) {
+    final m = state.mostron;
+    final spec = nodePicker;
+    final n = spec?.node(id);
+    if (!_inMostron || m == null || spec == null || n == null) return;
+    if (!mostronNeedsNode) {
+      if (id != mostronNode) _flash(spec.stayThought);
+      return;
+    }
+    if (!mostronNodeOk(id)) {
+      _asideQueue
+        ..clear()
+        ..addAll(n.refuse.where((r) => r.sign.isNotEmpty));
+      final thought = n.refuse.where((r) => r.sign.isEmpty).firstOrNull;
+      if (thought != null) {
+        _flash(thought.text);
+      } else {
+        _changed();
+      }
+      return;
+    }
+    m.node = id;
+    mostronGo('book', null, notify: false);
+    if (awaits(AwaitKind.chooseNode)) {
+      _storyHere();
+      _finishLine();
+    } else {
+      _changed();
+    }
+  }
+
+  /// Se cerró "Agregar nodo propio" (no se usa): su pensamiento.
+  void mostronCustomNodeClosed() => _flash(nodePicker?.customThought);
+
   /// Toque en una tarjeta del Libro: su detalle (`open_order`) o, si no se puede tomar, los
   /// comentarios de `refuse` y se queda en el Libro.
   void mostronOpenOrder(String id) {
@@ -2034,15 +2336,22 @@ class StoryEngine {
     return true;
   }
 
+  /// Los sats de la orden de monto fijo [id] este mes: `fixed_sats`, o los de `fixed_cup` con la tasa
+  /// del momento (marzo 2 500 CUP → 4 854). Null si no es de monto fijo.
+  int? orderSats(String? id) {
+    final ms = chapter.mostron;
+    return ms?.order(id)?.satsAt(ms.usdBtc, chapter.salary?.rateAt(state.momentId));
+  }
+
   /// Lo que pide Recibir tus sats: la orden menos la media comisión (1 500 → 1 495).
   int mostronReceive(String id) {
-    final s = chapter.mostron?.order(id)?.fixedSats ?? 0;
+    final s = orderSats(id) ?? 0;
     return s - mostronFee(s);
   }
 
   /// Lo que bloquea quien vende: la orden más la media comisión (5 000 → 5 015).
   int mostronLock(String id) {
-    final s = chapter.mostron?.order(id)?.fixedSats ?? 0;
+    final s = orderSats(id) ?? 0;
     return s + mostronFee(s);
   }
 
@@ -2050,7 +2359,9 @@ class StoryEngine {
   bool mostronInvoiceOk(String id, String? code) {
     if (code == null) return false;
     final inv = state.naranjita?.lightning.find(code);
-    return inv != null && inv.mine && !inv.paid && inv.sats == mostronReceive(id);
+    // De Naranjita o de Marañón (Recibir › Lightning: la factura de la mint).
+    final ofMaranon = state.maranon?.bills.containsKey(normalizeInvoice(code)) ?? false;
+    return inv != null && (inv.mine || ofMaranon) && !inv.paid && inv.sats == mostronReceive(id);
   }
 
   /// **Pegar**: lo copiado (la factura de Naranjita).
@@ -2063,6 +2374,7 @@ class StoryEngine {
       return false;
     }
     t.status = TradeStatus.waitingPayment;
+    t.invoiceCode = normalizeInvoice(code);
     if (awaits(AwaitKind.submitInvoice)) {
       _storyHere();
       _finishLine();
@@ -2072,18 +2384,38 @@ class StoryEngine {
     return true;
   }
 
-  /// **Fiat enviado** (`fiat_sent`).
-  void mostronFiatSent(String id) {
+  /// **Fiat enviado** (`fiat_sent`): cuando el guion lo espera o, antes, si ya se hizo en TuZona la
+  /// transferencia de la orden (el `await: fiat_sent` se cumplirá solo, [_alreadyFiatSent]). Sin
+  /// pagar no cambia nada y devuelve false (la interfaz avisa): marcarlo sin haber pagado es justo lo
+  /// que no se hace.
+  bool mostronFiatSent(String id) {
     final t = trade(id);
-    if (!_inMostron || t == null || !t.buy || t.status != TradeStatus.active) return;
-    t.status = TradeStatus.fiatSent;
+    if (!_inMostron || t == null || !t.buy || t.status != TradeStatus.active) return false;
     if (awaits(AwaitKind.fiatSent)) {
+      t.status = TradeStatus.fiatSent;
       _storyHere();
       _finishLine();
-    } else {
-      _changed();
+      return true;
     }
+    if (!tuzonaPaidFor(id)) return false;
+    t.status = TradeStatus.fiatSent;
+    _changed();
+    return true;
   }
+
+  /// La transferencia de TuZona de la orden [id] (`transfer.order`) ya está en el Historial.
+  bool tuzonaPaidFor(String id) {
+    final ops = {
+      for (final s in chapter.scenes)
+        if (s.transfer?.order == id && s.transfer?.op != null) s.transfer!.op!,
+    };
+    return state.tuzona?.entries.any((x) => ops.contains(x.op)) ?? false;
+  }
+
+  /// La compra más reciente ya está en fiat-sent cuando el guion llega a su `await: fiat_sent` (el
+  /// jugador lo marcó tras pagar, antes de que el guion lo pidiera, o una partida guardada con el
+  /// fallo antiguo): se cumple sola.
+  bool get _alreadyFiatSent => state.mostron?.ordered.where((t) => t.buy).firstOrNull?.status == TradeStatus.fiatSent;
 
   /// **Enviar calificación** (`rate`): cualquier número de 1 a 5 vale.
   void mostronRate(String id, int stars) {
@@ -2139,20 +2471,31 @@ class StoryEngine {
     return t != null && t.status == TradeStatus.success && t.stars != null;
   }
 
+  /// En `s3-comprar/b3`, Mayra señala las calificaciones del vendedor en el detalle de la orden.
+  bool get highlightOrderRating => phase == Phase.story && scene.id == 's3-comprar' && currentLine?.id == 'b3';
+
   /// La orden que espera **Crear orden** (`create_order`), si la espera.
   MostronOrder? get mostronFormOrder =>
       awaits(AwaitKind.createOrder) ? chapter.mostron?.order(pendingAwait!.value) : null;
 
-  /// **Publicar orden** con [side] y [sats]: solo la que espera el guion. El precio y el método los
-  /// pone el juego.
+  /// **Publicar orden** con [side] y [sats]: solo la que espera el guion. Vuelve al Libro para
+  /// mostrar la orden publicada antes de que llegue la notificación de que la tomaron.
   bool mostronCreateOrder(String side, int sats) {
     final o = mostronFormOrder;
-    if (!_inMostron || o == null || side != o.side || sats != o.fixedSats) return false;
+    if (!_inMostron || o == null || side != o.side || sats != orderSats(o.id)) return false;
     (state.mostron ??= MostronState()).open(o.id, buy: false, status: TradeStatus.pending);
-    mostronGo('trade', o.id, notify: false);
+    mostronGo('book', null, notify: false);
     _storyHere();
     _finishLine();
     return true;
+  }
+
+  /// **Copiar factura** en Bloquear tus sats: copia la factura retenida al portapapeles del juego.
+  void mostronCopyHoldInvoice(String id) {
+    final code = trade(id)?.holdCode;
+    if (!_inMostron || code == null) return;
+    clipboard = code;
+    _changed();
   }
 
   /// **Publicar orden** cuando el guion no espera ninguna (`create_order`): el formulario funciona,
@@ -2161,16 +2504,6 @@ class StoryEngine {
   void mostronPublishOutside() {
     if (!_inMostron || mostronFormOrder != null) return;
     mostronGo('book', null);
-  }
-
-  /// **Abrir en mi wallet**: Naranjita, en el Resumen de la factura retenida.
-  void mostronOpenWallet(String id) {
-    final t = trade(id);
-    if (!_inMostron || t?.holdCode == null || !isInstalled('naranjita')) return;
-    naranjitaOpenCode = t!.holdCode;
-    screenApp = 'naranjita';
-    openChatKey = null;
-    _changed();
   }
 
   /// **Cancelar operación** → **Sí, cancelar**. Antes del bloqueo, el pensamiento de la orden y su
@@ -2196,20 +2529,23 @@ class StoryEngine {
   bool get mostronLockedButtons => chapter.mostron?.lockedCancel != null || chapter.mostron?.lockedDispute != null;
 
   /// La hoja "¿Liberar los sats?" → **Sí, liberar** ([confirm]) o **Volver**. Con `release`, libera;
-  /// con `release_attempt`, se cumple sin liberar (script.md §6).
-  void mostronRelease(String id, {required bool confirm}) {
+  /// con `release_attempt`, se cumple sin liberar (script.md §6). Si el guion aún no lo pide (el
+  /// jugador no ha comprobado su banco), Mostrón no libera, la historia no se mueve y devuelve false:
+  /// la interfaz avisa de que primero compruebe el banco.
+  bool mostronRelease(String id, {required bool confirm}) {
     final t = trade(id);
-    if (!_inMostron || t == null || t.buy) return;
+    if (!_inMostron || t == null || t.buy) return false;
     if (awaits(AwaitKind.releaseAttempt)) {
       _storyHere();
       _finishLine();
-      return;
+      return true;
     }
-    if (!confirm || !awaits(AwaitKind.release) || t.status != TradeStatus.fiatSent) return;
-    if (t.holdCode != null) state.naranjita?.settleHold(t.holdCode!, paid: true);
+    if (!confirm || !awaits(AwaitKind.release) || t.status != TradeStatus.fiatSent) return false;
+    if (t.holdCode != null) _settleHold(t.holdCode!, paid: true);
     t.status = TradeStatus.success;
     _storyHere();
     _finishLine();
+    return true;
   }
 
   /// Lo que hace la otra parte (`counterpart_marks`, script.md §2.9.3).
@@ -2222,7 +2558,7 @@ class StoryEngine {
         t ??= m.open(id, buy: false, status: TradeStatus.pending);
         t.status = TradeStatus.waitingPayment;
         final w = state.naranjita;
-        if (w != null && o?.fixedSats != null) {
+        if (w != null && o != null && o.fixed) {
           final name = UiStrings.appNames['mostron'] ?? 'Mostrón';
           t.holdCode = w
               .addInvoiceFrom(name, mostronLock(id), name, day: chapter.number, clock: state.clock, hold: true)
@@ -2235,10 +2571,21 @@ class StoryEngine {
         t?.status = TradeStatus.fiatSent;
       case 'release':
         t?.status = TradeStatus.success;
+        // Compra con factura de Marañón: las fichas llegan a Marañón.
+        final m2 = state.maranon, code = t?.invoiceCode;
+        final bill = code == null ? null : m2?.bills.remove(code);
+        if (t != null && m2 != null && bill != null && t.buy) {
+          m2.add(bill.mint, bill.tokens);
+          m2.received = bill.amount;
+          state.naranjita?.lightning.find(code!)?.paid = true;
+          t.toMaranon = true;
+        }
       case 'dispute':
         t?.status = TradeStatus.dispute;
     }
-    if (screenApp == 'mostron') mostronGo('trade', id, notify: false);
+    // Con `take` (orden publicada por el jugador), Mostrón se queda en el Libro hasta que el
+    // jugador toque el aviso de notificación o abra la operación.
+    if (screenApp == 'mostron' && mark != 'take') mostronGo('trade', id, notify: false);
   }
 
   /// El fallo del minijuego `dispute` (script.md §12.13): `cancel` devuelve lo retenido; `settle`
@@ -2249,7 +2596,7 @@ class StoryEngine {
     final t = trade(id);
     if (t == null || TradeStatus.closed.contains(t.status)) return;
     final cancel = result != 'settle';
-    if (t.holdCode != null) state.naranjita?.settleHold(t.holdCode!, paid: !cancel);
+    if (t.holdCode != null) _settleHold(t.holdCode!, paid: !cancel);
     t.status = cancel ? TradeStatus.canceledByAdmin : TradeStatus.settledByAdmin;
     _changed();
   }
@@ -2544,7 +2891,7 @@ class StoryEngine {
   }
 
   /// Apps de la pantalla de inicio: también "Mis notas", que existe desde el Prólogo sin que el
-  /// guion la instale (pedido por el director, 8 dic 2026). Va detrás de Ajustes.
+  /// guion la instale (decidido el 8 dic 2026). Va detrás de Ajustes.
 
   // Configuración del teléfono (kind: setup).
 
@@ -2565,6 +2912,18 @@ class StoryEngine {
   }
 
   /// Ajustes: cambiar cómo habla el juego. Se guarda enseguida.
+  /// Un pensamiento suelto que se cierra con un toque y no mueve la historia (el `thought` de un
+  /// guiño, script.md §8.5).
+  void flashText(GText t) => _flash(t);
+
+  /// Se abrió la tarjeta de un guiño (script.md §8.5): se apunta, para un logro futuro. No cambia
+  /// la historia.
+  void quoteRead(String id) {
+    if (!state.quotesRead.add(id)) return;
+    _entry.quotesRead.add(id);
+    onSave?.call(_entry.copy());
+  }
+
   void setGender(Gender g) {
     state.gender = g;
     _entry.gender = g;
@@ -2629,6 +2988,7 @@ class StoryEngine {
     tuzonaVia = null;
     tuzonaCard = null;
     composer = null;
+    _sharedInto = null;
     _barterChat = null;
     _doneAhead.clear();
     flashThought = null;
@@ -2716,6 +3076,9 @@ class StoryEngine {
       if (l.receiveLnFail != null) lnReceive(l.receiveLnFail!);
       if (l.receiveLn != null) lnReceive(l.receiveLn!);
       if (l.invoice != null) lnInvoiceFrom(l.invoice!);
+      // Naranjita 1.4: un cobro a la dirección Lightning (spec 06 §7.12).
+      final lnAddrSats = receiveLnAddressSats(l);
+      if (lnAddrSats != null) lnReceiveAddress(lnAddrSats);
       // Capítulo 6: lo que hace la otra parte en Mostrón y los movimientos de TuZona de fuera de
       // cámara (script.md §2.9.3 y §2.3.1).
       if (l.trade != null && l.counterpartMarks != null) _counterpartMarks(l.trade!, l.counterpartMarks!);
@@ -2740,6 +3103,22 @@ class StoryEngine {
           continue;
         }
       }
+      // Compartir ya dejó la dirección en la caja de ese chat: `paste` pasa solo (script.md §2.5).
+      if (a?.kind == AwaitKind.paste && l.text == null && _sharedInto != null) {
+        final shared = _sharedInto;
+        _sharedInto = null;
+        if (shared == openChatKey && composer != null) {
+          storyApp = screenApp;
+          storyChat = shared;
+          if (!_applySetAndGoto(l)) return;
+          continue;
+        }
+      }
+      // `create_ln_address` con la dirección ya creada pasa sola.
+      if (a?.kind == AwaitKind.createLnAddress && l.text == null && state.naranjita?.lnAddress != null) {
+        if (!_applySetAndGoto(l)) return;
+        continue;
+      }
       // Una acción de Naranjita que el jugador ya hizo en esta escena pasa sola.
       if (a != null && l.text == null && _doneAhead.remove(a.kind)) {
         storyApp = awaitApp[a.kind] ?? storyApp;
@@ -2747,12 +3126,13 @@ class StoryEngine {
         if (!_applySetAndGoto(l)) return;
         continue;
       }
-      // Un `install`, `update` o `uninstall` que ya se cumplió pasa solo.
+      // Un `install`, `update`, `uninstall`, `rate` o `fiat_sent` que ya se cumplió pasa solo.
       if (l.text == null &&
           ((a?.kind == AwaitKind.install && isInstalled(a!.value!)) ||
               (a?.kind == AwaitKind.update && _updated(a!.value!)) ||
               (a?.kind == AwaitKind.uninstall && !isInstalled(a!.value!)) ||
-              (a?.kind == AwaitKind.rate && _alreadyRated))) {
+              (a?.kind == AwaitKind.rate && _alreadyRated) ||
+              (a?.kind == AwaitKind.fiatSent && _alreadyFiatSent))) {
         if (!_applySetAndGoto(l)) return;
         continue;
       }

@@ -19,11 +19,12 @@ import '../../phone/guide_ring.dart';
 import '../../phone/phone_navigator.dart';
 import '../../phone/theme.dart';
 import '../../phone/ui_strings.dart';
-import '../../engine/model.dart' show compareVersions;
 import 'address_view.dart';
 import 'lightning/ln_screens.dart';
 import 'lightning/ln_state.dart';
 import 'naranjita_backup.dart';
+import 'features.dart';
+import 'lightning/ln_address_screens.dart';
 import 'naranjita_blocks.dart';
 import 'naranjita_state.dart';
 
@@ -58,6 +59,9 @@ enum NjPage {
   paid,
   lnDetails,
   openDetails,
+  // 1.4: la dirección Lightning.
+  lnAddressCreate,
+  lnAddress,
 }
 
 class NaranjitaApp extends StatefulWidget {
@@ -85,7 +89,11 @@ class NaranjitaApp extends StatefulWidget {
     this.offline = false,
     this.openPayCode,
     this.onTryPay,
+    this.lnAddress,
   });
+
+  /// Naranjita 1.4 (dirección Lightning). Null sin la función `lnAddressReceive`.
+  final NjLnAddressActions? lnAddress;
 
   /// Sin datos (script.md §2.7): Pagar y Recibir por Lightning dan "Sin conexión…".
   final bool offline;
@@ -141,7 +149,7 @@ class NaranjitaApp extends StatefulWidget {
   /// (hoy nadie lo pone a true).
   final bool mempool;
 
-  bool get blocks => compareVersions(version, '1.1') >= 0;
+  bool get blocks => naranjitaHas(version, Feature.blocks);
 
   @override
   State<NaranjitaApp> createState() => _NaranjitaAppState();
@@ -246,6 +254,14 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
       NjPage.receiveLn => CreateInvoiceScreen(
         a: a,
         channel: w.channel,
+        top: switch (widget.lnAddress) {
+          final la? => LnAddressCard(
+            a: la,
+            onCreate: () => _go(NjPage.lnAddressCreate),
+            onOpen: () => _go(NjPage.lnAddress),
+          ),
+          null => null,
+        },
         onBack: () => _go(NjPage.receiveChoice),
         onCreated: (inv) {
           _invoice = inv;
@@ -306,6 +322,15 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
         payment: _payment!,
         today: widget.today,
         onBack: () => _go(NjPage.home),
+      ),
+      NjPage.lnAddressCreate when widget.lnAddress != null => CreateLnAddressScreen(
+        a: widget.lnAddress!,
+        onBack: () => _go(NjPage.receiveLn),
+        onCreated: () => _go(NjPage.lnAddress),
+      ),
+      NjPage.lnAddress when widget.lnAddress?.address != null => LnAddressScreen(
+        a: widget.lnAddress!,
+        onBack: () => _go(NjPage.receiveLn),
       ),
       NjPage.openDetails when m != null => OpenChannelDetails(
         wallet: w,
@@ -411,6 +436,8 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
         NjPage.summary ||
         NjPage.paid ||
         NjPage.lnDetails ||
+        NjPage.lnAddressCreate ||
+        NjPage.lnAddress ||
         NjPage.openDetails => _Home(
           wallet: w,
           guide: widget.guideReceive,
@@ -429,6 +456,8 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
           onBack: () => _go(NjPage.home),
           channels: widget.ln == null ? null : ChannelsSection(wallet: w, peer: widget.ln!.peer),
           lnBackup: widget.ln != null,
+          lnAddress: widget.lnAddress?.address,
+          onLnAddress: () => _go(NjPage.lnAddress),
           v12: v12,
           verified: w.verified,
           onCheck: () => _go(NjPage.verify),
@@ -725,7 +754,13 @@ class _Settings extends StatelessWidget {
     this.onWipe,
     this.channels,
     this.lnBackup = false,
+    this.lnAddress,
+    this.onLnAddress,
   });
+
+  /// 1.4: la entrada **Dirección Lightning** (ver, copiar, compartir; sin borrar ni cambiar).
+  final String? lnAddress;
+  final VoidCallback? onLnAddress;
 
   /// 1.3: bajo el estado de la copia, "Tus 12 palabras recuperan también tu saldo de Lightning."
   final bool lnBackup;
@@ -804,6 +839,15 @@ class _Settings extends StatelessWidget {
           ),
         ],
         if (channels != null) ...[const _Section(UiStrings.njChannels), channels!],
+        if (lnAddress != null) ...[
+          const _Section(UiStrings.njSettingsLnAddress),
+          _Row(
+            key: const ValueKey('nj-settings-ln-address'),
+            icon: Icons.alternate_email,
+            title: lnAddress!,
+            onTap: onLnAddress,
+          ),
+        ],
         const _Section(UiStrings.njSecApp),
         _Row(
           key: const ValueKey('naranjita-version'),

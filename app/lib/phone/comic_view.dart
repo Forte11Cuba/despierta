@@ -8,6 +8,9 @@ import '../bitcoin_apps/naranjita/lightning/ln_screens.dart' show InvoiceFace;
 import 'screen_quad.dart';
 import '../engine/model.dart';
 import 'effects.dart';
+import 'quote_card.dart';
+import 'ui_strings.dart';
+import '../engine/quotes.dart';
 import 'game_controller.dart';
 
 /// Imagen de una viñeta. Si el archivo aún no existe, un marcador gris con su id.
@@ -120,6 +123,11 @@ class ComicView extends StatefulWidget {
 class _ComicViewState extends State<ComicView> {
   bool _revealed = false;
 
+  /// La cita de un guiño abierta (script.md §8.5): se cierra con un toque y no mueve la historia.
+  Quote? _openQuote;
+  QuoteSpot? _openSpot;
+  final _thoughtShown = <String>{};
+
   @override
   Widget build(BuildContext context) {
     final e = widget.c.engine;
@@ -173,7 +181,43 @@ class _ComicViewState extends State<ComicView> {
     // tarjetas que tocar, se muestra ya.
     final hold = !_revealed && caption != null && e.waitsForTap;
     final shown = caption != null && !hold;
+    // Piezas del kit sobre la imagen (`props`, script.md §8.6): se oscurecen con ella.
+    // Y los guiños: tocarlos abre la cita sin parar la historia (script.md §8.5).
+    if (scene.props.isNotEmpty || scene.quoteSpots.isNotEmpty) {
+      image = PropsOnImage(
+        image: image,
+        asset: asset,
+        props: scene.props,
+        spots: scene.quoteSpots,
+        onSpot: (q) {
+          final quote = widget.c.quotes[q.quote];
+          if (quote == null) return;
+          e.quoteRead(quote.id);
+          setState(() {
+            _openQuote = quote;
+            _openSpot = q;
+          });
+        },
+      );
+    }
+    final quoteId = e.currentLine?.quote;
+    final opened = _openQuote;
+    if (opened != null) {
+      // La tarjeta del guiño encima de todo; un toque la cierra (y no llega al motor).
+      return GestureDetector(
+        key: const ValueKey('quote-spot-open'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          // Al cerrarla, su pensamiento (`thought`), solo la primera vez en esta visita.
+          final t = _openSpot?.thought;
+          if (t != null && _thoughtShown.add(_openSpot!.quote)) e.flashText(t);
+          setState(() => _openQuote = _openSpot = null);
+        },
+        child: ComicPanel(image: image, quote: opened),
+      );
+    }
     Widget stack = ComicPanel(
+      quote: quoteId == null ? null : widget.c.quotes[quoteId],
       image: image,
       caption: shown ? caption : null,
       thought: e.currentLine?.thought ?? false,
@@ -205,20 +249,35 @@ class _ComicViewState extends State<ComicView> {
 /// abajo, sobre una banda oscura semitransparente para que se lea siempre, también sobre zonas
 /// claras o cargadas de la imagen (portada del capítulo 1, IMG-011). Un pensamiento va en nube.
 class ComicPanel extends StatelessWidget {
-  const ComicPanel({super.key, required this.image, this.caption, this.thought = false, this.tapHint = false});
+  const ComicPanel({
+    super.key,
+    required this.image,
+    this.caption,
+    this.thought = false,
+    this.tapHint = false,
+    this.quote,
+  });
 
   final Widget image;
   final String? caption;
+
+  /// La tarjeta de una cita (`quote`, script.md §8.5), sobre la viñeta oscurecida.
+  final Quote? quote;
   final bool thought;
   final bool tapHint;
 
   @override
   Widget build(BuildContext context) {
     final shown = caption != null;
+    final q = quote;
     return Stack(
       fit: StackFit.expand,
       children: [
         image,
+        if (q != null) ...[
+          const IgnorePointer(child: ColoredBox(color: Color(0xB3000000))),
+          Padding(padding: const EdgeInsets.fromLTRB(12, 24, 12, 24), child: QuoteCard(q)),
+        ],
         IgnorePointer(
           child: AnimatedOpacity(
             opacity: shown ? 1 : 0,
@@ -679,4 +738,208 @@ class InvoiceCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Piezas del kit pintadas sobre una viñeta (`props`, script.md §8.6), en fracciones de la imagen.
+/// No se tocan. Si falta el archivo de una pieza, no se pinta nada de ella.
+class PropsOnImage extends StatefulWidget {
+  const PropsOnImage({
+    super.key,
+    required this.image,
+    required this.asset,
+    required this.props,
+    this.spots = const [],
+    this.onSpot,
+  });
+
+  final Widget image;
+  final String asset;
+  final List<ComicProp> props;
+
+  /// Guiños (script.md §8.5): sitios que se pueden tocar para abrir una cita. No paran la historia.
+  final List<QuoteSpot> spots;
+  final void Function(QuoteSpot spot)? onSpot;
+
+  /// Si la imagen aún no se ha medido (o falta), su proporción habitual: 941 × 1672.
+  static const fallbackSize = Size(941, 1672);
+
+  @override
+  State<PropsOnImage> createState() => _PropsOnImageState();
+}
+
+class _PropsOnImageState extends State<PropsOnImage> {
+  Size? _size;
+  ImageStream? _stream;
+  late final ImageStreamListener _listener = ImageStreamListener((info, _) {
+    if (mounted) setState(() => _size = Size(info.image.width.toDouble(), info.image.height.toDouble()));
+  }, onError: (_, _) {});
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _stream ??= AssetImage(widget.asset).resolve(createLocalImageConfiguration(context))..addListener(_listener);
+  }
+
+  @override
+  void dispose() {
+    _stream?.removeListener(_listener);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final fit = coverFit(box.biggest, _size ?? PropsOnImage.fallbackSize);
+        final dpr = MediaQuery.devicePixelRatioOf(context);
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            widget.image,
+            for (final (i, p) in widget.props.indexed)
+              Positioned.fromRect(
+                rect: Rect.fromPoints(
+                  fit(Offset(p.rect[0], p.rect[1])),
+                  fit(Offset(p.rect[0] + p.rect[2], p.rect[1] + p.rect[3])),
+                ),
+                child: IgnorePointer(
+                  child: LayoutBuilder(
+                    builder: (context, c) => Image.asset(
+                      'assets/images/kit/${p.kit}.webp',
+                      key: ValueKey('comic-prop-$i'),
+                      fit: BoxFit.contain,
+                      cacheWidth: (c.maxWidth * dpr).round().clamp(1, 1080),
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      // La hoja de calendario: el mes y los días, solo con la pieza ya pintada.
+                      frameBuilder: (context, child, frame, sync) => p.calendar == null || (frame == null && !sync)
+                          ? child
+                          : Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                child,
+                                CustomPaint(
+                                  key: ValueKey('comic-calendar-$i'),
+                                  painter: CalendarPainter(p.calendar!),
+                                ),
+                              ],
+                            ),
+                    ),
+                  ),
+                ),
+              ),
+            for (final (i, q) in widget.spots.indexed)
+              Positioned.fromRect(
+                rect: Rect.fromPoints(
+                  fit(Offset(q.rect[0], q.rect[1])),
+                  fit(Offset(q.rect[0] + q.rect[2], q.rect[1] + q.rect[3])),
+                ),
+                child: QuoteSpotView(
+                  key: ValueKey('quote-spot-$i'),
+                  spot: q,
+                  onTap: widget.onSpot == null ? null : () => widget.onSpot!(q),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Un guiño en la imagen (`hotspots`): la pieza del cuadrito, si la hay. Se toca si uno se fija; el
+/// lector de pantalla lo anuncia con su `label` o "Un cuadrito en la pared".
+class QuoteSpotView extends StatelessWidget {
+  const QuoteSpotView({super.key, required this.spot, this.onTap});
+
+  final QuoteSpot spot;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final kit = spot.kit;
+    // Sin resaltar (ni brillo ni pulso): un objeto más del dibujo. La zona que se toca es algo
+    // mayor (al menos 48 dp) para acertar con el dedo; el dibujo no crece.
+    return Stack(
+      clipBehavior: Clip.none,
+      fit: StackFit.expand,
+      children: [
+        if (kit != null)
+          IgnorePointer(
+            child: Image.asset(
+              'assets/images/kit/$kit.webp',
+              fit: BoxFit.contain,
+              // Mientras no llega la pieza, no se pinta nada (el lint avisa).
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+          ),
+        LayoutBuilder(
+          builder: (context, c) {
+            final dx = math.max(0.0, (48 - c.maxWidth) / 2), dy = math.max(0.0, (48 - c.maxHeight) / 2);
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: -dx,
+                  top: -dy,
+                  width: c.maxWidth + 2 * dx,
+                  height: c.maxHeight + 2 * dy,
+                  child: Semantics(
+                    container: true,
+                    button: true,
+                    label: spot.label ?? UiStrings.quoteSpot,
+                    excludeSemantics: true,
+                    child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// El mes arriba y los números del 1 a `days` en 7 columnas, con el 1 en `first_column`. Letra de
+/// imprenta pequeña, gris oscura, sin año.
+class CalendarPainter extends CustomPainter {
+  const CalendarPainter(this.cal);
+
+  final PropCalendar cal;
+
+  static const ink = Color(0xFF3A3A3A);
+
+  /// Filas que ocupan los días.
+  static int rowsFor(PropCalendar c) => ((c.firstColumn - 1 + c.days) / 7).ceil();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pad = size.width * 0.08;
+    final head = size.height * 0.2;
+    final rows = rowsFor(cal);
+    final cw = (size.width - 2 * pad) / 7;
+    final rh = (size.height - head - pad) / rows;
+    void write(String s, Offset center, double fontSize, {FontWeight w = FontWeight.w500}) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: s,
+          style: TextStyle(color: ink, fontSize: fontSize, fontWeight: w),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
+    }
+
+    write(cal.month, Offset(size.width / 2, head * 0.55), head * 0.45, w: FontWeight.w700);
+    final fs = math.min(cw, rh) * 0.5;
+    for (var d = 1; d <= cal.days; d++) {
+      final i = cal.firstColumn - 1 + d - 1;
+      final col = i % 7, row = i ~/ 7;
+      write('$d', Offset(pad + cw * (col + 0.5), head + rh * (row + 0.5)), fs);
+    }
+  }
+
+  @override
+  bool shouldRepaint(CalendarPainter old) =>
+      old.cal.month != cal.month || old.cal.firstColumn != cal.firstColumn || old.cal.days != cal.days;
 }

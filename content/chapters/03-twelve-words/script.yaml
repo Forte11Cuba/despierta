@@ -219,7 +219,7 @@ minigames:
     hints:
       show: "¿Nadie mira? Entonces toca Mostrar."
       write: Toca Escribir para copiar la palabra a la hoja.
-      screenshot: "Elige: ¿captura o papel?"
+      screenshot: "¿Captura o papel? Elige."
       verify: Busca en tu hoja la palabra con ese número.
       store: "¿Dónde no se pierde ni se moja, lejos del teléfono?"
 
@@ -390,6 +390,21 @@ scenes:
       - id: l5
         speaker: system
         text: —Sano y salvo. Te lo devuelvo cuando termine una cosa.
+    next: s2-ventana
+
+  # IMG-007 (placeholder hasta que llegue): de mañana, desde la acera, una ventana abierta y un
+  # cuarto vacío (pizarra borrada, silla, escritorio, un ventilador azul con las aspas quietas).
+  - id: s2-ventana
+    kind: comic
+    image: IMG-007
+    lines:
+      - id: l1
+        speaker: system
+        text: Por el camino, una ventana abierta. Dentro, nadie.
+      - id: l2
+        speaker: player
+        thought: true
+        text: Aquí había gente que decía lo que pensaba.
     next: s2-taller
 
   # IMG-002: el taller de Dayana. Guía local, solo en viñetas (`system` con raya; no está en el
@@ -436,7 +451,7 @@ scenes:
       # La primera persona del juego que dice la regla: un técnico tampoco las pide.
       - id: l12
         speaker: system
-        text: "Dayana: —Y si un técnico te pide las palabras para «arreglarte» la wallet, vete de ahí. Yo no las pido nunca."
+        text: "Dayana: —Y si un técnico te pide las palabras para \"arreglarte\" la wallet, vete de ahí. Yo no las pido nunca."
       - id: l13
         speaker: system
         text: "Dayana: —¿Tienes otro teléfono?"
@@ -492,7 +507,7 @@ scenes:
       - id: l4
         speaker: player
         thought: true
-        text: "El alias de Faro era fácil: faro."
+        text: El alias de Faro era fácil, faro a secas.
         objective: Vuelve a hablar con Faro
 
       # Reinstalar Susurro: búscala tú, mira quién la publica (hábito del Prólogo).
@@ -507,7 +522,7 @@ scenes:
         hint: Toca Abrir, o el icono de Susurro en el inicio.
       - id: l8
         await: { alias: faro }
-        hint: "Toca Añadir por alias y escribe: faro"
+        hint: Toca Añadir por alias y escribe faro.
       - id: l9
         speaker: player
         thought: true
@@ -589,16 +604,16 @@ scenes:
       # sigue sin gastar y nadie la puede gastar sin la clave.
       - id: x1
         speaker: guide
-        text: "Lo que había en el teléfono era la llave para moverlos: la clave privada."
+        text: "Lo que había en el teléfono era la llave para moverlos, la clave privada."
       - id: x2
         speaker: guide
-        text: "Y esa clave sale de 12 palabras: la semilla. Naranjita las creó el día que la instalaste."
+        text: "Y esa clave sale de 12 palabras, la semilla. Naranjita las creó el día que la instalaste."
       - id: x3
         speaker: guide
         text: De la semilla salen todas tus claves y todas tus direcciones. Siempre las mismas.
       - id: x4
         speaker: guide
-        text: "La dirección se puede dar: sirve para que te envíen. La semilla, nunca: sirve para gastar."
+        text: "La dirección se puede dar, porque sirve para que te envíen. La semilla, nunca, porque sirve para gastar."
 
       # P2 (spec §9). La correcta va en tercer lugar.
       - id: l20
@@ -610,11 +625,11 @@ scenes:
             goto: p2b
           - text: Tú, que me los mandaste.
             goto: p2c
-          - text: "Nadie: sin las 12 palabras, nadie puede moverlos."
+          - text: "Nadie. Sin las 12 palabras, nadie puede moverlos."
             goto: p2a
       - id: p2a
         speaker: player
-        text: "Nadie: sin las 12 palabras, nadie puede moverlos."
+        text: "Nadie. Sin las 12 palabras, nadie puede moverlos."
       - id: p2a2
         speaker: guide
         text: Eso.
@@ -868,7 +883,7 @@ scenes:
     lines:
       - id: l1
         speaker: player
-        text: Me escribió un «Soporte Naranjita» por TeVeoTodus.
+        text: Me escribió un "Soporte Naranjita" por TeVeoTodus.
       - id: l2
         speaker: player
         text: Primero me pidió las 12 palabras. Para recuperar mis sats de antes.
@@ -916,7 +931,7 @@ scenes:
         text: Y nadie recupera sats perdidos. Ya lo viste.
       - id: l12b
         speaker: guide
-        text: "Primero las 12, luego una: así trabajan."
+        text: "Primero las 12, luego una. Así trabajan."
       - id: l13
         speaker: guide
         text: Quien pide una, vuelve por las otras.
@@ -927,7 +942,7 @@ scenes:
       - id: l13c
         if: "soporte != 3"
         speaker: guide
-        text: "Hiciste bien: ni las 12 ni una."
+        text: "Hiciste bien. Ni las 12 ni una."
       - id: l14
         speaker: guide
         text: No le contestes más.
@@ -940,7 +955,7 @@ scenes:
         choices:
           - text: Naranjita las comprobó en mi teléfono. No se las mandé a nadie.
             goto: p4a
-          - text: "Ninguna: si es de Naranjita, se le dan."
+          - text: "Ninguna. Si es de Naranjita, se le dan."
             goto: p4b
           - text: Que una sola palabra no sirve de nada.
             goto: p4c
@@ -953,7 +968,7 @@ scenes:
         goto: l30
       - id: p4b
         speaker: player
-        text: "Ninguna: si es de Naranjita, se le dan."
+        text: "Ninguna. Si es de Naranjita, se le dan."
         goto: p4x
       - id: p4c
         speaker: player
@@ -1024,7 +1039,7 @@ scenes:
     lines:
       - id: l1
         speaker: guide
-        text: "Hoy no perdiste nada: todavía no tienes sats."
+        text: "Hoy no perdiste nada, porque todavía no tienes sats."
       - id: l2
         speaker: guide
         text: Con una sola palabra no pueden entrar.
@@ -1036,7 +1051,7 @@ scenes:
         text: Hoy te sale gratis empezar de cero. Mañana, no.
       - id: l5
         speaker: guide
-        text: "Está vacía: bórrala y crea otra. Copia nueva, en la otra hoja de Mayra."
+        text: "Está vacía. Bórrala y crea otra. Copia nueva, en la otra hoja de Mayra."
       - id: l6
         speaker: guide
         text: Y la hoja vieja, rómpela en pedacitos. Tachar no basta.
@@ -1145,7 +1160,7 @@ scenes:
       - id: t2
         speaker: guide
         notify: susurro
-        text: "No me creas: compruébalo."
+        text: "No me creas, compruébalo."
       - id: t3
         speaker: guide
         notify: susurro
@@ -1172,7 +1187,7 @@ scenes:
       - id: t8
         speaker: player
         thought: true
-        text: "Mis palabras: en papel y en mi propia wallet, la que instalé y comprobé. En ningún otro sitio."
+        text: "Mis palabras, en papel y en mi propia wallet, la que instalé y comprobé. En ningún otro sitio."
         objective: null
       - id: t9
         await: { app: susurro }
@@ -1187,7 +1202,7 @@ scenes:
         text: Volvieron los 1 000.
       - id: u3
         speaker: guide
-        text: "Ahora sí: el resto."
+        text: Ahora sí, el resto.
       # Privacidad, sin explicarla todavía.
       - id: u4
         speaker: guide

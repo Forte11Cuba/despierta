@@ -2,7 +2,7 @@
 
 **Manual del alumno**
 
-Lee esto después de jugar el capítulo 1. Aquí no hay historia: hablamos del juego, del Simulador y de tu vida de verdad. Si das un taller, puedes leerlo en voz alta con el grupo.
+Lee esto después de jugar el capítulo 1. Aquí no hay historia. Hablamos del juego, del Simulador y de tu vida de verdad. Si das un taller, puedes leerlo en voz alta con el grupo.
 
 ## Qué aprendiste
 
@@ -16,32 +16,32 @@ Lee esto después de jugar el capítulo 1. Aquí no hay historia: hablamos del j
 
 En el juego conseguiste el pollo de Yunior sin pesos. Te hicieron falta tres cambios: la lámpara por huevos, los huevos por café y el café por el pollo.
 
-Eso es el **trueque**: cambiar cosas por cosas. En Cuba se hace hoy. Basta mirar cualquier grupo de compraventa: "Cambio ventilador por un pomo de aceite".
+Eso es el **trueque**, cambiar cosas por cosas. En Cuba se hace hoy. Basta mirar cualquier grupo de compraventa: "Cambio ventilador por un pomo de aceite".
 
 El trueque tiene dos problemas:
 
 - **La doble coincidencia.** Para cambiar, la otra persona tiene que querer justo lo que tú tienes, y tú lo que ella tiene. Yunior no quería tu lámpara. Quería café. Por eso diste vueltas.
-- **No todo es divisible.** Algo **divisible** se puede partir sin que pierda valor. La lámpara no: no puedes dar media lámpara por medio pollo. Los huevos sí: puedes dar seis y quedarte con cuatro.
+- **No todo es divisible.** Algo **divisible** se puede partir sin que pierda valor. La lámpara no, porque no puedes dar media lámpara por medio pollo. Los huevos sí. Puedes dar seis y quedarte con cuatro.
 
 El dinero resuelve esto. Le das algo que todo el mundo acepta, y ya. Por eso decimos que el dinero hace tres cosas:
 
 - **Cambiar** (medio de cambio): sirve para pagar casi cualquier cosa.
 - **Medir** (unidad de cuenta): cada cosa tiene un precio, en lugar de veinte (en huevos, en café, en lámparas…).
-- **Guardar** (reserva de valor): guardas hoy lo que vale tu trabajo y lo usas después. Los huevos no sirven para eso: con los apagones se echan a perder.
+- **Guardar** (reserva de valor): guardas hoy lo que vale tu trabajo y lo usas después. Los huevos no sirven para eso, porque con los apagones se echan a perder.
 
-**¿Y tus pesos?** Todavía sirven para cambiar, aunque a veces el efectivo no aparezca. Todavía miden, aunque los precios cambien cada semana. Lo que peor hacen es guardar: cada mes valen menos.
+**¿Y tus pesos?** Todavía sirven para cambiar, aunque a veces el efectivo no aparezca. Todavía miden, aunque los precios cambien cada semana. Lo que peor hacen es guardar. Cada mes valen menos.
 
-**Un poco de historia.** Durante mucho tiempo se contó que el dinero nació del trueque. Hoy muchos historiadores lo discuten: en los pueblos pequeños la gente se fiaba, se hacía favores y llevaba cuentas de quién le debía a quién. Lo que sí es cierto: con muchas personas y muchas cosas, el trueque funciona mal.
+**Un poco de historia.** Durante mucho tiempo se contó que el dinero nació del trueque. Hoy muchos historiadores lo discuten. En los pueblos pequeños la gente se fiaba, se hacía favores y llevaba cuentas de quién le debía a quién. Lo que sí es cierto es que, con muchas personas y muchas cosas, el trueque funciona mal.
 
-Para cambiar, la gente usó cosas que casi todos aceptaban: conchas, sal, metales. El oro duró mucho como dinero, porque es escaso, no se pudre y se puede partir. Después llegaron los billetes. En muchos países, durante mucho tiempo, un billete se podía cambiar por una cantidad fija de oro o de plata. Eso se fue acabando en el siglo XX. Muchos países lo dejaron en los años treinta, y el último vínculo importante, el del dólar con el oro, se cortó en 1971. Desde entonces, el dinero de casi todos los países no está atado a nada: basta con crearlo.
+Para cambiar, la gente usó cosas que casi todos aceptaban, como conchas, sal o metales. El oro duró mucho como dinero, porque es escaso, no se pudre y se puede partir. Después llegaron los billetes. En muchos países, durante mucho tiempo, un billete se podía cambiar por una cantidad fija de oro o de plata. Eso se fue acabando en el siglo XX. Muchos países lo dejaron en los años treinta, y el último vínculo importante, el del dólar con el oro, se cortó en 1971. Desde entonces, el dinero de casi todos los países no está atado a nada. Basta con crearlo.
 
 ## 2. Quién decide cuánto vale tu dinero
 
 Los pesos cubanos los emite el **Banco Central de Cuba**. "Emitir" quiere decir crear dinero nuevo y ponerlo a circular.
 
-Hoy casi no hace falta papel. La mayor parte del dinero nuevo no son billetes: son números en cuentas, como tu saldo en una app de banco. Por ejemplo, cuando el Estado gasta más de lo que cobra, puede cubrir la diferencia con dinero recién creado. El juego habla de "imprimir" porque se entiende mejor.
+Hoy casi no hace falta papel. La mayor parte del dinero nuevo no son billetes, sino números en cuentas, como tu saldo en una app de banco. Por ejemplo, cuando el Estado gasta más de lo que cobra, puede cubrir la diferencia con dinero recién creado. El juego habla de "imprimir" porque se entiende mejor.
 
-**Más pesos para las mismas cosas.** Si hay el doble de pesos y la misma comida, la gente puja con más pesos por lo mismo. Los precios tienden a subir. Nadie come más. Y si encima llega menos comida, suben todavía más. Esto es la **inflación**: los precios suben porque cada peso vale menos.
+**Más pesos para las mismas cosas.** Si hay el doble de pesos y la misma comida, la gente puja con más pesos por lo mismo. Los precios tienden a subir. Nadie come más. Y si encima llega menos comida, suben todavía más. Esto es la **inflación**. Los precios suben porque cada peso vale menos.
 
 **Quien imprime compra primero.** Los pesos nuevos no le llegan a todo el mundo a la vez. Quien los recibe primero los gasta cuando los precios todavía son los de ayer. Quien los recibe tarde, o nunca, paga los precios nuevos con el dinero de siempre. Los economistas llaman a esto **efecto Cantillon**.
 
@@ -63,36 +63,36 @@ Así que, ¿quién decide cuánto vale tu dinero? Sobre todo, quien decide cuán
 
 Se escribe **Bitcoin**, con mayúscula, para hablar del sistema y de la red ("Bitcoin funciona sin bancos"). Y **bitcoin**, con minúscula, para la moneda ("medio bitcoin").
 
-**Un bitcoin es divisible en 100 millones de pedacitos.** Cada uno se llama **sat** (por Satoshi). 100 000 000 sats = 1 bitcoin. No hace falta comprar un bitcoin entero: puedes tener 500 sats, o 50 000.
+**Un bitcoin es divisible en 100 millones de pedacitos.** Cada uno se llama **sat** (por Satoshi). 100 000 000 sats = 1 bitcoin. No hace falta comprar un bitcoin entero. Puedes tener 500 sats, o 50 000.
 
 ### Aviso serio: el precio sube y baja
 
-El precio de bitcoin en dólares cambia todos los días. A veces, mucho y rápido: eso se llama **volatilidad**. En su historia ha perdido más de la mitad de su valor varias veces, a veces en pocos meses. Nadie sabe qué va a pasar mañana.
+El precio de bitcoin en dólares cambia todos los días. A veces, mucho y rápido. Eso se llama **volatilidad**. En su historia ha perdido más de la mitad de su valor varias veces, a veces en pocos meses. Nadie sabe qué va a pasar mañana.
 
 - **No pongas en bitcoin dinero que no puedes perder.** El de la comida, el de la medicina o el de la renta, no.
 - **No pidas prestado para comprar bitcoin.**
 - **Desconfía de quien te lo venda como una forma de hacerte rico rápido.** Si alguien te promete ganancias seguras, es una estafa.
 
-Lo que Bitcoin sí cambia es esto: nadie puede crear más para pagar sus cuentas. Pero eso no lo hace una apuesta segura.
+Lo que Bitcoin sí cambia es que nadie puede crear más para pagar sus cuentas. Pero eso no lo hace una apuesta segura.
 
 ## 4. Tu wallet, tu dirección y las copias
 
 Una **wallet** es la app con la que recibes y envías bitcoin. En el juego es **Naranjita**. (En el capítulo 3 verás qué guarda de verdad una wallet.)
 
-Para que te paguen, das tu **dirección**: una cadena larga de letras y números. Es parecida al número de una tarjeta para recibir. Se puede compartir: con ella solo pueden enviarte. Pero cualquiera que la conozca puede ver los movimientos de esa dirección, porque en Bitcoin los pagos son públicos. Por eso las wallets te dan una dirección nueva cada vez que recibes.
+Para que te paguen, das tu **dirección**, una cadena larga de letras y números. Es parecida al número de una tarjeta para recibir. Se puede compartir. Con ella solo pueden enviarte. Pero cualquiera que la conozca puede ver los movimientos de esa dirección, porque en Bitcoin los pagos son públicos. Por eso las wallets te dan una dirección nueva cada vez que recibes.
 
 ### La dirección de prueba y la de verdad
 
-Fíjate en cómo empieza tu dirección en Naranjita: **`bcrt1q…`**. Ese principio dice a qué red pertenece.
+Fíjate en cómo empieza tu dirección en Naranjita, con **`bcrt1q…`**. Ese principio dice a qué red pertenece.
 
 - **`bcrt1`:** la red de prueba del Simulador (se llama *regtest*). Son las direcciones del juego.
 - **`bc1`:** la red real de Bitcoin. Así empiezan las direcciones que usan casi todas las wallets de hoy.
 - **`1` y `3`:** también son direcciones reales de Bitcoin, de formatos más antiguos.
 - Hay otras redes de prueba con otros principios, como `tb1`.
 
-Una wallet real no puede enviar bitcoin de verdad a una dirección `bcrt1`: la rechaza. Y al revés: si alguien te dice que algo "es de prueba", pero la dirección empieza por `bc1`, `1` o `3`, es de verdad.
+Una wallet real no puede enviar bitcoin de verdad a una dirección `bcrt1`. La rechaza. Y al revés, si alguien te dice que algo "es de prueba", pero la dirección empieza por `bc1`, `1` o `3`, es de verdad.
 
-En el capítulo 4 verás pagos por Lightning, con otros formatos: facturas que empiezan por `lnbc…` o direcciones con forma de correo, como `nombre@dominio`.
+En el capítulo 4 verás pagos por Lightning, con otros formatos, como las facturas que empiezan por `lnbc…` o las direcciones con forma de correo (`nombre@dominio`).
 
 ### Comprueba la dirección antes de enviar
 
@@ -122,11 +122,11 @@ Cuando Faro te envió los 21 000 sats, el pago salió primero como **Pendiente**
 - **Pendiente:** el pago ya salió, pero la red todavía no lo ha apuntado. **Un pago pendiente todavía puede no llegar.** No entregues nada hasta que diga Confirmado.
 - **Confirmado:** el pago ya está apuntado en el registro de Bitcoin.
 
-En la red real, un pago suele tardar unos diez minutos de media en confirmarse. A veces tarda más: depende de la red y de cuánto pagó de comisión quien lo envió. Después de la primera confirmación llegan más, y cada una lo hace más difícil de deshacer. Para cantidades grandes, espera varias. Qué es eso de "apuntar" y por qué tarda, lo ves en el capítulo 2.
+En la red real, un pago suele tardar unos diez minutos de media en confirmarse. A veces tarda más. Depende de la red y de cuánto pagó de comisión quien lo envió. Después de la primera confirmación llegan más, y cada una lo hace más difícil de deshacer. Para cantidades grandes, espera varias. Qué es eso de "apuntar" y por qué tarda, lo ves en el capítulo 2.
 
 ### Los sats del juego no tienen valor real
 
-En Naranjita, toca **Ajustes** y después **Acerca de**: ahí lo dice. Naranjita es la wallet del juego, sus sats son del Simulador y no tienen valor real, y sus palabras son solo para el juego. No escribas ahí las palabras de una wallet real.
+En Naranjita, toca **Ajustes** y después **Acerca de**. Ahí lo dice. Naranjita es la wallet del juego, sus sats son del Simulador y no tienen valor real, y sus palabras son solo para el juego. No escribas ahí las palabras de una wallet real.
 
 Todo lo que pasa con sats en *Despierta* ocurre en el **Simulador**, una red de prueba. En esa red se pueden crear sats sin coste, para practicar. Por eso nadie los compra y no valen nada. Los pasos son los mismos que con una wallet de verdad, pero el dinero no lo es.
 
@@ -151,15 +151,15 @@ Con una wallet de verdad, **antes de recibir dinero haces su copia de seguridad*
 1. **El trueque, hoy.** Mira el grupo de compraventa de tu barrio. ¿Cuántos anuncios son de "cambio"? ¿Cuántos encuentran a alguien que quiera justo eso?
 2. **La inflación, en tu libreta.** Sigue apuntando cada mes el precio de dos o tres cosas que compras siempre, como en el Prólogo, y compáralo con lo que te pagan.
 3. **Dos precios del dólar.** El Banco Central de Cuba publica sus tasas oficiales (hay más de una). elTOQUE publica la tasa informal. Compáralas el mismo día.
-4. **Las reglas de Bitcoin están a la vista.** El programa de Bitcoin es abierto: cualquiera puede leerlo y comprobarlo. En el capítulo 2 verás cómo se comprueba que no hay más de 21 millones.
-5. **El principio de una dirección.** Si alguien de confianza ya usa una wallet real, pídele que te enseñe la pantalla de Recibir. Fíjate: empieza por `bc1`. La de Naranjita empieza por `bcrt1`.
+4. **Las reglas de Bitcoin están a la vista.** El programa de Bitcoin es abierto, y cualquiera puede leerlo y comprobarlo. En el capítulo 2 verás cómo se comprueba que no hay más de 21 millones.
+5. **El principio de una dirección.** Si alguien de confianza ya usa una wallet real, pídele que te enseñe la pantalla de Recibir. Fíjate en que empieza por `bc1`. La de Naranjita empieza por `bcrt1`.
 
 <!-- # REVISAR: qué tasas oficiales publica hoy el Banco Central de Cuba y en qué web (bc.gob.cu). -->
 
 ## Seguridad
 
 - No pongas en bitcoin dinero que no puedes perder.
-- Nadie duplica tus sats: es una estafa.
+- Nadie duplica tus sats. Es una estafa.
 - No instales una wallet que te pasan sin comprobar que es la auténtica. Mira siempre el desarrollador.
 - Antes de enviar, comprueba la dirección pegada. Un pago enviado no se puede deshacer.
 - No entregues nada hasta que el pago diga Confirmado.
@@ -199,7 +199,7 @@ Con una wallet de verdad, **antes de recibir dinero haces su copia de seguridad*
 
 ### Respuestas orientativas
 
-1. Es la doble coincidencia: el zapatero no quiere lo que tú tienes. Con dinero vendes el arroz a quien lo quiera y pagas los zapatos con lo que te den.
+1. Es la doble coincidencia. El zapatero no quiere lo que tú tienes. Con dinero vendes el arroz a quien lo quiera y pagas los zapatos con lo que te den.
 2. Quien recibe primero gasta cuando los precios todavía no han subido. Cuando el dinero nuevo llega a todos, los precios ya subieron, y quien cobra tarde (o no recibe nada nuevo) compra menos con lo mismo.
 3. Que su precio sube y baja, a veces mucho, y ha perdido más de la mitad varias veces. Que no ponga dinero que no puede perder, y que desconfíe de quien le prometa ganancias seguras.
 4. Esperas. Un pago pendiente todavía puede no llegar. Entregas el ventilador cuando diga Confirmado.

@@ -5,7 +5,6 @@
 // Las piezas del kit que falten (por ejemplo, las manos de entrega de un vecino) salen como
 // marcadores grises del mismo tamaño o con la postura más parecida que exista.
 
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -526,31 +525,32 @@ class _HandoverViewState extends State<HandoverView> with SingleTickerProviderSt
                 SceneImage(image, folder: e.chapter.folder)
               else
                 const ColoredBox(color: Color(0xFF6E6A64)),
-              // Manos del vecino arriba (con su seña), las del jugador abajo.
+              // Manos del vecino arriba (con su seña), abiertas y vacías para recibir; las del jugador
+              // abajo, ofreciendo. Las piezas tienen la manga en un borde: se giran para que la manga
+              // salga por el borde de la pantalla y el corte no se vea.
               Positioned(
                 top: 0,
-                left: w * 0.2,
-                width: w * 0.6,
+                left: w * 0.22,
+                width: w * 0.56,
                 height: hgt * 0.3,
-                child: Transform.rotate(
-                  angle: math.pi,
+                child: RotatedBox(
+                  quarterTurns: handoverNeighborTurns(sign),
                   child: KitImage(
-                    neighborHands(sign, 'entrega', fallback: const ['sujeta', 'senala', 'apoyadas']),
-                    size: w * 0.6,
+                    handoverNeighborHands(sign),
+                    size: w * 0.56,
+                    alignment: handoverNeighborTurns(sign) == 0 ? Alignment.topCenter : Alignment.centerLeft,
                   ),
                 ),
               ),
-              // Las del jugador entran por el borde de abajo: la pieza tiene la manga arriba, así
-              // que se gira media vuelta y baja un poco más allá del borde (no se ve el corte).
               Positioned(
-                bottom: -hgt * 0.04,
-                left: w * 0.2,
-                width: w * 0.6,
-                height: hgt * 0.3,
-                child: Transform.rotate(
-                  angle: math.pi,
-                  // Arriba antes de girar: la manga queda pegada al borde de abajo.
-                  child: KitImage(playerHands(e.gender.name, 'ofrece'), size: w * 0.6, alignment: Alignment.topCenter),
+                bottom: -hgt * 0.05,
+                left: w * 0.24,
+                width: w * 0.46,
+                height: w * 0.46 * 280 / 201,
+                child: RotatedBox(
+                  quarterTurns: 1,
+                  // Antes de girar, la manga está arriba a la derecha: queda abajo, fuera del borde.
+                  child: KitImage(playerHands(e.gender.name, 'ofrece'), size: w * 0.46 * 280 / 201),
                 ),
               ),
               // Los objetos se cruzan: el tuyo sube, el suyo baja.
@@ -560,14 +560,15 @@ class _HandoverViewState extends State<HandoverView> with SingleTickerProviderSt
                   final v = Curves.easeInOut.transform(_t.value);
                   return Stack(
                     children: [
+                      // De tu mano a su palma, y de su lado a tu mano.
                       Positioned(
-                        left: w * 0.3 - 40,
-                        top: hgt * (0.68 - 0.42 * v) - 40,
+                        left: w * (0.36 + 0.22 * v) - 40,
+                        top: hgt * (0.66 - 0.42 * v) - 40,
                         child: KitImage(h.give, key: const ValueKey('handover-give'), size: 80),
                       ),
                       Positioned(
-                        left: w * 0.7 - 40,
-                        top: hgt * (0.26 + 0.42 * v) - 40,
+                        left: w * (0.74 - 0.26 * v) - 40,
+                        top: hgt * (0.2 + 0.44 * v) - 40,
                         child: KitImage(h.get, key: const ValueKey('handover-get'), size: 80),
                       ),
                     ],
@@ -581,6 +582,16 @@ class _HandoverViewState extends State<HandoverView> with SingleTickerProviderSt
     );
   }
 }
+
+/// Manos del vecino en la entrega: la mano abierta y vacía (`recibe`). Las `entrega` de otros
+/// capítulos llevan algo en la mano; la de Yunior va vacía y se usa tal cual.
+String handoverNeighborHands(String sign) => sign == 'yunior'
+    ? neighborHands(sign, 'entrega', fallback: const ['recibe', 'apoyadas'])
+    : neighborHands(sign, 'recibe', fallback: const ['sujeta', 'apoyadas']);
+
+/// Cuartos de vuelta (en el sentido del reloj) para que la manga salga por arriba: la `recibe` de
+/// Mayra tiene la manga a la izquierda.
+int handoverNeighborTurns(String sign) => sign == 'mayra' ? 1 : 0;
 
 /// Aro que late sobre una publicación del grupo que se puede tocar (mientras no se ha abierto
 /// ningún privado).

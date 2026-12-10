@@ -81,7 +81,7 @@ void main() {
   testWidgets('aviso → (sin tocar la pantalla) Actualizar desde la lista → icono del inicio → bloque', (tester) async {
     final c = await _boot(tester);
     final e = c.engine;
-    await tester.tap(find.textContaining('actualización disponible'));
+    await tester.tap(find.textContaining('Hay una actualización'));
     await _wait(tester);
     // El aviso ya se leyó: la línea no espera ningún toque más.
     expect(e.currentLine?.id, isNot('a1'));
@@ -102,7 +102,7 @@ void main() {
   testWidgets('Actualizar y Abrir desde la ficha', (tester) async {
     final c = await _boot(tester);
     final e = c.engine;
-    await tester.tap(find.textContaining('actualización disponible'));
+    await tester.tap(find.textContaining('Hay una actualización'));
     await _wait(tester);
     await _closeThoughts(tester, e);
     await _tap(tester, 'apklisto-update');
@@ -117,7 +117,7 @@ void main() {
   testWidgets('partida guardada a mitad y reabierta', (tester) async {
     final store = MemorySaveStore();
     final c1 = await _boot(tester, store: store);
-    await tester.tap(find.textContaining('actualización disponible'));
+    await tester.tap(find.textContaining('Hay una actualización'));
     await _wait(tester);
     // La app se cierra: se retoma desde lo guardado (la entrada de la escena).
     final saved = store.files['save']!;
@@ -126,7 +126,7 @@ void main() {
     final c = await _boot(tester, store: MemorySaveStore()..files['save'] = saved, start: '');
     final e = c.engine;
     expect(e.scene.id, 's6-naranjita');
-    await tester.tap(find.textContaining('actualización disponible'));
+    await tester.tap(find.textContaining('Hay una actualización'));
     await _wait(tester);
     await _closeThoughts(tester, e);
     await _tap(tester, 'apklisto-update');

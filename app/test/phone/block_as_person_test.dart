@@ -42,7 +42,7 @@ void main() {
 
     await wait(1000);
     // El aviso de Apklisto abre la ficha.
-    await tester.tap(find.textContaining('actualización disponible'));
+    await tester.tap(find.textContaining('Hay una actualización'));
     await wait();
     expect(e.screenApp, 'apklisto');
     await tapThought(); // a2

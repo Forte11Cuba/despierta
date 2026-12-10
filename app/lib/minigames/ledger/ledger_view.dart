@@ -235,16 +235,6 @@ class _LedgerViewState extends State<LedgerView> {
           const TableObject('taza', Rect.fromLTWH(296, 120, 60, 58)),
           const TableObject('cuaderno-abierto', Rect.fromLTWH(6, 156, 348, 262)),
           TableObject(playerHands(widget.gender, 'escribe'), const Rect.fromLTWH(258, 336, 102, 84)),
-          // Las manos de cada vecino, asomando bajo su cuaderno; quien habla, señala.
-          for (var i = 0; i < widget.spec.others.length && i < 4; i++)
-            TableObject(
-              neighborHands(
-                widget.spec.others[i].id,
-                _speaking == widget.spec.others[i].id ? 'senala' : 'apoyadas',
-                fallback: const ['apoyadas'],
-              ),
-              Rect.fromLTWH(10 + i * 88.0, 500, 76, 58),
-            ),
         ],
         writing: [
           // Tu cuaderno: las cuentas en la hoja izquierda, los pagos en la derecha.
@@ -275,6 +265,38 @@ class _LedgerViewState extends State<LedgerView> {
                 line: game.notebooks[widget.spec.others[i].id]!.lastOrNull,
                 text: t,
                 matches: game.matches(widget.spec.others[i].id),
+              ),
+            ),
+          // Las manos de cada vecino, apoyadas en la mesa delante de su cuaderno, con los dedos hacia
+          // él (la pieza tiene la manga arriba: media vuelta). La manga se desvanece hacia abajo, sin
+          // corte. Quien habla, señala.
+          for (var i = 0; i < widget.spec.others.length && i < 4; i++)
+            Positioned(
+              left: 10 + i * 88.0,
+              top: 506,
+              width: 76,
+              height: 66,
+              child: IgnorePointer(
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (r) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.62, 1],
+                    colors: [Colors.white, Colors.transparent],
+                  ).createShader(r),
+                  child: RotatedBox(
+                    quarterTurns: 2,
+                    child: KitObject(
+                      neighborHands(
+                        widget.spec.others[i].id,
+                        _speaking == widget.spec.others[i].id ? 'senala' : 'apoyadas',
+                        fallback: const ['apoyadas'],
+                      ),
+                      width: 76,
+                    ),
+                  ),
+                ),
               ),
             ),
         ],

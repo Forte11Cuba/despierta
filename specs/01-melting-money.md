@@ -54,7 +54,7 @@ Dentro de los minijuegos, los vecinos hablan con textos del bloque del minijuego
 | Rolando | taza de peltre desconchada | manga de camisa de cuadros remangada |
 | Mercy | jaba de malla | uñas pintadas de un color apagado |
 
-**Voz de Faro:** la del Prólogo. Frases cortas, humor seco, más preguntas que respuestas, nunca habla de sí con género. En este capítulo explica más que en el Prólogo, pero siempre en mensajes de una idea. Su lección sigue siendo *"No me creas: compruébalo."*
+**Voz de Faro:** la del Prólogo. Frases cortas, humor seco, más preguntas que respuestas, nunca habla de sí con género. En este capítulo explica más que en el Prólogo, pero siempre en mensajes de una idea. Su lección sigue siendo *"No me creas, compruébalo."*
 
 ### Apps
 
@@ -157,7 +157,7 @@ Viñeta IMG-002 (la cuadra con los vecinos en sus portales): *"En la cuadra, tod
    - *"Cómo lo consigue es largo. Mañana lo ves."* (gancho del capítulo 2)
 4. **Sin promesas** (obligatorio, no se puede saltar): *"Una cosa más."* · *"Su precio en dólares sube y baja. A veces mucho."* · *"No es para hacerse rico rápido. Desconfía de quien te lo venda así."* · *"Lo que no puede pasar es que alguien imprima más para pagar sus cuentas."*
 5. **Divisibilidad** (enlaza con el trueque): *"¿Te acuerdas de la lámpara, que no se podía partir?"* · *"Un bitcoin se parte en 100 millones de pedacitos. Cada uno se llama sat."*
-6. **P4** (sección 9). Después: *"No me creas: compruébalo."* · *"En vez de contártelo, pruébalo."* · *"Hace falta una wallet: la app con la que recibes y envías bitcoin."* (la palabra se define aquí, antes de pedir que la instale)
+6. **P4** (sección 9). Después: *"No me creas, compruébalo."* · *"En vez de contártelo, pruébalo."* · *"Hace falta una wallet: la app con la que recibes y envías bitcoin."* (la palabra se define aquí, antes de pedir que la instale)
 
 **Convención de escritura:** *Bitcoin* con mayúscula para el sistema y la red; *bitcoin* con minúscula para la moneda ("un bitcoin", "100 millones de sats hacen un bitcoin"). Propuesta para el glosario (sección 13, nota final).
 
@@ -331,6 +331,68 @@ Se reinicia la placita: 3 pollos, pollo a 100; los mismos fajos (Tú 120 · Rola
 
 Todos los pasos de las dos fases (la escasez y "quien imprime compra primero" son la lección). Columnas como rectángulos planos de la altura de su cifra, la cuerda como una línea gruesa, pollos y billetes del kit sin vuelo (o formas planas si aún no llegan), sin fondo de tarima (color liso). La animación fina, después.
 
+### 6.6 Propuesta de mejora tras jugarlo en Linux (10 de diciembre de 2026)
+
+> **Es una propuesta.** Si la persona la aprueba, sustituye a las tablas de 6.2 y 6.3 y se pasa al guion. Las cifras, la regla de la subasta y los pasos de fondo no cambian. La distribución de la pantalla (columnas, cuerda, títulos cortados) se mejora en el motor, aparte.
+
+**Qué falló al jugarlo.**
+
+1. **"Pesos del barrio: aquí el pollo vale 100."** suena a etiqueta técnica. Nadie dice "pesos del barrio", y la frase no explica nada. La separación de los CUP del indicador ya la da que el indicador no se ve durante el minijuego, y el manual dice que las cifras son inventadas.
+2. **La regla se cuenta en abstracto.** "Cada fajo es lo que trae cada uno. La cuerda es el precio." y "la cuerda baja hasta que la tocan tres fajos" piden imaginar la subasta antes de verla. Falta la frase de la placita de verdad: el vendedor se lo da a quien más ofrece.
+3. **La lección central queda implícita.** "Más pesos no es más pollo" solo se dice una vez ("Tienes el doble de pesos. Y el mismo pollo."). No hay nada en pantalla que cuente los pollos del barrio antes y después de imprimir.
+4. **Quién gana y quién pierde en la fase 2 se dice, pero no se ve junto.** Al final hay tres frases seguidas de Faro, y el jugador no tiene un momento para comparar a los cuatro.
+5. **El título de la fase 2 se corta** ("La imprenta tiene du…"). Los títulos tienen que caber en una línea de un teléfono pequeño.
+6. **Sobran dos puntos** en los textos del minijuego (barrido de estilo del mismo día). Aquí van ya reescritos sin ellos.
+
+**Qué entiende el jugador al terminar** (se mantiene el objetivo 3 y el 4 de la sección 2, dicho más claro):
+
+- Imprimir más pesos no hace más pollos. El barrio come los mismos tres, y el precio sube.
+- Si además llegan menos pollos, el precio sube todavía más.
+- Quien imprime gana, porque compra primero al precio viejo. Quien cobra tarde, o nunca, pierde, aunque nadie le quite un peso.
+
+#### 6.6.1 Fase 1, "Pesos para todos"
+
+Al empezar, igual que en 6.2. **Nuevo en pantalla:** un contador fijo arriba, junto a los pollos en fila, *"Pollos para el barrio: 3"* (el motor lo escribe; es una etiqueta de interfaz). No cambia con la imprenta y solo baja con la escasez. Es la prueba a la vista de que imprimir no hace pollos.
+
+| # | Paso | Texto propuesto | Cambio |
+|---|---|---|---|
+| 1 | Faro | *"En esta placita, el pollo cuesta 100 pesos."* · *"Hay tres pollos y cuatro vecinos que los quieren."* · *"Cada columna son los pesos que trae cada uno."* | Sustituye a "Pesos del barrio…", "Tres pollos. Cuatro vecinos…" y "Cada fajo es…". |
+| 2 | **Pujar** (lenta) | *"El vendedor se los da a quien más ofrece, y todos pagan lo mismo."* · al pararse la cuerda: *"La cuerda marca el precio. Se para en el tercer fajo."* | La regla, primero con palabras de la placita y después con la cuerda. |
+| 3 | Faro | *"Los vecinos quieren más pollo. ¿Y si imprimes pesos y se los repartes?"* | Faro pregunta en vez de ordenar (su voz, game-design). |
+| 4 | Predicción | *"Todos van a tener el doble de pesos. Los pollos siguen siendo tres. ¿Dónde quedará la cuerda?"* · Más abajo. / Igual. / Más arriba. ✔ | Igual. |
+| 5 | **Imprimir** | (sin texto) | Igual. |
+| 6 | **Pujar** | *"Al día siguiente, en la placita…"* · 120 tachado, *"Con 120 ya no llegas."* | Igual. |
+| 7 | Respuesta | Acierta, *"Eso. Más pesos por los mismos pollos, y la cuerda sube."* · Falla, *"Mira la cuerda. Más pesos por los mismos pollos, y sube."* | Sin dos puntos. |
+| 8 | Faro | *"Antes tenías 120 y el pollo costaba 100. Ahora tienes 240 y cuesta 200."* · *"Tienes el doble de pesos. Y el mismo pollo."* · *"En el barrio se comen tres pollos, igual que ayer. Imprimir no hizo ni uno más."* (el contador parpadea una vez) | **Nuevo:** la comparación con cifras y la frase que cierra la idea central. |
+| 9 | Escasez | *"Esta semana llegaron menos pollos a la placita. Quedan dos."* · el contador baja a 2 | Igual, con el contador. |
+| 10 | **Pujar** | *"Los mismos fajos, menos pollos."* | Igual. |
+| 11 | Faro | *"Te lo llevas con todo lo que tienes. Mayra y Mercy, sin pollo."* · *"Más pesos para los mismos pollos, o para menos, y el precio sube."* | "el precio" en vez de "la cuerda": la frase sale ya del dibujo. |
+
+#### 6.6.2 Fase 2, "Pesos solo para ti"
+
+**Título nuevo:** *"Pesos solo para ti"* (18 caracteres), en paralelo con "Pesos para todos" (16). Regla para los dos: 20 caracteres como mucho. Se reinicia la placita y el contador vuelve a 3.
+
+| # | Paso | Texto propuesto | Cambio |
+|---|---|---|---|
+| 1 | Faro | *"Volvemos al principio. Tres pollos, a 100."* · `m` *"Ahora eres el dueño de la imprenta."* / `f` *"Ahora eres la dueña de la imprenta."* / `n` *"Ahora la imprenta es solo tuya."* · *"Imprime para ti. Nadie más se entera todavía."* | Igual. |
+| 2 | **Imprimir** | (sin texto) | Igual. |
+| 3 | **Ir a la placita** | *"Llegas antes que nadie. La cuerda todavía está abajo. Pagas el precio de ayer."* | Sin dos puntos. |
+| 4 | Recuadro | *"Con tus pesos nuevos le pagas un arreglo a Rolando y unos mandados a Mercy. A Mayra no le llega nada."* | Igual. |
+| 5 | Predicción 2 | *"Mayra tiene sus 100 pesos de siempre. ¿Le alcanzará para un pollo?"* · *"Sí, el pollo estaba a 100."* / *"No."* ✔ (dos cuerdas fantasma, por debajo y por encima del fajo de Mayra) | **Nuevo:** el jugador se juega la lección antes de verla. No puntúa. |
+| 6 | **Mirar la subasta** | *"Al día siguiente, los vecinos pujan con los pesos nuevos."* | Igual. |
+| 7 | Respuesta y Faro | Acierta, *"Eso. Los pesos nuevos llegaron antes a otros."* · Falla, *"Mira la cuerda. Los pesos nuevos llegaron antes a otros."* · después, *"Quien imprime compra primero, al precio viejo."* · *"Quien cobra después, o nunca, paga el precio nuevo."* · *"A Mayra nadie le quitó un peso. Y se quedó sin pollo."* | La respuesta es nueva; las tres frases, iguales. |
+| 8 | **Balance** (recuadro) | Cabecera *"¿Quién ganó con la imprenta?"* y una fila por vecino, con el icono del pollo o del pollo tachado. **Tú**, *"Pollo y 90 pesos de sobra."* · **Rolando**, *"Pollo. Cobró pesos nuevos."* · **Mercy**, *"Pollo. Cobró pesos nuevos."* · **Mayra**, *"Sin pollo. Sus 100 ya no llegan."* · Faro, debajo, *"La imprenta no hizo más pollos. Solo decidió quién se los come."* | **Nuevo:** quién gana y quién pierde, juntos y a la vista. La frase de Faro es la que se lleva el jugador. |
+| 9 | **Terminar** | Vuelve a Susurro. | Igual. |
+
+**Duración:** unos 5 toques más (la predicción 2, el balance y las frases nuevas). Sigue en unos 3 minutos.
+
+#### 6.6.3 Lo que hace falta si se aprueba
+
+- **Esquema** (§12.4 y §12.4.1, el motor y quien escribe): `labels.fed` para el contador (*"Pollos para el barrio"*); un paso `predict` con `around: <bidder>` (dos cuerdas, por debajo y por encima de una columna) y su `verdict`; un paso `tally` con filas `{ bidder, has_item, text }` y un `say` al pie.
+- **Guion:** las dos fases con los textos de arriba. `title` de la fase 2, "Pesos solo para ti".
+- **Manual del capítulo 1** ("Lo que el juego simplificó"): quitar "pesos del barrio" y decir que las cifras del minijuego son inventadas, no pesos de verdad.
+- **Decisión de la persona:** el botón **Pujar**. En Cuba "pujar" también se usa como "hacer fuerza" (y en sentido escatológico), y puede dar risa. Alternativas, *"Subastar"*, *"A la subasta"* o *"Ver quién se lo lleva"*. Si cambia, también cambian la pista ("Toca Pujar.") y el texto del paso 6 de la fase 2 ("pujan").
+
 ## 7. Bitcoin en la mano: Naranjita y los primeros sats
 
 ### 7.1 Naranjita 1.0
@@ -432,7 +494,7 @@ No hay escena `quiz` ni `questions.yaml` en este capítulo: la prueba final ya m
 
 ## 11. Imágenes necesarias
 
-Reglas de siempre: ilustración plana o cómic, primera persona, el protagonista nunca se dibuja (como mucho, sus manos, sin rasgos que marquen género), **sin texto** (ni letreros, ni números, ni marcas), el fiat desaturado y lo que anuncia el cambio en naranja, barrio ficticio inspirado en Cuba, vertical 9:16, WebP ligero. Referencia de estilo: IMG-003 del Prólogo. Numeración propia del capítulo (`art/requests/01-melting-money/`).
+Reglas de siempre: ilustración plana o cómic, primera persona, el protagonista nunca se dibuja (como mucho, sus manos, sin rasgos que marquen género), **sin texto** (ni letreros, ni números, ni marcas), el fiat desaturado y lo que anuncia el cambio en naranja, barrio ficticio inspirado en Cuba, vertical 9:16, WebP ligero. Referencia de estilo: IMG-003 del Prólogo. Numeración propia del capítulo.
 
 | Id | Escena | Qué muestra | Naranja |
 |---|---|---|---|

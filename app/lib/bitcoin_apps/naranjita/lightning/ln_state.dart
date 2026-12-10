@@ -225,7 +225,12 @@ class LnPayment {
     this.day,
     this.clock,
     this.hold,
+    this.toAddress = false,
   });
+
+  /// Naranjita 1.4: cobro a la dirección Lightning del jugador (el teléfono hizo una factura nueva
+  /// para este pago; specs/06-the-plaza.md §7.12).
+  final bool toAddress;
 
   /// Pago a una factura retenida: `held` (pendiente, no se puede gastar), `paid` (liberado) o
   /// `canceled` (no salió de tu wallet). Null: un pago normal.
@@ -260,10 +265,12 @@ class LnPayment {
     day: day,
     clock: clock,
     hold: hold,
+    toAddress: toAddress,
   );
 
   Map<String, Object?> toJson() => {
     'hold': ?hold,
+    if (toAddress) 'addr': true,
     'sats': sats,
     'in': incoming,
     'note': note,
@@ -286,6 +293,7 @@ class LnPayment {
     day: (j['day'] as num?)?.toInt(),
     clock: j['clock'] as String?,
     hold: j['hold'] as String?,
+    toAddress: j['addr'] == true,
   );
 }
 

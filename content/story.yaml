@@ -1,0 +1,29 @@
+# Ficha de la historia. La lee el menú de inicio (specs/menu.md §3.4 y §3.6).
+#
+#   id              Único. Despierta guarda en "save" y "answers"; las demás, en "save-<id>".
+#   tagline         La línea de la tarjeta de Historias.
+#   schema_version  Formato de los guiones que entiende el motor.
+#   final_chapter   Con este capítulo terminado, la historia sale como "Terminada".
+#   chapters        En orden. La app salta los que no trae el APK.
+#   cover           Portada sin partida y con la historia terminada. La del capítulo en curso
+#                   sale del guion: la viñeta que cierra el capítulo anterior.
+
+id: despierta
+title: Despierta
+tagline: Aprende Bitcoin desde cero.
+version: "0.1.0"
+schema_version: 1
+language: es
+final_chapter: 9
+chapters:
+  - 00-prologue
+  - 01-melting-money
+  - 02-everyones-ledger
+  - 03-twelve-words
+  - 04-the-lightning
+  - 05-the-blackout
+  - 06-the-plaza
+  - 07-the-hook
+  - 08-the-fortress
+  - 09-the-lighthouse
+cover: 00-prologue/IMG-008

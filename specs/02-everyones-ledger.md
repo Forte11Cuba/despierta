@@ -16,7 +16,7 @@ Es el día siguiente al capítulo 1. Faro dejó dos preguntas abiertas: *¿por q
 6. Apklisto avisa: **Naranjita 1.1**. La actualizas, abres tu movimiento de 21 000 sats y lo **ves dentro de su bloque**, con muchos bloques encima. Llega uno nuevo mientras miras.
 7. **Faro cierra:** le cuentas lo que viste. Ahora sí sabes quién lleva la cuenta: todos.
 
-**Duración:** unos 16–17 minutos (ver §4). **La duración es solo una referencia** (decidido por la persona el 9 de diciembre de 2026, para todos los capítulos): no hay máximo y no se recorta nada por tiempo.
+**Duración:** unos 16–17 minutos (≈ 16:15, ver §4). **La duración es solo una referencia** (decidido por la persona el 9 de diciembre de 2026, para todos los capítulos): no hay máximo y no se recorta nada por tiempo.
 
 **El mes se hereda** del Prólogo, como en el capítulo 1 (`salto`): solo cambia el indicador "Tu dinero". No hay frases distintas por mes.
 
@@ -82,7 +82,7 @@ E6 Apklisto: actualizar Naranjita 1.1 → tu pago en su bloque → llega un bloq
 E7 Cierre: el jugador le cuenta a Faro lo del bloque → P4, P5 → "Fin del capítulo 2" → portada del capítulo 3 (IMG-005)
 ```
 
-Duración orientativa (revisada el 9 de diciembre de 2026): E1 1:15 · E2 0:45 + minijuego 1 2:45 · E3 1:00 · E4 minijuego 2 4:45 · E5 2:00 · E6 2:30 · E7 1:15. Total ≈ 16:15, como referencia. No se recorta nada por tiempo (decisión de la persona, 9 de diciembre de 2026). La ronda en la que gana el jugador (6.3, paso 10) es necesaria: sin ella no hay página 5 y el sello no rompe ninguna página de encima. **El sello (6.4) tampoco se quita:** es lo que explica la "cadena". Si algún día se quita la ronda del jugador, el sello de la 4 cambia igual y ninguna página se marca en rojo; por eso los textos hablan de "las de encima".
+Duración orientativa (revisada el 9 de diciembre de 2026; el 10 de diciembre, el cuadrito de E3 sumó 0:10 y se quitó de la cuenta al hacerse opcional): E1 1:15 · E2 0:45 + minijuego 1 2:45 · E3 1:00 · E4 minijuego 2 4:45 · E5 2:00 · E6 2:30 · E7 1:15. Total ≈ 16:15, como referencia. Quien toque el cuadrito suma unos 10 segundos. No se recorta nada por tiempo (decisión de la persona, 9 de diciembre de 2026). La ronda en la que gana el jugador (6.3, paso 10) es necesaria: sin ella no hay página 5 y el sello no rompe ninguna página de encima. **El sello (6.4) tampoco se quita:** es lo que explica la "cadena". Si algún día se quita la ronda del jugador, el sello de la 4 cambia igual y ninguna página se marca en rojo; por eso los textos hablan de "las de encima".
 
 No hay derrota ni bucle. Los minijuegos no se pierden.
 
@@ -122,7 +122,7 @@ No hay derrota ni bucle. Los minijuegos no se pierden.
 4. Jugador: *"Lo malo es que unos apuntaron el de Mercy y otros el de Rolando. Ahora los cuadernos no coinciden."*
 5. Faro: *"Ahí está el problema de verdad."* · *"Todos tienen el libro. Pero, ¿quién decide cuál fue primero?"* · *"Si lo decide uno, vuelves a TuZona."*
 6. Faro: *"Pregúntales cómo lo arreglan."*
-7. `system` (viñeta IMG-003): *"Rolando: —Para eso están los dados."* · *"Mayra: —Quien gane escribe la página. Y los demás la comprobamos."*
+7. `system` (viñeta IMG-003, con un cuadrito tocable en la pared, `marti-hacer`; esquema §8.5, decisión 8; ninguna línea lo menciona) · *"Rolando: —Para eso están los dados."* · *"Mayra: —Quien gane escribe la página. Y los demás la comprobamos."*
 8. Objetivo: **Gana una página con los dados**. → **Minijuego 2** (sección 6).
 
 ### 4.4 E4 — Minar con dados
@@ -150,7 +150,7 @@ Entero en la sección 6. Al terminar, viñeta breve (`system`): *"La corriente n
    - *"¿Y si un minero se pone más premio? Lo mismo que Yosvany: ningún nodo copia ese bloque."*
    - Faro **no** dice que haría falta que casi todos aceptaran cambiar las reglas: es la respuesta de la pregunta 2 del diagnóstico y no se repite en la historia.
 9. **La energía** (una línea honesta): Faro: *"Tirar esos dados cuesta electricidad. Mucha."* · jugador: *"¿Electricidad? Justo lo que aquí falta."* · Faro: *"Aquí casi nadie mina."* · *"Ese gasto es lo que hace caro hacer trampa."*
-10. **El gancho de Naranjita.** Faro sabe que el jugador tiene 21 000 sats porque se los mandó en el capítulo 1: *"Ayer te dije: 'ya está apuntado'. ¿Apuntado dónde? En un bloque."* · *"No me creas: búscalo."* Objetivo: **Busca tu pago en un bloque**.
+10. **El gancho de Naranjita.** Faro sabe que el jugador tiene 21 000 sats porque se los mandó en el capítulo 1: *"Ayer te dije: 'ya está apuntado'. ¿Apuntado dónde? En un bloque."* · *"No me creas, búscalo."* Objetivo: **Busca tu pago en un bloque**.
 
 > **Exactitud (REVISAR):** 50 → 25 (2012) → 12,5 (2016) → 6,25 (2020) → 3,125 (abril de 2024, bloque 840 000); el siguiente halving, en el bloque 1 050 000, hacia 2028. El total es algo menos de 21 millones (20 999 999,9769) porque el premio se redondea en sats; el manual lo cuenta. "Ya existen unos 20 millones": cálculo propio (19 687 500 en el bloque 840 000, más 3,125 por bloque) da que se pasó de 20 millones hacia marzo de 2026; # REVISAR con un dato publicado antes de cerrar el guion. El último sat, hacia 2140 (lo da el manual, no Faro). "Miles de nodos": # REVISAR la cifra que se cita en el manual.
 
@@ -378,7 +378,7 @@ Para `student-manual.md`, cuando toque:
 
 ## 11. Imágenes necesarias
 
-Reglas de siempre: ilustración plana o cómic, primera persona, el protagonista nunca se dibuja (como mucho, sus manos, sin rasgos que marquen género), **sin texto** (ni letreros, ni números, ni marcas), fiat desaturado y lo que anuncia el cambio en naranja, barrio ficticio inspirado en Cuba, vertical 9:16, WebP ligero. Referencia de estilo: IMG-003 del Prólogo. Numeración propia del capítulo (`art/requests/02-everyones-ledger/`). **Nada de pastillas en ninguna imagen.** A los vecinos no se les ve la cara, como en el capítulo 1.
+Reglas de siempre: ilustración plana o cómic, primera persona, el protagonista nunca se dibuja (como mucho, sus manos, sin rasgos que marquen género), **sin texto** (ni letreros, ni números, ni marcas), fiat desaturado y lo que anuncia el cambio en naranja, barrio ficticio inspirado en Cuba, vertical 9:16, WebP ligero. Referencia de estilo: IMG-003 del Prólogo. Numeración propia del capítulo. **Nada de pastillas en ninguna imagen.** A los vecinos no se les ve la cara, como en el capítulo 1.
 
 | Id | Escena | Qué muestra | Naranja |
 |---|---|---|---|
@@ -482,6 +482,8 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 4. Duración: 16–17 minutos, aceptada. (Desde el 9 de diciembre de 2026, la duración es solo una referencia en todos los capítulos.)
 5. Revisión del 9 de diciembre de 2026 aplicada: viñeta nueva para E2, cuarta regla de los dados, "Si está confirmado, está en un bloque", nuevo orden de recorte (sustituido el 9 de diciembre de 2026: no se recorta nada por tiempo) y los menores.
 6. Tras jugar (9 de diciembre de 2026): los cuadernos son una necesidad (sin efectivo y sin TuZona, las cuentas del barrio se llevan a mano), no un juego de Mayra. Se queda la unidad "puntos"; el premio no lo paga nadie: son puntos nuevos con regla (Yosvany lo pregunta en la ronda 1).
+
+8. **Un guiño en el portal** (decidido por la persona, 10 de diciembre de 2026; `specs/easter-eggs.md`): en `s3-dados`, un cuadrito en la pared del portal (pieza del kit `cuadrito-pared`, entre la persiana y la columna). **Es tocable y opcional** (cambio de la persona, 10 de diciembre de 2026): ninguna línea lo anuncia y la historia no espera. Si el jugador lo toca, se abre la placa con la frase de José Martí `marti-hacer` (*"Hacer, es la mejor manera de decir."*; José Martí, "Propósitos", 1881) y su firma (`hotspots`, esquema §8.5). Sin comentario. El manual lo cuenta en "Un guiño en el barrio", con un "si te fijaste". No suma a la duración.
 
 **Resueltas con la aprobación (9 de diciembre de 2026):** se siguen las recomendaciones.
 1. **Dados escritos o al azar.** **Recomendación:** escritos en el guion (quién gana cada ronda y con qué), con tiradas perdedoras de relleno. Así los textos son fijos ("Ganó Rolando"), el lint comprueba la regla y la trampa de Yosvany sale siempre.

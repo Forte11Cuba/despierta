@@ -40,7 +40,7 @@
 #     naranja de Bitcoin, solo Naranjita. El icono y la mascota de Marañón, en color (§16.27); en
 #     el vale impreso (fotocopia en blanco y negro), la mascota sale en grises.
 #   - Ningún QR ni texto lleva un token real: el motor dibuja un `cashuB…` falso. La mint usa un
-#     dominio `.invalid`.
+#     dominio `.kvola` (terminación inventada del juego; 10 dic 2026).
 #   - Ningún precio de bitcoin. Los dólares de Rolando no se presentan como inversión.
 #   - Nadie pide ni da palabras de la semilla.
 #   - Inmersión: nadie nombra el juego, el Simulador ni la práctica.
@@ -54,6 +54,8 @@
 #   `paste_invoice`, `{add_mint: …}`, `{melt_quote: …}` y `{melt: …}` (§6) · `pay_invoice` después
 #   de `paste_invoice` (§6) · minijuegos `type: blackout` (§12.10, con `after`/`not_yet` y
 #   `show.name`) y `type: vouchers` (§12.11).
+# Añadido el 10 de diciembre de 2026 (spec §17, decidido por la persona): la vista `view: envelope`
+# de `type: vouchers` ("El sobre", §12.11.1). PENDIENTE en lint-content y en el motor.
 #
 # CIFRAS (escritas; spec §6, "Cifras del jugador", y §7.3). Llega del capítulo 4 con 9 800 en
 # Lightning y 0 en la cadena. La cadena no se toca. Entre corchetes, el canal por dentro
@@ -74,9 +76,11 @@
 #
 # Duración estimada, contada paso a paso (≈ 3,5 s por globo o recuadro corto, ≈ 5 s por mensaje
 # largo; acciones aparte; detalle en cada escena):
-#   E1 1:54 · E2 3:44 · E3 3:40 · E4 3:01 (conversación 0:45, minijuego 2 1:25, pasar 0:51) ·
-#   E5 1:15 · E6 1:55 · E7 0:45.   Total ≈ 16:14 (con todas las paradas opcionales de la cuadra).
-#   Sin las paradas opcionales, ≈ 15:35. Es una referencia: la duración no es un límite y no se
+#   E1 1:58 · E2 3:44 · E3 3:40 · E4 5:48 (conversación 0:31, minijuego 2 1:29, pasar 0:58,
+#   Faro y el sobre 0:30, minijuego 3 "El sobre" 2:00, Faro 0:20) ·
+#   E5 1:15 · E6 1:55 · E7 0:45.   Total ≈ 19:05 (con todas las paradas opcionales de la cuadra).
+#   Sin las paradas opcionales, ≈ 18:26. El cuadrito de "El sobre" es opcional y no cuenta (10 dic
+#   2026). (Antes de la línea de s1-apagon: 19:01 y 18:22; antes del sobre: 16:14 y 15:35.) Es una referencia: la duración no es un límite y no se
 #   recorta nada por tiempo (decisión de la persona, 9 dic 2026).
 
 chapter: 5
@@ -118,11 +122,11 @@ phone:
 # La misma del capítulo 4. Aquí no hay versión nueva.
 naranjita:
   version: "1.3"
-  whats_new: "Lightning: abre un canal y paga al momento."
+  whats_new: "Llega Lightning. Abre un canal y paga al momento."
   verify_words: 3
   lightning:
     peer: Nodo de Naranjita
-    no_room: "No cabe: tu canal está lleno de tu lado."
+    no_room: "No cabe. Tu canal está lleno de tu lado."
     # Sale bajo "Comisión: 0 sats" al pagar la factura de la mint (E2). Decidido (9 dic 2026): cargar
     # fichas no tiene comisión; la regla del capítulo 4 se mantiene.
     fee_note: "Hoy, el nodo de Naranjita no cobra por pasar tus pagos. Normalmente se paga una comisión pequeña."
@@ -143,7 +147,7 @@ maranon:
   mints:
     - id: la-esquina
       name: La Esquina
-      url: https://mint.laesquina.invalid     # Dominio .invalid: no existe ni puede existir
+      url: https://mint.laesquina.kvola       # Terminación .kvola: inventada, solo existe en el juego
       units: [sat]                        # Sin "dólares en fichas" (decidido el 9 dic 2026)
   # Vales de papel (esquema §2.8). El motor dibuja su QR: un `cashuB…` de formato válido pero
   # FALSO, que no se puede canjear en ninguna mint. Nunca un token real.
@@ -320,7 +324,7 @@ minigames:
               give: 512
               tokens: [512]
               thought: La de 512 que me dio Yunior. Solo 12 de más.
-          - say: { name: mercy, text: "—Te debo 12. Toma: 8 y 4." }
+          - say: { name: mercy, text: "—Te debo 12. Toma, 8 y 4." }
           # Entrega: las manos de Mercy dan el café; su teléfono pasa 8 + 4. Marañón, sin datos:
           # "Guardada. Sin datos no se puede saber si ya se gastó."
           - receive: { tokens: [8, 4], gets: cafetera }
@@ -371,7 +375,7 @@ minigames:
       - Mueve la luz con el dedo. Busca los sacos de carbón.
       - El fogón de Mercy está a la derecha.
       - Toca Enviar, elige Fichas y toca Dar.
-      - "Sin datos no se parten las fichas: da la que te diga Marañón."
+      - "Sin datos no se parten las fichas. Da la que te diga Marañón."
 
   # Minijuego 2: "Los vales" (spec §6; esquema §12.11).
   # Plano "mesa", de día: la mesa del portal de Rolando (IMG-005), cenital, luz gris de mañana.
@@ -419,7 +423,9 @@ minigames:
             - { text: "Quien llevó primero el QR a la mint, cobró.", correct: true }
             - { text: La mint se equivocó. }
             - { text: Yunior la engañó. }
-          wrong: { name: yunior, text: "—El papel no es el dinero: el QR sí. Quien lo lleve primero a la mint, cobra." }
+          wrong: { name: yunior, text: "—El papel no es el dinero. El QR sí. Quien lo lleve primero a la mint, cobra." }
+      # La pregunta que lleva al sobre (spec §17): se responde después, con Faro (s4-faro).
+      - think: ¿Y cómo supo la mint que ya se había cobrado?
       # ¿Cuánto dejas en fichas? Tres montones del motor sobre la mesa. Solo 500 cierra el paso.
       - keep:
           thought: Si mañana sigue el apagón, ¿cuánto dejo en fichas?
@@ -428,7 +434,7 @@ minigames:
             - text: Todo, por si acaso.
               amount: 1000
               reply: { name: yunior, text: "—¿Todo en la mint de Pedrito? Yo no duermo con más de lo de un día." }
-            - text: "Lo del pan: 500."
+            - text: "Lo del pan, 500."
               amount: 500
               correct: true
               reply: { name: yunior, text: "—Eso hago yo. Lo de un día." }
@@ -446,19 +452,102 @@ minigames:
       - finish: true
     hints:
       scan: Toca el vale para escanearlo.
-      ask: "Piensa en la foto del grupo: ¿quién más tenía el QR?"
+      ask: "Piensa en la foto del grupo. ¿Quién más tenía el QR?"
       keep: "¿Cuánto gastas en un día de apagón?"
       choice: Elige qué le dices a Rolando.
+      finish: Toca Terminar.
+
+  # Minijuego 3: "El sobre" (spec §17; esquema §12.11.1, vista `envelope` de `type: vouchers`).
+  # Decidido por la persona el 10 dic 2026: opción B, con Yunior cobrando y la copia como foto que
+  # trae otra persona; con el sello falso; después del vale de Mercy. El jugador se lo IMAGINA tras
+  # los mensajes de Faro: plano "mesa", cenital; arriba la ventanilla de la caseta, con la MANO del
+  # banquero (gris, sin seña, nunca la cara) y su cuaderno; abajo tus manos; a un lado, Yunior.
+  # Sin naranja (las fichas no son bitcoin en tu poder). El papel carbón, negro azulado.
+  # El secreto y las líneas del cuaderno: garabatos ilegibles del motor. La cifra del sello, del motor.
+  # No toca Marañón ni las fichas del jugador. Placeholders del kit hasta que llegue la lámina nueva.
+  # Exactitud (spec §17.3): sello = clave de la mint para ese valor (keyset, NUT-01/02); sobre =
+  # factor de cegado (NUT-00); cuaderno = pruebas gastadas, buscadas por Y (NUT-07); "paga" = swap
+  # o melt (NUT-03/05). Solo la mint comprueba su sello (o cualquiera con DLEQ, NUT-12).
+  sobre:
+    type: vouchers
+    view: envelope
+    mint: la-esquina
+    amount: 512
+    images:
+      # Placeholders del kit hasta que lleguen IMG-010 (objetos) e IMG-011 (manos) del capítulo 5.
+      kit:
+        slip: tarjeta-anuncio        # → kit/papelito (IMG-010)
+        envelope: sobre              # → kit/sobre-cerrado y kit/sobre-carbon (IMG-010)
+        stamp: sello-estrella        # → kit/hands-banquero-sello (IMG-011; sello sin marca, la cifra la pinta el motor)
+        book: cuaderno-abierto       # Se queda
+        booth: caseta                # → kit/ventanilla-abierta (IMG-010)
+        photo: telefono-vecino       # → kit/hands-anonimo-telefono (IMG-011)
+      # La mano anónima del sello falso: → kit/hands-anonimo-entrega (IMG-011); mientras, una mano
+      # del kit pasada a gris por el motor.
+    # Un cuadrito en la pared de la caseta, detrás del banquero, que se puede tocar en cualquier
+    # paso (esquema §12.11.1). Ningún paso lo menciona.
+    hotspots:
+      - quote: marti-conocer
+        rect: [0.80, 0.01, 0.09, 0.05]
+        kit: cuadrito-pared
+    labels:
+      paid: "Sello del banquero: 512. No estaba en el cuaderno. Pagado: 512 sats."
+      spent: Ya está en el cuaderno. Ya se cobró.
+      forged: Este sello no es del banquero. No se cobra.
+      finish: Terminar
+    seats:
+      - { id: yunior, name: Yunior, sign: yunior }
+    steps:
+      - think: A ver si lo entiendo. Un papelito, un sobre con papel carbón y el banquero de la caseta.
+      - write: { think: "Mi secreto, al azar. En el teléfono lo hace la wallet sola." }
+      - seal: { think: "Cerrado. Por dentro, el papel carbón." }
+      - stamp: { think: Pido una ficha de 512. Y se la pago al banquero. }
+      - ask:
+          thought: "¿Ha visto el banquero mi secreto?"
+          options:
+            - { text: "No. Selló el sobre cerrado.", correct: true }
+            - { text: "Sí, para sellar hay que leer." }
+          wrong: { name: tu, text: "El sobre estaba cerrado. Lo selló por fuera, sin leer nada." }
+      - open:
+          think:
+            - "El sello pasó por el papel carbón. Mi secreto, sellado. Ya es una ficha de 512."
+            - El sobre ya no hace falta.
+      - give: { to: yunior, say: { name: yunior, text: "—Guardado. Cuando haya datos, lo cobro." } }
+      # Yunior lo lleva a la ventanilla: el sello del banquero se superpone al del papelito y
+      # coinciden; después, el cuaderno: no está, apunta una línea.
+      - redeem: { by: yunior, result: paid, think: "Primero, que el sello es suyo. Luego, el cuaderno. La apunta y le paga." }
+      # Una mano anónima (gris, sin seña) trae una foto del papelito en un teléfono.
+      - redeem: { by: other, photo: true, result: spent, think: "Como la foto del vale de Mercy. Al segundo, no le vale." }
+      # Otra mano anónima trae un papelito con un sello dibujado a mano (torcido, borde irregular,
+      # un "1 024" mal hecho). Los sellos no coinciden.
+      - redeem: { by: other, forged: true, result: forged, think: "Sin su sello de verdad, no vale. Y ese sello solo lo tiene el banquero." }
+      - ask:
+          thought: "¿Sabe el banquero que el papelito que trajo Yunior lo sellé yo?"
+          options:
+            - { text: "No. Selló un sobre cerrado, como muchos.", correct: true }
+            - { text: "Sí, el sello lleva mi nombre." }
+          wrong: { name: tu, text: "El sello no lleva nombre, y el secreto es al azar, así que no dice nada de mí. Lo vio por primera vez cuando lo trajo Yunior." }
+      - think: No sabe que era mío. Pero sabe cuántos de 512 selló, y cuándo.
+      - think: Y los sats, los tiene el banquero.
+      - finish: true
+    hints:
+      write: Toca el papelito para escribir tu secreto.
+      seal: Arrastra el papelito al sobre.
+      stamp: Lleva el sobre a la ventanilla.
+      ask: Piensa en el sobre cerrado.
+      open: Toca el sobre para abrirlo.
+      give: Dale el papelito a Yunior.
+      redeem: Toca lo que llevan a la ventanilla.
       finish: Toca Terminar.
 
 scenes:
 
   # === E1. Primera noche (spec §4.1) ================================================
-  # Duración: s1-apagon 0:08 · s1-inicio 0:15 · s1-portal 0:12 · s1-naranjita 0:15 ·
-  # s1-burla 1:04 (17 recuadros, con el Starlink) → 1:54.
+  # Duración: s1-apagon 0:12 · s1-inicio 0:15 · s1-portal 0:12 · s1-naranjita 0:15 ·
+  # s1-burla 1:04 (17 recuadros, con el Starlink) → 1:58.
 
   # IMG-001 (prescindible si la imagen no llega): la cuadra al atardecer, todas las
-  # ventanas apagándose a la vez. Callback del capítulo 4 (el transformador, "lo ponen cuando puedan": no se dice si llegó).
+  # ventanas apagándose a la vez. Callback del capítulo 4 (el transformador: al final del capítulo 4 llega la brigada, pero el apagón es de todo el país).
   - id: s1-apagon
     kind: comic
     image: IMG-001
@@ -469,6 +558,10 @@ scenes:
       - id: l2
         speaker: system
         text: Con transformador o sin él, la cuadra se queda a oscuras, como todas.
+      # Con audio: muy bajo, en las noches de apagón (E1 y E3).
+      - id: l3
+        speaker: system
+        text: Y a lo lejos, cacerolas.
     next: s1-inicio
 
   # Todavía hay datos: las antenas aguantan unas horas con sus baterías.
@@ -595,7 +688,7 @@ scenes:
       - id: y3
         voucher: { id: vale-yunior }
         speaker: system
-        text: "Un papelito doblado. Con un cuadrito de puntos negros: un QR."
+        text: "Un papelito doblado. Con un cuadrito de puntos negros. Un QR."
       - id: y4
         speaker: system
         text: "Mercy: —¿Un papel? ¿Y eso qué es?"
@@ -732,7 +825,7 @@ scenes:
         notify: teveotodus
         from: Grupo del barrio
         sender: Yunior
-        text: "Al que quiera fichas: Marañón, en Apklisto. Mint La Esquina, la de Pedrito."
+        text: Al que quiera fichas, Marañón está en Apklisto. Mint La Esquina, la de Pedrito.
         mint_link: la-esquina
         await: notification
         hint: Toca el aviso de TeVeoTodus, arriba.
@@ -817,7 +910,7 @@ scenes:
       - id: c4
         speaker: player
         thought: true
-        text: "2 500, para fichas de La Esquina. Comisión: cero."
+        text: 2 500, para fichas de La Esquina. Sin comisión.
       - id: c5
         await: pay_invoice
         hint: Mira el importe y la comisión, y toca Pagar.
@@ -841,7 +934,7 @@ scenes:
         notify: teveotodus
         from: Grupo del barrio
         sender: Rolando
-        text: "¿Fichas de un vecino? No, gracias. El niño me mandó 100 dólares a Happy Pay. Allí son HappyT: un HappyT, un dólar."
+        text: "¿Fichas de un vecino? No, gracias. El niño me mandó 100 dólares a Happy Pay. Allí son HappyT. Un HappyT, un dólar."
         await: notification
         hint: Toca el aviso de TeVeoTodus, arriba.
       - id: g2
@@ -854,7 +947,7 @@ scenes:
         speaker: system
         from: Grupo del barrio
         sender: Rolando
-        text: "Y lo dicen claro: «Paga feliz, paga fácil. No autocustodies, es muy complicado»."
+        text: 'Y lo dicen claro: "Paga feliz, paga fácil. No autocustodies, es muy complicado".'
       - id: g3
         speaker: system
         from: Grupo del barrio
@@ -904,7 +997,7 @@ scenes:
       - id: w1
         speaker: player
         from: Mercy
-        text: "Mercy, borra esa foto y canjéalo en cuanto tengas datos: con el QR, cualquiera lo cobra."
+        text: "Mercy, borra esa foto y canjéalo en cuanto tengas datos. Con el QR, cualquiera lo cobra."
         set: { aviso_mercy: 1 }
       - id: w3
         speaker: player
@@ -945,7 +1038,10 @@ scenes:
     next: s4-datos
 
   # === E4. Vuelven los datos (spec §4.4) ============================================
-  # Duración: s4-datos 0:45 · minijuego 1:25 · s4-pasar 0:51 (con el toque de Enviar › Lightning) → 3:01.
+  # Duración: s4-datos 0:31 · minijuego 1:29 · s4-pasar 0:58 · s4-faro 0:30 · minijuego "El sobre" 2:00
+  # (el cuadrito, opcional, no cuenta) · s4-faro2 0:20 → 5:48. (Antes del sobre: 0:45 · 1:25 · 0:51 → 3:01.)
+  # El sobre (spec §17, 10 dic 2026): la firma a ciegas se explica DESPUÉS de que a Mercy no le valga
+  # el vale. Aquí Faro no la nombra todavía, para no destripar el vale.
   - id: s4-datos
     kind: phone
     app: lockscreen
@@ -976,24 +1072,11 @@ scenes:
         speaker: guide
         text: Sin datos, nadie puede preguntar a la mint si esas fichas ya se gastaron.
 
-      # Privacidad. REVISAR la redacción con
-      # alguien de Cashu: firmas ciegas (NUT-00); la mint ve importes y horas.
-      - id: p1
-        speaker: guide
-        text: Las fichas tienen algo bueno.
-      - id: p2
-        speaker: guide
-        text: "La mint las firma a ciegas: cuando Yunior las cobra, la mint no sabe que eran tuyas."
-      - id: p3
-        speaker: guide
-        text: Ni sabe que compraste carbón, ni a quién.
-      - id: p4
-        speaker: guide
-        text: Pero sabe cuánto entra y cuánto sale. Y tiene los sats.
+      # La privacidad (firma a ciegas) pasó a s4-faro2, después del sobre (spec §17, 10 dic 2026).
 
       - id: w1
         speaker: guide
-        text: "Ahora que hay datos: lo que no vayas a gastar hoy, a tu wallet."
+        text: "Ahora que hay datos, pasa a tu wallet lo que no vayas a gastar hoy."
       - id: w2
         speaker: guide
         text: Y ese vale de papel, canjéalo ya.
@@ -1063,7 +1146,7 @@ scenes:
         receive_ln: 498   # El canal viene heredado o de `fallback.channel`, no de un open_channel
         speaker: system
         notify: naranjita
-        text: Recibidos 498 sats por Lightning
+        text: Recibidos 498 sats por Lightning.
         await: notification
         hint: Toca el aviso de Naranjita, arriba.
       - id: l10
@@ -1078,6 +1161,85 @@ scenes:
         speaker: player
         thought: true
         text: En Naranjita, 498 más.
+      - id: l13
+        speaker: player
+        thought: true
+        text: Lo del vale de Mercy no se me va de la cabeza. Se lo pregunto a Faro.
+        objective: Pregúntale a Faro por el vale de Mercy
+    next: s4-faro
+
+  # El sobre con papel carbón (spec §17; decidido por la persona el 10 dic 2026). Faro lo presenta
+  # y el jugador se lo imagina (minijuego "El sobre"). "El banquero de la caseta" la primera vez;
+  # después, "el banquero". Sin cara ni nombre: no es personaje del canon y no habla en el chat.
+  # Faro solo sabe lo que el jugador le cuenta: aquí, lo del vale de Mercy.
+  - id: s4-faro
+    kind: phone
+    app: home
+    clock: "7:50"
+    battery: 40
+    skippable: false
+    lines:
+      - id: a1
+        await: { app: susurro }
+        hint: Abre Susurro.
+      - id: l1
+        speaker: player
+        text: A Mercy no le valió el vale de Yunior. Puso la foto en el grupo y alguien lo cobró antes.
+      - id: l2
+        speaker: player
+        text: ¿Cómo supo la mint que ya estaba cobrado?
+      - id: f1
+        speaker: guide
+        text: Por su cuaderno. Antes, mira su sello.
+      - id: f2
+        speaker: guide
+        text: "¿Te acuerdas de la caseta? Dentro hay un banquero, con un cuaderno y un sello para cada valor: 1, 2, 4, 8…"
+      - id: f3
+        speaker: guide
+        text: Para hacer una ficha, escribes un secreto en un papelito y lo metes en un sobre forrado de papel carbón. En el teléfono, el secreto lo inventa la wallet sola, al azar.
+      - id: f4
+        speaker: guide
+        text: El banquero lo sella por fuera, sin abrirlo. El papel carbón pasa el sello al papelito.
+      - id: f5
+        speaker: guide
+        text: Al cobrarlo, el banquero comprueba que el sello es suyo y mira su cuaderno. Imagínatelo.
+        objective: null
+    next: s4-sobre
+
+  # Datos y textos: minigames.sobre (vista `envelope` de `type: vouchers`, esquema §12.11.1).
+  - id: s4-sobre
+    kind: minigame
+    minigame: sobre
+    next: s4-faro2
+
+  # Vuelve a Susurro (sin pantalla de bloqueo). Privacidad: la firma a ciegas (antes en s4-datos).
+  # Firma a ciegas (NUT-00): la ficha no dice de quién era; la mint sí ve importes y horas, y en una mint
+  # pequeña puede adivinar (por eso p2 no dice "no sabe"; revisión del 10 dic 2026, spec §17.3).
+  - id: s4-faro2
+    kind: phone
+    app: susurro
+    clock: "7:58"
+    battery: 40
+    lines:
+      - id: l1
+        speaker: player
+        text: Entonces el banquero nunca vio mi secreto.
+      - id: p1
+        speaker: guide
+        text: Eso es la firma a ciegas.
+      - id: p2
+        speaker: guide
+        text: Cuando Yunior cobra tus fichas, la ficha no le dice al banquero que eran tuyas.
+      - id: p3
+        speaker: guide
+        text: Ni sabe que compraste carbón, ni a quién.
+      - id: p4
+        speaker: guide
+        text: Pero sabe cuánto entra y cuánto sale. Y tiene los sats.
+      - id: t1
+        speaker: player
+        thought: true
+        text: Papel carbón. Esta semana todo es carbón.
     next: s5-happypay
 
   # === E5. Rolando no puede sacar (spec §4.5) =======================================
@@ -1096,7 +1258,7 @@ scenes:
         notify: teveotodus
         from: Grupo del barrio
         sender: Rolando
-        text: "¿A alguien le abre Happy Pay? Me sale «Cuenta en revisión. Retiros suspendidos»."
+        text: '¿A alguien le abre Happy Pay? Me sale "Cuenta en revisión. Retiros suspendidos".'
         await: notification
         hint: Toca el aviso de TeVeoTodus, arriba.
       - id: g2
@@ -1108,7 +1270,7 @@ scenes:
         speaker: system
         from: Grupo del barrio
         sender: Rolando
-        text: "Y el HappyT ya no es un dólar: me sale «1 HappyT = 0,40 USD». La HappyCoin, a la mitad."
+        text: 'Y el HappyT ya no es un dólar. Me sale "1 HappyT = 0,40 USD". La HappyCoin, a la mitad.'
       # La mint sigue: el contraste lo pone Yunior, sin decir "te lo dije".
       - id: g4
         speaker: system
@@ -1151,7 +1313,7 @@ scenes:
       - id: l7
         speaker: player
         thought: true
-        text: "Debajo del aviso, el lema de siempre: «Paga feliz, paga fácil»."
+        text: 'Debajo del aviso, el lema de siempre: "Paga feliz, paga fácil".'
       - id: l7b
         speaker: player
         thought: true
@@ -1192,10 +1354,10 @@ scenes:
         text: Y le ofrecieron su propia moneda, que iba a subir. Cambió la mitad. Hoy vale la mitad.
       - id: l4
         speaker: player
-        text: Ahora le sale «Retiros suspendidos». Y el HappyT, a 0,40 dólares. Nadie dice hasta cuándo.
+        text: Ahora le sale "Retiros suspendidos". Y el HappyT, a 0,40 dólares. Nadie dice hasta cuándo.
       - id: l5
         speaker: player
-        text: "Y su lema era «No autocustodies, es muy complicado»."
+        text: 'Y su lema era "No autocustodies, es muy complicado".'
       - id: f1
         speaker: guide
         text: Qué mala noche para Rolando.
@@ -1208,7 +1370,7 @@ scenes:
         choices:
           - text: Porque se le derritieron, como el peso.
             goto: p4b
-          - text: "Por el apagón: sin datos no salen."
+          - text: "Por el apagón. Sin datos no salen."
             goto: p4c
           - text: Porque se los guardaba otro, y ese otro decide.
             goto: p4a
@@ -1224,11 +1386,11 @@ scenes:
         text: Porque se le derritieron, como el peso.
       - id: p4b2
         speaker: guide
-        text: "No es como el peso, que se derrite poco a poco. Es que no los puede sacar, y ese «dólar» vale lo que diga quien lo guarda."
+        text: "No es como el peso, que se derrite poco a poco. Es que no los puede sacar, y ese \"dólar\" vale lo que diga quien lo guarda."
         goto: r1
       - id: p4c
         speaker: player
-        text: "Por el apagón: sin datos no salen."
+        text: "Por el apagón. Sin datos no salen."
       - id: p4c2
         speaker: guide
         text: Hoy hay datos. Es Happy Pay la que no le deja sacar.
@@ -1244,7 +1406,7 @@ scenes:
         text: Al principio cuesta un poco. Pero eso no te lo congela nadie.
       - id: r2
         speaker: guide
-        text: "Y lo de su moneda: cualquiera puede inventarse una y decir que va a subir."
+        text: "Y lo de su moneda es que cualquiera puede inventarse una y decir que va a subir."
       - id: r3
         speaker: guide
         text: Bitcoin no es eso. No es de ninguna empresa, y nadie puede cambiar sus reglas por su cuenta.
@@ -1277,29 +1439,29 @@ scenes:
         text: Tus fichas, ¿en qué se parecen a los dólares de Rolando?
       - id: c5
         choices:
-          - text: "Los sats también me los guarda otro: Pedrito."
+          - text: "Los sats también me los guarda otro, Pedrito."
             goto: p5a
-          - text: "En nada: Pedrito es de la cuadra."
+          - text: "En nada. Pedrito es de la cuadra."
             goto: p5b
-          - text: "En nada: las fichas están en mi teléfono."
+          - text: "En nada. Las fichas están en mi teléfono."
             goto: p5c
       - id: p5a
         speaker: player
-        text: "Los sats también me los guarda otro: Pedrito."
+        text: "Los sats también me los guarda otro, Pedrito."
       - id: p5a2
         speaker: guide
         text: Eso.
         goto: x1
       - id: p5b
         speaker: player
-        text: "En nada: Pedrito es de la cuadra."
+        text: "En nada. Pedrito es de la cuadra."
       - id: p5b2
         speaker: guide
         text: Que lo conozcas ayuda. Pero los sats los tiene él.
         goto: x1
       - id: p5c
         speaker: player
-        text: "En nada: las fichas están en mi teléfono."
+        text: "En nada. Las fichas están en mi teléfono."
       - id: p5c2
         speaker: guide
         text: En tu teléfono tienes fichas. Los sats, los tiene la mint.
@@ -1311,11 +1473,15 @@ scenes:
         text: Pero son una promesa de la mint. Por eso, poco, y por poco tiempo.
       - id: x3
         speaker: guide
-        text: "Como Yunior: lo del apagón. Lo demás, en tu wallet."
+        text: "Como Yunior, lo del apagón. Lo demás, en tu wallet."
+      # Retirada progresiva de Faro (empieza en el cap. 4): él no sabe nada de la plaza.
+      - id: x4
+        speaker: guide
+        text: En tu cuadra ya hay quien sabe. Pregunta ahí antes que a mí.
     next: s7-cierre
 
   # === E7. Cierre (spec §4.7) =======================================================
-  # Duración: Yosvany 0:22 · Rolando y Faro 0:18 · pensamiento 0:05 → 0:45.
+  # Duración: Yosvany 0:22 · Rolando y Mayra 0:12 · pensamiento 0:05 → 0:39.
   - id: s7-cierre
     kind: phone
     app: susurro
@@ -1352,25 +1518,20 @@ scenes:
         from: Yosvany
         text: Poco, y por poco tiempo. Eso hasta yo lo entiendo.
 
-      # El gancho del capítulo 6.
+      # El gancho del capítulo 6 (sin Faro: él no sabe nada de la plaza; responde Mayra en el grupo).
       - id: g1
         speaker: system
         notify: teveotodus
         from: Grupo del barrio
         sender: Rolando
         text: "Se acabó la HappyCoin. ¿Dónde se compran sats sin dejárselos a nadie guardados?"
+        await: notification
+        hint: Toca el aviso de TeVeoTodus, arriba.
       - id: g2
-        await: { app: susurro }
-        hint: Vuelve al inicio con Atrás y abre Susurro.
-      - id: g3
-        speaker: player
-        text: Rolando quiere comprar sats. Suyos.
-      - id: g4
-        speaker: guide
-        text: Entre personas. Sin dejarle tus sats guardados a nadie.
-      - id: g5
-        speaker: guide
-        text: Mañana, la plaza.
+        speaker: system
+        from: Grupo del barrio
+        sender: Mayra
+        text: Entre personas, Rolando. Sin dejarle nada guardado a nadie. Mañana te enseño en mi portal.
       - id: g6
         speaker: player
         thought: true

@@ -91,7 +91,7 @@ void main() {
       await tester.tapAt(const Offset(180, 400));
       await tester.pump();
     }
-    expect(find.text('Luego añade a: faro'), findsOneWidget);
+    expect(find.text('Luego añádeme. Mi alias es faro.'), findsOneWidget);
     // Atrás (resaltado) → lista → inicio → Apklisto. La flecha de la barra hace lo mismo.
     final waiting = c.engine.currentLine!.id;
     expect(c.engine.suggestsBack, isTrue);

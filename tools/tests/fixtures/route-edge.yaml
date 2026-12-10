@@ -1,0 +1,16 @@
+# Guion de prueba del validador: 'edge' en una casa de "La ruta" (obsoleto). Debe dar error.
+chapter: 99
+id: prueba-ruta
+title: Prueba
+minigames:
+  ruta:
+    type: route
+    nodes:
+      - { id: tu, player: true }
+      - { id: tomas, name: Tomás, edge: true }
+scenes:
+  - id: s1
+    kind: phone
+    app: home
+    lines:
+      - { id: l1, speaker: system, text: Hola. }

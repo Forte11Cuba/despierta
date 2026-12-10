@@ -252,7 +252,7 @@ minigames:
           decline: Mejor no
           declined: Tú verás.
     dead_end:
-      text: "Diste la lámpara entera por un jabón: no se podía partir. Y el jabón no lo quiere nadie."
+      text: "Diste la lámpara entera por un jabón, porque no se podía partir. Y el jabón no lo quiere nadie."
       button: Empezar el trueque otra vez
     # Pistas según lo que hay en la jaba (esquema §12.3.1): cuenta la primera entrada cuyo objeto
     # está en la jaba; dentro de ella, por niveles. Salen tras 25–30 s sin tocar nada, o con "?".
@@ -337,7 +337,7 @@ minigames:
           - say: Tres pollos. Cuatro vecinos que los quieren.
           - say: "Cada fajo es lo que trae cada uno. La cuerda es el precio."
           - auction:
-              text: "Tres pollos: la cuerda baja hasta que la tocan tres fajos. Esos se llevan pollo."
+              text: Tres pollos. La cuerda baja hasta que la tocan tres fajos. Esos se llevan pollo.
               price: 100
               winners: [rolando, tu, mayra]
           - say: "Los vecinos quieren comer más pollo. Con la imprenta, fácil: imprime pesos y repártelos."
@@ -389,7 +389,7 @@ minigames:
           - print:
               pocket: { tu: 420 }
           - buy:
-              text: "Llegas antes que nadie. La cuerda todavía está abajo: pagas el precio de ayer."
+              text: Llegas antes que nadie. La cuerda todavía está abajo. Pagas el precio de ayer.
               price: 100
               goods: 2
               pocket: { tu: 320 }
@@ -453,7 +453,7 @@ scenes:
       - id: l2
         if: "salto >= 1"
         speaker: guide
-        text: "Tardaste en venir. No pasa nada: viniste."
+        text: Tardaste en venir. No pasa nada, viniste.
       - id: l3
         if: "salto == 2"
         speaker: guide
@@ -461,7 +461,7 @@ scenes:
       # "Te dejé", sin "ayer": en junio y septiembre la pregunta es de marzo.
       - id: l4
         speaker: guide
-        text: "Te dejé una pregunta: ¿quién decide cuánto vale tu dinero?"
+        text: "Te dejé una pregunta. ¿Quién decide cuánto vale tu dinero?"
       - id: l5
         speaker: guide
         text: Hoy la respondemos. Pero primero, otra.
@@ -680,7 +680,7 @@ scenes:
       # Unidad de cuenta
       - id: l11
         speaker: guide
-        text: "Otra pregunta: ¿cuánto vale el pollo?"
+        text: "Otra pregunta. ¿Cuánto vale el pollo?"
       - id: l12
         speaker: guide
         text: "¿En huevos? ¿En café? ¿En lámparas?"
@@ -699,7 +699,7 @@ scenes:
         text: Con estos apagones, las neveras casi no enfrían. ¿Cuánto te duran?
       - id: l16
         speaker: guide
-        text: "El dinero también sirve para eso: guardar lo que vale tu trabajo para usarlo después."
+        text: "El dinero también sirve para eso, para guardar lo que vale tu trabajo y usarlo después."
     next: s3-historia
 
   # IMG-004: del trueque al billete. No dice que el dinero "naciera del trueque" (spec §4.3).
@@ -717,7 +717,7 @@ scenes:
         text: Conchas. Sal. Metales. Después, monedas de oro y plata.
       - id: l3
         speaker: system
-        text: "El oro duró mucho: escaso, no se pudre y se puede partir."
+        text: "El oro duró mucho. Es escaso, no se pudre y se puede partir."
       - id: l4
         speaker: system
         text: Luego llegó el papel. Al principio se podía cambiar por oro.
@@ -760,14 +760,14 @@ scenes:
         text: Cambiar.
       - id: p2b2
         speaker: guide
-        text: "También: el efectivo no aparece y TuZona falla. Pero lo que peor hacen tus pesos es guardar: cada mes valen menos."
+        text: También, porque el efectivo no aparece y TuZona falla. Pero lo que peor hacen tus pesos es guardar. Cada mes valen menos.
         goto: s4-imprenta
       - id: p2c
         speaker: player
         text: Medir.
       - id: p2c2
         speaker: guide
-        text: "Todavía miden, aunque los precios cambian cada semana. Lo que peor hacen es guardar: cada mes valen menos."
+        text: Todavía miden, aunque los precios cambian cada semana. Lo que peor hacen es guardar. Cada mes valen menos.
     next: s4-imprenta
 
   # === E4. La imprenta (spec §4.4 y §6) =============================================
@@ -818,12 +818,12 @@ scenes:
       # Decidido: sin nombre propio. El manual concreta que en Cuba es el Banco Central de Cuba.
       - id: l4
         speaker: guide
-        text: "Los pesos los emite el banco central de tu país: los crea y los pone a circular."
+        text: "Los pesos los emite el banco central de tu país. Los crea y los pone a circular."
       # REVISAR (manual): simplificación. El dinero nuevo se crea sobre todo como anotaciones en
       # cuentas (crédito y depósitos), no como billetes. El manual lo explica con fuentes.
       - id: l5
         speaker: guide
-        text: "Y hoy casi ni hace falta papel: el dinero nuevo son números en cuentas. Como tu saldo en TuZona."
+        text: "Y hoy casi ni hace falta papel. El dinero nuevo son números en cuentas. Como tu saldo en TuZona."
       # REVISAR (manual): la inflación del peso cubano tiene más causas (déficit cubierto emitiendo
       # dinero, caída de la producción, dolarización). Aquí solo se dice lo que es cierto en general.
       - id: l6
@@ -833,15 +833,15 @@ scenes:
       - id: l7
         if: "salto == 0"
         speaker: guide
-        text: "Mira la tasa: 1 USD = 515 CUP. Apúntalo."
+        text: "Mira la tasa de hoy. Un dólar, 515 CUP. Apúntalo."
       - id: l8
         if: "salto == 1"
         speaker: guide
-        text: "Tú ya lo viste: de marzo a junio, el dólar pasó de unos 515 a unos 590."
+        text: "Tú ya lo viste. De marzo a junio, el dólar pasó de unos 515 a unos 590."
       - id: l9
         if: "salto == 2"
         speaker: guide
-        text: "Tú ya lo viste: de marzo a septiembre, el dólar pasó de unos 515 a unos 730."
+        text: "Tú ya lo viste. De marzo a septiembre, el dólar pasó de unos 515 a unos 730."
       - id: l10
         speaker: guide
         text: Nadie te quitó pesos. Se llevaron lo que valían.
@@ -873,11 +873,11 @@ scenes:
         text: Baja.
       - id: p3x
         speaker: guide
-        text: "Más pesos para la misma comida: el arroz también sube."
+        text: "Más pesos para la misma comida, y el arroz también sube."
       # Palabra nueva, explicada al salir.
       - id: l20
         speaker: guide
-        text: "Eso tiene nombre: inflación. Los precios suben porque cada peso vale menos."
+        text: "Eso tiene nombre. Se llama inflación. Los precios suben porque cada peso vale menos."
     next: s5-bitcoin
 
   # === E5. Bitcoin (spec §4.5) ======================================================
@@ -965,7 +965,7 @@ scenes:
       # P4 (spec §9). La correcta va en segundo lugar.
       - id: l3
         speaker: guide
-        text: "Dímelo en una frase: ¿qué es Bitcoin?"
+        text: "Dímelo en una frase. ¿Qué es Bitcoin?"
       - id: c1
         choices:
           - text: Una app de un banco para pagar con el móvil.
@@ -993,14 +993,14 @@ scenes:
         text: No es de ningún banco, y no siempre sube. Lo que no puede nadie es imprimir más.
       - id: l10
         speaker: guide
-        text: "No me creas: compruébalo."
+        text: "No me creas, compruébalo."
       - id: l11
         speaker: guide
         text: En vez de contártelo, pruébalo.
       # "wallet" se explica aquí, antes de pedir que la instale. No se dice "guardar" (spec §7.1).
       - id: l12
         speaker: guide
-        text: "Hace falta una wallet: la app con la que recibes y envías bitcoin."
+        text: "Hace falta una wallet, la app con la que recibes y envías bitcoin."
     next: s6-naranjita
 
   # === E6. Naranjita y los primeros sats (spec §7) ==================================
@@ -1019,7 +1019,7 @@ scenes:
         objective: Instala Naranjita desde Apklisto
       - id: l2
         speaker: guide
-        text: "Ya sabes: mira quién la publica."
+        text: "Ya sabes, mira quién la publica."
       - id: l3
         speaker: guide
         text: La publica Equipo Naranjita, y no promete nada.
@@ -1086,7 +1086,7 @@ scenes:
         text: Super Apps Gratis 2026.
       - id: k5
         speaker: guide
-        text: "No es Equipo Naranjita: es una app falsa."
+        text: "No es Equipo Naranjita. Es una app falsa."
       - id: k6
         if: "copia == 1"
         speaker: guide
@@ -1151,7 +1151,7 @@ scenes:
       # Cierto para los fondos. Matiz de privacidad (cualquiera ve sus movimientos): capítulo de privacidad.
       - id: l20
         speaker: guide
-        text: "Una dirección se puede dar: con ella solo pueden enviarte."
+        text: "Una dirección se puede dar. Con ella solo pueden enviarte."
       # Gancho del capítulo 3. NO se nombra la semilla.
       - id: l21
         speaker: guide
@@ -1173,13 +1173,13 @@ scenes:
       - id: l24
         speaker: guide
         notify: susurro
-        text: "Pendiente: el pago ya salió, pero todavía no está apuntado en el libro de todos."
+        text: Pendiente. El pago ya salió, pero todavía no está apuntado en el libro de todos.
       # Al tocar para seguir: Confirmado y el saldo a 21 000 sats.
       - id: l25
         confirm: true
         speaker: guide
         notify: susurro
-        text: "Confirmado: ya está apuntado."
+        text: Confirmado. Ya está apuntado.
       # "Míos" concuerda con los sats: no necesita variantes.
       - id: l26
         speaker: player
@@ -1192,7 +1192,7 @@ scenes:
       - id: l30
         speaker: guide
         notify: susurro
-        text: "Una pregunta rápida: ¿qué es un sat?"
+        text: "Una pregunta rápida. ¿Qué es un sat?"
         await: notification
         hint: Toca el aviso de arriba para leer el mensaje.
       - id: c1
@@ -1201,11 +1201,11 @@ scenes:
             goto: p5b
           - text: Una moneda distinta de bitcoin, que inventó Naranjita.
             goto: p5c
-          - text: "Un pedacito de bitcoin: 100 millones hacen uno."
+          - text: Un pedacito de bitcoin. Con 100 millones tienes uno.
             goto: p5a
       - id: p5a
         speaker: player
-        text: "Un pedacito de bitcoin: 100 millones hacen uno."
+        text: Un pedacito de bitcoin. Con 100 millones tienes uno.
       - id: p5a2
         speaker: guide
         text: Eso.
@@ -1247,7 +1247,7 @@ scenes:
         text: Yo no te mandé ninguna app.
       - id: l5
         speaker: guide
-        text: "Te dije: búscala tú y mira quién la publica. ¿Quién publica esa?"
+        text: "Te lo dije. Búscala tú y mira quién la publica. ¿Quién publica esa?"
       - id: l5b
         speaker: player
         text: Super Apps Gratis 2026.
@@ -1272,7 +1272,7 @@ scenes:
       - id: l11
         speaker: guide
         notify: susurro
-        text: "Bien. Ahora, la buena: la publica Equipo Naranjita."
+        text: "Bien. Ahora, la buena. La publica Equipo Naranjita."
         objective: Instala Naranjita desde Apklisto
         set: { copia: 3 }   # Contada a Faro (después de desinstalarla).
 

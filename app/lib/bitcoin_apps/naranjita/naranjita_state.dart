@@ -21,7 +21,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
-import '../../engine/model.dart' show compareVersions;
+import 'features.dart';
 import 'lightning/invoice.dart';
 import 'lightning/ln_state.dart';
 import 'naranjita_chain.dart';
@@ -127,6 +127,8 @@ class NaranjitaState {
     LightningState? lightning,
     Map<String, LightningState>? lnLedger,
     this.seq = 0,
+    this.lnAddressOwner,
+    this._lnAddress,
   }) : movements = movements ?? [],
        lightning = lightning ?? LightningState(),
        lnLedger = lnLedger ?? {},
@@ -150,8 +152,66 @@ class NaranjitaState {
   /// Ya se tocó **Empezar** en la bienvenida (1.0 y 1.1).
   bool welcomed;
 
-  /// Versión instalada ("1.0", "1.1", "1.2").
+  /// Versión instalada ("1.0", "1.1", "1.2"…). Lo que hace cada una lo dice [has].
   String version;
+
+  /// ¿La versión instalada tiene la función [f]? (tabla de `features.dart`; nunca se comparan
+  /// versiones a mano).
+  bool has(Feature f) => naranjitaHas(version, f);
+
+  // --- Dirección Lightning (1.4) ---
+
+  String? _lnAddress;
+
+  /// Huella de la semilla dueña de la dirección: el servidor la asocia a la wallet, así que al
+  /// borrarla deja de verse y al recuperar la misma semilla vuelve (spec 06 §7.12, punto 10).
+  String? lnAddressOwner;
+
+  /// La dirección Lightning del jugador (`mamey27@naranjita.kvola`), si la creó con esta semilla.
+  String? get lnAddress {
+    final a = _lnAddress, m = mnemonic;
+    if (a == null || m == null) return null;
+    return lnAddressOwner == null || lnAddressOwner == seedPrint(m) ? a : null;
+  }
+
+  /// **Crear mi dirección**: `name@domain`. No cambia una ya creada (sin borrar ni cambiar el
+  /// nombre en la 1.4). Null si no se puede (sin la función o sin wallet).
+  String? createLnAddress(String name, String domain) {
+    if (!has(Feature.lnAddressReceive) || mnemonic == null) return null;
+    final have = lnAddress;
+    if (have != null) return have;
+    _lnAddress = '$name@$domain';
+    lnAddressOwner = seedPrint(mnemonic!);
+    return _lnAddress;
+  }
+
+  /// Línea `receive_ln_address`: alguien paga a la dirección. El teléfono hace una factura nueva
+  /// para ese importe y se cobra al momento si cabe. Null si entró.
+  LnError? receiveLnAddress(int sats, {int? day, String? clock}) {
+    if (lnAddress == null) return LnError.invalid;
+    final err = lightning.checkReceive(sats);
+    if (err != null) {
+      if (err == LnError.noRoom) lightning.failed = LnFailedReceive(sats, lightning.receivable, _nextSeq());
+      return err;
+    }
+    final inv = createInvoice(sats, '', day: day, clock: clock);
+    final e = receiveInvoice(inv.code, day: day, clock: clock);
+    if (e != null) return e;
+    final p = lightning.payments.removeLast();
+    lightning.payments.add(
+      LnPayment(
+        sats: p.sats,
+        incoming: true,
+        note: p.note,
+        invoice: p.invoice,
+        seq: p.seq,
+        day: p.day,
+        clock: p.clock,
+        toAddress: true,
+      ),
+    );
+    return null;
+  }
 
   /// Se acaba de actualizar: al abrirla se ven las Novedades con **Seguir** (script.md §2.1).
   bool whatsNewPending;
@@ -421,16 +481,16 @@ class NaranjitaState {
     syncChain();
   }
 
-  bool get _blocks => compareVersions(version, '1.1') >= 0;
+  bool get _blocks => has(Feature.blocks);
 
   /// `receive`: un movimiento entrante a la dirección actual. En la 1.2, la dirección siguiente
   /// queda para el próximo pago (devuelve true si hay que derivarla).
   bool receive(int sats, {int? day, String? clock}) {
-    final ln = compareVersions(version, '1.3') >= 0;
+    final ln = has(Feature.lightning);
     movements.add(
       NaranjitaMovement(sats, day: day, clock: clock, addressIndex: addressIndex, seq: ln ? _nextSeq() : null),
     );
-    if (compareVersions(version, '1.2') >= 0) {
+    if (has(Feature.backup)) {
       addressIndex++;
       address = null;
       return true;
@@ -505,7 +565,7 @@ class NaranjitaState {
       ..addAll([for (final x in ledger[p] ?? const <NaranjitaMovement>[]) x.copy()]);
     lightning = lnLedger[p]?.copy() ?? LightningState();
     syncChain();
-    addressIndex = compareVersions(version, '1.2') >= 0 ? movements.where((m) => !m.isChannelOpen).length : 0;
+    addressIndex = has(Feature.backup) ? movements.where((m) => !m.isChannelOpen).length : 0;
     verified = p == backupPrint;
     return RestoreResult.ok;
   }
@@ -530,6 +590,8 @@ class NaranjitaState {
     lightning: lightning.copy(),
     lnLedger: {for (final e in lnLedger.entries) e.key: e.value.copy()},
     seq: seq,
+    lnAddress: _lnAddress,
+    lnAddressOwner: lnAddressOwner,
   );
 
   Map<String, Object?> toJson() => {
@@ -552,6 +614,8 @@ class NaranjitaState {
     if (!lightning.isEmpty) 'ln': lightning.toJson(),
     if (lnLedger.isNotEmpty) 'ln_ledger': {for (final e in lnLedger.entries) e.key: e.value.toJson()},
     if (seq != 0) 'seq': seq,
+    'ln_address': ?_lnAddress,
+    'ln_address_owner': ?lnAddressOwner,
   };
 
   static NaranjitaState fromJson(Map j) => NaranjitaState(
@@ -580,5 +644,7 @@ class NaranjitaState {
         '${e.key}': LightningState.fromJson(e.value as Map),
     },
     seq: (j['seq'] as num?)?.toInt() ?? 0,
+    lnAddress: j['ln_address'] as String?,
+    lnAddressOwner: j['ln_address_owner'] as String?,
   );
 }

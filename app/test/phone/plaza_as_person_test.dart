@@ -4,7 +4,7 @@
 // calificar), vender al primer comprador (sijú-amable) (intentar cancelar, bloquear con Naranjita, QueHay, el
 // comprobante falso, el Historial sin ingresos, intentar liberar), la disputa (el comprobante y las
 // palabras no; el Historial sí) y vender al segundo (el ingreso en el Historial y liberar).
-// Al final: 4 278 en Naranjita y 500 en fichas.
+// Al final (marzo): 4 424 en Naranjita y 500 en fichas.
 //
 // Con CAP6_OUT=<carpeta> guarda capturas de las pantallas clave.
 
@@ -155,7 +155,48 @@ void main() {
     await shot(tester, '04-mostron-primera-vez');
     await tapKey(tester, 'mo-start');
 
-    // El libro: la barata no se toma (Mayra al lado), la de grunch-tocororo sí.
+    // "Elige tu nodo": la lista con "De confianza" y "SIN CUP"; otro nodo, Mayra dice por qué no;
+    // "Agregar nodo propio" se ve y se abre, pero no se usa; Timbiriche, "Conectando…" y el libro.
+    await until(tester, c, () => e.awaits(AwaitKind.chooseNode));
+    expect(has('mo-node-picker'), isTrue);
+    expect(find.text(UiStrings.moTrusted), findsWidgets);
+    // La nota de "De confianza" va debajo de la lista de nodos (revisión, 10 dic 2026).
+    final note = find.text(e.text(e.nodePicker!.trustedNote!), skipOffstage: false);
+    expect(note, findsOneWidget);
+    for (final n in e.nodePicker!.nodes) {
+      final row = find.byKey(ValueKey('mo-node-${n.id}'), skipOffstage: false);
+      expect(tester.getTopLeft(note).dy, greaterThan(tester.getBottomLeft(row).dy), reason: n.id);
+    }
+    await shot(tester, '04b-elige-tu-nodo');
+    final other = e.nodePicker!.nodes.firstWhere((n) => n.refuse.isNotEmpty);
+    await tapKey(tester, 'mo-node-${other.id}');
+    await tapKey(tester, 'mo-use-node');
+    expect(has('aside-mayra') || has('thought-overlay'), isTrue);
+    await shot(tester, '04d-otro-nodo');
+    for (var i = 0; i < 4 && (has('aside-mayra') || has('thought-overlay')); i++) {
+      if (has('thought-overlay')) {
+        await tapKey(tester, 'thought-overlay');
+      } else {
+        await tapCenter(tester);
+      }
+    }
+    expect(e.mostronNeedsNode, isTrue);
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, 800));
+    await wait(tester);
+    await tapKey(tester, 'mo-node-timbiriche');
+    await tapKey(tester, 'mo-add-node');
+    expect(has('mo-custom-node-sheet'), isTrue);
+    await shot(tester, '04c-nodo-propio');
+    await tapKey(tester, 'mo-custom-node-close');
+    expect(has('thought-overlay'), isTrue);
+    await tapKey(tester, 'thought-overlay');
+    await tapKey(tester, 'mo-use-node');
+    expect(has('mo-connecting'), isTrue);
+    await wait(tester, 1200);
+    expect(e.mostronNode, 'timbiriche');
+    expect(has('mo-node-picker'), isFalse);
+
+    // El libro: la barata no se toma (Mayra al lado), la de tocororo-puntual sí.
     await until(tester, c, () => e.awaits(AwaitKind.openOrder));
     await shot(tester, '05-libro');
     await tapKey(tester, 'mo-order-barata');
@@ -181,7 +222,7 @@ void main() {
     {
       await tapKey(tester, 'mo-fab');
       await tapKey(tester, 'mo-side-sell');
-      await tester.enterText(find.byKey(const ValueKey('mo-sats')), '2000');
+      await tester.enterText(find.byKey(const ValueKey('mo-cup')), '2000');
       await wait(tester);
       await tapKey(tester, 'mo-publish');
       expect(find.text(UiStrings.moPublishNotNow), findsOneWidget);
@@ -289,12 +330,13 @@ void main() {
     if (!has('mo-fab')) await tapKey(tester, 'mo-tab-book');
     await tapKey(tester, 'mo-fab');
     await tapKey(tester, 'mo-side-sell');
-    await tester.enterText(find.byKey(const ValueKey('mo-sats')), '5');
-    await wait(tester);
-    await tapKey(tester, 'mo-sats-suggest');
+    await tapKey(tester, 'mo-cup-suggest');
     await tapKey(tester, 'mo-publish');
+    // Primero aparece la orden en el Libro y llega la notificación; al tocarla entra a Bloquear tus sats.
+    expect(e.mostronPage, 'book');
+    expect(has('mo-my-order-venta1'), isTrue);
     await until(tester, c, () => e.awaits(AwaitKind.lock));
-    expect(find.byKey(const ValueKey('mo-lock-5015')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mo-lock-4869')), findsOneWidget);
     await shot(tester, '12-bloquear-tus-sats');
     // Cancelar antes del bloqueo: el diálogo real y el pensamiento; no se cancela.
     await tapKey(tester, 'mo-cancel-trade');
@@ -302,11 +344,19 @@ void main() {
     expect(has('thought-overlay'), isTrue);
     await tapKey(tester, 'thought-overlay');
     expect(e.state.vars['quiso_cancelar'], 1);
-    await tapKey(tester, 'mo-open-wallet');
+    // Copiar factura en Mostrón y pagarla manualmente en Naranjita › Enviar › Lightning.
+    await tapKey(tester, 'mo-copy-invoice');
+    expect(find.text(UiStrings.moInvoiceCopied), findsOneWidget);
+    await goHome(tester, c);
+    await tapKey(tester, 'home-naranjita');
+    await tapKey(tester, 'nj-send');
+    await tapKey(tester, 'nj-send-ln');
+    await tapKey(tester, 'nj-paste-continue');
     expect(has('nj-summary-sats'), isTrue);
+    expect(has('nj-hold-note'), isTrue);
     await tapKey(tester, 'nj-pay-confirm');
-    expect((w.lightning.sendable, w.lightning.held), (4278, 5015));
-    expect(has('nj-held-5015'), isTrue);
+    expect((w.lightning.sendable, w.lightning.held), (4424, 4869));
+    expect(has('nj-held-4869'), isTrue);
     await shot(tester, '13-naranjita-retenido');
 
     // QueHay: primero "Dale, te escribo" (el pensamiento lo frena) y después por aquí.
@@ -336,7 +386,7 @@ void main() {
     await tapKey(tester, 'choice-1');
     await until(tester, c, () => e.scene.id == 's5-pruebas');
     expect(e.trade('venta1')!.status, TradeStatus.dispute);
-    expect(w.lightning.held, 5015);
+    expect(w.lightning.held, 4869);
 
     // E5: la disputa.
     await wait(tester, 1400);
@@ -349,8 +399,26 @@ void main() {
     if (!has('mo-fab')) await tapKey(tester, 'mo-tab-book');
     await tapKey(tester, 'mo-fab');
     await tapKey(tester, 'mo-publish');
+    expect(e.mostronPage, 'book');
+    expect(has('mo-my-order-venta2'), isTrue);
     await until(tester, c, () => e.awaits(AwaitKind.lock));
-    await tapKey(tester, 'mo-open-wallet');
+    // Bloquear tus sats: quien toma sale "Desconocido", con su reputación; sin alias que tocar.
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('mo-taker-reputation')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await shot(tester, '17a-bloquear-desconocido');
+    expect(find.text(UiStrings.moUnknown), findsOneWidget);
+    expect(find.textContaining('zunzún'), findsNothing);
+    expect(find.byKey(const ValueKey('mo-taker-reputation')), findsOneWidget);
+    expect(find.textContaining(UiStrings.moReviews(e.mostronSpec!.order('venta2')!.takerReviews ?? 0)), findsOneWidget);
+    await tapKey(tester, 'mo-copy-invoice');
+    await goHome(tester, c);
+    await tapKey(tester, 'home-naranjita');
+    await tapKey(tester, 'nj-send');
+    await tapKey(tester, 'nj-send-ln');
+    await tapKey(tester, 'nj-paste-continue');
     await tapKey(tester, 'nj-pay-confirm');
     await until(tester, c, () => e.awaits(AwaitKind.tuzonaMovements));
     await tapKey(tester, 'tuzona-service-0');
@@ -360,9 +428,81 @@ void main() {
     await until(tester, c, () => e.awaits(AwaitKind.release));
     await tapKey(tester, 'mo-release');
     await shot(tester, '17-liberar');
+    // Tras pagar la factura retenida, el alias ya se ve (con el chat), como en Mostro.
+    expect(find.textContaining('zunzún'), findsWidgets);
     await tapKey(tester, 'mo-release-yes');
+
+    // E6b: Tía Carmen repone a la dirección Lightning.
+    await until(tester, c, () => e.scene.id == 's6-direccion');
+    expect((w.lightning.sendable, w.lightning.receivable), (4424, 5376));
+    await until(tester, c, () => e.awaits(AwaitKind.update));
+    // Apklisto: la ficha de Naranjita, con la 1.4 y Actualizar.
+    await tapKey(tester, 'apklisto-row-naranjita');
+    expect(has('apklisto-version-naranjita'), isTrue);
+    await shot(tester, '18-apklisto-naranjita-14');
+    await until(tester, c, () => e.awaits(AwaitKind.app) && e.awaitedApp == 'naranjita');
+    await tapKey(tester, 'apklisto-open');
+    expect(has('naranjita-continue'), isTrue, reason: 'Las Novedades de la 1.4 se quedan');
+    await shot(tester, '19-novedades-14');
+    await tapKey(tester, 'naranjita-continue');
+    await until(tester, c, () => e.awaits(AwaitKind.createLnAddress));
+    expect(w.version, '1.4');
+    if (!has('naranjita-receive')) await goHome(tester, c);
+    if (!has('naranjita-receive')) await tapKey(tester, 'home-naranjita');
+    await tapKey(tester, 'naranjita-receive');
+    await tapKey(tester, 'nj-receive-ln');
+    expect(has('nj-ln-address-card'), isTrue);
+    expect(find.text(UiStrings.njOrInvoice), findsOneWidget);
+    await tapKey(tester, 'nj-ln-address-create');
+    await shot(tester, '20-crear-mi-direccion');
+    await tapKey(tester, 'nj-ln-address-nickname');
+    await tapKey(tester, 'nj-ln-address-confirm');
+    final addr = w.lnAddress!;
+    expect(addr, endsWith('@naranjita.kvola'));
+    expect(has('nj-ln-address-screen'), isTrue);
+    // Entera, sin recortar: el texto completo está en pantalla.
+    final rich = tester.widget<Text>(find.byKey(const ValueKey('nj-ln-address-text')).first);
+    expect(rich.textSpan!.toPlainText(), addr);
+    expect(rich.maxLines, isNull);
+    // Los pensamientos de después de crearla (el de la opción elegida y los del guion).
+    for (var i = 0; i < 5 && has('thought-overlay'); i++) {
+      await tapKey(tester, 'thought-overlay');
+    }
+    await shot(tester, '21-tu-direccion');
+    await tapKey(tester, 'nj-ln-address-how');
+    expect(has('nj-ln-address-how-sheet'), isTrue);
+    await shot(tester, '22-como-funciona');
+    await tapKey(tester, 'nj-ln-address-how-close');
+    await until(tester, c, () => e.awaits(AwaitKind.copyLnAddress));
+    // Compartir → TeVeoTodus → Tía Carmen: la dirección queda en la caja, sin enviar.
+    await tapKey(tester, 'nj-ln-address-share');
+    expect(has('share-sheet'), isTrue);
+    await shot(tester, '23-compartir');
+    await tapKey(tester, 'share-app-teveotodus');
+    await tapKey(tester, 'share-chat-Tía Carmen');
+    expect(e.screenApp, 'teveotodus');
+    expect(has('chat-composer-ln-address'), isTrue);
+    await until(tester, c, () => e.awaits(AwaitKind.send));
+    await shot(tester, '24-direccion-pegada');
     await until(tester, c, () => e.scene.id == 's7-noche');
-    expect((w.lightning.sendable, w.lightning.receivable), (4278, 5522));
+    expect((w.lightning.sendable, w.lightning.receivable), (9293, 507));
+    expect(w.lightning.payments.last.toAddress, isTrue);
+    // En Naranjita: "Recibido · a tu dirección Lightning", y la entrada en Ajustes.
+    await goHome(tester, c);
+    await tapKey(tester, 'home-naranjita');
+    expect(find.text(UiStrings.njToAddress), findsOneWidget);
+    await tapKey(tester, 'naranjita-settings');
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('nj-settings-ln-address')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.scrollUntilVisible(
+      find.text(UiStrings.njVersion('1.4')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await shot(tester, '25-ajustes-14');
 
     await until(tester, c, () => e.phase == Phase.ended);
     expect(e.maranon!.balance('la-esquina'), 500);
