@@ -252,6 +252,7 @@ class _VouchersViewState extends State<VouchersView> {
                 neighborHands(seats[i].sign, 'sujeta', fallback: const ['apoyadas']),
                 key: ValueKey('vo-hands-${seats[i].id}'),
                 width: VouchersLayout.seatWidth,
+                height: neighborHolds(seats[i].sign) ? VouchersLayout.seatHeight : null,
                 turns: VouchersLayout.seatTurns[i],
               ),
             ),
@@ -357,19 +358,22 @@ abstract final class VouchersLayout {
   /// Ancho de la pieza de las manos de un vecino antes de girarla.
   static const seatWidth = 124.0;
 
-  /// Cuartos de vuelta de cada asiento (en el sentido de las agujas del reloj). Las piezas `sujeta`
-  /// de Mercy y Rolando tienen los puños de las mangas en el borde izquierdo (arriba y abajo) y la
-  /// mano hacia la derecha: Mercy, sin girar; Rolando, media vuelta. La de Yunior (el puño), con la
-  /// manga arriba: sin girar.
-  static const seatTurns = [0, 0, 2];
+  /// Alto de las piezas `sujeta` de Mercy y Rolando (298 × 320) a [seatWidth].
+  static const seatHeight = seatWidth * 320 / 298;
 
-  /// Cuánto se mete la manga fuera de la pantalla.
-  static const sleeveOut = 26.0;
+  /// Cuartos de vuelta de cada asiento (en el sentido de las agujas del reloj). Las piezas `sujeta`
+  /// de Mercy y Rolando son los dos antebrazos vistos desde arriba, con las mangas arriba: Mercy,
+  /// tres cuartos (las mangas a la izquierda); Rolando, un cuarto (a la derecha). La de Yunior (el
+  /// puño), con la manga arriba: sin girar.
+  static const seatTurns = [3, 0, 1];
+
+  /// Cuánto se mete la manga fuera de la pantalla: el puño de la manga queda justo en el borde.
+  static const sleeveOut = 22.0;
 
   static Widget seat(int i, Widget child) => switch (i) {
-    0 => Positioned(left: -sleeveOut, top: 186, child: child),
-    1 => Positioned(left: 176, top: -sleeveOut + 8, child: child),
-    _ => Positioned(right: -sleeveOut, top: 196, child: child),
+    0 => Positioned(left: -sleeveOut, top: 190, child: child),
+    1 => Positioned(left: 176, top: -26 + 8, child: child),
+    _ => Positioned(right: -sleeveOut, top: 200, child: child),
   };
 
   /// El teléfono en la mesa de quien no lo tiene en la mano (por asiento).
@@ -395,9 +399,13 @@ abstract final class VouchersLayout {
 /// Una pieza del kit con su sombra (la silueta tintada y desplazada, sin desenfoque: barata),
 /// girada [turns] cuartos de vuelta en el sentido de las agujas del reloj.
 class KitPiece extends StatelessWidget {
-  const KitPiece(this.kit, {super.key, required this.width, this.turns = 0});
+  const KitPiece(this.kit, {super.key, required this.width, this.turns = 0, this.height});
 
   final String kit;
+
+  /// Alto de la pieza antes de girarla, si se conoce: así ocupa su sitio aunque la imagen aún no
+  /// haya cargado (girada, su ancho es este alto).
+  final double? height;
 
   /// Ancho de la pieza antes de girarla.
   final double width;
@@ -412,6 +420,7 @@ class KitPiece extends StatelessWidget {
       quarterTurns: turns,
       child: SizedBox(
         width: width,
+        height: height,
         child: KitObject(kit, width: width, fit: BoxFit.fitWidth, tint: tint),
       ),
     );

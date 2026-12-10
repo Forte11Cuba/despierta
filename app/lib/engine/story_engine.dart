@@ -5,6 +5,8 @@
 // mueve cuando la interfaz le pasa una acción. Las animaciones (glitch, goteo) son eventos que
 // la interfaz reproduce sin frenar la historia.
 
+import 'dart:math' show max, min;
+
 import '../bitcoin_apps/naranjita/naranjita_state.dart';
 import '../bitcoin_apps/naranjita/features.dart';
 import '../bitcoin_apps/naranjita/lightning/ln_address.dart';
@@ -28,6 +30,8 @@ import 'phone_state.dart';
 
 export 'phone_state.dart' show ChatMessage, Conversation, chatApps;
 import 'quiz.dart';
+
+part 'story_engine_hook.dart';
 
 enum Phase { setup, story, quizIntro, quiz, quizDone, ended }
 
@@ -186,6 +190,41 @@ class StoryEngine {
   /// Cifras de la tarjeta que escribió el jugador, si llegó por "A una tarjeta".
   String? tuzonaCard;
 
+  // --- Capítulo 7 (story_engine_hook.dart). Solo en memoria. ---
+
+  /// Contactos de la mensajería a la vista, y la ficha de uno ([contactSheet]).
+  bool contactsOpen = false;
+  String? contactSheet;
+
+  /// La llamada en curso (`await: {call: …}` → `hang_up`) y su chat.
+  String? _callWith;
+  String? _callChat;
+
+  /// La barra de "Recibiendo…" de Bluetooth, y el último archivo recibido (para el aviso).
+  bool bluetoothReceiving = false;
+  String? lastReceivedFile;
+
+  /// Pensamientos sueltos en cola (casillas de Balsa, `refuse` de Bluetooth): uno a uno, con un toque.
+  final List<GText> _thoughtQueue = [];
+
+  /// Ajustes: la página a la vista (`security`, `lock`, `pin1`, `pin2`; null: la lista) y los
+  /// puntos rellenos del PIN.
+  String? settingsPage;
+  int pinDots = 0;
+
+  /// Puntos del PIN al desbloquear el teléfono al empezar un capítulo.
+  int unlockDots = 0;
+
+  /// Balsa: la página a la vista, la barra abierta (dirección entera) y una dirección que no abre.
+  String? browserUrl;
+  bool browserBarOpen = false;
+  String? browserMissing;
+  ({String? app, String? chat})? _browserFrom;
+  final List<String> _browserHistory = [];
+
+  /// Mostrón › Chat: la pestaña Disputas a la vista.
+  bool mostronDisputes = false;
+
   // --- Portapapeles, caja de texto y pensamientos sueltos (no se guardan) ---
 
   /// Portapapeles del teléfono del juego (lo último copiado con **Copiar**).
@@ -209,6 +248,7 @@ class StoryEngine {
   /// Empieza (o retoma) la partida en la escena guardada.
   void start() {
     _prepareNaranjita();
+    _prepareMostron();
     final w = state.naranjita;
     if (w != null && w.address == null) _requestAddress(w);
     if (state.ended) {
@@ -225,6 +265,7 @@ class StoryEngine {
   void newGame() {
     state = GameState.start(chapter);
     _prepareNaranjita();
+    _prepareMostron();
     _events.add(const MomentEvent(null, melt: false));
     _enterScene(state.sceneId, markSeen: false);
   }
@@ -269,6 +310,7 @@ class StoryEngine {
   String? get thought {
     final f = flashThought;
     if (f != null && phase == Phase.story) return f;
+    if (_thoughtQueue.isNotEmpty && phase == Phase.story) return text(_thoughtQueue.first);
     final l = currentLine;
     if (phase != Phase.story || l == null || !l.thought || l.text == null) return null;
     return text(l.text!);
@@ -331,7 +373,7 @@ class StoryEngine {
   String? get caption {
     final l = currentLine;
     if (phase != Phase.story || l == null || l.text == null || _loading) return null;
-    if (l.notify != null || l.aside != null) return null;
+    if (l.notify != null || l.aside != null || l.callWith != null) return null;
     if (scene.kind == 'comic') return text(l.text!);
     if (l.thought) return null; // En el teléfono, la nube (ver [thought]).
     if (scene.kind != 'phone' || !atStory) return null;
@@ -381,6 +423,8 @@ class StoryEngine {
   String? get hint {
     final a = pendingAwait;
     if (a == null || scene.kind == 'setup') return null;
+    final move = _satsElsewhere;
+    if (move != null) return move;
     final l = currentLine!;
     final b = barter;
     if (b != null) {
@@ -397,6 +441,99 @@ class StoryEngine {
       return h == null ? null : text(h);
     }
     return l.hint == null ? null : text(l.hint!);
+  }
+
+  /// La línea espera algo que necesita sats en una wallet (pagar, bloquear, pasar fichas) o hueco
+  /// para cobrar, y no alcanza porque los sats están en la otra: la pista dice que los pase (juego
+  /// libre, decidido el 10 dic 2026). Null si alcanza, o si pasarlos tampoco bastaría o no se
+  /// puede ahora (sin datos, mint caída, sin Marañón).
+  String? get _satsElsewhere {
+    final a = pendingAwait;
+    final w = state.naranjita, m = state.maranon, mint = maranonMint;
+    if (a == null || w == null || m == null || mint == null || state.offline || m.down.contains(mint)) return null;
+    final ln = w.lightning, chips = m.balance(mint);
+    // Lo que llegaría a Naranjita al pasarle todas las fichas (menos la comisión), sin pasar del hueco.
+    final fromChips = min(max(0, chips - _meltFee), ln.receivable);
+    String? needInNaranjita(int need) =>
+        ln.sendable < need && ln.sendable + fromChips >= need ? UiStrings.hintSatsInMaranon : null;
+    // De Naranjita a Marañón, la mint no cobra comisión.
+    String? needInMaranon(int need) =>
+        chips < need && chips + ln.sendable >= need ? UiStrings.hintSatsInNaranjita : null;
+    switch (a.kind) {
+      case AwaitKind.payInvoice:
+        final c = clipboard == null ? null : ln.find(clipboard!);
+        final inv = c != null && !c.mine && !c.paid ? c : ln.lastToPay;
+        return inv == null ? null : needInNaranjita(inv.sats + inv.fee);
+      case AwaitKind.lock:
+        final t = state.mostron?.trades.values
+            .where((t) => t.status == TradeStatus.waitingPayment && t.holdCode != null)
+            .firstOrNull;
+        final inv = t == null ? null : ln.find(t.holdCode!);
+        // El guion bloquea desde Naranjita (con fichas también se puede, pero la historia y sus
+        // cifras cuentan con Naranjita).
+        return inv == null || inv.paid ? null : needInNaranjita(inv.sats + inv.fee);
+      case AwaitKind.haveTokens:
+        final d = a.data;
+        return d is HaveTokensAwait && m.mints.contains(d.mint) && !m.down.contains(d.mint)
+            ? (m.balance(d.mint) < d.amount && m.balance(d.mint) + ln.sendable >= d.amount
+                  ? UiStrings.hintSatsInNaranjita
+                  : null)
+            : null;
+      case AwaitKind.haveRoom:
+        final d = a.data;
+        if (d is! HaveRoomAwait) return null;
+        final need = _roomSats(d);
+        return ln.receivable < need && ln.receivable + ln.sendable >= need ? UiStrings.hintNoRoomInNaranjita : null;
+      case AwaitKind.meltQuote || AwaitKind.melt:
+        final d = a.data;
+        if (d is! MeltAwait) return null;
+        return needInMaranon(d.amount + (a.kind == AwaitKind.melt ? d.fee : 0));
+      case AwaitKind.createInvoice:
+        // Cobrar en Naranjita necesita hueco en el canal: pasar sats a Marañón lo hace.
+        final d = a.data;
+        if (d is! CreateInvoiceAwait || ln.receivable >= d.amount) return null;
+        return ln.receivable + ln.sendable >= d.amount ? UiStrings.hintNoRoomInNaranjita : null;
+      default:
+        return null;
+    }
+  }
+
+  /// `have_tokens` cumplido: hay [HaveTokensAwait.amount] en fichas de su mint. También cuando
+  /// pasar los sats de Naranjita no bastaría o no se puede ahora (la historia nunca se queda parada).
+  bool _tokensReady(HaveTokensAwait t) {
+    final m = state.maranon, w = state.naranjita;
+    final chips = m?.balance(t.mint) ?? 0;
+    if (chips >= t.amount) return true;
+    if (m == null || w == null || state.offline || m.down.contains(t.mint) || !m.mints.contains(t.mint)) return true;
+    return chips + w.lightning.sendable < t.amount;
+  }
+
+  /// Los sats de `have_room`.
+  int _roomSats(HaveRoomAwait r) => r.sats ?? mostronLock(r.lock!);
+
+  /// `have_room` cumplido: caben sus sats en Naranjita. También cuando pasar sats a Marañón no
+  /// haría hueco bastante o no se puede ahora (la historia nunca se queda parada).
+  bool _roomReady(HaveRoomAwait r) {
+    final w = state.naranjita, m = state.maranon, mint = maranonMint;
+    final need = _roomSats(r);
+    final ln = w?.lightning;
+    if (ln == null || ln.receivable >= need) return true;
+    if (m == null || mint == null || state.offline || m.down.contains(mint)) return true;
+    return ln.receivable + ln.sendable < need;
+  }
+
+  /// Tras pasar sats entre Naranjita y Marañón en juego libre: si se esperaba `have_tokens` o
+  /// `have_room` y ya se cumple, la historia sigue. True si siguió.
+  bool _recheckTokens() {
+    final d = pendingAwait?.data;
+    final ready = switch (d) {
+      HaveTokensAwait() when awaits(AwaitKind.haveTokens) => _tokensReady(d),
+      HaveRoomAwait() when awaits(AwaitKind.haveRoom) => _roomReady(d),
+      _ => false,
+    };
+    if (!ready) return false;
+    _finishLine();
+    return true;
   }
 
   /// Pista del botón "?" cuando la línea no trae la suya (escenas del teléfono): dónde sigue la
@@ -433,7 +570,9 @@ class StoryEngine {
     }
     final l = currentLine;
     final page = l?.hintScreens != null && screenApp == 'tuzona' ? tuzonaPage.name : '';
-    return '${scene.id}/${l?.id}/$page';
+    // La pista de pasar los sats a la otra wallet cuenta como otra pista: el globo se reinicia.
+    final move = _satsElsewhere == null ? '' : '/move';
+    return '${scene.id}/${l?.id}/$page$move';
   }
 
   /// Atrás se ve en las escenas `phone`, salvo en la pantalla de bloqueo.
@@ -442,7 +581,8 @@ class StoryEngine {
   /// Mientras se espera una acción concreta, el toque genérico no hace nada.
   bool get waitsForTap {
     if (phase != Phase.story) return phase == Phase.quizDone;
-    if (flashThought != null || _asideQueue.isNotEmpty) return true;
+    if (flashThought != null || _asideQueue.isNotEmpty || _thoughtQueue.isNotEmpty) return true;
+    if (pinLocked || bluetoothReceiving) return false;
     if (crackPending) return false;
     final l = currentLine;
     // La ruedita de TuZona se para sola (script.md §2.3): el toque no la acorta.
@@ -460,6 +600,18 @@ class StoryEngine {
   /// (0,7 s más 30 ms por carácter, entre 0,9 y 3,5 s).
   static Duration incomingPause(String text) => Duration(milliseconds: (700 + 30 * text.runes.length).clamp(900, 3500));
 
+  /// Tope de la pausa de un chat cuando se alarga por la letra grande.
+  static const maxIncomingPause = Duration(seconds: 5);
+
+  /// Con la letra del sistema más grande que la normal (`textScale` > 1) se lee más despacio: la
+  /// pausa se multiplica por esa escala, hasta [maxIncomingPause]. Con escala 1 o menor no cambia.
+  static Duration scaleIncomingPause(Duration pause, double textScale) {
+    if (!(textScale > 1)) return pause;
+    final ms = (pause.inMilliseconds * textScale).round();
+    final cap = maxIncomingPause.inMilliseconds;
+    return Duration(milliseconds: ms > cap ? cap : ms);
+  }
+
   /// En un chat, los mensajes llegan solos (pedido por la persona tras jugar el capítulo 1, 9 dic
   /// 2026): si la línea en curso es un mensaje ya a la vista en la conversación donde está la
   /// historia, devuelve la pausa hasta pasar a la siguiente. Un toque también la pasa. No se
@@ -468,10 +620,18 @@ class StoryEngine {
     if (phase != Phase.story || scene.kind != 'phone' || _loading || !waitsForTap) return null;
     final l = currentLine;
     if (l == null || l.text == null || l.thought || l.choices != null) return null;
+    // Los subtítulos de una llamada avanzan con toques (script.md §7.4).
+    if (l.callWith != null) return null;
     if (l.awaitSpec != null && !_awaitDone) return null;
-    if (l.notify != null && !_awaitDone) return null;
+    // Un `notify` cuenta como a la vista si su chat está abierto (llegó sin banner o se tocó el
+    // banner); un banner sin abrir sigue pidiendo un toque.
+    final notifyInView = _notifyInView(l);
+    if (l.notify != null && !_awaitDone && !notifyInView) return null;
+    if (l.aside != null) return null;
     final inMostronChat = l.trade != null && screenApp == 'mostron' && mostronPage == 'chat' && mostronSel == l.trade;
-    if (!inMostronChat && (!chatApps.contains(storyApp) || !atStory || storyChat == null)) return null;
+    if (!inMostronChat && !notifyInView && (!chatApps.contains(storyApp) || !atStory || storyChat == null)) {
+      return null;
+    }
     return incomingPause(text(l.text!));
   }
 
@@ -496,7 +656,8 @@ class StoryEngine {
     return t == null ? '' : text(t);
   }
 
-  /// Sustituye `{nombre}` y `{salario}` y elige la variante de género.
+  /// Sustituye los placeholders (`{nombre}`, `{salario}`, `{fichas}`, `{hueco}`…) y elige la
+  /// variante de género.
   String text(GText t) => fill(t.resolve(gender));
 
   /// Además, el espacio de los miles ("9 800", "10 000") pasa a ser uno que no parte la línea
@@ -506,6 +667,10 @@ class StoryEngine {
         .replaceAll('{nombre}', state.name ?? '')
         .replaceAll('{ln_address}', state.naranjita?.lnAddress ?? '')
         .replaceAll('{salario}', '${chapter.salary?.cupAt(state.momentId) ?? ''} CUP')
+        // Lo que hay de verdad: las fichas de Marañón y el hueco de Naranjita (en juego libre se
+        // pasan sats de una a otra, y una cifra fija del guion podría mentir).
+        .replaceAll('{fichas}', UiStrings.groupThousands(state.maranon?.total ?? 0))
+        .replaceAll('{hueco}', UiStrings.groupThousands(state.naranjita?.lightning.receivable ?? 0))
         .replaceAllMapped(_cupPlaceholder, (m) => cupText(m[1]!))
         .replaceAllMapped(_satsPlaceholder, (m) {
           final s = m[1] == 'lock' ? mostronLock(m[2]!) : orderSats(m[2]!) ?? 0;
@@ -574,6 +739,11 @@ class StoryEngine {
       _changed();
       return;
     }
+    if (_thoughtQueue.isNotEmpty && phase == Phase.story) {
+      _thoughtQueue.removeAt(0);
+      _changed();
+      return;
+    }
     if (_asideQueue.isNotEmpty && phase == Phase.story) {
       _asideQueue.removeAt(0);
       _changed();
@@ -614,7 +784,7 @@ class StoryEngine {
       final entry = TzEntry(
         amount: -amount,
         op: t.op ?? '',
-        time: clockTo24(state.clock),
+        time: now24(),
         card: t.card,
         bank: t.bank,
         note: _typedNote ?? (t.note == null ? '' : fill(t.note!)),
@@ -720,6 +890,33 @@ class StoryEngine {
       _changed();
       return;
     }
+    // Capítulo 7: durante una llamada, Atrás no cuelga; Balsa vuelve a la página anterior; Ajustes
+    // y Contactos, a la pantalla de antes.
+    if (_callWith != null) return;
+    if (screenApp == 'browser' && _browserBack()) {
+      _changed();
+      return;
+    }
+    if (screenApp == 'settings' && settingsPage != null) {
+      settingsPage = switch (settingsPage) {
+        'pin1' || 'pin2' => 'lock',
+        'lock' => 'security',
+        _ => null,
+      };
+      pinDots = 0;
+      _changed();
+      return;
+    }
+    if (chatApps.contains(screenApp) && contactSheet != null) {
+      contactSheet = null;
+      _changed();
+      return;
+    }
+    if (chatApps.contains(screenApp) && contactsOpen && openChatKey == null) {
+      contactsOpen = false;
+      _changed();
+      return;
+    }
     if (chatApps.contains(screenApp) && (openChatKey != null || aliasFormOpen)) {
       openChatKey = null;
       aliasFormOpen = false;
@@ -765,10 +962,26 @@ class StoryEngine {
         _changed();
         return;
       }
+      // `{app: mostron, screen: disputes}` (script.md §2.9.7): se cumple en Chat › Disputas.
+      if (app == 'mostron' && pendingAwait!.data == 'disputes') {
+        if (mostronPage == 'chats' && mostronDisputes) {
+          _finishLine();
+        } else {
+          _changed();
+        }
+        return;
+      }
       _finishLine();
       return;
     }
     aliasFormOpen = false;
+    contactsOpen = false;
+    contactSheet = null;
+    if (app == 'settings') settingsPage = null;
+    if (app == 'browser' && screenApp != 'browser') {
+      _browserFrom = null;
+      _browserHistory.clear();
+    }
     final copy = chapter.phone.copy(app);
     if (copy != null && isInstalled(app)) {
       screenApp = app;
@@ -800,6 +1013,11 @@ class StoryEngine {
     if (c == null || c.app != screenApp) return;
     openChatKey = key;
     aliasFormOpen = false;
+    contactsOpen = false;
+    contactSheet = null;
+    // Abrir a mano el chat de un banner que no espera nada lo da por visto, como en un teléfono.
+    final b = banner;
+    if (b != null && !b.opensApp && b.chatKey == key) banner = null;
     _barterOpened(c);
     _changed();
   }
@@ -834,10 +1052,12 @@ class StoryEngine {
   }
 
   /// Seña de un vecino (`phone.contacts`), por su nombre.
-  String? signOf(String? name) => name == null ? null : state.phone.signs[name];
+  String? signOf(String? name) =>
+      name == null ? null : state.phone.signs[name] ?? state.phone.signs[state.phone.copies[name]];
 
   /// Avatar de un contacto que es el icono de una app (`phone.contacts[].icon`).
-  String? iconOf(String? name) => name == null ? null : state.phone.icons[name];
+  String? iconOf(String? name) =>
+      name == null ? null : state.phone.icons[name] ?? state.phone.icons[state.phone.copies[name]];
 
   /// [name] es un vecino del trueque en el teléfono de [app] (su publicación abre su privado).
   bool isBarterNeighborName(String name, String app) =>
@@ -1610,7 +1830,7 @@ class StoryEngine {
     if (awaits(AwaitKind.payInvoice)) {
       _storyHere();
       _finishLine();
-    } else {
+    } else if (!_recheckTokens()) {
       _changed();
     }
     return null;
@@ -1783,7 +2003,9 @@ class StoryEngine {
     final fee = spec?.fee ?? maranonQuote?.$2 ?? _meltFee;
     // Con datos, la mint da el cambio: si no hay fichas que sumen justo, salen las que menos pasan
     // y vuelve la diferencia en fichas nuevas (ver [maranonMelt]).
-    final tokens = spec != null && spec.tokens.isNotEmpty
+    // Las fichas del guion, si siguen todas en Marañón; si el jugador las movió (juego libre), las
+    // que tenga ahora.
+    final tokens = spec != null && spec.tokens.isNotEmpty && m.has(mint, spec.tokens)
         ? spec.tokens
         : m.exact(mint, inv.sats + fee) ?? m.suggest(mint, inv.sats + fee);
     if (tokens == null) return null;
@@ -1817,7 +2039,7 @@ class StoryEngine {
     } else {
       // Juego libre: Naranjita cobra su factura ahora (sale en su historial de Lightning).
       w.receiveInvoice(code, day: chapter.number, clock: state.clock);
-      _changed();
+      if (!_recheckTokens()) _changed();
     }
     return true;
   }
@@ -1855,9 +2077,11 @@ class StoryEngine {
   /// Fin de "La cuadra a oscuras" o de "Los vales": las fichas y los vales en papel con los que
   /// acaba el minijuego.
   /// Las fichas con las que empieza "La cuadra" ([mg]): las del teléfono o, si con ellas no salen
-  /// los pagos del guion (partida guardada con las fichas de antes del cambio del 9 dic 2026), las
-  /// de la carga del capítulo (`mint_tokens.tokens`). El minijuego vuelve a empezar con ellas, y al
-  /// acabar quedan en el teléfono.
+  /// los pagos del guion (partida guardada con las fichas de antes del cambio del 9 dic 2026, o
+  /// fichas que volvieron de Naranjita partidas de otra forma), las de la carga del capítulo
+  /// (`mint_tokens.tokens`) y lo que sobre, en fichas. Nunca más sats de los que hay: si no llegan
+  /// a la carga, las del teléfono. El minijuego vuelve a empezar con ellas, y al acabar quedan en
+  /// el teléfono.
   List<int> blackoutTokens(BlackoutSpec mg) {
     final have = state.maranon?.of(mg.mint) ?? const <int>[];
     if (BlackoutGame.fits(mg, have)) return have;
@@ -1867,7 +2091,10 @@ class StoryEngine {
         .whereType<MintTokensAwait>()
         .where((a) => a.mint == mg.mint && a.tokens.isNotEmpty)
         .lastOrNull;
-    return loaded?.tokens ?? have;
+    if (loaded == null) return have;
+    final extra = have.fold<int>(0, (a, t) => a + t) - loaded.tokens.fold<int>(0, (a, t) => a + t);
+    if (extra < 0) return have;
+    return [...loaded.tokens, ...powersOfTwo(extra)];
   }
 
   void completeMaranonMinigame(List<int> tokens, Set<String> paper) {
@@ -2633,7 +2860,7 @@ class StoryEngine {
       TzEntry(
         amount: incoming ? cup : -cup,
         op: m.op,
-        time: clockTo24(state.clock),
+        time: now24(),
         card: m.toCard,
         bank: m.bank,
         note: m.note == null ? '' : fill(m.note!),
@@ -2642,13 +2869,32 @@ class StoryEngine {
     );
   }
 
+  /// La hora del teléfono en 24 horas. Las 7 son de mañana si ninguna escena anterior del capítulo
+  /// lleva una hora de 8 a 12 (el capítulo empieza de mañana).
+  String now24([int addMinutes = 0]) {
+    final at = chapter.scenes.indexOf(scene);
+    final before = at < 0 ? const <Scene>[] : chapter.scenes.take(at);
+    final afternoon = before.any((s) {
+      final h = int.tryParse(s.clock?.split(':').first ?? '') ?? 0;
+      return h >= 8 && h <= 12;
+    });
+    return clockTo24(state.clock, addMinutes: addMinutes, sevenIsMorning: !afternoon);
+  }
+
   /// El Historial: lo de hoy y lo de ayer, lo más reciente arriba.
   List<TzEntry> get tuzonaHistory {
     final all = [
-      for (final m in chapter.tuzona?.movements ?? const <TzMovementSpec>[]) TzEntry.fromSpec(m),
+      for (final m in chapter.tuzona?.movements ?? const <TzMovementSpec>[]) TzEntry.fromSpec(m, month: month),
       ...?state.tuzona?.entries,
     ];
-    int key(TzEntry e) => (e.day == 'ayer' ? 0 : 1) * 10000 + e.minutes;
+    int key(TzEntry e) =>
+        (switch (e.day) {
+              'anteayer' => 0,
+              'ayer' => 1,
+              _ => 2,
+            }) *
+            10000 +
+        e.minutes;
     final indexed = [for (var i = 0; i < all.length; i++) (i, all[i])];
     indexed.sort((a, b) {
       final c = key(b.$2).compareTo(key(a.$2));
@@ -2661,7 +2907,11 @@ class StoryEngine {
   String tzDate(String day) {
     final m = month ?? '2026-03';
     final p = m.split('-');
-    final d = day == 'ayer' ? 13 : 14;
+    final d = switch (day) {
+      'anteayer' => 12,
+      'ayer' => 13,
+      _ => 14,
+    };
     return '$d/${p.length > 1 ? p[1] : '03'}/${p.first}';
   }
 
@@ -2993,6 +3243,14 @@ class StoryEngine {
     _doneAhead.clear();
     flashThought = null;
     _asideQueue.clear();
+    _thoughtQueue.clear();
+    contactsOpen = false;
+    contactSheet = null;
+    settingsPage = null;
+    pinDots = 0;
+    bluetoothReceiving = false;
+    _callWith = null;
+    _callChat = null;
     naranjitaOpenCode = null;
     tuzonaDetail = null;
     _typedMobile = null;
@@ -3084,6 +3342,8 @@ class StoryEngine {
       if (l.trade != null && l.counterpartMarks != null) _counterpartMarks(l.trade!, l.counterpartMarks!);
       if (l.tuzonaIncome != null) _tuzonaMove(l.tuzonaIncome!, incoming: true);
       if (l.tuzonaOutgoing != null) _tuzonaMove(l.tuzonaOutgoing!, incoming: false);
+      // Capítulo 7: la línea gris "se unió con el enlace de invitación" (script.md §7.4).
+      if (l.joined != null) _joined(l.joined!);
       final a = l.awaitSpec;
       if (a?.kind == AwaitKind.install ||
           a?.kind == AwaitKind.update ||
@@ -3094,7 +3354,11 @@ class StoryEngine {
       // `await: {app: X}` con X ya en pantalla: el jugador ya está ahí (la abrió antes de que el
       // guion lo pidiera). La historia pasa a X y la línea se cumple, salvo Naranjita con su
       // bienvenida o sus Novedades por tocar (se cumple al tocar Empezar o Seguir).
-      if (a?.kind == AwaitKind.app && l.text == null && scene.kind == 'phone' && screenApp == a!.value) {
+      if (a?.kind == AwaitKind.app &&
+          l.text == null &&
+          scene.kind == 'phone' &&
+          screenApp == a!.value &&
+          (a.data != 'disputes' || (mostronPage == 'chats' && mostronDisputes))) {
         _storyHere();
         final w = state.naranjita;
         final pendingScreen = a.value == 'naranjita' && _naranjitaGate(w);
@@ -3114,6 +3378,16 @@ class StoryEngine {
           continue;
         }
       }
+      // `have_tokens` con las fichas ya en Marañón (o sin forma de pasarlas) pasa sola.
+      if (a?.kind == AwaitKind.haveTokens && l.text == null && _tokensReady(a!.data as HaveTokensAwait)) {
+        if (!_applySetAndGoto(l)) return;
+        continue;
+      }
+      // `have_room` con hueco en Naranjita (o sin forma de hacerlo) pasa sola.
+      if (a?.kind == AwaitKind.haveRoom && l.text == null && _roomReady(a!.data as HaveRoomAwait)) {
+        if (!_applySetAndGoto(l)) return;
+        continue;
+      }
       // `create_ln_address` con la dirección ya creada pasa sola.
       if (a?.kind == AwaitKind.createLnAddress && l.text == null && state.naranjita?.lnAddress != null) {
         if (!_applySetAndGoto(l)) return;
@@ -3132,7 +3406,10 @@ class StoryEngine {
               (a?.kind == AwaitKind.update && _updated(a!.value!)) ||
               (a?.kind == AwaitKind.uninstall && !isInstalled(a!.value!)) ||
               (a?.kind == AwaitKind.rate && _alreadyRated) ||
-              (a?.kind == AwaitKind.fiatSent && _alreadyFiatSent))) {
+              (a?.kind == AwaitKind.fiatSent && _alreadyFiatSent) ||
+              // Capítulo 7: el PIN ya puesto y el chat ya bloqueado pasan solos.
+              (a?.kind == AwaitKind.settings && state.phone.pinSet) ||
+              (a?.kind == AwaitKind.block && state.phone.blocked.contains(a!.value)))) {
         if (!_applySetAndGoto(l)) return;
         continue;
       }
@@ -3158,11 +3435,31 @@ class StoryEngine {
     return item == null || !updateAvailable(item) && !(installing == app && updating);
   }
 
+  /// Conversación de mensajería a la que fue el último `notify` presentado.
+  String? _notifyChat;
+
+  /// El chat del último `notify` está abierto en pantalla.
+  bool get _notifyChatOnScreen =>
+      _notifyChat != null && scene.kind == 'phone' && chatApps.contains(screenApp) && openChatKey == _notifyChat;
+
+  /// La línea en curso es un `notify` de mensajería sin `await` cuyo chat está a la vista: se lee
+  /// igual que un mensaje del chat de la historia.
+  bool _notifyInView(Line l) =>
+      l.notify != null &&
+      chatApps.contains(l.notify) &&
+      l.awaitSpec == null &&
+      banner == null &&
+      _lastShown == '${scene.id}/${l.id}' &&
+      _notifyChatOnScreen &&
+      conversation(_notifyChat)?.app == l.notify;
+
   void _present(Line l) {
+    _notifyChat = null;
     if (l.text == null && l.seedWord == null) return;
     _lastShown = '${scene.id}/${l.id}';
-    // Un pensamiento no va a ningún chat ni a ninguna pantalla (script.md §11).
-    if (l.thought) return;
+    // Un pensamiento no va a ningún chat ni a ninguna pantalla (script.md §11). Los subtítulos de
+    // una llamada tampoco: salen en la pantalla de la llamada (script.md §7.4).
+    if (l.thought || l.callWith != null) return;
     // Mostrón: la línea va al chat de la operación (script.md §2.9.2).
     if (l.trade != null && (l.speaker == 'counterpart' || l.speaker == 'player')) {
       final c = _tradeChat(l.trade!);
@@ -3186,6 +3483,10 @@ class StoryEngine {
       final app = l.notify!;
       Conversation? c;
       if (chatApps.contains(app)) c = _addMessage(l, app);
+      _notifyChat = c?.key;
+      // Con ese chat ya en pantalla, el mensaje entra en él sin banner, como en un teléfono. La
+      // historia no se mueve: sigue en su app (la pista sigue diciendo dónde volver).
+      if (c != null && l.awaitSpec == null && _notifyChatOnScreen) return;
       banner = NotificationBanner(
         app: app,
         sender: l.from ?? (app == 'mostron' ? (UiStrings.appNames['mostron'] ?? '') : speakerName(l.speaker!)),
@@ -3239,9 +3540,14 @@ class StoryEngine {
         pending: state.offline && sp == 'player',
         mintLink: l.mintLink,
         voucher: l.photo != null ? l.voucher?.id : null,
+        line: '${scene.id}/${l.id}',
+        forwarded: l.forwarded,
+        link: l.link,
+        screenshot: l.screenshot,
       )
-      ..receiptAt = r == null ? null : clockTo24(state.clock, addMinutes: r.timeOffsetMin)
-      ..receiptCup = r == null || l.trade == null ? null : cupOf(l.trade!).firstOrNull;
+      ..receiptAt = r == null ? null : now24(r.timeOffsetMin)
+      // Fuera de Mostrón (capítulo 7, script.md §2.15), el importe va en el comprobante.
+      ..receiptCup = r == null ? null : (l.trade == null ? r.amount : cupOf(l.trade!).firstOrNull);
   }
 
   /// Añade la línea a su conversación (script.md §2.2, "A qué chat va cada línea").
@@ -3270,6 +3576,20 @@ class StoryEngine {
       return open;
     }
     return chats.where((c) => c.contact == speaker).firstOrNull ?? _create(app, contact: speaker);
+  }
+
+  /// `joined` (script.md §7.4): línea gris del motor en ese grupo, sin banner.
+  void _joined(JoinedSpec j) {
+    final app = state.phone.chats.where((c) => c.name == j.group).firstOrNull?.app ?? 'teveotodus';
+    final c = _named(app, j.group);
+    final m = ChatMessage(
+      serial: state.phone.serial++,
+      speaker: 'system',
+      speakerName: '',
+      text: UiStrings.joinedViaLink(j.number),
+    );
+    c.messages.add(m);
+    c.updated = m.serial;
   }
 
   Conversation _named(String app, String name) =>

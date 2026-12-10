@@ -15,7 +15,7 @@ A la mañana siguiente de seguir la luz, la corriente volvió de madrugada y el 
 
 **El mes depende del Prólogo.** El capítulo pasa al día siguiente de seguir la luz, en el mismo mes: **marzo**, **junio** o **septiembre de 2026**, con su precio del dólar y lo que alcanza a comprar tu dinero (sección 8). El indicador "Tu dinero" sigue.
 
-**Regla de ritmo:** la misma del Prólogo. Nada avanza solo por tiempo; los minijuegos no tienen cronómetro. La única espera de interfaz nueva es la animación breve de "Pendiente → Confirmado" en Naranjita, y también avanza con un toque (sección 7.4).
+**Regla de ritmo:** la misma del Prólogo. La historia no avanza sola por tiempo, salvo los mensajes de un chat a la vista (pausa de lectura; un toque la acorta); los minijuegos no tienen cronómetro. La única espera de interfaz nueva es la animación breve de "Pendiente → Confirmado" en Naranjita, y también avanza con un toque (sección 7.4).
 
 ## 2. Objetivos de aprendizaje
 
@@ -25,7 +25,7 @@ Al terminar el capítulo, el jugador:
 
 1. **Explica con su propio ejemplo por qué el trueque funciona mal:** la otra persona tiene que querer justo lo que tú tienes (doble coincidencia) y no todo se puede partir (divisibilidad). *Se comprueba:* termina el trueque y acierta la pregunta de Faro (P1, sección 9).
 2. **Nombra las tres funciones del dinero:** cambiar (medio de cambio), medir lo que valen las cosas (unidad de cuenta) y guardar valor para después (reserva de valor). *Se comprueba:* elige la función que falla en sus pesos (P2).
-3. **Explica qué es la inflación:** si hay más dinero para las mismas cosas (o para menos), los precios suben y cada peso compra menos. *Se comprueba:* predice en la subasta qué pasa con el precio y responde P3. Pregunta 1 del diagnóstico en la prueba final.
+3. **Explica qué es la inflación:** si hay más dinero para las mismas cosas (o para menos), los precios suben y cada peso compra menos. *Se comprueba:* predice en la subasta qué pasa con el precio y responde P3.
 4. **Dice quién decide cuántos pesos hay y quién gana cuando se imprimen:** quien controla la imprenta, que además compra primero, al precio viejo. *Se comprueba:* completa la fase 2 de la imprenta, donde lo ve pasar, y lo oye resumido por Faro en E4. No se pregunta aparte: es lo que se ve, no una respuesta medida.
 5. **Describe Bitcoin en una frase:** dinero digital que nadie puede imprimir a su antojo; su precio en dólares sube y baja, a veces mucho. *Se comprueba:* elige la descripción correcta (P4).
 6. **Instala una wallet sin quedarse con una copia y recibe sats:** la busca en Apklisto, comprueba el desarrollador, desinstala la copia si cayó en ella, copia su dirección y la comparte. *Se comprueba:* completa el flujo de la sección 7 (instala la buena, copia, pega y envía la dirección). Si instaló la copia se registra (`copia`), pero no se puntúa.
@@ -64,7 +64,7 @@ Dentro de los minijuegos, los vecinos hablan con textos del bloque del minijuego
 | Susurro | Instalada, con Faro | El hilo del capítulo. En E6 el jugador **pega** ahí su dirección. |
 | TuZona | Instalada | No hace falta abrirla. Si se abre, el mismo saldo (7074 CUP). |
 | Apklisto | Instalada | Ofrece **Naranjita** y una copia, **Naranjita Max** (sección 7.2). |
-| Ajustes | Instalada | El diagnóstico aplazado sigue ahí. |
+| Ajustes | Instalada | Sin cambios en este capítulo. |
 | **Naranjita** | **Se instala en E6** | Wallet propia del juego. Versión 1.0: solo **recibir** (sección 7). |
 
 El teléfono llega como lo dejó el Prólogo: mismas apps, mismos contactos, mismos mensajes (sección 13, punto 1).
@@ -278,7 +278,7 @@ Tener el pollo en la jaba, después de la entrega de Yunior. No se pierde nunca:
 ### 6.1 Pantalla (vertical, vista desde arriba)
 
 - **Arriba, la tarima** de la placita, de día (IMG-010): las manos del vendedor con su **pizarrita** (el motor escribe *"Precio del pollo: 100 pesos"* y tacha el precio viejo cuando cambia, como las tarjetas de la placita del Prólogo) y **los pollos en fila** (el pollo envuelto del kit).
-- **Abajo, los fajos:** delante de **Tú**, **Rolando**, **Mayra** y **Mercy**, su fajo de billetes como **una columna** que crece hacia arriba, con su nombre y *"Para el pollo: N pesos"* escritos por el motor. Tu columna, con **Tu jaba** si tienes pollos.
+- **Abajo, los fajos:** delante de **{nombre}**, **Rolando**, **Mayra** y **Mercy**, su fajo de billetes como **una columna** que crece hacia arriba, con su nombre y *"Para el pollo: N pesos"* escritos por el motor. Tu columna, con **Tu jaba** si tienes pollos. Tu nombre va en una sola línea: si no cabe en el ancho de la columna, el motor lo corta con "…".
 - **La cuerda:** tensada en horizontal, cruza las cuatro columnas a la altura del **precio**. Los fajos que llegan a la cuerda se llevan pollo (*"Se lleva uno"*); los de debajo, no (*"Sin pollo"*).
 - **La imprenta**, al lado, con su palanca (botón **Imprimir**): cada toque escupe billetes que **vuelan a las columnas** y las hacen crecer.
 - Globo de Faro con los textos del minijuego. Botones grandes según el paso: **Imprimir**, **Pujar**, **Mirar la subasta**, **Ir a la placita**, **Terminar**.
@@ -287,7 +287,7 @@ Tener el pollo en la jaba, después de la entrega de Yunior. No se pierde nunca:
 
 ### 6.2 Fase 1 — Pesos para todos
 
-Al empezar: 3 pollos; pollo a 100. Para el pollo: **Tú 120 · Rolando 150 · Mayra 100 · Mercy 80**.
+Al empezar: 3 pollos; pollo a 100. Para el pollo: **{nombre} 120 · Rolando 150 · Mayra 100 · Mercy 80**.
 
 | # | Paso | Qué pasa | Cifras |
 |---|---|---|---|
@@ -295,7 +295,7 @@ Al empezar: 3 pollos; pollo a 100. Para el pollo: **Tú 120 · Rolando 150 · Ma
 | 2 | **Pujar** (lenta, la primera vez) | *"Tres pollos: la cuerda baja hasta que la tocan tres fajos. Esos se llevan pollo."* | Fajos 150 · 120 · 100 · 80 → **cuerda en 100**. Se llevan uno Rolando, tú y Mayra; Mercy, sin pollo. |
 | 3 | Faro | *"Los vecinos quieren comer más pollo. Con la imprenta, fácil: imprime pesos y repártelos."* | |
 | 4 | **Predicción** (la única) | *"Todos van a tener el doble de pesos. Los pollos siguen siendo tres. ¿Dónde quedará la cuerda?"* · Más abajo. / Igual. / Más arriba. ✔ (tres cuerdas fantasma) | |
-| 5 | **Imprimir** | Los billetes vuelan a las cuatro columnas, a la vez; todas doblan su altura. | Tú 240 · Rolando 300 · Mayra 200 · Mercy 160 |
+| 5 | **Imprimir** | Los billetes vuelan a las cuatro columnas, a la vez; todas doblan su altura. | {nombre} 240 · Rolando 300 · Mayra 200 · Mercy 160 |
 | 6 | **Pujar** | *"Al día siguiente, en la placita…"* La cuerda sube hasta 200; entonces, junto a tu fajo, **120 tachado: "Con 120 ya no llegas."** | Fajos 300 · 240 · 200 · 160 → **cuerda en 200**. Los mismos tres se llevan uno. |
 | 7 | Respuesta | Acierta: *"Eso. Más pesos por los mismos pollos: la cuerda sube."* · Falla: *"Mira la cuerda. Más pesos por los mismos pollos: sube."* | |
 | 8 | Faro | *"Tienes el doble de pesos. Y el mismo pollo."* | |
@@ -305,14 +305,14 @@ Al empezar: 3 pollos; pollo a 100. Para el pollo: **Tú 120 · Rolando 150 · Ma
 
 ### 6.3 Fase 2 — La imprenta tiene dueño
 
-Se reinicia la placita: 3 pollos, pollo a 100; los mismos fajos (Tú 120 · Rolando 150 · Mayra 100 · Mercy 80).
+Se reinicia la placita: 3 pollos, pollo a 100; los mismos fajos ({nombre} 120 · Rolando 150 · Mayra 100 · Mercy 80).
 
 | # | Paso | Qué pasa | Cifras |
 |---|---|---|---|
 | 1 | Faro | *"Volvemos al principio. Tres pollos, el pollo a 100."* · con género: `m`: *"Ahora eres el dueño de la imprenta."* / `f`: *"Ahora eres la dueña de la imprenta."* / `n`: *"Ahora la imprenta es solo tuya."* · *"Imprime para ti. Nadie más se entera todavía."* | |
-| 2 | **Imprimir** | Los billetes vuelan solo a tu columna, que se dispara. | Tú 420 |
-| 3 | **Ir a la placita** | *"Llegas antes que nadie. La cuerda todavía está abajo: pagas el precio de ayer."* Compras un pollo, sin subasta; tu columna baja 100. | Tú 320 · Tu jaba: 1 pollo · Quedan 2 pollos |
-| 4 | Recuadro | *"Con tus pesos nuevos le pagas un arreglo a Rolando y unos mandados a Mercy. A Mayra no le llega nada."* Tus billetes vuelan a las columnas de Rolando y Mercy. | Tú 90 · Rolando 300 · Mercy 160 · Mayra 100 (igual) |
+| 2 | **Imprimir** | Los billetes vuelan solo a tu columna, que se dispara. | {nombre} 420 |
+| 3 | **Ir a la placita** | *"Llegas antes que nadie. La cuerda todavía está abajo: pagas el precio de ayer."* Compras un pollo, sin subasta; tu columna baja 100. | {nombre} 320 · Tu jaba: 1 pollo · Quedan 2 pollos |
+| 4 | Recuadro | *"Con tus pesos nuevos le pagas un arreglo a Rolando y unos mandados a Mercy. A Mayra no le llega nada."* Tus billetes vuelan a las columnas de Rolando y Mercy. | {nombre} 90 · Rolando 300 · Mercy 160 · Mayra 100 (igual) |
 | 5 | **Mirar la subasta** (tú no pujas: ya tienes tu pollo) | *"Al día siguiente, los vecinos pujan con los pesos nuevos."* La cuerda sube y **se queda por encima del fajo de Mayra**. | Fajos 300 · 160 · 100 → **cuerda en 160**. Se llevan uno Rolando y Mercy; **Mayra, sin pollo**. |
 | 6 | Faro | *"Quien imprime compra primero, al precio viejo."* · *"Quien cobra después, o nunca, paga el precio nuevo."* · *"A Mayra nadie le quitó un peso. Y se quedó sin pollo."* | |
 | 7 | **Terminar** | Vuelve a Susurro (E4, la respuesta). | |
@@ -381,7 +381,7 @@ Al empezar, igual que en 6.2. **Nuevo en pantalla:** un contador fijo arriba, ju
 | 5 | Predicción 2 | *"Mayra tiene sus 100 pesos de siempre. ¿Le alcanzará para un pollo?"* · *"Sí, el pollo estaba a 100."* / *"No."* ✔ (dos cuerdas fantasma, por debajo y por encima del fajo de Mayra) | **Nuevo:** el jugador se juega la lección antes de verla. No puntúa. |
 | 6 | **Mirar la subasta** | *"Al día siguiente, los vecinos pujan con los pesos nuevos."* | Igual. |
 | 7 | Respuesta y Faro | Acierta, *"Eso. Los pesos nuevos llegaron antes a otros."* · Falla, *"Mira la cuerda. Los pesos nuevos llegaron antes a otros."* · después, *"Quien imprime compra primero, al precio viejo."* · *"Quien cobra después, o nunca, paga el precio nuevo."* · *"A Mayra nadie le quitó un peso. Y se quedó sin pollo."* | La respuesta es nueva; las tres frases, iguales. |
-| 8 | **Balance** (recuadro) | Cabecera *"¿Quién ganó con la imprenta?"* y una fila por vecino, con el icono del pollo o del pollo tachado. **Tú**, *"Pollo y 90 pesos de sobra."* · **Rolando**, *"Pollo. Cobró pesos nuevos."* · **Mercy**, *"Pollo. Cobró pesos nuevos."* · **Mayra**, *"Sin pollo. Sus 100 ya no llegan."* · Faro, debajo, *"La imprenta no hizo más pollos. Solo decidió quién se los come."* | **Nuevo:** quién gana y quién pierde, juntos y a la vista. La frase de Faro es la que se lleva el jugador. |
+| 8 | **Balance** (recuadro) | Cabecera *"¿Quién ganó con la imprenta?"* y una fila por vecino, con el icono del pollo o del pollo tachado. **{nombre}**, *"Pollo y 90 pesos de sobra."* · **Rolando**, *"Pollo. Cobró pesos nuevos."* · **Mercy**, *"Pollo. Cobró pesos nuevos."* · **Mayra**, *"Sin pollo. Sus 100 ya no llegan."* · Faro, debajo, *"La imprenta no hizo más pollos. Solo decidió quién se los come."* | **Nuevo:** quién gana y quién pierde, juntos y a la vista. La frase de Faro es la que se lleva el jugador. |
 | 9 | **Terminar** | Vuelve a Susurro. | Igual. |
 
 **Duración:** unos 5 toques más (la predicción 2, el balance y las frases nuevas). Sigue en unos 3 minutos.
@@ -470,7 +470,7 @@ El capítulo empieza en el mes en que el jugador siguió la luz (`salto` heredad
 
 ## 9. Preguntas de Faro (comprobación dentro de la historia)
 
-No hay escena `quiz` ni `questions.yaml` en este capítulo: la prueba final ya mide el capítulo 1 con la pregunta 1 del diagnóstico. Las comprobaciones son **decisiones en el chat** (`choices`), sin nota y sin guardar nada. Si el jugador falla, Faro corrige en una frase y sigue; no se repite la pregunta.
+No hay escena `quiz` ni `questions.yaml` en este capítulo, y el juego ya no tiene prueba final (decisión de la persona, 10 de diciembre de 2026). Las comprobaciones son **decisiones en el chat** (`choices`), sin nota y sin guardar nada. Si el jugador falla, Faro corrige en una frase y sigue; no se repite la pregunta.
 
 | # | Cuándo | Pregunta de Faro | Opciones (✔ = correcta) | Si falla |
 |---|---|---|---|---|
@@ -563,7 +563,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`.
 **Duración y flujo**
 - [ ] Se mide cuánto tarda una persona que lee a ritmo normal (tres personas, Android de gama baja); la estimación es de 15–16 minutos (referencia; no es un límite).
 - [ ] El capítulo empieza en el mes en que se siguió la luz, con el indicador de ese mes, y Faro y Yunior dicen las frases de ese mes (sección 8).
-- [ ] Nada avanza solo por tiempo; los minijuegos no tienen cronómetro.
+- [ ] La historia solo avanza sola en un chat a la vista (pausa de lectura; un toque la acorta); los minijuegos no tienen cronómetro.
 - [ ] El panel de objetivos sigue el orden de §4.8 y nunca tapa el indicador, las tarjetas ni los recuadros.
 - [ ] Cada acción que espera el guion tiene pista, también dentro de los minijuegos.
 
@@ -627,7 +627,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`.
 
   Cashu (capítulo 5) queda por decidir: función de Naranjita o app aparte.
 - **Capítulo 3: perder el dinero** (decidido el 8 de diciembre de 2026). El jugador recibe sats sin copia de seguridad. En el capítulo 3 **los pierde**: pierde el móvil, se lo roban o se le rompe. Entonces aprende a hacer la copia de seguridad con las 12 palabras y a recuperar la wallet. Como la semilla existe desde la instalación del capítulo 1 (generada en el teléfono), la historia es fiel a una wallet real: el dinero se pierde porque nadie anotó esa semilla, no porque "no hubiera". La wallet nueva de ese capítulo sí se respalda y se recupera. Las 12 palabras de la mecánica de graduación son otra semilla, distinta.
-- **Capítulo 7 (Los Agentes):** Naranjita Max vuelve, esta vez por un enlace en un grupo de QueHay o TeVeoTodus. Y el gancho del Prólogo (pagar por adelantado a Yunior) sigue vivo.
+- **Capítulo 7 (Los Agentes):** Naranjita Max vuelve, esta vez por un enlace en un grupo de TeVeoTodus. Y el gancho del Prólogo (pagar por adelantado a Yunior) sigue vivo.
 - **Privacidad:** "Una dirección se puede dar: con ella solo pueden enviarte" es cierto para los fondos, pero una dirección deja ver sus movimientos a cualquiera. Se matiza en el capítulo de privacidad.
 - **El trueque** deja 4 huevos y un vecino nuevo, Rolando, disponible para otras escenas.
 

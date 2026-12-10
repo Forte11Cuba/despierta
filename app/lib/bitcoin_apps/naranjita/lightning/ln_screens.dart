@@ -488,7 +488,7 @@ class LnHome extends StatelessWidget {
                     subtitle: [
                       if (w.channelOf(m) case final c?) UiStrings.njOpenFeeOf(c.openFee),
                       if (m.height != null) UiStrings.njInBlock(m.height!),
-                    ].join(' · '),
+                    ].join('\n'),
                     status: m.confirmed ? UiStrings.njConfirmed : UiStrings.njPending,
                     ok: m.confirmed,
                     onTap: () => onOpenDetails(m),
@@ -576,12 +576,13 @@ class _Row extends StatelessWidget {
     child: ListTile(
       onTap: onTap,
       leading: Icon(icon, color: iconColor),
-      title: Text(title, style: const TextStyle(color: NjColors.text, fontSize: 15)),
+      title: Text(UiStrings.keepUnit(title), style: const TextStyle(color: NjColors.text, fontSize: 15)),
+      // Hasta dos renglones: "comisión 200" y "En el bloque 7 015" van cada uno en el suyo.
       subtitle: subtitle == null || subtitle!.isEmpty
           ? null
           : Text(
-              subtitle!,
-              maxLines: 1,
+              UiStrings.keepUnit(subtitle!),
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: NjColors.muted, fontSize: 13),
             ),

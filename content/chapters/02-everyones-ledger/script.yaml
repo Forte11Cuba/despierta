@@ -2,7 +2,7 @@
 # Fuente: specs/02-everyones-ledger.md (aprobada el 9 de diciembre de 2026). Esquema: content/schema/script.md.
 # Reglas del capítulo:
 #   - Faro guía todo el capítulo por Susurro. No hay guía local ni personajes nuevos en el canon:
-#     los vecinos hablan con `system` ("Rolando: —…") en las viñetas y con textos del minijuego
+#     los vecinos hablan con `system` ("Rolando: …") en las viñetas y con textos del minijuego
 #     dentro de los minijuegos.
 #   - Faro solo sabe lo que el jugador le cuenta (el portal, el doble gasto, los dados, el bloque)
 #     y lo que hizo Faro (le mandó los 21 000 sats en el capítulo 1).
@@ -152,7 +152,7 @@ minigames:
     labels:
       accounts: Cuentas                # Arriba del cuaderno: cada nombre con sus puntos
       payments: Pagos de esta noche    # Debajo: las líneas anotadas
-      you: Tú                          # Nombre del jugador en Cuentas
+      you: "{nombre}"                  # Obligatorio. El motor no lo lee: pone {nombre} directamente
       points: puntos                   # Unidad: "40 puntos"
       record: Anotar
       reject: No le alcanza
@@ -172,39 +172,39 @@ minigames:
       finish: Toca Terminar.
     steps:
       # Paso 1
-      - say: { name: mayra, text: "—Antes de apuntar, mira si le alcanza." }
+      - say: { name: mayra, text: "Antes de apuntar, mira si le alcanza." }
       # Paso 2
       - payment:
           from: rolando
           to: mayra
           amount: 10
-          text: "—Le paso 10 a Mayra."
+          text: "Le paso 10 a Mayra."
           line: Rolando paga 10 a Mayra
           valid: true
           balances: { rolando: 30, mayra: 40 }
-          wrong: { name: mayra, text: "—Mira otra vez cuánto tiene." }
+          wrong: { name: mayra, text: "Mira otra vez cuánto tiene." }
       # Paso 3: sin fondos
       - payment:
           from: mercy
           to: rolando
           amount: 50
-          text: "—Le paso 50 a Rolando."
+          text: "Le paso 50 a Rolando."
           line: Mercy paga 50 a Rolando
           valid: false
-          wrong: { name: mayra, text: "—Mira cuánto tiene Mercy." }
-      - say: { name: mayra, text: "—Nadie lo apunta. Mercy no tiene 50." }
-      - say: { name: mercy, text: "—Era para ver quién se fijaba." }
+          wrong: { name: mayra, text: "Mira cuánto tiene Mercy." }
+      - say: { name: mayra, text: "Nadie lo apunta. Mercy no tiene 50." }
+      - say: { name: mercy, text: "Era para ver quién se fijaba." }
       # Paso 4.
       # "Tengo", no "tiene": quien paga es la propia Mayra.
       - payment:
           from: mayra
           to: tu
           amount: 20
-          text: "—{nombre}, te paso 20 para que estrenes el cuaderno."
+          text: "{nombre}, te paso 20 para que estrenes el cuaderno."
           line: "Mayra paga 20 a {nombre}"
           valid: true
           balances: { mayra: 20, tu: 20 }
-          wrong: { name: mayra, text: "—Mira otra vez cuánto tengo." }
+          wrong: { name: mayra, text: "Mira otra vez cuánto tengo." }
       # Pasos 5 y 6: el doble gasto. Dos globos a la vez, en las dos puntas de la mesa.
       # Cada vecino anotó el que oyó primero: los cuadernos de abajo se reparten dos y dos.
       - double_spend:
@@ -214,7 +214,7 @@ minigames:
               from: yosvany
               to: mercy
               amount: 40
-              text: "—Mercy, te paso 40."
+              text: "Mercy, te paso 40."
               line: Yosvany paga 40 a Mercy
               option: Anotar el de Mercy
               balances: { yosvany: 10, mercy: 70 }
@@ -222,18 +222,18 @@ minigames:
               from: yosvany
               to: rolando
               amount: 40
-              text: "—Rolando, te paso 40."
+              text: "Rolando, te paso 40."
               line: Yosvany paga 40 a Rolando
               option: Anotar el de Rolando
               balances: { yosvany: 10, rolando: 70 }
           both: Anotar los dos
           both_wrong: "A Yosvany no le alcanza para los dos. Tiene 50."
           split: { mercy: a-mercy, yosvany: a-mercy, rolando: a-rolando, mayra: a-rolando }
-      - say: { name: mayra, text: "—Ahora los cuadernos no coinciden." }
-      - say: { name: rolando, text: "—Nadie hizo trampa al apuntar. Cada uno oyó uno primero." }
+      - say: { name: mayra, text: "Ahora los cuadernos no coinciden." }
+      - say: { name: rolando, text: "Nadie hizo trampa al apuntar. Cada uno oyó uno primero." }
       # Paso 7. El jabón: guiño al trueque del capítulo 1; prepara la lección de la ronda 1 de los dados.
-      - say: { name: mercy, text: "—¡Yo ya le di el jabón!" }
-      - say: { name: yosvany, text: "—Era jarana, Mercy. Espérate." }
+      - say: { name: mercy, text: "¡Yo ya le di el jabón!" }
+      - say: { name: yosvany, text: "Era jarana, Mercy. Espérate." }
       - finish: true
 
   # Minijuego 2: minar con dados (spec §6). Los dados van escritos (decidido el 9 dic 2026):
@@ -263,7 +263,7 @@ minigames:
     type: dice
     labels:
       rule: La regla                   # Título de la tarjeta fija de arriba
-      you: Tú                          # Nombre de la tarjeta del jugador (en las páginas, {nombre})
+      you: "{nombre}"                  # Obligatorio. El motor no lo lee: pone {nombre} en la tarjeta y en las páginas
       points: puntos
       checker: Solo comprueba          # Tarjeta de Mercy
       roll: Tirar
@@ -274,7 +274,7 @@ minigames:
       check_payments: Pagos
       payments_ok: A cada uno le alcanza
       payments_bad: A alguien no le alcanza
-      check_reward: Premio del minero  # Solo ✓ o ✗, sin cifra
+      check_reward: Premio de quien escribe  # Solo ✓ o ✗, sin cifra
       copy: Copiar la página
       reject: Rechazar
       tamper: A ver qué pasa
@@ -314,9 +314,9 @@ minigames:
     steps:
       # --- Ronda 1: Rolando escribe la página 4 (spec §6.2)
       # Por qué se tira: los pagos de esta noche aún no están en ninguna página (cuentas de `start`).
-      - say: { name: mayra, text: "—Lo de esta noche aún no está en ninguna página. Para eso tiramos." }
-      - say: { name: mayra, text: "—Cada uno tira. El primero que saque 3 o menos escribe la página. Y nadie copia nada sin comprobarlo." }
-      - say: { name: mercy, text: "—Yo no tiro. Yo miro." }
+      - say: { name: mayra, text: "Lo de esta noche aún no está en ninguna página. Para eso tiramos." }
+      - say: { name: mayra, text: "Cada uno tira. El primero que saque 3 o menos escribe la página. Y nadie copia nada sin comprobarlo." }
+      - say: { name: mercy, text: "Yo no tiro. Yo miro." }
       # Rolando escribe el pago de Yosvany que él anotó (a Rolando).
       - round:
           rolls: 3                     # Dos sin ganador; en la tercera, Rolando saca 1 y 2
@@ -333,17 +333,17 @@ minigames:
           # Al copiarla, en los cuadernos se tacha el pago que ya no vale.
           strike: { from: yosvany, to: mercy, amount: 40, text: Yosvany paga 40 a Mercy }
           wrong: "Mira la lista. Todo tiene ✓."   # Si toca Rechazar
-      - say: { name: mayra, text: "—Ya hay orden. Vale lo que está en la página. Si apuntaste el de Mercy, táchalo." }
-      - say: { name: mercy, text: "—¿Y mis 40?" }
-      - say: { name: rolando, text: "—Nunca fueron tuyos. Yosvany no tenía para los dos." }
-      - say: { name: mayra, text: "—Por eso, antes de entregar nada, espera a que el pago esté en una página." }
+      - say: { name: mayra, text: "Ya hay orden. Vale lo que está en la página. Si apuntaste el de Mercy, táchalo." }
+      - say: { name: mercy, text: "¿Y mis 40?" }
+      - say: { name: rolando, text: "Nunca fueron tuyos. Yosvany no tenía para los dos." }
+      - say: { name: mayra, text: "Por eso, antes de entregar nada, espera a que el pago esté en una página." }
       # Le alcanza: después de la página 4 tiene 10. Va en la página 5. Devuelve el jabón del minijuego 1.
-      - say: { name: yosvany, text: "—Mercy, toma tu jabón. Y te paso los 10 que me quedan, por el susto." }
+      - say: { name: yosvany, text: "Mercy, toma tu jabón. Y te paso los 10 que me quedan, por el susto." }
       # Quién paga el premio (9 dic 2026): nadie. Puntos nuevos, con regla y cada vez menos.
       # Prepara la página tramposa de Yosvany.
-      - say: { name: yosvany, text: "—Oye, ¿y los 50 de Rolando, quién se los paga?" }
-      - say: { name: mayra, text: "—Nadie. Son puntos nuevos, el pago por escribir la página." }
-      - say: { name: mayra, text: "—Así salieron todos los puntos, desde la primera página. Con regla, y cada vez menos." }
+      - say: { name: yosvany, text: "Oye, ¿y los 50 de Rolando, quién se los paga?" }
+      - say: { name: mayra, text: "Nadie. Son puntos nuevos, el pago por escribir la página." }
+      - say: { name: mayra, text: "Así salieron todos los puntos, desde la primera página. Con regla, y cada vez menos." }
 
       # --- Ronda 2: la página tramposa (spec §6.3)
       - round:
@@ -358,9 +358,9 @@ minigames:
           valid: false
           reason: Desde la página 5, el premio es 25.   # Al tocar el ✗ del premio
           wrong: Mira el premio. ¿Qué dice la regla?     # Si toca Copiar la página
-      - say: { name: yosvany, text: "—¡Pero yo saqué los dados!" }
-      - say: { name: mercy, text: "—Los dados, sí. El premio, no." }
-      - say: { name: rolando, text: "—Nadie copia esa página. Tiraste para nada." }
+      - say: { name: yosvany, text: "¡Pero yo saqué los dados!" }
+      - say: { name: mercy, text: "Los dados, sí. El premio, no." }
+      - say: { name: rolando, text: "Nadie copia esa página. Tiraste para nada." }
       # La tuya. Los demás la comprueban (✓ en sus cuadernos) y la copian sin botón.
       # Necesaria: sin ella no hay página 5 y el sello no rompe ninguna página de encima.
       # No se recorta nada por tiempo (decisión de la persona, 9 dic 2026).
@@ -375,10 +375,10 @@ minigames:
             reward: 25
           valid: true
           auto: true
-      - say: { name: rolando, text: "—Tu primera página, {nombre}." }
+      - say: { name: rolando, text: "Tu primera página, {nombre}." }
 
       # --- El sello: la cadena (spec §6.4). No se recorta.
-      - say: { name: yosvany, text: "—¿Y si borro mi pago a Rolando de la página 4?" }
+      - say: { name: yosvany, text: "¿Y si borro mi pago a Rolando de la página 4?" }
       # Animación: la línea se borra, el sello de la página 4 cambia y la 5, que guardaba el sello
       # viejo, se marca en rojo. Después de los comentarios, la página vuelve a como estaba.
       # Los textos hablan de "las de encima" (9 dic 2026). Sin la ronda del jugador no habría
@@ -388,14 +388,14 @@ minigames:
           remove: { from: yosvany, to: rolando, amount: 40 }
           broken: 5                    # Opcional: sin la ronda del jugador, no hay página 5
       # La tirada que se pierde es la de Rolando, que escribió la página 4 (no la de Yosvany).
-      - say: { name: mayra, text: "—Cambiaste la página, así que la tirada de Rolando ya no vale. Hay que tirar otra vez." }
-      - say: { name: mayra, text: "—Para colarte, tendrías que volver a tirar la 4 y todas las de encima, más rápido que todos juntos." }
-      - say: { name: rolando, text: "—Cada página que se pone encima hace más difícil cambiar las de abajo." }
+      - say: { name: mayra, text: "Cambiaste la página, así que la tirada de Rolando ya no vale. Hay que tirar otra vez." }
+      - say: { name: mayra, text: "Para colarte, tendrías que volver a tirar la 4 y todas las de encima, más rápido que todos juntos." }
+      - say: { name: rolando, text: "Cada página que se pone encima hace más difícil cambiar las de abajo." }
 
       # --- Cuántos puntos habrá (spec §6.5)
       - predict:
           name: mercy
-          text: "—Si el premio se parte a la mitad cada 4 páginas, ¿habrá un máximo de puntos?"
+          text: "Si el premio se parte a la mitad cada 4 páginas, ¿habrá un máximo de puntos?"
           options:
             - { text: "No, siempre crecerá." }
             - { text: Sí., correct: true }
@@ -413,8 +413,8 @@ minigames:
       - verdict:
           right: "Eso. Hay un máximo. Nunca habrá más de 400."
           wrong: "Mira la barra. Se acerca a 400 y no lo pasa."
-      - say: { name: mayra, text: "—Y no lo decido yo. Lo comprueba cada cuaderno." }
-      - say: { name: mayra, text: "—Los puntos se pueden partir, como un bitcoin en sats. Cada vez la mitad, y nunca llegan a 400." }
+      - say: { name: mayra, text: "Y no lo decido yo. Lo comprueba cada cuaderno." }
+      - say: { name: mayra, text: "Los puntos se pueden partir, como un bitcoin en sats. Cada vez la mitad, y nunca llegan a 400." }
       - finish: true
 
 scenes:
@@ -512,17 +512,17 @@ scenes:
     lines:
       - id: l1
         speaker: system
-        text: "Rolando: —¿Te acuerdas de la lámpara? Mira qué bien alumbra."
+        text: "Rolando: ¿Te acuerdas de la lámpara? Mira qué bien alumbra."
       - id: l2
         speaker: system
-        text: "Mayra: —Toma tu cuaderno, igual que el de todos. Acabas de llegar, así que tienes cero puntos."
+        text: "Mayra: Toma tu cuaderno, igual que el de todos. Acabas de llegar, así que tienes cero puntos."
         objective: Lleva la cuenta en tu cuaderno
       - id: l4
         speaker: system
-        text: "Mayra: —Las reglas son así. Quien paga lo dice en voz alta, y cada uno lo apunta en su cuaderno si le alcanza."
+        text: "Mayra: Las reglas son así. Quien paga lo dice en voz alta, y cada uno lo apunta en su cuaderno si le alcanza."
       - id: l5
         speaker: system
-        text: "Mayra: —Y aquí nadie manda en el cuaderno de nadie."
+        text: "Mayra: Y aquí nadie manda en el cuaderno de nadie."
     next: s2-cuadernos
 
   # Datos y textos: minigames.ledger. Fondo: IMG-002, oscurecido por el motor.
@@ -622,10 +622,10 @@ scenes:
     lines:
       - id: l1
         speaker: system
-        text: "Rolando: —Para eso están los dados."
+        text: "Rolando: Para eso están los dados."
       - id: l2
         speaker: system
-        text: "Mayra: —Quien gane escribe la página. Y los demás la comprobamos."
+        text: "Mayra: Quien gane escribe la página. Y los demás la comprobamos."
         objective: Gana una página con los dados
     next: s4-dados
 
@@ -771,7 +771,7 @@ scenes:
         text: Cada nodo, comprobando las reglas por su cuenta.
       - id: p3a2
         speaker: guide
-        text: Eso.
+        text: Eso. Ni el minero ni quien lo creó, que firmaba Satoshi Nakamoto.
         goto: l30
       - id: p3b
         speaker: player
@@ -782,7 +782,7 @@ scenes:
         text: Quien creó Bitcoin.
       - id: p3x
         speaker: guide
-        text: "Si lo decidiera el minero, Yosvany se llevaba su premio. Y quien lo creó tampoco manda. Lo decide cada nodo, por su cuenta."
+        text: "Si lo decidiera el minero, Yosvany se llevaba su premio. Y quien lo creó, que firmaba Satoshi Nakamoto, tampoco manda. Lo decide cada nodo, por su cuenta."
 
       # 21 millones, una idea por mensaje.
       # REVISAR (exactitud, spec §4.5): 50 → 25 (2012) → 12,5 (2016) → 6,25 (2020) → 3,125 (abril
@@ -803,8 +803,8 @@ scenes:
       - id: l33
         speaker: guide
         text: Por eso nunca habrá más de 21 millones. Ya existen unos 20.
-      # No dice que haría falta que casi todos aceptaran cambiar las reglas: es la respuesta de la
-      # pregunta 2 del diagnóstico (spec §4.5).
+      # No dice que haría falta que casi todos aceptaran cambiar las reglas: la historia se queda en lo
+      # que el jugador ve (spec §4.5).
       - id: l34
         speaker: guide
         text: "¿Y si un minero se pone más premio? Le pasa lo mismo que a Yosvany. Ningún nodo copia ese bloque."
@@ -966,8 +966,7 @@ scenes:
         speaker: guide
         text: "Ya llegó, y una sola vez. Cada bloque encima es más trabajo que habría que rehacer. Cuantos más, más seguro."
 
-      # P4 (spec §9): por qué nadie puede imprimir más. No copia el enunciado de la pregunta 2 del
-      # diagnóstico. La correcta va en segundo lugar.
+      # P4 (spec §9): por qué nadie puede imprimir más. La correcta va en segundo lugar.
       - id: l10
         speaker: guide
         text: Ayer te pregunté por qué nadie puede imprimir más.

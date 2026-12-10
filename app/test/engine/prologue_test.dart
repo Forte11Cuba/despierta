@@ -139,7 +139,8 @@ class Bot {
 PhoneState state(StoryEngine e) => e.state.phone;
 
 /// Nota de honestidad tras seguir la luz después de un salto (s7-cierre/l1).
-String _honesty(Chapter ch, StoryEngine e) => e.text(ch.sceneIndex['s7-cierre']!.lines.first.text!);
+String _honesty(Chapter ch, StoryEngine e) =>
+    e.text(ch.sceneIndex['s7-cierre']!.lines.firstWhere((l) => l.id == 'l1').text!);
 
 int pickOr(List<String> c, String t) => c.contains(t) ? c.indexOf(t) : 0;
 int follow(String scene, List<String> c) => pickOr(c, 'Seguir la luz');
@@ -186,8 +187,6 @@ void main() {
         's1-telefono',
         's4-mercado',
         's5-eleccion',
-        's6-diagnostico',
-        's7-gracias',
         's7-cierre',
         's7-faro',
         's7-fin',
@@ -195,6 +194,9 @@ void main() {
       ]),
     );
     expect(bot.scenes, isNot(contains('j1-despierta')));
+    // Sin diagnóstico del fallo: de la elección se pasa directo al cierre.
+    expect(bot.scenes, isNot(contains('s6-diagnostico')));
+    expect(bot.scenes[bot.scenes.indexOf('s5-eleccion') + 1], 's7-cierre');
     // E4: el indicador recorre marzo y las dos subidas del puesto.
     expect(bot.moments, ['2026-03', '2026-03-sube1', '2026-03-sube2']);
     // Sin salto no hay nota de honestidad.
@@ -208,17 +210,7 @@ void main() {
     expect(e.scene.id, 's7-capitulo1');
     // Susurro se instaló desde Apklisto y aparece al final de la pantalla de inicio.
     expect(e.installedApps, ['teveotodus', 'tuzona', 'apklisto', 'settings', 'notes', 'susurro']);
-    // Diagnóstico: 8 respuestas guardadas, sin nombre.
-    final rec = e.quizRecords.sets['diagnostic']!;
-    expect(rec.complete, isTrue);
-    expect(rec.answers.length, 8);
-    expect(rec.toJson().toString(), isNot(contains('Ana')));
-  });
-
-  test('"Ahora no" salta el diagnóstico', () {
-    final e = newEngine();
-    final bot = Bot(e, pick: follow, startQuiz: false)..run();
-    expect(bot.scenes, containsAllInOrder(['s6-diagnostico', 's7-luego', 's7-cierre']));
+    // Sin diagnóstico en el Prólogo: no se guarda ninguna respuesta.
     expect(e.quizRecords.sets, isEmpty);
   });
 

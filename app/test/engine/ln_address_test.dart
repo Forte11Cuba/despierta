@@ -71,7 +71,7 @@ Chapter _ch7({String fallback = ''}) => parseChapter(
 
 /// Juega desde s6-direccion hasta el final del capítulo con [name], eligiendo el apodo o su nombre.
 StoryEngine _playE6b(List<Chapter> chapters, {required String name, required bool nickname, bool share = false}) {
-  final ch = chapters.last;
+  final ch = chapters.firstWhere((c) => c.number == 6);
   final st = debugStateAt(chapters, ch, 's6-direccion')!..name = name;
   final e = StoryEngine(chapter: ch, state: st)..start();
   expect(e.scene.id, 's6-direccion');
@@ -151,7 +151,7 @@ void main() {
     final e = _playE6b(chapters, name: 'Prueba', nickname: true, share: true);
     final w = e.naranjita!;
     final nick = e.lnAddressOptions.nickname!;
-    expect(chapters.last.naranjita!.lnAddress!.nicknames, contains(nick));
+    expect(chapters.firstWhere((c) => c.number == 6).naranjita!.lnAddress!.nicknames, contains(nick));
     expect(w.lnAddress, '$nick@naranjita.kvola');
     final carmen = e.conversations('teveotodus').firstWhere((c) => e.conversationTitle(c) == 'Tía Carmen');
     expect(carmen.messages.where((m) => m.speaker == 'player').map((m) => m.text), contains(w.lnAddress));
@@ -160,7 +160,7 @@ void main() {
 
   test('el pensamiento sale según lo elegido, y una dirección creada no cambia', () {
     final chapters = _all();
-    final ch = chapters.last;
+    final ch = chapters.firstWhere((c) => c.number == 6);
     final st = debugStateAt(chapters, ch, 's6-direccion')!;
     final e = StoryEngine(chapter: ch, state: st)..start();
     final tried = <String>{};
@@ -184,7 +184,7 @@ void main() {
 
   test('la dirección se guarda, se hereda al capítulo siguiente y vuelve al recuperar la semilla', () {
     final chapters = _all();
-    final ch = chapters.last;
+    final ch = chapters.firstWhere((c) => c.number == 6);
     final st = debugStateAt(chapters, ch, 's7-noche')!;
     final addr = st.naranjita!.lnAddress;
     final first = ch.naranjita!.lnAddress!.nicknames.first;
@@ -218,7 +218,7 @@ void main() {
 
   test('la 1.4 no sale en Apklisto hasta E6b, y actualizar no toca un pago retenido de Mostrón', () {
     final chapters = _all();
-    final ch = chapters.last;
+    final ch = chapters.firstWhere((c) => c.number == 6);
     // En la tarde (E4), Apklisto ya está abierta por Mostrón, pero la 1.4 no se ofrece todavía.
     final s4 = debugStateAt(chapters, ch, 's4-tarde')!;
     final e4 = StoryEngine(chapter: ch, state: s4)..start();

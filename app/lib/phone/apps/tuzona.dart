@@ -332,12 +332,15 @@ class _Service extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Text(
-          label,
-          maxLines: 2,
-          textAlign: TextAlign.center,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 12, color: DColors.tzText, height: 1.15),
+        // Flexible: con letra grande, la etiqueta se corta con elipsis dentro de su casilla.
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12, color: DColors.tzText, height: 1.15),
+          ),
         ),
       ],
     );

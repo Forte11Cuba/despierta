@@ -193,7 +193,8 @@ void main() {
   test('manos del jugador por género; si falta la variante, la neutra; todas existen', () {
     expect(playerHands('f', 'escribe'), 'hands-jugador-f-escribe');
     expect(playerHands('m', 'tira'), 'hands-jugador-m-tira');
-    expect(playerHands('m', 'ofrece'), 'hands-jugador-n-ofrece');
+    expect(playerHands('m', 'ofrece'), 'hands-jugador-m-ofrece');
+    expect(playerHands('m', 'otra'), 'hands-jugador-n-otra'); // Sin variante: la neutra.
     expect(playerHands('f', 'ofrece'), 'hands-jugador-f-ofrece');
     for (final id in tableKit) {
       expect(File('assets/images/kit/$id.webp').existsSync(), isTrue, reason: id);

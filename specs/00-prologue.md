@@ -6,12 +6,12 @@
 
 Una mañana sin corriente de marzo de 2026, un número desconocido te escribe: *"Despierta, {nombre}."* Tienes hambre y la nevera está vacía. Durante un día normal, buscando qué comer, descubres que tu dinero existe pero no puedes usarlo (el cajero no tiene efectivo, TuZona está caída, y pagar por transferencia sale más caro) y que cada vez compra menos (la placita se derrite). Al final del día, con el barrio a oscuras por el apagón, el número te pide que vayas hacia una luz naranja.
 
-- **Si lo sigues:** Faro te ofrece un diagnóstico (la prueba inicial anónima, que se puede dejar para más tarde) y empieza el capítulo 1.
+- **Si lo sigues:** Faro se despide hasta mañana, se ve el faro y empieza el capítulo 1.
 - **Si lo ignoras:** pasan unos tres meses y el día se repite, más caro. El indicador "Tu dinero" recorre los meses con el precio del dólar de cada mes (cifras aproximadas, basadas en elTOQUE: siempre sube): tus pesos son los mismos, pero el dólar pasa de 515 a 975 CUP y compran cada vez menos. Tras tres saltos llegas a diciembre de 2026: tu dinero vale casi la mitad, y un salario medio valía unos 7,5 USD (aproximado, con datos de la ONEI y elTOQUE). Esa es la derrota, y el capítulo vuelve a empezar.
 
-**Duración:** unos 5–8 minutos la primera vez, sin contar el diagnóstico (unos 3 minutos más). **La duración es solo una referencia** (decidido por la persona el 9 de diciembre de 2026, para todos los capítulos): no hay máximo y no se recorta nada por tiempo.
+**Duración:** unos 5–8 minutos la primera vez. **La duración es solo una referencia** (decidido por la persona el 9 de diciembre de 2026, para todos los capítulos): no hay máximo y no se recorta nada por tiempo.
 
-**Regla de ritmo:** nada avanza solo por tiempo. Las animaciones (glitch, goteo, instalación) duran lo que duran, pero la historia solo avanza cuando el jugador toca. "No contestar" o "Ignorar" son siempre botones. **Única excepción, de interfaz y no de historia:** la ruedita de TuZona se para sola a los 5 segundos y muestra "Servicio no disponible" (esquema §2).
+**Regla de ritmo:** la historia no avanza sola por tiempo. Las animaciones (glitch, goteo, instalación) duran lo que duran, y lo demás espera un toque o una acción del jugador. "No contestar" o "Ignorar" son siempre botones. **Una excepción de historia:** en un chat que ya está a la vista, los mensajes llegan solos tras una pausa de lectura, y un toque la acorta (esquema, "Cómo avanza una escena"). Los pensamientos, las decisiones, los banners sin abrir y las viñetas siguen esperando un toque. **Una excepción de interfaz:** la ruedita de TuZona se para sola a los 5 segundos y muestra "Servicio no disponible" (esquema §2).
 
 ## 2. Objetivos de aprendizaje
 
@@ -26,7 +26,7 @@ Al terminar el Prólogo, el jugador:
 
 **Semilla para más adelante (no se evalúa):** la privacidad. Una app pide tu número, sabe con quién hablas y puede leer lo que dices; otra no. El Prólogo solo lo deja ver con el paso de TeVeoTodus a Susurro; se trabaja en el capítulo de privacidad y estafas.
 
-**Fuera del alcance:** el Prólogo no explica cómo funciona el dinero ni usa la palabra "inflación" como lección (puede aparecer de pasada; se explica en el capítulo 1). El naranja insinúa, no explica. **La palabra "Bitcoin" no aparece en el Prólogo, tampoco en el diagnóstico:** llega en el capítulo 1.
+**Fuera del alcance:** el Prólogo no explica cómo funciona el dinero ni usa la palabra "inflación" como lección (puede aparecer de pasada; se explica en el capítulo 1). El naranja insinúa, no explica. **La palabra "Bitcoin" no aparece en el Prólogo:** llega en el capítulo 1.
 
 ## 3. Personajes y apps
 
@@ -38,7 +38,7 @@ Al terminar el Prólogo, el jugador:
 | `unknown` | El número desconocido, en TeVeoTodus y en Susurro hasta que dice "Ya viste el alias". |
 | `guide` | Faro, desde que tiene nombre. |
 | `tuzona` | Mensajes de la app: carga, errores, saldo. |
-| `system` | Narración de las viñetas, voces de la cola (con raya de diálogo), glitches, el diagnóstico. La hora y la batería ya no las narra: van en `clock`/`battery`. Con `from`, presta la voz a los vecinos (Yoandri, Yunior): sus mensajes salen como globos en su chat, no como texto de sistema. |
+| `system` | Narración de las viñetas, voces de la cola (con raya de diálogo), glitches. La hora y la batería ya no las narra: van en `clock`/`battery`. Con `from`, presta la voz a los vecinos (Yoandri, Yunior): sus mensajes salen como globos en su chat, no como texto de sistema. |
 
 No hay guía local en el Prólogo ni en el capítulo 1: en el capítulo 1 guía Faro (decidido el 8 de diciembre de 2026). Por eso Faro cierra con *"Mañana seguimos."* y no anuncia a nadie.
 
@@ -62,7 +62,7 @@ La diferencia que enseña el Prólogo es de **contenido y de metadatos**: TeVeoT
 
 > **Fuente:** no hay ninguna auditoría pública que confirme cifrado de punta a punta en toDus. La desarrollan la UCI y ETECSA. El Grupo ToDus declaró en prensa que "cualquier país puede pedir tener acceso a cualquier plataforma, en caso de afectar su seguridad nacional" ([Diario de Cuba](https://diariodecuba.com/cuba/1775086400_66218.html)). Por eso el juego dice "podría" y "te pueden leer", no "te leen".
 
-> **QueHay** (parodia de WhatsApp, que sí cifra de punta a punta) no sale en el Prólogo; queda en el canon para capítulos posteriores.
+> **Decidido (10 de diciembre de 2026):** el juego no tiene otra mensajería común. TeVeoTodus es la de todos los días en todos los capítulos.
 
 > **Nota para el manual del alumno:** Susurro es ficticia. Si el manual la compara con Signal, no debe decir que Signal no pide número: lo pide al registrarse, aunque se puede ocultar a los demás con un nombre de usuario.
 
@@ -82,7 +82,7 @@ En las dos mensajerías **los mensajes se quedan**: no hay borrado automático.
   - **A una tarjeta** pide **escribir el número de tarjeta**. Si es la de Yunior (`transfer.card`, la que él pasa por chat), sigue el formulario. Con cualquier otro número, aviso breve *"Tarjeta no válida. Revisa el número."* (`transfer.card_error`) y se puede volver a intentar. En el Prólogo, cualquier otra tarjeta da error.
   - **Formulario:** destinatario, importe y descripción ya rellenos (bloque `transfer` del guion); la tarjeta del destinatario (la escrita, o la de Yunior por la vía de amigos), **con sus 16 cifras completas**; tarjeta de origen ficticia, que pone el motor (la del jugador, `0000 0000 0000 4821`, también completa y con Luhn inválido); **móvil del destinatario vacío**, con "(opcional)", como en EnZona (decidido el 9 de diciembre de 2026: el motor no inventa móviles). Botón **ACEPTAR**, que lanza la ruedita de carga; **a los 5 segundos se para sola** y sale el error, con **Reintentar**.
 - **Apklisto** (tienda de apps, parodia de Apklis, la tienda cubana real): buscador, ficha de la app con su desarrollador, una descripción corta y botón **Instalar**, y después **Abrir**. En el Prólogo solo ofrece Susurro.
-- **Ajustes:** desde aquí se hace el diagnóstico si se dejó para luego. En el Prólogo no hace falta abrirlo.
+- **Ajustes:** para cambiar cómo te habla el juego. En el Prólogo no hace falta abrirlo.
 - **Configuración inicial** del teléfono: para la creación del personaje.
 - **Barra de estado** siempre visible: hora y batería, que pone cada escena con `clock` y `battery` (empieza en 6:40 y 23 %), sin datos o datos intermitentes. La hora no corre sola.
 - **Pantalla de bloqueo:** muestra solo la hora y la batería (en grande) y las notificaciones. **No narra:** "Sin corriente" y el amanecer van en la viñeta de antes (IMG-001).
@@ -111,7 +111,7 @@ Creación del personaje
   → E3 Se lo dices a Yunior ("De madre…") → TuZona caída (teléfono)
   → E4 La placita se derrite (cómic + indicador)
   → E5 La elección
-       ├─ Seguir la luz → Diagnóstico (o "Ahora no") → Cierre: el faro (IMG-009) → "Fin del Prólogo" → Portada del capítulo 1 (IMG-010)
+       ├─ Seguir la luz → Faro se despide → Cierre: el faro (IMG-009) → "Fin del Prólogo" → Portada del capítulo 1 (IMG-010)
        └─ Ignorar → Tres meses después (junio: el mismo arco, corto) → E5 otra vez
                     → Tres meses después (septiembre) → E5 otra vez
                     … al tercer ignorar → diciembre de 2026 → Derrota → vuelve a E1 sin repetir la creación
@@ -250,18 +250,17 @@ Faro en Susurro: *"¿Quieres ver por qué pasa esto?"* · *"¿Ves esa luz? Ve ha
 Es una **luz en el apagón**, no un rayo: en Cuba un rayo pintado se lee como electricidad o "peligro, alta tensión". El rayo se reserva para el capítulo 4 (Lightning).
 
 **Decisión:**
-- **Seguir la luz** → 4.6 Diagnóstico.
+- **Seguir la luz** → 4.6 Fin del Prólogo.
 - **Ignorar** → `system`: *"Te vas a casa. Ya lo mirarás otro día."* → 6. El bucle de "ignorar".
 
 No se juzga la decisión en el momento. Ignorar es una opción válida del juego.
 
-### 4.6 Diagnóstico y fin del Prólogo
+### 4.6 Fin del Prólogo
 
-Ver sección 7. Al terminar el diagnóstico (o al elegir "Ahora no"):
+"Seguir la luz" lleva directo a `s7-cierre`, el chat de Faro en Susurro. Ya no hay diagnóstico (sección 7).
 
-- Si se hizo: `guide`: *"Gracias. Ya sé por dónde empezar."*
-- Si se dejó para luego: `guide`: *"Vale. Cuando quieras, está en Ajustes."*
-- Al seguir la luz se oculta el panel de objetivos (`objective: null` en `s6-diagnostico-intro`).
+- Al seguir la luz se oculta el panel de objetivos (`objective: null` en `s7-cierre/l0`).
+- `system`: *"Vas hacia la luz."* (`s7-cierre/l0b`, decidido el 10 de diciembre de 2026). Sale siempre, en cualquier mes. Se lee bien después de *"¿Ves esa luz? Ve hacia ella."*, de *"La luz sigue ahí."* (tras un salto), de *"Cada vez queda menos que derretir."* (tras dos) y de *"Esta vez, síguela."* (tras dos derrotas). Va antes de la nota de honestidad y de *"Mañana seguimos."*.
 - **Si el jugador llegó aquí tras uno o dos saltos** (`salto >= 1`): `guide`: *"Ese dólar que viste subir mes a mes no es un cuento."* · *"Míralo en elTope. No me creas, compruébalo."* Así quien sigue la luz tras ignorarla sabe que la subida del dólar es real y se puede comprobar. Faro habla de la tendencia, no de cifras exactas (son aproximadas), y nunca nombra el juego (regla de inmersión, 9 de diciembre de 2026).
 - `guide`: *"Mañana seguimos."* · *"Trae tus preguntas. Yo traigo las mías."* (último mensaje de Faro en Susurro, justo antes de la viñeta). La despedida "Duerme, {nombre}…" se quitó: repetía la noche de tormenta de la viñeta siguiente.
 - **Cierre: el faro** (`s7-faro`). Viñeta IMG-009: el faro de El Morro en una noche de tormenta, con el haz naranja. Es la recompensa por seguir la luz: por fin se ve quién escribe y que hay alguien guiando. Sin `grayscale` y **sin indicador** (`hud`): la viñeta se ve limpia. Solo se llega por este camino, nunca desde la derrota.
@@ -306,7 +305,7 @@ Un **panel pequeño** arriba muestra en una línea lo que el protagonista quiere
 | E3, al ir a TuZona (`s3-yunior/l9`) | Paga el pollo por TuZona |
 | E3, tras el fallo (`s3-tuzona/l8`) | Compra huevos y arroz en la placita |
 | E5, al anochecer (`s5-luz/l1`) | Vuelve a casa |
-| Seguir la luz (`s6-diagnostico-intro/l1`) | (se oculta) |
+| Seguir la luz (`s7-cierre/l0`) | (se oculta) |
 | Saltos: al empezar (`j*-amanecer/l1`) | (se oculta) |
 | Saltos: mensaje de Yunior (`j*-despierta/l3`) | Saca efectivo en el cajero |
 | Saltos: TuZona (`j*-tuzona/l1`) | Paga el pollo por TuZona |
@@ -379,7 +378,7 @@ Alcanza para: 55 huevos · 22 lb de arroz
 
 > **Se puede publicar con meses estimados.** La tasa es **un valor de referencia del juego** (elTope, ficticio) y no depende de datos reales (decidido el 9 de diciembre de 2026); `salary.sources` guarda de qué datos reales se inspiró, como nota histórica. Pendiente sin prisa (REVISAR): fijar la fuente y la fecha del cartón de huevos, buscar un dato real del arroz y del paquete de pollo (y su peso) para el punto de partida. El manual del alumno cita elTOQUE y la ONEI como fuentes reales.
 
-> **Nota de honestidad** (9 de diciembre de 2026): la tasa es una **estimación** basada en elTOQUE (algunos meses son dato, otros interpolados; siempre sube) y el salario medio sale de la ONEI. El saldo, los precios de los productos y del pollo, y las dos subidas del puesto en E4 son estimaciones. La pantalla lo dice: *"Cifras aproximadas, basadas en la tasa informal publicada y en la ONEI."* Cuando Faro dice que algo "no es un cuento" o "no me lo invento", habla **solo de la subida del dólar y del salario medio**, nunca de cifras exactas ni de los huevos, el arroz o el pollo: en la derrota (§6.2), *"No me lo invento."*; tras el diagnóstico, si se sigue la luz tras un salto (§4.6), *"Ese dólar que viste subir mes a mes no es un cuento."* Faro nunca nombra el juego.
+> **Nota de honestidad** (9 de diciembre de 2026): la tasa es una **estimación** basada en elTOQUE (algunos meses son dato, otros interpolados; siempre sube) y el salario medio sale de la ONEI. El saldo, los precios de los productos y del pollo, y las dos subidas del puesto en E4 son estimaciones. La pantalla lo dice: *"Cifras aproximadas, basadas en la tasa informal publicada y en la ONEI."* Cuando Faro dice que algo "no es un cuento" o "no me lo invento", habla **solo de la subida del dólar y del salario medio**, nunca de cifras exactas ni de los huevos, el arroz o el pollo: en la derrota (§6.2), *"No me lo invento."*; al seguir la luz tras un salto (§4.6), *"Ese dólar que viste subir mes a mes no es un cuento."* Faro nunca nombra el juego.
 
 ## 6. El bucle de "ignorar"
 
@@ -439,27 +438,19 @@ Botón: **Empezar otra vez**.
 - **Tras dos derrotas** (`derrotas >= 2`), en el siguiente intento Faro da una pista más clara en cada E5, antes de la elección: *"Ya lo viste antes. Mirar a otro lado no lo para."* · *"Esta vez, síguela."*
 - No hay límite de reinicios ni otro castigo acumulado.
 
-## 7. Diagnóstico (prueba inicial anónima)
+## 7. Banco de preguntas (sin uso)
 
-### 7.1 Cómo se presenta
+**Decidido (10 de diciembre de 2026), tras jugar:** el Prólogo ya no tiene diagnóstico. La pantalla "Diagnóstico del fallo" (con "Empezar" y "Ahora no") cortaba la historia justo después de seguir la luz y se sentía forzada. Tampoco pasa al chat de Faro: se quita. Seguir la luz lleva directo al cierre (§4.6).
 
-Justo después de "Seguir la luz":
+**Y el capítulo 9 tampoco tiene prueba final** (decisión de la persona, 10 de diciembre de 2026: sin una prueba pesada, porque ese capítulo tiene mucha emoción y Faro ya se va despidiendo en capítulos anteriores). Las 8 preguntas se conservan en `content/chapters/00-prologue/questions.yaml` (conjunto `diagnostic`) como **banco sin uso**: ningún guion lo abre. Puede servir más adelante (talleres, repaso).
 
-1. `guide`: *"Antes de enseñarte nada, déjame ver qué sabes."* · *"No hay respuestas malas. Bueno, sí las hay. Pero hoy no cuentan."*
-2. Dos botones: **Empezar** y **Ahora no**.
-   - **Ahora no** → se salta el diagnóstico y se va al cierre de §4.6. Se puede hacer más tarde desde Ajustes del teléfono del juego.
-3. Con **Empezar**, la pantalla hace un glitch y se abre el **diagnóstico**: interfaz del fallo (`system`), fondo gris, detalles naranjas. Título: *"Diagnóstico del fallo"*. Debajo: *"Tus respuestas no salen de este teléfono."*
-4. Las preguntas, una por pantalla.
-5. Cierre: `system`: *"Diagnóstico guardado."* No se muestra la nota ni qué respuestas son correctas (así no se enseña antes de medir y la prueba final compara bien).
+### 7.1 Las preguntas
 
-### 7.2 Preguntas
-
-**8 preguntas, una por capítulo del 1 al 8.** Unos 2–3 minutos.
+**8 preguntas, una por capítulo del 1 al 8.** Unos 2–3 minutos. Se describen aquí porque viven en el `questions.yaml` del Prólogo.
 
 - Formato: opción múltiple con 3 o 4 respuestas, **más siempre "No lo sé"**. "No lo sé" se cuenta aparte, para no confundir adivinar con saber.
 - Se pregunta por situaciones, no por definiciones. **Los términos se nombran pero no se explican** (semilla, Lightning, mint, hardware wallet, on-chain); "No lo sé" cubre a quien no los conoce.
-- **No se usa la palabra "Bitcoin"** (llega en el capítulo 1). Cuando haga falta, se habla de "un dinero digital".
-- **La prueba final usa las mismas preguntas.**
+- ~~**No se usa la palabra "Bitcoin"** (llega en el capítulo 1).~~ **Regla quitada** (decisión de la persona, 10 de diciembre de 2026): las preguntas ya no se hacen antes del capítulo 1. Hoy dicen "un dinero digital"; se puede cambiar si el banco se usa.
 
 | # | Capítulo | Qué mide |
 |---|---|---|
@@ -472,15 +463,7 @@ Justo después de "Seguir la luz":
 | 7 | 7 Los Agentes | Reconocer una señal de estafa (urgencia, enlace, pedir la semilla) |
 | 8 | 8 La fortaleza | Por qué una transacción on-chain paga comisión |
 
-El capítulo 0 no se mide: el Prólogo acaba de enseñarlo y la medida no sería limpia. El capítulo 9 es la propia graduación.
-
-Las preguntas concretas irán en `content/chapters/00-prologue/questions.yaml`.
-
-### 7.3 Datos
-
-- Las respuestas se guardan **solo en el teléfono** y **nunca salen de él**, en ningún modo (tampoco en el Modo Simulador real). Sin nombre, sin número, sin identificador del dispositivo y **sin código de jugador**: no hace falta, porque la prueba inicial y la final están en el mismo teléfono.
-- La app compara la prueba inicial y la final en el propio móvil y le muestra el resultado al jugador en la graduación.
-- Si el diagnóstico se hace más tarde, la app anota en qué capítulo se hizo, para que la comparación lo tenga en cuenta.
+El Prólogo y el capítulo 9 no tienen pregunta propia. La prueba mide lo aprendido del capítulo 1 al 8.
 
 ## 8. Imágenes necesarias
 
@@ -506,7 +489,7 @@ Reglas para todas: ilustración plana o cómic; **primera persona**; el protagon
 
 El Prólogo no cabe del todo en el esquema actual de [script.md](../content/schema/script.md). Esto es lo imprescindible:
 
-1. **Apps:** añadir `teveotodus`, `quehay` y `susurro` a los valores de `app:` (`quehay` no sale en el Prólogo, pero queda prevista), y también `home` (pantalla de inicio), `apklisto` (tienda) y `settings` (Ajustes). `tuzona` tiene una **propiedad** que el motor aplica siempre: la acción de pagar muestra la ruedita de carga (`loading`) hasta el siguiente toque. Susurro **no** borra mensajes.
+1. **Apps:** añadir `teveotodus` y `susurro` a los valores de `app:`, y también `home` (pantalla de inicio), `apklisto` (tienda) y `settings` (Ajustes). `tuzona` tiene una **propiedad** que el motor aplica siempre: la acción de pagar muestra la ruedita de carga (`loading`) hasta el siguiente toque. Susurro **no** borra mensajes.
 2. **Estado y condiciones** (`set:` / `if:`, ya previstos): `salto` (0 = marzo, 1 = junio, 2 = septiembre, 3 = diciembre) y `derrotas` (0, 1, 2 o más). Con eso se resuelven los saltos, el "Otra vez." del reinicio, la pista tras dos derrotas y la línea de honestidad de §4.6.
 3. **Datos del indicador y `hud`:** un bloque de datos por momento (tasa, precios, saldo, con fecha de referencia y fuente) en el propio `script.yaml`, y un campo de escena `hud: salary` que enciende el indicador desde E4. Cada momento lleva además `label` (el mes que muestra el indicador) y puede llevar `cup` (el saldo de ese mes); en el Prólogo no lo lleva: el saldo es fijo (`salary.cup`, 7074 CUP). `{salario}` muestra ese saldo. **Sin placeholders nuevos.** Ver punto 26.
 4. **Efectos:** `effect:` en líneas o escenas, solo tres: `glitch`, `melt` (goteo de precios y del indicador, también el contador de meses) y `grayscale` (saltos).
@@ -514,7 +497,7 @@ El Prólogo no cabe del todo en el esquema actual de [script.md](../content/sche
 6. **Notificaciones:** `notify:` en una línea: banner simple arriba de la pantalla con la app, el remitente y el texto. Con `from:`, el banner muestra ese remitente (texto simple, por ejemplo "Grupo del barrio") en lugar del nombre del `speaker`.
    - **Regla de `from`** (8 de diciembre de 2026, tras jugar): una línea con `from` es un globo en el chat de ese nombre, recibido (aunque hable `system`) o enviado (si habla `player`), con `sender` encima si es un grupo. Va con o sin `notify`. Ver esquema §2.2.
 7. **Creación del personaje:** `kind: setup` con un `input:` en la línea (nombre y género).
-8. **Prueba:** `kind: quiz` que apunte a un conjunto de `questions.yaml` (`quiz: diagnostic`), sin mostrar resultados y con la opción "Ahora no".
+8. **Prueba:** `kind: quiz` que apunte a un conjunto de `questions.yaml`, sin mostrar resultados y con la opción "Ahora no". El Prólogo ya no lo usa (diagnóstico quitado el 10 de diciembre de 2026) y el capítulo 9 tampoco (sin prueba final, 10 de diciembre de 2026): queda en el esquema, sin uso.
 9. **El mercado:** `kind: comic` con `overlays:` (las tarjetas de precio en una zona fija). Los textos viven en el YAML, no en el código.
 10. **Fin del capítulo y derrota:** `next: end` y `next: lose`, que reinicia el capítulo.
 11. **Saltar escenas vistas:** comportamiento del motor, con `skippable: false` para la elección de E5.
@@ -535,13 +518,12 @@ El Prólogo no cabe del todo en el esquema actual de [script.md](../content/sche
 26. **Indicador "Tu dinero":** el bloque `salary` (mismo nombre) muestra el saldo fijo, el dólar destacado ("1 USD = 515 CUP", el motor compone la línea) y "Alcanza para". Campos nuevos `usd_label` y `buys_label`; `sources.pollo` como clave libre. Ver esquema §4. Pendiente en lint-content (`usd_label`, `buys_label`).
 27. **Solo motor, sin campo nuevo:** en la placita, el precio viejo se tacha y el nuevo sale destacado con flecha hacia arriba (esquema §8.2); la ruedita de TuZona se para sola a los 5 s (esquema §2); Balance muestra el saldo; las tarjetas del formulario se ven completas (esquema §2.3).
 
-No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hasta "Ya viste el alias" y `guide` desde ahí; el motor muestra el nombre de cada personaje según `characters.yaml`. **No hay `timeout:`**: nada avanza solo por tiempo.
+No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hasta "Ya viste el alias" y `guide` desde ahí; el motor muestra el nombre de cada personaje según `characters.yaml`. **No hay `timeout:`.** Solo llegan solos los mensajes de un chat a la vista, con la pausa de lectura que pone el motor.
 
 ## 10. Criterios de aceptación
 
 **Duración y flujo**
-- [ ] Se mide cuánto tarda una persona que lee a ritmo normal en las cinco escenas (tres personas, en un Android de gama baja), sin contar el diagnóstico; la estimación es de 5–8 minutos (referencia; no es un límite).
-- [ ] Se mide cuánto dura el diagnóstico; la estimación es de unos 3 minutos (referencia; no es un límite).
+- [ ] Se mide cuánto tarda una persona que lee a ritmo normal en las cinco escenas y el cierre (tres personas, en un Android de gama baja); la estimación es de 5–8 minutos (referencia; no es un límite).
 - [ ] Desde cualquier escena se llega a E5; desde E5, a los dos finales.
 - [ ] La cola del cajero no tiene minijuego: solo viñetas y mensajes.
 - [ ] Queda claro por qué se va al cajero: hambre, nevera vacía y el pollo de Yunior, más barato en efectivo.
@@ -549,7 +531,7 @@ No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hast
 - [ ] El panel de objetivos cambia en el orden de §4.8, también en los saltos, y nunca tapa el indicador, las tarjetas ni el recuadro de las viñetas.
 - [ ] Los pensamientos del protagonista salen como nube y no aparecen como mensajes en ningún chat.
 - [ ] La pantalla de bloqueo solo muestra hora, batería y notificaciones; la barra de estado cambia de hora y batería entre escenas.
-- [ ] La ruedita de TuZona se para sola a los 5 segundos y muestra el error; es la única cosa que avanza por tiempo.
+- [ ] La ruedita de TuZona se para sola a los 5 segundos y muestra el error.
 - [ ] TuZona se navega como una app bancaria: inicio con cuadrícula → Transferir (cuatro opciones) → A un amigo (lista con Yunior) / A una tarjeta (escribir el número) → formulario → ACEPTAR → ruedita.
 - [ ] En el chat de Yunior, el jugador elige entre pedir la tarjeta o pagar por amigos, y las dos vías llevan al mismo fallo.
 - [ ] En "A una tarjeta", solo funciona la tarjeta de Yunior; cualquier otro número muestra "Tarjeta no válida. Revisa el número." y deja volver a intentarlo.
@@ -564,7 +546,7 @@ No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hast
 - [ ] En una mensajería, Atrás va de la conversación a la lista de chats y de la lista a la pantalla de inicio; el resaltado guía en los dos pasos.
 - [ ] Las viñetas se ven primero solas; al tocar, se oscurecen y el texto aparece abajo, sin tapar las tarjetas ni el indicador.
 - [ ] En los grupos de TeVeoTodus cada mensaje muestra quién lo escribe.
-- [ ] Nada avanza solo por tiempo: "No contestar" e "Ignorar" son botones, y la instalación de Susurro solo tiene una animación breve.
+- [ ] La historia solo avanza sola en un chat a la vista: sus mensajes llegan tras una pausa de lectura y un toque la acorta. Los pensamientos, las decisiones, los banners sin abrir y las viñetas esperan un toque. "No contestar" e "Ignorar" son botones, y la instalación de Susurro solo tiene una animación breve.
 - [ ] El teléfono tiene pantalla de inicio y botón Atrás; no hay barra inferior. Al empezar están TeVeoTodus, TuZona, Apklisto y Ajustes, y Susurro aparece al instalarla.
 - [ ] TeVeoTodus y Susurro abren en su lista de chats; los mensajes se quedan. TeVeoTodus no muestra contadores tipo "99+".
 
@@ -572,7 +554,7 @@ No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hast
 - [ ] Todo texto con género tiene `m`, `f` y `n`, y la `n` es neutra de verdad.
 - [ ] Faro nunca habla de sí con género.
 - [ ] No aparece ningún nombre, frase ni imagen de la película. "Matrix" y "déjà vu" los detecta `lint-content` (están en forbidden-terms.yaml).
-- [ ] **Revisión manual:** la palabra "Bitcoin" no aparece en el Prólogo, tampoco en el diagnóstico (el lint no lo comprueba por capítulo).
+- [ ] **Revisión manual:** la palabra "Bitcoin" no aparece en el guion del Prólogo (el lint no lo comprueba por capítulo). `questions.yaml` ya no tiene esa regla (10 de diciembre de 2026).
 - [ ] No aparece ningún banco ni mensajería real: solo TuZona, TeVeoTodus, Susurro, Apklisto y elTope. (Zapya se nombra como canal por el que no instalar apps.)
 - [ ] `lint-content` pasa sin errores con `script.yaml` y `questions.yaml`.
 
@@ -604,7 +586,7 @@ No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hast
 - [ ] Ninguna pantalla ni frase dice que las tasas o los precios son datos reales exactos: son cifras aproximadas.
 
 **Bucle de ignorar**
-- [ ] Ignorar tres veces lleva a la derrota; seguir la luz en cualquier salto lleva al diagnóstico.
+- [ ] Ignorar tres veces lleva a la derrota; seguir la luz en cualquier salto lleva al cierre con Faro.
 - [ ] Cada salto dura 90 segundos o menos. (Regla de ritmo, no de duración: se mantiene aunque la duración del capítulo sea solo una referencia; decidido por la persona el 9 de diciembre de 2026.)
 - [ ] La derrota no usa "GAME OVER", rojo ni sonidos de error, y deja el mensaje de Faro de la sección 6.2.
 - [ ] Al reiniciar se conservan el nombre y el género, y cada escena vista se puede saltar menos la elección.
@@ -613,13 +595,9 @@ No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hast
 - [ ] Ningún texto de pantalla dice "hoy" refiriéndose a diciembre de 2026: la fecha va fija.
 - [ ] Al ampliar el indicador se ve la línea de fuente, sin nombres de marcas.
 
-**Diagnóstico**
-- [ ] Se puede saltar con "Ahora no" y hacer más tarde desde Ajustes.
-- [ ] Las respuestas no salen del teléfono en ningún modo; no hay código de jugador.
-- [ ] No se guardan nombre, número ni identificador del dispositivo junto a las respuestas.
-- [ ] No se muestran las respuestas correctas ni la nota.
-- [ ] Cada pregunta tiene la opción "No lo sé".
-- [ ] La prueba final usa las mismas preguntas y la comparación se hace en el teléfono.
+**Sin diagnóstico**
+- [ ] Seguir la luz lleva directo a `s7-cierre`: no sale la pantalla "Diagnóstico del fallo" y no se guardan respuestas.
+- [ ] Ajustes, "Mis notas" y la libreta no ofrecen ningún diagnóstico pendiente.
 
 **Técnica y accesibilidad**
 - [ ] Los glitches duran menos de medio segundo y no parpadean más de 3 veces por segundo.
@@ -631,7 +609,7 @@ No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hast
 
 1. **Decidido (7 de diciembre de 2026):** el indicador "Tu salario" se ve en todo el juego, por ahora. (Desde el 8 de diciembre de 2026 se llama "Tu dinero": ver abajo.)
 
-**Decidido:** el diagnóstico tampoco usa la palabra "Bitcoin"; la pregunta 2 habla de "un dinero digital del que solo habrá 21 millones de monedas".
+~~**Decidido:** las preguntas del diagnóstico tampoco usan la palabra "Bitcoin".~~ Quitado (decisión de la persona, 10 de diciembre de 2026): el banco de preguntas ya no se usa antes del capítulo 1.
 
 **Decidido (8 de diciembre de 2026):** cada "ignorar" salta unos tres meses (marzo → junio → septiembre → diciembre de 2026); el salario sube un poco (sustituido tras jugar: ahora el saldo es fijo y destaca el dólar); la derrota termina en la cifra aproximada de diciembre de 2026 (≈ 7,5 USD), no en 0. (9 de diciembre de 2026: tasas estimadas que siempre suben, 515 → 590 → 730 → 975, y precios estimados con saltos grandes; ya no se presentan como datos reales exactos.) El aviso del grupo del barrio llega por TeVeoTodus con `from: Grupo del barrio`. Todos los USD se redondean hacia abajo al céntimo.
 
@@ -639,7 +617,7 @@ No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hast
 
 **Decidido (8 de diciembre de 2026):** fecha fija en lugar de "hoy" (la derrota habla de diciembre de 2026 en pasado; el manual explica cómo consultar la cifra actual). El indicador ampliado muestra una línea de fuente sin marcas. La ventana con luz de IMG-008 va sin panel solar.
 
-**Decidido (8 de diciembre de 2026):** en el Prólogo, la mensajería de todos los días y por la que Faro escribe primero es **TeVeoTodus**, no QueHay. QueHay sigue en el canon para capítulos futuros.
+**Decidido (8 de diciembre de 2026):** en el Prólogo, la mensajería de todos los días y por la que Faro escribe primero es **TeVeoTodus**. Desde el 10 de diciembre de 2026 es también la única mensajería común del juego.
 
 **Decidido (8 de diciembre de 2026), tras jugar la primera versión:** el teléfono funciona como un Android (pantalla de inicio con iconos y botón Atrás, sin barra inferior). Al empezar vienen instaladas TeVeoTodus, TuZona, Apklisto y Ajustes. Susurro se instala desde **Apklisto** (parodia de Apklis; su icono es una oruga). Las apps se irán instalando así en todo el juego: el teléfono es el mapa del progreso. TeVeoTodus y Susurro abren en su lista de chats y los mensajes se quedan: Susurro ya no borra mensajes. TeVeoTodus, sin contadores "99+".
 
@@ -670,7 +648,7 @@ No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hast
 - El indicador pasa a "Tu dinero": saldo fijo, dólar destacado (515 → 590 → 730 → 975) y lo que alcanza a comprar. TuZona muestra el mismo saldo.
 - En la placita, el precio viejo se tacha y el nuevo sale con flecha, más la línea *"El vendedor subió el precio mientras mirabas."*
 - Final: faro → "Fin del Prólogo" → portada del capítulo 1 con IMG-010.
-- Motor: la ruedita de TuZona se para sola a los 5 s (excepción de interfaz a "nada avanza por tiempo"); las tarjetas del formulario se ven completas.
+- Motor: la ruedita de TuZona se para sola a los 5 s (excepción de interfaz a la regla de ritmo); las tarjetas del formulario se ven completas.
 
 **Decidido (8 de diciembre de 2026), tras la revisión:**
 - Saldo fijo (7074 CUP) en todo el Prólogo: los mismos pesos compran menos.

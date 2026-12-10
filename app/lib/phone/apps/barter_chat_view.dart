@@ -5,6 +5,7 @@
 // Las piezas del kit que falten (por ejemplo, las manos de entrega de un vecino) salen como
 // marcadores grises del mismo tamaño o con la postura más parecida que exista.
 
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -518,6 +519,8 @@ class _HandoverViewState extends State<HandoverView> with SingleTickerProviderSt
       child: LayoutBuilder(
         builder: (context, box) {
           final w = box.maxWidth, hgt = box.maxHeight;
+          final l = HandoverLayout(Size(w, hgt));
+          final turns = handoverNeighborTurns(sign);
           return Stack(
             fit: StackFit.expand,
             children: [
@@ -527,49 +530,46 @@ class _HandoverViewState extends State<HandoverView> with SingleTickerProviderSt
                 const ColoredBox(color: Color(0xFF6E6A64)),
               // Manos del vecino arriba (con su seña), abiertas y vacías para recibir; las del jugador
               // abajo, ofreciendo. Las piezas tienen la manga en un borde: se giran para que la manga
-              // salga por el borde de la pantalla y el corte no se vea.
-              Positioned(
-                top: 0,
-                left: w * 0.22,
-                width: w * 0.56,
-                height: hgt * 0.3,
+              // salga por el borde de la pantalla y el corte no se vea. Van debajo de los objetos.
+              Positioned.fromRect(
+                rect: l.neighbor,
                 child: RotatedBox(
-                  quarterTurns: handoverNeighborTurns(sign),
+                  quarterTurns: turns,
                   child: KitImage(
                     handoverNeighborHands(sign),
-                    size: w * 0.56,
-                    alignment: handoverNeighborTurns(sign) == 0 ? Alignment.topCenter : Alignment.centerLeft,
+                    size: l.neighbor.longestSide,
+                    alignment: turns == 0 ? Alignment.topCenter : Alignment.centerLeft,
                   ),
                 ),
               ),
-              Positioned(
-                bottom: -hgt * 0.05,
-                left: w * 0.24,
-                width: w * 0.46,
-                height: w * 0.46 * 280 / 201,
+              Positioned.fromRect(
+                rect: l.player,
                 child: RotatedBox(
                   quarterTurns: 1,
                   // Antes de girar, la manga está arriba a la derecha: queda abajo, fuera del borde.
-                  child: KitImage(playerHands(e.gender.name, 'ofrece'), size: w * 0.46 * 280 / 201),
+                  child: KitImage(playerHands(e.gender.name, 'ofrece'), size: l.player.height),
                 ),
               ),
-              // Los objetos se cruzan: el tuyo sube, el suyo baja.
+              // Los objetos, grandes, por dos carriles que no se cruzan: el tuyo sube por la derecha
+              // hasta su lado; el suyo baja por la izquierda hasta tus dedos.
               AnimatedBuilder(
                 animation: _t,
                 builder: (_, _) {
                   final v = Curves.easeInOut.transform(_t.value);
+                  final half = l.item / 2;
+                  final give = Offset.lerp(l.giveFrom, l.giveTo, v)!;
+                  final get = Offset.lerp(l.getFrom, l.getTo, v)!;
                   return Stack(
                     children: [
-                      // De tu mano a su palma, y de su lado a tu mano.
                       Positioned(
-                        left: w * (0.36 + 0.22 * v) - 40,
-                        top: hgt * (0.66 - 0.42 * v) - 40,
-                        child: KitImage(h.give, key: const ValueKey('handover-give'), size: 80),
+                        left: give.dx - half,
+                        top: give.dy - half,
+                        child: KitImage(h.give, key: const ValueKey('handover-give'), size: l.item),
                       ),
                       Positioned(
-                        left: w * (0.74 - 0.26 * v) - 40,
-                        top: hgt * (0.2 + 0.44 * v) - 40,
-                        child: KitImage(h.get, key: const ValueKey('handover-get'), size: 80),
+                        left: get.dx - half,
+                        top: get.dy - half,
+                        child: KitImage(h.get, key: const ValueKey('handover-get'), size: l.item),
                       ),
                     ],
                   );
@@ -581,6 +581,38 @@ class _HandoverViewState extends State<HandoverView> with SingleTickerProviderSt
       ),
     );
   }
+}
+
+/// Dónde va cada cosa en la mini viñeta de entrega, para un área de [size]. Los objetos son lo
+/// importante: un tercio del ancho (sin pasar de un cuarto del alto en pantallas bajas). Las manos,
+/// más pequeñas que los objetos en proporción: la del vecino entra desde arriba a la izquierda y la
+/// del jugador desde abajo, con la manga fuera del borde.
+class HandoverLayout {
+  HandoverLayout(Size size) : w = size.width, h = size.height;
+
+  final double w, h;
+
+  /// Lado de la caja de cada objeto.
+  double get item => math.min(w * 0.34, h * 0.24);
+
+  /// Las manos del vecino: arriba, pegadas al borde.
+  Rect get neighbor => Rect.fromLTWH(w * 0.12, 0, w * 0.42, h * 0.22);
+
+  /// La pieza del jugador mide 280 × 201 antes de girarla un cuarto de vuelta.
+  Rect get player {
+    final pw = math.min(w * 0.38, h * 0.21);
+    final ph = pw * 280 / 201;
+    return Rect.fromLTWH(w * 0.18, h - ph * 0.88, pw, ph);
+  }
+
+  /// Carril izquierdo (lo que te dan) y derecho (lo que das).
+  double get _getX => neighbor.center.dx;
+  double get _giveX => math.min(w - item * 0.5, w * 0.68);
+
+  Offset get giveFrom => Offset(_giveX, player.top + item * 0.25);
+  Offset get giveTo => Offset(_giveX, neighbor.bottom + item * 0.1);
+  Offset get getFrom => Offset(_getX, neighbor.bottom - item * 0.1);
+  Offset get getTo => Offset(player.center.dx, player.top - item * 0.3);
 }
 
 /// Manos del vecino en la entrega: la mano abierta y vacía (`recibe`). Las `entrega` de otros

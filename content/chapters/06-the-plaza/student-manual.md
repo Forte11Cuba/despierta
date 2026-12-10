@@ -1,4 +1,4 @@
-# Capítulo 6: La plaza
+# Capítulo 6: Timbiriche
 
 **Manual del alumno**
 
@@ -190,7 +190,7 @@ En los bancos de verdad pasa lo mismo:
 
 <!-- # REVISAR con la comunidad cubana: el texto exacto de un ingreso en EnZona, que el móvil a confirmar sea opcional y qué conceptos dan problemas. -->
 
-**Nunca salgas de la app.** Sijú pidió seguir por QueHay: *"Aquí los mensajes se demoran."* Fuera de la app no hay garantía, ni árbitro, ni chat que nadie pueda revisar. Pensaste: *"Fuera de Mostrón no hay lata ni árbitro."*
+**Nunca salgas de la app.** Sijú pidió seguir por TeVeoTodus: *"Aquí los mensajes se demoran."* Fuera de la app no hay garantía, ni árbitro, ni chat que nadie pueda revisar. Pensaste: *"Fuera de Mostrón no hay lata ni árbitro."*
 
 ## 10. La disputa
 
@@ -256,20 +256,9 @@ Al final del día, Tía Carmen te quiso reponer los sats: *"Mándame una factura
 
 **Depende de ese servidor.**
 
-- **Si el servidor cae,** tu dirección deja de funcionar. Con autocustodia, como en Naranjita, tus sats no se pierden. Siguen en tu wallet y puedes seguir cobrando con facturas. Con una wallet de custodia es distinto. El servidor es la wallet, y si cae, cae también lo que te guarda.
+- **Si el servidor cae,** tu dirección deja de funcionar.
 - **Quien controla el servidor decide qué factura entrega.** Si lo cambian o lo toman, los pagos a esa dirección podrían ir a otro.
 - **Tu dirección está apuntada en el servidor, no en tus 12 palabras.** Si recuperas tu wallet en otro teléfono, que vuelva la misma dirección depende del servicio. En Naranjita, vuelve.
-
-**¿Custodia o no?**
-
-- **En una wallet de custodia,** el servidor es la wallet, que guarda tus sats y entrega las facturas. Es lo más fácil, y te pueden pagar aunque tu teléfono esté apagado.
-- **En una wallet de autocustodia en el móvil** hace falta un servicio en medio, porque tu teléfono no está siempre encendido ni con datos. Cada wallet lo resuelve a su manera. Los sats siguen siendo tuyos, pero la dirección depende de ese servicio.
-- **Dos ejemplos de verdad** (no es una recomendación). **ZEUS** te da una dirección `nombre@zeuspay.com`. Si tu teléfono está apagado o sin datos, su servicio retiene el pago hasta 24 horas, y lo cobras al abrir la app con datos. Si no la abres a tiempo, el pago vuelve a quien lo mandó. **Phoenix** te da una dirección con ₿ delante (BIP-353, más abajo) y cobra con la app cerrada gracias a un aviso, pero solo si el teléfono está encendido y con internet.
-- **En Naranjita,** el servidor de Naranjita no se queda tus sats. Cuando alguien te paga, le pide a tu teléfono una factura nueva y se la pasa a quien paga. Los sats llegan a tu canal.
-- **Con autocustodia, sin datos no se cobra.** Si tu teléfono no tiene datos, en Naranjita no te pueden pagar por Lightning, ni a tu dirección ni con una factura. Como en el apagón del capítulo 5.
-- **Tu propio servidor.** Quien tiene un servidor siempre encendido, con su dominio, puede tener su dirección sin depender del servidor de otro (por ejemplo, con LNbits o BTCPay Server).
-
-<!-- Comprobado (10 dic 2026), certeza alta: ZEUS es de autocustodia, da LUD-16 en zeuspay.com y retiene el pago con facturas retenidas hasta 24 h; Phoenix es de autocustodia, da BIP-353 (BOLT12) en phoenixwallet.me o en un dominio propio, y cobra en segundo plano con avisos push si el teléfono está encendido y con internet. No se nombran otras (Breez SDK, Blink, Wallet of Satoshi) por certeza menor o por ser de custodia. -->
 
 **Privacidad.**
 
@@ -335,7 +324,7 @@ Todo lo de este capítulo ocurrió en el **Simulador**. Los sats no tienen valor
 - **Comparte lo justo:** tu tarjeta, sí; tu nombre, tu carné y capturas con tu nombre, no.
 - **Elige un nodo de confianza.** No guarda tus sats, pero decide las disputas.
 - **Tu dirección Lightning, a quien tú quieras.** Quien la tenga puede pagarte y sabe que es tuya. Cópiala, no la escribas a mano.
-- **Descarga Mostro solo de sus enlaces oficiales.** No está en Apklis.
+- **Descarga Mostro solo de sus enlaces oficiales.** No está en la tienda de aplicaciones de Cuba.
 - Los sats de Mostrón no valen nada. Nunca escribas en el juego las palabras de una wallet real.
 
 ## Glosario del capítulo 6
@@ -364,7 +353,7 @@ Todo lo de este capítulo ocurrió en el **Simulador**. Los sats no tienen valor
 1. Vendes 5 000 sats en Mostro. Ya bloqueaste tus sats. Quien compra marca "Fiat enviado", te manda por el chat una captura de la transferencia y te pide que liberes ya. En tu historial del banco todavía no aparece el ingreso. ¿Qué haces?
 2. Compras sats. Pagaste los pesos y tocaste "Fiat enviado", pero quien vende no libera y no contesta en el chat. ¿Qué haces?
 3. Un amigo dice: "Mostro es como Happy Pay, pero sin KYC". ¿En qué se equivoca? ¿En qué tiene algo de razón?
-4. Contaste en el grupo del barrio que tienes una disputa en Mostro. Al rato te escribe por QueHay alguien que dice ser el árbitro y te pide tus 12 palabras "para verificar tu wallet". ¿Qué pasa aquí?
+4. Contaste en el grupo del barrio que tienes una disputa en Mostro. Al rato te escribe por TeVeoTodus alguien que dice ser el árbitro y te pide tus 12 palabras "para verificar tu wallet". ¿Qué pasa aquí?
 5. Ves dos órdenes de venta: una con ★ 4,9 · 210 calificaciones · desde hace dos años, a precio de mercado más 2 %; otra con "★ Nuevo", 7 % más barata. Es tu primera compra. ¿Cuál eliges? ¿Por qué?
 6. Le pasas tu dirección Lightning a un vecino para que te pague. Te dice: "Acaba en `@naranjita.kvola`. Es de la gente de Naranjita, ¿no?" ¿Qué le explicas? ¿Y qué le dices si quiere escribirla a mano en su wallet?
 
@@ -389,16 +378,20 @@ Es de "Tres héroes", un artículo sobre Bolívar, Hidalgo y San Martín que Mar
 
 Las apps del juego son de mentira, y sus sats no tienen valor. Mostrón imita a Mostro, con permiso de su equipo. **Esto no es una recomendación:** investiga por tu cuenta antes de usarla, y empieza con poco. La lista completa está en la pantalla de créditos del juego (el botón "i").
 
-- **Mostro** (sin custodia, con un matiz; Lightning). Compraventa de bitcoin entre personas, sin dar tu nombre ni tus documentos. Funciona sobre Nostr, una red de mensajes que no tiene dueño. Mientras dura una operación, los sats de quien vende quedan retenidos en un pago pendiente, en su propia wallet. Quien lleva el nodo tiene la llave de ese pago. Al liberar, los sats pasan por él unos segundos, y si hay disputa, decide él. Elige un nodo de confianza. Necesitas una wallet Lightning que pueda dejar un pago pendiente y recibir. Te da 12 palabras para tu cuenta. Guardan tu reputación, no sats; no se las des a nadie y nunca escribas ahí las de tu wallet. **No está en Apklis:** si la ves ahí, en un grupo o te la pasan por Zapya, desconfía. Descárgala de las *releases* oficiales del proyecto en GitHub y compruébala antes de instalarla, como verás en el capítulo 7. GitHub: https://github.com/MostroP2P/app/releases · Web oficial: https://mostro.network/app/ (también funciona en el navegador; escribe tú la dirección mostro.network/app, no la abras desde un enlace que te pasen).
+- **Mostro** (sin custodia, con un matiz; Lightning). Compraventa de bitcoin entre personas, sin dar tu nombre ni tus documentos. Funciona sobre Nostr, una red de mensajes que no tiene dueño. Mientras dura una operación, los sats de quien vende quedan retenidos en un pago pendiente, en su propia wallet. Quien lleva el nodo tiene la llave de ese pago. Al liberar, los sats pasan por él unos segundos, y si hay disputa, decide él. Elige un nodo de confianza. Necesitas una wallet Lightning que pueda dejar un pago pendiente y recibir. Te da 12 palabras para tu cuenta. Guardan tu reputación, no sats; no se las des a nadie y nunca escribas ahí las de tu wallet. **No está en la tienda de aplicaciones de Cuba:** si la ves ahí, en un grupo o te la pasan por Zapya, desconfía. Descárgala de las *releases* oficiales del proyecto en GitHub y compruébala antes de instalarla, como verás en el capítulo 7. GitHub: https://github.com/MostroP2P/app/releases · Web oficial: https://mostro.network/app/ (también funciona en el navegador; escribe tú la dirección mostro.network/app, no la abras desde un enlace que te pasen).
 
-- **LaChispa** (custodia; Lightning), la de Mercy en el capítulo 4. También te deja tener **dirección Lightning**. No te la dan hecha, **la creas tú eligiendo el nombre que quieras**, como en Naranjita 1.4. Recuerda que es de custodia. Ahí el servidor es la wallet, y quien lleva el servidor LNbits guarda tus sats. Para el día a día, con poco. Web oficial: https://app.lachispa.me · GitHub: https://github.com/lachispame/lachispa/releases
+- **LaChispa** (custodia; Lightning), la de Mercy en el capítulo 4. También te deja tener **dirección Lightning**. No te la dan hecha, **la creas tú eligiendo el nombre que quieras**, como en Naranjita 1.4. Recuerda que es de custodia. Quien lleva el servidor LNbits guarda tus sats. Para el día a día, con poco. Web oficial: https://app.lachispa.me · GitHub: https://github.com/lachispame/lachispa/releases
 
 **Pagar Mostro con fichas.** En el juego, Mostrón también acepta las fichas de Marañón, para recibir o para el bloqueo. En la vida real, si vendes con una wallet de Cashu, la mint paga la factura retenida por ti, y ese pago se queda en curso, a veces horas, hasta que Mostro libera o cancela. Mientras tanto tus fichas quedan congeladas, y si la mint o tu wallet dejan de esperar antes, la wallet puede perder la cuenta de esas fichas hasta que las recuperes. Para vender, mejor una wallet Lightning propia. Para comprar sí vale una factura de la mint, pero caduca pronto, así que si la operación tarda tendrás que dar otra; cuando te paguen, abre tu wallet para que reclame las fichas, y recuerda que esos sats los guarda la mint.
 
 <!-- Comprobado (10 dic 2026): mientras la factura está retenida, el pago de la mint (melt, NUT-05) queda en PENDING y las fichas, en PENDING (NUT-07); la mint no puede cancelar un pago en curso por su cuenta; sus tiempos internos (por ejemplo, 60 y 120 s en Nutshell) solo cortan la espera, y hay casos documentados de wallets desincronizadas. Al cobrar con una factura de la mint (NUT-04), caduca según la mint y la wallet tiene que acuñar las fichas después del pago. Certeza media en cómo se porta cada mint concreta con una retención larga. -->
 
-TuZona, QueHay y los tres bancos son inventados. Este manual no nombra ni recomienda ninguna plataforma ni casa de cambio.
+TuZona, TeVeoTodus y los tres bancos son inventados. Este manual no nombra ni recomienda ninguna plataforma ni casa de cambio.
 
 En Cuba, Google Play casi nunca funciona sin VPN. Descarga cada app solo desde la web oficial de su proyecto, y nunca instales un APK que te pasen por Zapya o por chat si no puedes comprobarlo con lo que publica el propio proyecto. Lo mismo vale para *Despierta*: si te pasan una versión nueva del juego, compruébala como se explica en el Prólogo antes de instalarla.
+
+**Los bitcoiners usamos Zapstore.** Además de la web oficial, es otro buen sitio para bajar apps. Es una tienda de apps para Android, abierta y construida sobre Nostr. Te dice quién publica cada app y, antes de instalarla, comprueba que el archivo es el mismo que publicó su desarrollador. Aun así, mira quién la publica. Zapstore se baja de su web oficial, https://zapstore.dev
+
+<!-- # REVISAR: si zapstore.dev y su catálogo se abren desde Cuba sin VPN. Comprobado en zapstore.dev el 2026-12-10: tienda de apps para Android, de código abierto, con las fichas firmadas en Nostr; el teléfono comprueba la huella del archivo y el certificado de firma antes de instalar. Hay apps que su desarrollador todavía no ha reclamado. -->
 
 <!-- # REVISAR: decidir el canal oficial de Despierta donde se publica la huella SHA-256 del certificado de firma (mejor en dos sitios, como hace Signal). -->

@@ -270,7 +270,7 @@ minigames:
         name: Yunior
         sign: yunior
         steps:
-          - say: { name: yunior, text: "—Un saquito, 1 000 sats en fichas." }
+          - say: { name: yunior, text: "Un saquito, 1 000 sats en fichas." }
           # Marañón → Enviar › Fichas → 1 000 → "Sin conexión. Solo puedes dar fichas que ya tienes.",
           # la lista "Tus fichas: 2 048 · 256 · 128 · 64 · 4" con la de 2 048 marcada y "No tienes
           # fichas para 1 000 exactos. Puedes dar 2 048." → `thought` → "Dar 2 048" → QR → entrega.
@@ -281,24 +281,24 @@ minigames:
               give: 2048
               tokens: [2048]
               thought: "¿2 048 por un saquito de 1 000?"
-          - say: { name: yunior, text: "—Llegó. 2 048. El vuelto te lo doy yo." }
+          - say: { name: yunior, text: "Llegó. 2 048. El vuelto te lo doy yo." }
           # Las potencias de dos, en dos frases (spec §16.26, P2). Con datos, la mint parte las fichas
           # (swap, NUT-03); sin datos, no.
-          - say: { name: yunior, text: "—Las fichas van así: 1, 2, 4, 8, 16… Cada una, el doble de la anterior." }
-          - say: { name: yunior, text: "—Con una de cada, sale cualquier número. Con datos, la mint te las parte. Sin datos, das las que tengas." }
-          - say: { name: yunior, text: "—Te debo 1 048. Toma un vale de 500…" }
-          - say: { name: yunior, text: "—…y 548 en fichas, que cargué sueltas para el vuelto." }
+          - say: { name: yunior, text: "Las fichas van así: 1, 2, 4, 8, 16… Cada una, el doble de la anterior." }
+          - say: { name: yunior, text: "Con una de cada, sale cualquier número. Con datos, la mint te las parte. Sin datos, das las que tengas." }
+          - say: { name: yunior, text: "Te debo 1 048. Toma un vale de 500…" }
+          - say: { name: yunior, text: "…y 548 en fichas, que cargué sueltas para el vuelto." }
           # Entrega: las manos de Yunior (kit, hands-yunior-entrega) dan el vale y el carbón; su
           # teléfono pasa 512 + 32 + 4. Marañón (Recibir › Fichas, abierto por el minijuego), sin
           # datos: "Guardada. Sin datos no se puede saber si ya se gastó."
           - receive: { tokens: [512, 32, 4], voucher: vale-vuelto, gets: carbon }
           - think: Un papel con 500. Como el de anoche.
-          - say: { name: yunior, text: "—A ti te lo cojo así porque te conozco." }
+          - say: { name: yunior, text: "A ti te lo cojo así porque te conozco." }
           # P2 (spec §9): lo dice Yunior, no se pregunta.
-          - say: { name: yunior, text: "—Sin datos no sé si esas fichas ya las gastaste en otro lado. Lo sabré cuando las pase a la mint." }
-          - say: { name: yunior, text: "—Al primero que llega a la mint le vale. Al segundo, no." }
+          - say: { name: yunior, text: "Sin datos no sé si esas fichas ya las gastaste en otro lado. Lo sabré cuando las pase a la mint." }
+          - say: { name: yunior, text: "Al primero que llega a la mint le vale. Al segundo, no." }
           # "Normalmente": acaba de aceptar 2 048 sin comprobarlos (decisión de la persona, 9 dic 2026).
-          - say: { name: yunior, text: "—Por eso, sin datos, normalmente cobro poquito. Y a gente que conozco." }
+          - say: { name: yunior, text: "Por eso, sin datos, normalmente cobro poquito. Y a gente que conozco." }
           # Callback del capítulo 2 (el doble gasto de Yosvany en los cuadernos).
           - think: Como Yosvany con los cuadernos. Pero aquí el único cuaderno es el de la mint.
 
@@ -313,10 +313,10 @@ minigames:
         name: Mercy
         sign: mercy
         after: yunior
-        not_yet: { name: mercy, text: "—Trae carbón primero, que el fogón se me apaga." }
+        not_yet: { name: mercy, text: "Trae carbón primero, que el fogón se me apaga." }
         steps:
-          - say: { name: mercy, text: "—Échale un puñito de ese carbón. Ahora sí revive." }
-          - say: { name: mercy, text: "—El café, 500, como anoche." }
+          - say: { name: mercy, text: "Échale un puñito de ese carbón. Ahora sí revive." }
+          - say: { name: mercy, text: "El café, 500, como anoche." }
           # Sin subconjunto exacto (máx. sin la de 512: 256+128+64+32+4+4 = 488): "No tienes fichas
           # para 500 exactos. Puedes dar 512." → `thought` → "Dar 512". Ahora lo reconoce solo.
           - pay:
@@ -324,7 +324,7 @@ minigames:
               give: 512
               tokens: [512]
               thought: La de 512 que me dio Yunior. Solo 12 de más.
-          - say: { name: mercy, text: "—Te debo 12. Toma, 8 y 4." }
+          - say: { name: mercy, text: "Te debo 12. Toma, 8 y 4." }
           # Entrega: las manos de Mercy dan el café; su teléfono pasa 8 + 4. Marañón, sin datos:
           # "Guardada. Sin datos no se puede saber si ya se gastó."
           - receive: { tokens: [8, 4], gets: cafetera }
@@ -337,18 +337,18 @@ minigames:
         name: Rolando
         sign: rolando
         steps:
-          - say: { name: rolando, text: "—Mira." }
+          - say: { name: rolando, text: "Mira." }
           # El motor dibuja la pantalla del teléfono de Rolando: el logo "HP" (spec §3), "100,00 HappyT ·
           # Happy Pay" y, debajo, `note` (spec §5.2). Colores chillones, nunca naranja: no es bitcoin.
           # HappyT: el "dólar" de Happy Pay (sátira de las monedas estables de las plataformas).
           - show: { name: Happy Pay, unit: HappyT, amount: 100, note: "1 HappyT = 1 dólar · Tu inversión se duplica cada mes" }
-          - say: { name: rolando, text: "—Los dólares del niño. El peso se derrite; esto no. Y encima se duplican." }
+          - say: { name: rolando, text: "Los dólares del niño. El peso se derrite; esto no. Y encima se duplican." }
           - choice:
               options:
                 - text: "¿Y quién te los guarda?"
-                  reply: { name: rolando, text: "—Happy Pay. Una empresa grande, no un vecino con paneles." }
+                  reply: { name: rolando, text: "Happy Pay. Una empresa grande, no un vecino con paneles." }
                 - text: Qué bien.
-                  reply: { name: rolando, text: "—Ya era hora de algo que no se derrita." }
+                  reply: { name: rolando, text: "Ya era hora de algo que no se derrita." }
 
       # --- La ventana de Pedrito (opcional): la mint es un lugar ---
       - id: kiko
@@ -363,8 +363,8 @@ minigames:
         name: Yosvany
         sign: yosvany
         steps:
-          - say: { name: yosvany, text: "—Oye… ¿eso cómo se instala?" }
-          - say: { name: yosvany, text: "—No es que me crea nada, eh. Es por el café." }
+          - say: { name: yosvany, text: "Oye… ¿eso cómo se instala?" }
+          - say: { name: yosvany, text: "No es que me crea nada, eh. Es por el café." }
           - think: Cuando haya datos, le enseño.
     required: [yunior, mercy]
     goal: [carbon, cafetera]                 # Objetos del kit en la jaba
@@ -407,13 +407,13 @@ minigames:
       - think: Los sats de mis fichas los guarda la mint hasta que los paso a mi wallet.
       # El vale de Yunior que Mercy publicó en el grupo: su teléfono, "Esta ficha ya se gastó."
       - other_scan: { seat: mercy, voucher: vale-yunior }
-      - say: { name: mercy, text: "—¿Cómo que gastada? ¡Si lo tengo aquí!" }
-      - say: { name: yunior, text: "—¿Pusiste la foto en el grupo?" }
-      - say: { name: mercy, text: "—…Ay." }
+      - say: { name: mercy, text: "¿Cómo que gastada? ¡Si lo tengo aquí!" }
+      - say: { name: yunior, text: "¿Pusiste la foto en el grupo?" }
+      - say: { name: mercy, text: "…Ay." }
       - if: "aviso_mercy == 1"
-        say: { name: mercy, text: "—Y tú me avisaste. Lo leí tarde." }
-      - say: { name: yunior, text: "—Alguien leyó el QR de la foto y lo cobró primero." }
-      - say: { name: yunior, text: "—Te lo pago yo, que te lo di sin explicarte." }
+        say: { name: mercy, text: "Y tú me avisaste. Lo leí tarde." }
+      - say: { name: yunior, text: "Alguien leyó el QR de la foto y lo cobró primero." }
+      - say: { name: yunior, text: "Te lo pago yo, que te lo di sin explicarte." }
       # Yunior pasa 500 en fichas a Mercy, de teléfono a teléfono (con datos).
       - pass: { from: yunior, to: mercy, amount: 500 }
       # P3 (spec §9). Pensamiento con opciones. La correcta va en primer lugar (el motor varía el orden).
@@ -423,7 +423,7 @@ minigames:
             - { text: "Quien llevó primero el QR a la mint, cobró.", correct: true }
             - { text: La mint se equivocó. }
             - { text: Yunior la engañó. }
-          wrong: { name: yunior, text: "—El papel no es el dinero. El QR sí. Quien lo lleve primero a la mint, cobra." }
+          wrong: { name: yunior, text: "El papel no es el dinero. El QR sí. Quien lo lleve primero a la mint, cobra." }
       # La pregunta que lleva al sobre (spec §17): se responde después, con Faro (s4-faro).
       - think: ¿Y cómo supo la mint que ya se había cobrado?
       # ¿Cuánto dejas en fichas? Tres montones del motor sobre la mesa. Solo 500 cierra el paso.
@@ -433,22 +433,22 @@ minigames:
           options:
             - text: Todo, por si acaso.
               amount: 1000
-              reply: { name: yunior, text: "—¿Todo en la mint de Pedrito? Yo no duermo con más de lo de un día." }
+              reply: { name: yunior, text: "¿Todo en la mint de Pedrito? Yo no duermo con más de lo de un día." }
             - text: "Lo del pan, 500."
               amount: 500
               correct: true
-              reply: { name: yunior, text: "—Eso hago yo. Lo de un día." }
+              reply: { name: yunior, text: "Eso hago yo. Lo de un día." }
             - text: Nada.
               amount: 0
-              reply: { name: yunior, text: "—¿Y si mañana no hay datos? El pan, ¿con qué?" }
+              reply: { name: yunior, text: "¿Y si mañana no hay datos? El pan, ¿con qué?" }
       # Rolando (spec §6, paso 7): Happy Pay le ofrece su propia moneda. No cambia de idea (pregunta 5).
-      - say: { name: rolando, text: "—Yo no tengo que pasar nada. Lo mío está en Happy Pay." }
-      - say: { name: rolando, text: "—Y ahora me ofrecen su moneda, la HappyCoin. Dicen que sube mucho." }
+      - say: { name: rolando, text: "Yo no tengo que pasar nada. Lo mío está en Happy Pay." }
+      - say: { name: rolando, text: "Y ahora me ofrecen su moneda, la HappyCoin. Dicen que sube mucho." }
       - choice:
           options:
             - text: "¿Y tú sabes qué es eso, Rolando?"
             - text: Tú sabrás.
-      - say: { name: rolando, text: "—Me lo recomendó mi primo. Él sabe de eso. Ya cambié la mitad." }
+      - say: { name: rolando, text: "Me lo recomendó mi primo. Él sabe de eso. Ya cambié la mitad." }
       - finish: true
     hints:
       scan: Toca el vale para escanearlo.
@@ -512,7 +512,7 @@ minigames:
           think:
             - "El sello pasó por el papel carbón. Mi secreto, sellado. Ya es una ficha de 512."
             - El sobre ya no hace falta.
-      - give: { to: yunior, say: { name: yunior, text: "—Guardado. Cuando haya datos, lo cobro." } }
+      - give: { to: yunior, say: { name: yunior, text: "Gracias. Voy a cobrarlo a la caseta." } }
       # Yunior lo lleva a la ventanilla: el sello del banquero se superpone al del papelito y
       # coinciden; después, el cuaderno: no está, apunta una línea.
       - redeem: { by: yunior, result: paid, think: "Primero, que el sello es suyo. Luego, el cuaderno. La apunta y le paga." }
@@ -554,10 +554,10 @@ scenes:
     lines:
       - id: l1
         speaker: system
-        text: Esa semana se cae el sistema eléctrico. El de todo el país.
+        text: Esta semana se cayó el sistema eléctrico. El de todo el país.
       - id: l2
         speaker: system
-        text: Con transformador o sin él, la cuadra se queda a oscuras, como todas.
+        text: Con transformador o sin él, la cuadra se quedó a oscuras, como todas.
       # Con audio: muy bajo, en las noches de apagón (E1 y E3).
       - id: l3
         speaker: system
@@ -618,7 +618,7 @@ scenes:
       # Mismo precio las dos noches; sin precio en pesos, para no dar un cambio del bitcoin.
       - id: l2
         speaker: system
-        text: "Mercy: —Café, 500 sats. Por LaChispa… si hubiera datos."
+        text: "Mercy: Café, 500 sats. Por LaChispa… si hubiera datos."
       - id: l3
         speaker: system
         text: —Te lo pago con Naranjita.
@@ -652,25 +652,25 @@ scenes:
     lines:
       - id: l1
         speaker: system
-        text: "Yosvany: —¿Y tu Bitcoin ahora? Sin internet, eso es un adorno."
+        text: "Yosvany: ¿Y tu Bitcoin ahora? Sin internet, eso es un adorno."
       # Starlink nombrado como burla (decisión de la persona, 9 dic 2026; tone.md y spec §16.23):
       # la ironía es que aquí está prohibido y casi nunca hay internet. El juego no lo recomienda:
       # es una burla de Yosvany y nadie la recoge. Un solo "jajaja".
       - id: l1b
         speaker: system
-        text: "Yosvany: —Cómprate un Starlink. Ah, no, que aquí está prohibido. ¡La moneda del futuro, jajaja!"
+        text: "Yosvany: Cómprate un Starlink. Ah, no, que aquí está prohibido. ¡La moneda del futuro, jajaja!"
       - id: l2
         speaker: system
-        text: "Rolando: —Yo, lo mío, en dólares. Esos no se derriten."
+        text: "Rolando: Yo, lo mío, en dólares. Esos no se derriten."
       - id: l3
         speaker: system
         text:
-          m: "Yosvany: —Estás loco con eso."
-          f: "Yosvany: —Estás loca con eso."
-          n: "Yosvany: —Eso es una locura."
+          m: "Yosvany: Estás loco con eso."
+          f: "Yosvany: Estás loca con eso."
+          n: "Yosvany: Eso es una locura."
       - id: l4
         speaker: system
-        text: "Mercy: —A mí LaChispa tampoco me abre. Ni pa' cobrar."
+        text: "Mercy: A mí LaChispa tampoco me abre. Ni pa' cobrar."
       - id: l5
         speaker: player
         thought: true
@@ -678,10 +678,10 @@ scenes:
       # Yunior entra por el borde (la gorra de IMG-002).
       - id: y1
         speaker: system
-        text: "Yunior: —Mercy, ponme un café."
+        text: "Yunior: Mercy, ponme un café."
       - id: y2
         speaker: system
-        text: "Yunior: —Te lo pago con esto."
+        text: "Yunior: Te lo pago con esto."
       # El motor dibuja el vale doblado (kit/vale-doblado, abierto: kit/vale) con su QR falso.
       # Sin `screen`: sale en una tarjeta en primer plano, centrada sobre la viñeta, no en la mesa.
       # PENDIENTE: IMG-009 (vale de Marañón, sustituye a los vales de IMG-007, mismos nombres).
@@ -691,23 +691,23 @@ scenes:
         text: "Un papelito doblado. Con un cuadrito de puntos negros. Un QR."
       - id: y4
         speaker: system
-        text: "Mercy: —¿Un papel? ¿Y eso qué es?"
+        text: "Mercy: ¿Un papel? ¿Y eso qué es?"
       - id: y5
         speaker: system
-        text: "Yunior: —Un vale. Fichas, 500 sats. Mañana, cuando haya datos, te las pasas al teléfono."
+        text: "Yunior: Un vale. Fichas, 500 sats. Mañana, cuando haya datos, te las pasas al teléfono."
       - id: y6
         speaker: system
-        text: "Mercy: —¿Y si no valen?"
+        text: "Mercy: ¿Y si no valen?"
       - id: y7
         speaker: system
-        text: "Yunior: —Si no valen, te pago en pesos. Tú me conoces."
+        text: "Yunior: Si no valen, te pago en pesos. Tú me conoces."
       - id: y8
         speaker: system
         text: Mercy lo mira. Lo guarda en la jaba. Mayra le sirve el café.
       # El silencio de Yosvany: un globo con puntos suspensivos (sin campo nuevo).
       - id: y9
         speaker: system
-        text: "Yosvany: —…"
+        text: "Yosvany: …"
       - id: t1
         speaker: player
         thought: true
@@ -981,6 +981,10 @@ scenes:
         speaker: player
         thought: true
         text: Se ve el QR entero.
+      # Antes de que se vayan los datos, las 2 500 de la carga tienen que estar en fichas. Si el
+      # jugador las pasó a Naranjita, la historia espera aquí (esquema §6, `have_tokens`).
+      - id: g7b
+        await: { have_tokens: { mint: la-esquina, amount: 2500 } }
       # Se van los datos (una sola línea `network`, antes de la decisión). El mensaje a Mercy se
       # queda con el reloj de "sin enviar" (esquema §2.7) y se envía solo en E4.
       - id: g8
@@ -1156,7 +1160,7 @@ scenes:
       - id: l11
         speaker: player
         thought: true
-        text: En fichas, 500. Lo del pan.
+        text: En fichas, {fichas}. Lo del pan.
       - id: l12
         speaker: player
         thought: true
@@ -1296,19 +1300,19 @@ scenes:
         text: Esa noche, en el portal de Rolando. Sin corriente. Datos, a ratos.
       - id: l2
         speaker: system
-        text: "Rolando: —Ahí están mis HappyT, en la pantalla. Lo que mandó el niño. Y no lo puedo sacar."
+        text: "Rolando: Ahí están mis HappyT, en la pantalla. Lo que mandó el niño. Y no lo puedo sacar."
       - id: l3
         speaker: system
-        text: "Rolando: —Los puse ahí para que no se derritieran."
+        text: "Rolando: Los puse ahí para que no se derritieran."
       - id: l4
         speaker: system
-        text: "Rolando: —Y la mitad, en HappyCoin. Mi primo dice que ya subirá."
+        text: "Rolando: Y la mitad, en HappyCoin. Mi primo dice que ya subirá."
       - id: l5
         speaker: system
-        text: "Yosvany: —…"
+        text: "Yosvany: …"
       - id: l6
         speaker: system
-        text: "Mercy: —Toma, Rolando. Este café va por la casa."
+        text: "Mercy: Toma, Rolando. Este café va por la casa."
       # El lema, como ironía, sin que nadie lo subraye.
       - id: l7
         speaker: player
@@ -1431,7 +1435,7 @@ scenes:
         text: "¿Y tus fichas?"
       - id: k2
         speaker: player
-        text: Ahí siguen. 500 en La Esquina, para el pan. Y los otros 498, ya en Naranjita.
+        text: Ahí siguen. {fichas} en La Esquina, para el pan. Y los otros 498, ya en Naranjita.
 
       # P5 (spec §9). La correcta va en primer lugar.
       - id: q5
@@ -1556,5 +1560,5 @@ scenes:
     lines:
       - id: l1
         speaker: system
-        text: "Capítulo 6: La plaza"
+        text: "Capítulo 6: Timbiriche"
     next: end

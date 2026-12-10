@@ -111,6 +111,19 @@ enum AwaitKind {
   copyLnAddress,
   // Capítulo 6: "Elige tu nodo" de Mostrón (script.md §2.9.1).
   chooseNode,
+  // Capítulo 5: las fichas tienen que estar en Marañón antes de que se vayan los datos (script.md §6).
+  haveTokens,
+  // Capítulo 6: hueco en Naranjita para un cobro que llega sin que el jugador haga nada (script.md §6).
+  haveRoom,
+  // Capítulo 7 (script.md §6, "Capítulo 7"): bloquear un chat, llamar y colgar, aceptar un archivo
+  // por Bluetooth, el bloqueo de pantalla y Balsa.
+  block,
+  call,
+  hangUp,
+  bluetooth,
+  settings,
+  browser,
+  browserBar,
 }
 
 /// Nombre de cada acción en el guion (script.md §6).
@@ -141,7 +154,29 @@ const awaitNames = {
   AwaitKind.createLnAddress: 'create_ln_address',
   AwaitKind.copyLnAddress: 'copy_ln_address',
   AwaitKind.chooseNode: 'choose_node',
+  AwaitKind.haveTokens: 'have_tokens',
+  AwaitKind.haveRoom: 'have_room',
+  AwaitKind.hangUp: 'hang_up',
+  AwaitKind.browserBar: 'browser_bar',
 };
+
+/// `await: {have_room: <sats | {lock: <orden>}>}`: la historia sigue cuando caben esos sats en
+/// Naranjita ("Puedes recibir"). Uno de los dos campos.
+class HaveRoomAwait {
+  const HaveRoomAwait({this.sats, this.lock});
+
+  final int? sats;
+  final String? lock;
+}
+
+/// `await: {have_tokens: {mint, amount}}`: la historia sigue cuando hay al menos [amount] sats en
+/// fichas de [mint] (el jugador pudo pasarlas a Naranjita en juego libre).
+class HaveTokensAwait {
+  const HaveTokensAwait({required this.mint, required this.amount});
+
+  final String mint;
+  final int amount;
+}
 
 /// `await: {create_ln_address: {thoughts: {name, nickname}}}` (o `await: create_ln_address`): el
 /// pensamiento que sale tras elegir su nombre o el apodo.
@@ -397,7 +432,24 @@ class Line {
     this.receipt,
     this.tuzonaIncome,
     this.tuzonaOutgoing,
+    this.forwarded,
+    this.link,
+    this.joined,
+    this.callWith,
+    this.screenshot,
+    this.bluetooth,
   });
+
+  /// Capítulo 7 (script.md §7.4): el mensaje reenviado y quien lo escribió primero (`forwarded`),
+  /// el enlace a una página de Balsa (`link`), la línea gris "se unió" de un grupo (`joined`), el
+  /// subtítulo de una llamada (`call.with`), la captura de una app (`screenshot`) y el aviso de
+  /// Bluetooth (`bluetooth`, §2.12).
+  final ForwardedSpec? forwarded;
+  final String? link;
+  final JoinedSpec? joined;
+  final String? callWith;
+  final ScreenshotSpec? screenshot;
+  final BluetoothSpec? bluetooth;
 
   /// Capítulo 6: la seña de quien está al lado (`aside`, script.md §7.3), la operación de Mostrón
   /// de la línea (`trade`), lo que hace la otra parte (`counterpart_marks`, §2.9.3), la foto de un
@@ -493,6 +545,88 @@ class Line {
   final String? quote;
 
   bool get waits => text != null || choices != null || awaitSpec != null || seedWord != null || quote != null;
+}
+
+/// `forwarded: {from, avatar}` (script.md §7.4).
+class ForwardedSpec {
+  const ForwardedSpec(this.from, this.avatar);
+
+  /// Quien lo escribió primero (texto simple).
+  final String from;
+
+  /// Un icono de `assets/icons/` o el `name` de un contacto.
+  final String? avatar;
+
+  Map<String, Object?> toJson() => {'from': from, 'avatar': ?avatar};
+  static ForwardedSpec fromJson(Map j) => ForwardedSpec('${j['from']}', j['avatar'] as String?);
+}
+
+/// `joined: {group, number, via}` (script.md §7.4).
+class JoinedSpec {
+  const JoinedSpec(this.group, this.number);
+
+  final String group;
+  final String number;
+}
+
+/// `screenshot: {app, sats}` (script.md §7.4).
+class ScreenshotSpec {
+  const ScreenshotSpec(this.app, this.sats);
+
+  final String app;
+  final int sats;
+
+  Map<String, Object?> toJson() => {'app': app, 'sats': sats};
+  static ScreenshotSpec fromJson(Map j) => ScreenshotSpec('${j['app']}', (j['sats'] as num).toInt());
+}
+
+/// `bluetooth: {from, file: {name, size}, refuse}` (script.md §2.12).
+class BluetoothSpec {
+  const BluetoothSpec({required this.from, required this.fileName, required this.fileSize, this.refuse = const []});
+
+  final String from;
+  final String fileName;
+  final String fileSize;
+
+  /// Lo que sale al tocar Rechazar: líneas `aside` o pensamientos (seña vacía).
+  final List<AsideLine> refuse;
+}
+
+/// Una página de Balsa (`phone.web.pages`, script.md §2.10).
+class WebPage {
+  const WebPage({required this.url, required this.title, required this.blocks});
+
+  final String url;
+  final String title;
+  final List<WebBlock> blocks;
+
+  /// Tiene casillas (`fields`).
+  WebBlock? get fields => blocks.where((b) => b.kind == WebBlockKind.fields).firstOrNull;
+
+  /// El sello de la página, si lo tiene.
+  WebBlock? get seal => blocks.where((b) => b.kind == WebBlockKind.seal).firstOrNull;
+}
+
+enum WebBlockKind { icon, heading, text, fields, button, link, seal }
+
+/// Un bloque de una página: una sola clave (script.md §2.10).
+class WebBlock {
+  const WebBlock(this.kind, {this.value = '', this.text, this.count = 0, this.think = const [], this.to});
+
+  final WebBlockKind kind;
+
+  /// `icon` (id), `seal.value` (8 letras de A a P).
+  final String value;
+
+  /// `heading`, `text`, `button`, `link.text`, `seal.label`.
+  final GText? text;
+
+  /// `fields.count` y `fields.think`.
+  final int count;
+  final List<GText> think;
+
+  /// `link.to`: otra url declarada.
+  final String? to;
 }
 
 class OverlayCard {
@@ -722,11 +856,14 @@ class SalaryBlock {
 
 /// Una app que ofrece Apklisto (`phone.store`).
 class StoreItem {
-  const StoreItem(this.app, this.text, {this.publisher, this.version, this.copies = const []});
+  const StoreItem(this.app, this.text, {this.publisher, this.version, this.copies = const [], this.website});
 
   final String app;
   final String text;
   final String? publisher;
+
+  /// Capítulo 7 (script.md §2.10): el enlace **Sitio web** de la ficha, una url de `phone.web`.
+  final String? website;
 
   /// "Versión 1.0" en la ficha (script.md §2.1).
   final String? version;
@@ -888,7 +1025,22 @@ class PhoneSpec {
     this.chats = const {},
     this.contacts = const {},
     this.contactIcons = const {},
+    this.contactNumbers = const {},
+    this.contactCopies = const {},
+    this.contactOrder = const [],
+    this.web = const [],
   });
+
+  /// Capítulo 7 (script.md §2.16): el número de un contacto (`number`) y el contacto cuyo avatar
+  /// copia (`copy_of`), por nombre; y los nombres de `phone.contacts` en orden.
+  final Map<String, String> contactNumbers;
+  final Map<String, String> contactCopies;
+  final List<String> contactOrder;
+
+  /// Las páginas de Balsa (`phone.web.pages`, script.md §2.10). No se heredan.
+  final List<WebPage> web;
+
+  WebPage? page(String? url) => url == null ? null : web.where((p) => p.url == url).firstOrNull;
 
   /// `phone.contacts[].icon`: el avatar de un contacto que es el icono de una app (nombre → icono).
   final Map<String, String> contactIcons;
@@ -1141,7 +1293,12 @@ class MostronSpec {
     this.orders = const [],
     this.myOrders = const [],
     this.nodePicker,
+    this.fallbackDisputes = const [],
   });
+
+  /// `mostron.fallback.disputes` (script.md §2.9.7): disputas cerradas para jugar el capítulo
+  /// suelto, `(alias, result)` con `result` `cancel` o `settle`.
+  final List<(String, String)> fallbackDisputes;
 
   /// `node_picker` ("Elige tu nodo"): la lista de nodos de la primera vez y de Ajustes.
   final NodePickerSpec? nodePicker;
@@ -1237,13 +1394,30 @@ class TzMovementSpec {
     required this.amount,
     required this.label,
     required this.op,
+    this.amounts = const {},
+    this.toCard,
+    this.bank,
+    this.income = false,
   });
 
+  /// `hoy`, `ayer` o `anteayer` (capítulo 7).
   final String day;
   final String time;
+
+  /// El importe fijo. Con [amounts] (capítulo 7, un importe por mes), el del primer mes.
   final int amount;
+  final Map<String, int> amounts;
   final String label;
   final String op;
+
+  /// Capítulo 7 (script.md §2.15): una transferencia tuya (`to_card`, solo cifras, y `bank`) o un
+  /// ingreso (`income`).
+  final String? toCard;
+  final String? bank;
+  final bool income;
+
+  /// El importe en el mes [month] (`2026-03`).
+  int amountAt(String? month) => amounts[month] ?? amount;
 }
 
 /// Bloque `tuzona` (script.md §2.3.1).
@@ -1268,7 +1442,14 @@ class ReceiptSpec {
     required this.fromCard,
     required this.timeOffsetMin,
     required this.op,
+    this.amount,
+    this.compare = false,
   });
+
+  /// Capítulo 7 (script.md §2.15): fuera de Mostrón, el importe va en el comprobante; con
+  /// [compare], la foto lleva el botón "Comparar con mi Historial" (minijuego `hooks`).
+  final int? amount;
+  final bool compare;
 
   final String card;
   final String bank;
@@ -1284,6 +1465,8 @@ class ReceiptSpec {
     'from_card': fromCard,
     'offset': timeOffsetMin,
     'op': op,
+    'amount': ?amount,
+    if (compare) 'compare': true,
   };
 
   static ReceiptSpec fromJson(Map j) => ReceiptSpec(
@@ -1293,6 +1476,8 @@ class ReceiptSpec {
     fromCard: '${j['from_card']}',
     timeOffsetMin: (j['offset'] as num?)?.toInt() ?? 0,
     op: '${j['op']}',
+    amount: (j['amount'] as num?)?.toInt(),
+    compare: j['compare'] == true,
   );
 }
 

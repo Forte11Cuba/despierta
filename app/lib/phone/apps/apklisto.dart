@@ -302,7 +302,7 @@ class _ShelfRow extends StatelessWidget {
                 key: ValueKey('apklisto-row-action-$app'),
                 style: FilledButton.styleFrom(
                   backgroundColor: _green,
-                  visualDensity: VisualDensity.compact,
+                  // Se ve de 40 dp; sin VisualDensity.compact, la zona tocable llega a 48 dp.
                   minimumSize: const Size(0, 40),
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                 ),
@@ -485,6 +485,24 @@ class _DetailState extends State<_Detail> with SingleTickerProviderStateMixin {
                     const Text(UiStrings.developer, style: TextStyle(fontSize: 12, color: _muted)),
                     Text(item.publisher!, style: const TextStyle(fontSize: 14, color: _green)),
                   ],
+                  // Capítulo 7 (script.md §2.10): el enlace **Sitio web**, que abre su página en Balsa.
+                  if (!item.copy)
+                    if (e.chapter.phone.store.where((i) => i.app == app).firstOrNull?.website case final web?)
+                      InkWell(
+                        key: ValueKey('apklisto-website-$app'),
+                        onTap: () => e.openUrl(web),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 6),
+                          child: Text(
+                            UiStrings.website,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Color(0xFF1565C0),
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ),
                   if (item.version != null)
                     Text(
                       UiStrings.storeVersion(item.version!),

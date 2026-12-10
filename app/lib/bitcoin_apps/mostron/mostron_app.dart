@@ -170,7 +170,26 @@ class _BottomNav extends StatelessWidget {
             'mo-tab-trades',
             () => e.mostronGo('trades', null),
           ),
-          item(2, Icons.chat_bubble_rounded, UiStrings.moChat, 'mo-tab-chats', () => e.mostronGo('chats', null)),
+          // Con `{app: mostron, screen: disputes}`, se resalta Chat (script.md §2.9.7).
+          Expanded(
+            child: GuideRing(
+              active: e.awaitsDisputes && tab != 2,
+              shape: BoxShape.rectangle,
+              radius: 10,
+              padding: EdgeInsets.zero,
+              child: Row(
+                children: [
+                  item(
+                    2,
+                    Icons.chat_bubble_rounded,
+                    UiStrings.moChat,
+                    'mo-tab-chats',
+                    () => e.mostronGo('chats', null),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -197,9 +216,13 @@ class _Chip extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 5),
-        Text(
-          label,
-          style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.4),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.4),
+          ),
         ),
       ],
     ),
@@ -1654,9 +1677,12 @@ class _TradeScreen extends StatelessWidget {
                               color: i <= done ? MoColors.lime : MoColors.muted,
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              steps[i],
-                              style: TextStyle(color: i <= done ? MoColors.text : MoColors.muted, fontSize: 13.5),
+                            // Con letra grande (accesibilidad), el paso baja de línea en vez de salirse.
+                            Expanded(
+                              child: Text(
+                                steps[i],
+                                style: TextStyle(color: i <= done ? MoColors.text : MoColors.muted, fontSize: 13.5),
+                              ),
                             ),
                           ],
                         ),
@@ -2321,33 +2347,29 @@ class _TradesList extends StatelessWidget {
   }
 }
 
-class _ChatsList extends StatefulWidget {
+class _ChatsList extends StatelessWidget {
   const _ChatsList({required this.e});
 
   final StoryEngine e;
 
   @override
-  State<_ChatsList> createState() => _ChatsListState();
-}
-
-class _ChatsListState extends State<_ChatsList> {
-  bool disputes = false;
-
-  @override
   Widget build(BuildContext context) {
-    final e = widget.e;
+    // La pestaña la guarda el motor: `{app: mostron, screen: disputes}` se cumple en Disputas.
+    final disputes = e.mostronDisputes;
     final trades = e.mostron?.ordered ?? const <MostronTrade>[];
     final list = [
       for (final t in trades)
         if (disputes
-            ? (t.status == TradeStatus.dispute || t.status == TradeStatus.canceledByAdmin)
+            ? (t.status == TradeStatus.dispute ||
+                  t.status == TradeStatus.canceledByAdmin ||
+                  t.status == TradeStatus.settledByAdmin)
             : e.tradeMessages(t.order).isNotEmpty)
           t,
     ];
     Widget tab(String label, bool d) => Expanded(
       child: InkWell(
         key: ValueKey('mo-chats-${d ? 'disputes' : 'messages'}'),
-        onTap: () => setState(() => disputes = d),
+        onTap: () => e.mostronChatsTab(disputes: d),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
@@ -2361,15 +2383,49 @@ class _ChatsListState extends State<_ChatsList> {
     return Column(
       children: [
         _TopBar(e: e, title: UiStrings.moChat),
-        Row(children: [tab(UiStrings.moMessages, false), tab(UiStrings.moDisputes, true)]),
+        Row(
+          children: [
+            tab(UiStrings.moMessages, false),
+            Expanded(
+              child: GuideRing(
+                active: e.awaitsDisputes && !disputes,
+                shape: BoxShape.rectangle,
+                radius: 8,
+                padding: EdgeInsets.zero,
+                child: Row(children: [tab(UiStrings.moDisputes, true)]),
+              ),
+            ),
+          ],
+        ),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
             children: [
+              // La tarjeta fija de Disputas (script.md §2.9.7), en todos los capítulos.
+              if (disputes)
+                Container(
+                  key: const ValueKey('mo-disputes-card'),
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(color: const Color(0xFF262C38), borderRadius: BorderRadius.circular(12)),
+                  child: const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.shield_outlined, color: MoColors.grey),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text(UiStrings.moDisputesCard, style: TextStyle(color: MoColors.text, height: 1.35)),
+                      ),
+                    ],
+                  ),
+                ),
               for (final t in list)
                 _Card(
                   key: ValueKey('mo-chat-${t.order}'),
-                  onTap: () => e.mostronGo(disputes ? 'trade' : 'chat', t.order),
+                  // Una operación de otro capítulo (o de `fallback`) ya no tiene orden: solo se ve.
+                  onTap: e.mostronSpec?.order(t.order) == null
+                      ? null
+                      : () => e.mostronGo(disputes ? 'trade' : 'chat', t.order),
                   child: Row(
                     children: [
                       disputes

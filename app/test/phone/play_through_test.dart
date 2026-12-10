@@ -326,8 +326,8 @@ void main() {
         final cover = c.engine.chapter.sceneIndex['s7-capitulo1']!;
         expect(find.text(c.engine.text(cover.lines.last.text!)), findsOneWidget);
         expect(find.byKey(const ValueKey('comic-band')), findsOneWidget);
-        expect(store.files['answers'], isNotNull);
-        expect(store.files['answers'], isNot(contains('Ana')));
+        // Sin diagnóstico en el Prólogo puede no haber respuestas guardadas; si las hay, sin nombre.
+        expect(store.files['answers']?.toString() ?? '', isNot(contains('Ana')));
       } else {
         expect(find.text('Empezar otra vez'), findsOneWidget);
         // El indicador muestra el dólar de diciembre, destacado (cuando acaba el contador).

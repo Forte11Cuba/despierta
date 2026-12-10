@@ -152,12 +152,7 @@ class VouchersStep {
         condition: cond,
         texts: _texts((v as Map?)?['think']),
       ),
-      'give' => VouchersStep(
-        VouchersStepKind.give,
-        condition: cond,
-        to: '${(v as Map)['to']}',
-        say: say(v['say']),
-      ),
+      'give' => VouchersStep(VouchersStepKind.give, condition: cond, to: '${(v as Map)['to']}', say: say(v['say'])),
       'redeem' => VouchersStep(
         VouchersStepKind.redeem,
         condition: cond,

@@ -108,12 +108,7 @@ class RoutePlan {
     double vM(Iterable<String> ids) => ids.map((id) => radius(id) + fitMarginV).reduce(math.max);
     double hM(Iterable<String> ids, Set<String> named) =>
         ids.map((id) => radius(id) + (named.contains(id) ? fitMarginNamed : fitMarginSide)).reduce(math.max);
-    EdgeInsets base(Set<String> named) => EdgeInsets.fromLTRB(
-      hM(left, named),
-      vM(top),
-      hM(right, named),
-      vM(bottom),
-    );
+    EdgeInsets base(Set<String> named) => EdgeInsets.fromLTRB(hM(left, named), vM(top), hM(right, named), vM(bottom));
 
     // Primero sin nombres al costado; luego, con los que hayan ido al costado en las columnas de
     // los extremos.
@@ -165,14 +160,7 @@ class RoutePlan {
       longC = math.max(longC, (a.col - b.col).abs());
       longR = math.max(longR, (a.row - b.row).abs());
     }
-    (double, double) axis(
-      int lo,
-      int hi,
-      double total,
-      double mLo,
-      double mHi,
-      int long,
-    ) {
+    (double, double) axis(int lo, int hi, double total, double mLo, double mHi, int long) {
       final room = math.max(0.0, total - mLo - mHi);
       if (hi == lo) return (mLo + room / 2, 0);
       var k = room / (hi - lo);
@@ -397,7 +385,6 @@ class RoutePlan {
     final byAngle = theta >= math.pi - 1e-6 ? 0.0 : 14 / math.tan(theta / 2) + 12;
     return math.max(radius(id) + 8, byAngle);
   }
-
 
   /// La raya de un canal, de borde a borde de los círculos.
   (Offset, Offset) ray(String a, String b) {
@@ -1061,26 +1048,37 @@ class _RouteViewState extends State<RouteView> with TickerProviderStateMixin {
             ),
           ),
         ),
+        // Primero los nombres y después las casas: si la zona ampliada de un nombre roza otra
+        // casa, la casa queda encima y gana el toque.
         for (final id in inLevel)
           if (plan.at.containsKey(id)) ...[
-            _houseAt(plan, id, lit.contains(id)),
             Positioned.fromRect(
-              rect: plan.labels[id]!.$1,
+              rect: _hitRect(plan.labels[id]!.$1),
               child: GestureDetector(
+                key: ValueKey('route-name-hit-$id'),
                 behavior: HitTestBehavior.opaque,
+                // Toca lo mismo que la casa (que ya es el botón para los lectores de pantalla).
+                excludeFromSemantics: true,
                 onTap: () => _do(() => game.touch(id)),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    plan.labels[id]!.$2,
-                    key: ValueKey('route-name-$id'),
-                    textAlign: TextAlign.center,
-                    style: nameStyle,
+                child: Center(
+                  child: SizedBox.fromSize(
+                    size: plan.labels[id]!.$1.size,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        plan.labels[id]!.$2,
+                        key: ValueKey('route-name-$id'),
+                        textAlign: TextAlign.center,
+                        style: nameStyle,
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
           ],
+        for (final id in inLevel)
+          if (plan.at.containsKey(id)) _houseAt(plan, id, lit.contains(id)),
         if (tag != null)
           Positioned.fromRect(
             rect: tag,
@@ -1098,6 +1096,11 @@ class _RouteViewState extends State<RouteView> with TickerProviderStateMixin {
       ],
     );
   }
+
+  /// La zona tocable del nombre: el texto mide unos 30 × 14 dp; se amplía a 48 × 48 alrededor de
+  /// su centro (el texto se queda igual, centrado). Recorrido de pantallas, 10 dic 2026.
+  static Rect _hitRect(Rect r) =>
+      Rect.fromCenter(center: r.center, width: math.max(r.width, 48), height: math.max(r.height, 48));
 
   Widget _houseAt(RoutePlan plan, String id, bool lit) {
     final node = nodes[id]!;

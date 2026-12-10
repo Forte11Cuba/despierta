@@ -228,7 +228,7 @@ class LnPayment {
     this.toAddress = false,
   });
 
-  /// Naranjita 1.4: cobro a la dirección Lightning del jugador (el teléfono hizo una factura nueva
+  /// Naranjita 1.4: cobro a la dirección Lightning del jugador (el servidor hizo una factura nueva
   /// para este pago; specs/06-the-plaza.md §7.12).
   final bool toAddress;
 

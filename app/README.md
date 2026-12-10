@@ -47,7 +47,7 @@ Los tests del motor leen los mismos archivos (`test/engine/prologue_test.dart`),
 
 ## Guardado
 
-Un JSON en la carpeta privada de la app, escrito de forma atómica (archivo temporal y renombrado) por si hay un apagón. Se guarda al entrar en cada escena: al volver a abrir, se retoma al principio de la misma escena con el mismo salto. Las respuestas del diagnóstico van en otro archivo (`answers.json`), sin nombre ni identificador, y nunca salen del teléfono.
+Un JSON en la carpeta privada de la app, escrito de forma atómica (archivo temporal y renombrado) por si hay un apagón. Se guarda al entrar en cada escena: al volver a abrir, se retoma al principio de la misma escena con el mismo salto. Las respuestas de las pruebas, si alguna vez las hay, van en otro archivo (`answers.json`), sin nombre ni identificador, y nunca salen del teléfono. Hoy no hay ninguna.
 
 En Android, la carpeta la da `MainActivity.kt` por un `MethodChannel` (`despierta/storage`). Es el único código nativo: se evitó `path_provider` y `shared_preferences` porque sus versiones actuales añaden `jni` y bibliotecas nativas.
 

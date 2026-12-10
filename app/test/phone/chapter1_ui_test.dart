@@ -666,10 +666,9 @@ void main() {
       expect(find.text('Capítulo 1: El dinero que se derrite'), findsOneWidget);
       expect(find.byKey(ValueKey('note-now-${current.text}')), findsOneWidget);
       expect(find.byKey(ValueKey('note-done-${e.notebookPage.first.text}')), findsOneWidget);
-      // El diagnóstico del Prólogo, sin hacer: apuntado al final de la página actual (T-024).
-      final quiz = c.pendingDiagnostic!;
-      expect(find.byKey(const ValueKey('notebook-diagnostic')), findsOneWidget);
-      expect(find.text(e.text(quiz.title)), findsOneWidget);
+      // El Prólogo ya no tiene diagnóstico: nada pendiente ni enlace vacío en el cuaderno.
+      expect(c.pendingDiagnostic, isNull);
+      expect(find.byKey(const ValueKey('notebook-diagnostic')), findsNothing);
       // La página del Prólogo se hojea hacia atrás.
       await tester.drag(find.byKey(const ValueKey('notebook')), const Offset(600, 0));
       await tester.pump(const Duration(milliseconds: 400));
@@ -687,12 +686,8 @@ void main() {
       expect(find.descendant(of: notes, matching: find.text('✅ ${e.notebookPage.first.text}')), findsOneWidget);
       expect(find.descendant(of: notes, matching: find.text(current.text)), findsOneWidget);
       expect(e.currentLine?.id, line);
-      // Y también desde "Mis notas" se retoma el diagnóstico aplazado.
-      await tester.tap(find.byKey(const ValueKey('notes-diagnostic')));
-      await tester.pumpAndSettle();
-      expect(find.byType(LaterQuiz), findsOneWidget);
-      Navigator.of(tester.element(find.byType(LaterQuiz))).pop();
-      await tester.pumpAndSettle();
+      // Ni en "Mis notas".
+      expect(find.byKey(const ValueKey('notes-diagnostic')), findsNothing);
       expect(find.byType(LaterQuiz), findsNothing);
       e.goBack();
       await tester.pump();

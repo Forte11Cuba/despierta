@@ -23,7 +23,7 @@ class TzEntry {
   /// No.Operación (11 caracteres).
   final String op;
 
-  /// `hoy` o `ayer`.
+  /// `hoy`, `ayer` o `anteayer`.
   final String day;
 
   /// "H:MM", de 0 a 23 (dato del banco).
@@ -42,8 +42,18 @@ class TzEntry {
 
   bool get incoming => amount > 0;
 
-  factory TzEntry.fromSpec(TzMovementSpec m) =>
-      TzEntry(amount: m.amount, op: m.op, time: m.time, day: m.day, label: m.label);
+  /// Un movimiento fijo del guion (`tuzona.movements`), con el importe del mes [month]. Una
+  /// transferencia tuya lleva la tarjeta y el banco (su `label` es la descripción); un ingreso, nada.
+  factory TzEntry.fromSpec(TzMovementSpec m, {String? month}) => TzEntry(
+    amount: m.amountAt(month),
+    op: m.op,
+    time: m.time,
+    day: m.day,
+    card: m.toCard,
+    bank: m.bank,
+    note: m.toCard != null ? m.label : '',
+    label: m.toCard != null || m.income ? null : m.label,
+  );
 
   Map<String, Object?> toJson() => {
     'amount': amount,
@@ -95,11 +105,14 @@ class TuzonaState {
 /// La hora de la barra de estado ("H:MM", de 12 horas, sin a. m. ni p. m.) en 24 horas. La barra no
 /// dice si es de mañana o de tarde: en los capítulos, las horas de 8 a 11 son de mañana y las de
 /// 12 a 7, de tarde o de noche.
-String clockTo24(String clock, {int addMinutes = 0}) {
+///
+/// [sevenIsMorning]: las 7 son de mañana (un capítulo que empieza a las 7:50, como el 7). El motor lo
+/// decide por las horas de las escenas anteriores del capítulo.
+String clockTo24(String clock, {int addMinutes = 0, bool sevenIsMorning = false}) {
   final p = clock.split(':');
   var h = int.tryParse(p.first) ?? 0;
   final m = p.length > 1 ? int.tryParse(p[1]) ?? 0 : 0;
-  if (h >= 1 && h <= 7) h += 12;
+  if (h >= 1 && h <= (sevenIsMorning ? 6 : 7)) h += 12;
   final total = (h * 60 + m + addMinutes) % (24 * 60);
   return '${total ~/ 60}:${(total % 60).toString().padLeft(2, '0')}';
 }

@@ -1,4 +1,4 @@
-// Tests de interfaz para los ajustes del capítulo 6 ("La plaza"):
+// Tests de interfaz para los ajustes del capítulo 6 ("Timbiriche"):
 // 1. La lata con candado (`EscrowView`): nunca se duplican los 5 frijoles en `reset`.
 // 2. Detalle de orden en `s3-comprar/b3`: aro lima resaltando las calificaciones del vendedor.
 // 3. Crear orden (`Nueva orden`): pestañas Comprar/Vender BTC, Cuánto recibes, TuZona, Mercado/Fijo,
@@ -124,8 +124,8 @@ void main() {
   });
 
   testWidgets('Mostrón Nueva orden + Libro + notificación + Copiar factura y pagar en Naranjita', (tester) async {
-    final st = debugStateAt(chapters, chapters.last, 's4-tarde')!;
-    final e = StoryEngine(chapter: chapters.last, state: st)..start();
+    final st = debugStateAt(chapters, chapters.firstWhere((c) => c.number == 6), 's4-tarde')!;
+    final e = StoryEngine(chapter: chapters.firstWhere((c) => c.number == 6), state: st)..start();
     final tried = <String>{};
     for (var i = 0; i < 100 && !e.awaits(AwaitKind.createOrder); i++) {
       step(e, tried);
@@ -241,8 +241,8 @@ void main() {
   });
 
   testWidgets('Mostrón Nueva orden: venta2 mantiene prefill de venta1', (tester) async {
-    final st = debugStateAt(chapters, chapters.last, 's6-venta')!;
-    final e = StoryEngine(chapter: chapters.last, state: st)..start();
+    final st = debugStateAt(chapters, chapters.firstWhere((c) => c.number == 6), 's6-venta')!;
+    final e = StoryEngine(chapter: chapters.firstWhere((c) => c.number == 6), state: st)..start();
     final tried = <String>{};
     for (var i = 0; i < 40 && !e.awaits(AwaitKind.createOrder); i++) {
       step(e, tried);

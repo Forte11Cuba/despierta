@@ -1,15 +1,17 @@
 # Esquema de las preguntas (`questions.yaml`)
 
-Las pruebas del juego (el diagnóstico inicial y la prueba final) viven en `content/chapters/<NN-nombre>/questions.yaml`. Un guion las abre con una escena `kind: quiz` (ver [script.md](script.md), §9).
+Las pruebas del juego viven en `content/chapters/<NN-nombre>/questions.yaml`. Un guion las abre con una escena `kind: quiz` (ver [script.md](script.md), §9).
+
+> **Hoy ningún guion abre una prueba** (decisión de la persona, 10 de diciembre de 2026): el Prólogo ya no tiene diagnóstico y el capítulo 9 no tiene prueba final. La comprobación son las preguntas de Faro, o de quien guíe, dentro de cada capítulo (`choices`). El único `questions.yaml` que queda, el del Prólogo, es un banco sin uso. El formato se conserva por si se vuelve a usar (talleres, repaso).
 
 ```yaml
 sets:
-  - id: diagnostic                     # Lo que pone `quiz:` en el guion
-    title: Diagnóstico del fallo
+  - id: final                          # Lo que pone `quiz:` en el guion
+    title: Repaso
     subtitle: Tus respuestas no salen de este teléfono.
     start: Empezar                     # Botón para empezar
     later: Ahora no                    # Botón para dejarlo para luego
-    done: Diagnóstico guardado.        # Pantalla final
+    done: Respuestas guardadas.        # Pantalla final
     show_results: false                # No se muestra la nota ni las respuestas correctas
     questions:
       - id: q1
@@ -22,7 +24,7 @@ sets:
           - { id: idk, text: "No lo sé", dont_know: true }
 ```
 
-- Las preguntas salen una por pantalla, en el orden del archivo. Las opciones también salen en el orden del archivo (así la prueba inicial y la final son iguales).
+- Las preguntas salen una por pantalla, en el orden del archivo. Las opciones también salen en el orden del archivo (así la prueba sale siempre igual).
 - "No lo sé" se guarda aparte: no cuenta como fallo ni como acierto.
 - Los textos pueden llevar bloque `m`/`f`/`n` como en los guiones.
 - Las respuestas se guardan solo en el teléfono.

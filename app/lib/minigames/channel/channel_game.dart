@@ -159,6 +159,10 @@ class ChannelGame {
   /// Hojas firmadas hasta ahora (la primera al abrir; una más en cada pago).
   int sheets = 0;
 
+  /// Todos los repartos firmados, en orden (el último es [sheet]). Cada libreta los apunta uno
+  /// debajo de otro y tacha los anteriores: solo cuenta el último.
+  final List<Map<String, int>> sheetHistory = [];
+
   /// El cubo elegido en `water` (litros) y su posición en `sizes` (para la pieza `kit/cubo-N`).
   int? picked;
   int pickedIndex = 0;
@@ -238,6 +242,9 @@ class ChannelGame {
     cubes = {channelYou: amount, spec.otherId: 0};
     sheet = Map.of(cubes!);
     sheets = 1;
+    sheetHistory
+      ..clear()
+      ..add(Map.of(cubes!));
     total = amount;
     if (s.line != null) chainLines.add(s.line!);
     _next();
@@ -277,6 +284,7 @@ class ChannelGame {
     // Una hoja nueva, firmada otra vez por los dos; la anterior se retira.
     sheet = Map.of(cubes!);
     sheets++;
+    sheetHistory.add(Map.of(cubes!));
     _next();
   }
 

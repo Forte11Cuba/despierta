@@ -38,6 +38,7 @@ class GameState {
     this.mostron,
     this.tuzona,
     Set<String>? quotesRead,
+    this.pinPending = false,
   }) : seen = seen ?? <String>{},
        quotesRead = quotesRead ?? <String>{},
        phone = phone ?? PhoneState(),
@@ -59,6 +60,9 @@ class GameState {
 
   /// Escenas ya vistas en cualquier intento: muestran el botón Saltar.
   Set<String> seen;
+
+  /// Con PIN puesto (script.md §2.14), al empezar el capítulo la pantalla de bloqueo lo pide una vez.
+  bool pinPending;
 
   /// Citas de los guiños que el jugador ya abrió (script.md §8.5). Se hereda de capítulo en capítulo.
   Set<String> quotesRead;
@@ -179,6 +183,7 @@ class GameState {
       maranon: prev.maranon?.copy(),
       mostron: prev.mostron?.copy(),
       quotesRead: Set.of(prev.quotesRead),
+      pinPending: prev.phone.pinSet,
     );
   }
 
@@ -211,6 +216,7 @@ class GameState {
     mostron: mostron?.copy(),
     tuzona: tuzona?.copy(),
     quotesRead: Set.of(quotesRead),
+    pinPending: pinPending,
   );
 
   Map<String, Object?> toJson() => {
@@ -243,6 +249,7 @@ class GameState {
     'mostron': ?mostron?.toJson(),
     'tuzona': ?tuzona?.toJson(),
     if (quotesRead.isNotEmpty) 'quotes_read': quotesRead.toList()..sort(),
+    if (pinPending) 'pin_pending': true,
   };
 
   /// Devuelve null si el guardado no es de este capítulo. Si la escena guardada ya no existe, se
@@ -294,6 +301,7 @@ class GameState {
         mostron: j['mostron'] == null ? null : MostronState.fromJson(j['mostron'] as Map),
         tuzona: j['tuzona'] == null ? null : TuzonaState.fromJson(j['tuzona'] as Map),
         quotesRead: {...(j['quotes_read'] as List? ?? const []).cast<String>()},
+        pinPending: j['pin_pending'] == true,
       );
     } catch (_) {
       return null;

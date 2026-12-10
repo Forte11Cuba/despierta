@@ -817,10 +817,7 @@ class _PropsOnImageState extends State<PropsOnImage> {
                               fit: StackFit.expand,
                               children: [
                                 child,
-                                CustomPaint(
-                                  key: ValueKey('comic-calendar-$i'),
-                                  painter: CalendarPainter(p.calendar!),
-                                ),
+                                CustomPaint(key: ValueKey('comic-calendar-$i'), painter: CalendarPainter(p.calendar!)),
                               ],
                             ),
                     ),

@@ -4,7 +4,7 @@
 # inicio (specs/menu.md §3.6, decidido el 9 dic 2026), filtrada por el capítulo alcanzado, y al
 # final de cada manual del alumno. Nunca dentro de las apps ni en la historia (regla de inmersión
 # de tone.md). Por eso aquí sí se habla del mundo real y se nombran las apps de verdad, también
-# las que la historia parodia (toDus, EnZona, WhatsApp, Apklis, elTOQUE).
+# las que la historia parodia (toDus, EnZona, Apklis, elTOQUE).
 #
 # No es una lista de recomendaciones: son las apps reales en las que se inspiró en parte cada
 # app del juego. No se publican huellas de firma ni otras garantías de apps de terceros
@@ -65,6 +65,9 @@ tips:
     proyecto.
   - Descarga cada app solo desde la web oficial de su proyecto.
   - >-
+    Los bitcoiners usamos Zapstore, una tienda de apps para Android que te dice quién publica
+    cada app y comprueba el archivo antes de instalarlo.
+  - >-
     Nunca instales un APK que te pasen por Zapya o por chat si no puedes comprobarlo con lo
     que publica el propio proyecto.
   - >-
@@ -124,14 +127,6 @@ apps:
           y gasta más batería que otras.
         # REVISAR: "gasta más batería" (avisos de la propia app sobre el modo en segundo plano).
 
-  - id: quehay
-    name: QueHay
-    chapter: 6
-    does: >-
-      La mensajería que usa medio barrio. Cifra los mensajes, pero la empresa sabe con quién
-      hablas y cuándo.
-    parodies: WhatsApp
-
   # --- Dinero y tasa -------------------------------------------------------------
 
   - id: tuzona
@@ -158,6 +153,24 @@ apps:
       La tienda de apps de este universo. Enseña a mirar quién publica una app antes de
       instalarla.
     parodies: Apklis
+    # Decidido por la persona (10 dic 2026): Zapstore como app real. Comprobado en zapstore.dev
+    # el 2026-12-10.
+    real_life:
+      - name: Zapstore
+        what: >-
+          Tienda de apps para Android, abierta y construida sobre Nostr, una red de mensajes
+          que no tiene dueño. Te dice quién publica cada app y, antes de instalarla, comprueba
+          que el archivo es el mismo que publicó su desarrollador.
+        custody: none
+        layer: []
+        get:
+          - { where: Web oficial, url: "https://zapstore.dev" }
+        note: >-
+          Aun así, mira quién publica cada app. Hay apps que su desarrollador todavía no ha
+          reclamado.
+        # REVISAR: si zapstore.dev y su catálogo se abren desde Cuba sin VPN, y si conviene
+        # añadir su GitHub (la web dice que es de código abierto; no se comprobó qué
+        # repositorio enlaza).
 
   - id: notes
     name: Mis notas

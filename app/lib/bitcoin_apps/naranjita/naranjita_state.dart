@@ -185,7 +185,7 @@ class NaranjitaState {
     return _lnAddress;
   }
 
-  /// Línea `receive_ln_address`: alguien paga a la dirección. El teléfono hace una factura nueva
+  /// Línea `receive_ln_address`: alguien paga a la dirección. El servidor hace una factura nueva
   /// para ese importe y se cobra al momento si cabe. Null si entró.
   LnError? receiveLnAddress(int sats, {int? day, String? clock}) {
     if (lnAddress == null) return LnError.invalid;

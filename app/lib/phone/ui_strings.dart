@@ -89,6 +89,15 @@ abstract final class UiStrings {
   static const hintGoToOtherChat = 'Vuelve a la otra conversación para seguir.'; // contacto sin nombre
   static const hintGoHome = 'Vuelve al inicio para seguir.';
   static const hintGoBack = 'Vuelve atrás para seguir.'; // app sin nombre conocido (no debería pasar)
+  // La historia espera un pago, un bloqueo o un cobro y no alcanza porque los sats están en la
+  // otra wallet (juego libre: se pasan sin límite entre Naranjita y Marañón; decidido el 10 dic
+  // 2026). Sale en el "?" y en el globo de pista en lugar de la pista de la línea.
+  static const hintSatsInMaranon = 'En Naranjita no te alcanza. Pasa sats de Marañón.';
+  static const hintSatsInNaranjita = 'En Marañón no te alcanza. Pasa sats de Naranjita.';
+
+  /// `have_room` y `create_invoice`: no cabe el cobro en Naranjita (revisión del 10 dic 2026).
+  static const hintNoRoomInNaranjita =
+      'Naranjita no tiene hueco para cobrar tanto. Pasa unos sats a Marañón y se abre sitio.';
 
   /// Movimientos de decorado de "Recientes": banco (los tres del mismo dueño, `tone.md`), tarjeta
   /// (`0000 0000 0000 NNNN`, cuatro últimas que no usa ningún guion; revisión del cap. 6, problema
@@ -165,19 +174,16 @@ abstract final class UiStrings {
   static const njLnAddressNickname = 'Un apodo'; // §7.12, punto 3 ("un apodo")
   static const njLnAddressCreateBtn = 'Crear'; // §7.12, punto 3
   static const njLnAddressAlways =
-      'Sirve siempre. Cada vez que alguien te paga, tu teléfono hace una factura nueva.'; // §7.12, punto 4
+      'Sirve siempre. Cada vez que alguien te paga, el servidor hace una factura nueva.'; // §7.12, punto 4
   static const njLnAddressWho =
       'Quien la tenga puede pagarte. Y el servidor de Naranjita ve cuánto te pagan y cuándo.'; // §7.12, punto 4
   static const njLnAddressHow = '¿Cómo funciona?'; // §7.12, punto 4
   static const njLnAddressHowLines = [
     // §7.12, punto 5: una idea por línea.
     'Tu dirección es un nombre en el servidor de Naranjita.',
-    'Cuando alguien te paga, el servidor le pide a tu teléfono una factura nueva y se la da.',
-    'Los sats llegan a tu canal. Son tuyos.',
-    'El servidor no se queda tus sats. Solo entrega tu factura a quien te paga.',
-    'Si tu teléfono no tiene datos, no te pueden pagar, ni a tu dirección ni con una factura. Como siempre en '
-        'Lightning.',
-    'Si el servidor de Naranjita dejara de funcionar, tu dirección también. Tus sats, no.',
+    'Cuando alguien te paga, el servidor hace una factura nueva, por el importe que eligió, y se la da.',
+    'Los sats llegan a tu canal.',
+    'Si el servidor de Naranjita dejara de funcionar, tu dirección también.',
   ];
   static const njShare = 'Compartir'; // §7.12, punto 4
   static const njLnAddressCopied = 'Dirección Lightning copiada'; // REVISAR (como njCopied)
@@ -248,7 +254,8 @@ abstract final class UiStrings {
   static const njTxid = 'Id de la transacción'; // spec §7.2
   static const njAddress = 'Dirección'; // spec §7.2 ("la dirección que recibió"). REVISAR: pendiente de aprobación
   static const njViewBlock = 'Ver el bloque'; // spec §7.2
-  static const njYesterday = 'Ayer'; // Fecha del pago del capítulo anterior (spec §7.2). REVISAR: pendiente de aprobación
+  static const njYesterday =
+      'Ayer'; // Fecha del pago del capítulo anterior (spec §7.2). REVISAR: pendiente de aprobación
   static const njToday = 'Hoy'; // REVISAR: pendiente de aprobación
 
   /// "N bloques encima" (spec §7.2): confirmaciones − 1.
@@ -267,18 +274,21 @@ abstract final class UiStrings {
   static const njNewest = 'Al más nuevo'; // vuelve la tira al bloque más nuevo
   static const njNewer = 'Bloque siguiente'; // ‹ (más nuevo), lectores de pantalla
   static const njOlder = 'Bloque anterior'; // › (más antiguo), lectores de pantalla
-  static const njHeight = 'Altura';
+  static const njHeight = 'Número';
   static const njMined = 'Salió'; // cuándo salió el bloque: "ahora", "hace 8 min"
   static const njSize = 'Tamaño';
   static const njReward = 'Premio';
-  static const njRewardValue = '3,125 BTC monedas nuevas + comisiones';
+  static const njRewardValue = '3,125 bitcoin nuevos + comisiones de los pagos';
   static const njCoinbase = 'Monedas nuevas (premio del minero)';
-  static const njMedianFee = 'Comisión mediana'; // 1.3
+  static const njMedianFee = 'Comisión típica'; // 1.3
   static const njWaiting = 'En espera'; // 1.3: bloque que aún no ha salido
   static String njBlockSize(int tenths) => '${tenths ~/ 10},${tenths % 10} MB · lleno';
   static String njMyPayment(int sats) => 'Tu pago +${sats == 1 ? '1 sat' : '${groupThousands(sats)} sats'}';
   static String njAndMore(int n) => '… y ${groupThousands(n)} más';
-  static String njFeeRate(int n) => '~$n sat/vB'; // 1.3
+  static String njFeeRate(int n) => '~$n sats por unidad de espacio'; // 1.3: en el detalle
+  static String njFeeShort(int n) => '~$n'; // 1.3: en el cubo en espera (la unidad, en la leyenda)
+  // 1.3: debajo de la tira, con bloques en espera. REVISAR (pendiente de aprobación).
+  static const njPendingLegend = '~N: comisión en sats por unidad de espacio. Sale antes quien paga más.';
   static String njPendingIn(int minutes) => 'En ~$minutes minutos'; // 1.3
 
   // Naranjita 1.3: Lightning (diseño de la persona del 9 dic 2026: el jugador abre el canal con el
@@ -359,7 +369,7 @@ abstract final class UiStrings {
     'alreadyPaid': 'Esta factura ya se pagó. Una factura sirve una vez.',
     'expired': 'Esta factura caducó. Pide otra.',
     'invalid': 'Esto no es una factura válida. ¿Se copió entera?',
-    'otherNetwork': 'Esta factura es de la red real. Naranjita solo usa el Simulador.',
+    'otherNetwork': 'Esta factura no es de esta red.',
     'ownInvoice': 'Esta factura es tuya. No te puedes pagar a ti.',
   }; // REVISAR todos
 
@@ -454,6 +464,10 @@ abstract final class UiStrings {
   /// Saldo y movimientos: "21 000 sats" (spec §7.1 y §7.4).
   static String sats(int n) => n == 1 ? '1 sat' : '${groupThousands(n)} sats';
 
+  /// Para filas estrechas (movimientos de Naranjita): la cifra y "sats" no se separan, así nunca
+  /// queda "sats" solo en el renglón de abajo (recorrido de pantallas, 10 dic 2026).
+  static String keepUnit(String s) => s.replaceAll(RegExp(r'(?<=\d) (?=sats?\b)'), '\u00A0');
+
   /// Separador de miles con un espacio que no parte la línea, como en la spec ("21 000").
   static String groupThousands(int n) {
     final s = n.abs().toString();
@@ -496,6 +510,7 @@ abstract final class UiStrings {
     final n = name?.trim() ?? '';
     return n.isEmpty ? 'Despierta.' : 'Despierta, $n.';
   }
+
   static const understood = 'Entendido';
   static const credits = 'Créditos';
   static const creditsLicense = 'Código: licencia MIT. Contenido: CC BY-SA 4.0.';
@@ -794,7 +809,6 @@ abstract final class UiStrings {
 
   static const appNames = {
     'teveotodus': 'TeVeoTodus',
-    'quehay': 'QueHay',
     'susurro': 'Susurro',
     'tuzona': 'TuZona',
     'apklisto': 'Apklisto',
@@ -803,5 +817,99 @@ abstract final class UiStrings {
     'maranon': 'Marañón',
     'mostron': 'Mostrón', // specs/06-the-plaza.md §7
     'notes': 'Mis notas', // Aprobado (8 dic 2026): la libreta de objetivos
+    'messages': 'Mensajes', // script.md §2.11
+    'browser': 'Balsa', // script.md §2.10 (nombre decidido el 10 dic 2026)
   };
+
+  // --- Capítulo 7 (script.md §2.9.7 a §2.16, §7.4, §12.14 y §12.15) ---------------------------
+  // Los que fija el esquema van tal cual; los demás son etiquetas cortas de interfaz, pendientes
+  // de revisión.
+
+  // Balsa (§2.10).
+  static const webNotFound = 'No se puede abrir esta página.'; // §2.10
+  static const webSecure = 'Conexión cifrada'; // REVISAR: lector de pantalla del candado
+  static const webAddressHint = 'Escribe una dirección'; // REVISAR
+  static const webField = 'Palabra'; // REVISAR: lector de pantalla de cada casilla
+  static const webBlank = 'Balsa'; // Página en blanco
+  static const website = 'Sitio web'; // §2.10
+
+  // Mensajes (§2.11): de solo lectura.
+
+  // Bluetooth (§2.12).
+  static String btOffer(String from, String file) => '$from quiere enviarte un archivo: $file'; // §2.12
+  static const btAccept = 'Aceptar'; // §2.12
+  static const btRefuse = 'Rechazar'; // §2.12
+  static const btReceiving = 'Recibiendo…'; // REVISAR
+  static String btReceived(String file) => 'Archivo recibido: $file'; // §2.12
+
+  // Ajustes › Seguridad › Bloqueo de pantalla (§2.14).
+  static const security = 'Seguridad'; // §2.14
+  static const screenLock = 'Bloqueo de pantalla'; // §2.14
+  static const lockNone = 'Ninguno'; // §2.14
+  static const lockPin = 'PIN'; // §2.14
+  static const pinRepeat = 'Repítelo'; // §2.14
+  static const pinNew = 'Elige un PIN'; // REVISAR
+  static const pinEnter = 'Escribe tu PIN'; // REVISAR: al empezar un capítulo
+  static const pinKey = 'Tecla'; // REVISAR: lector de pantalla de las teclas en blanco
+
+  // TeVeoTodus (§6 y §7.4).
+  static const forwarded = 'Reenviado'; // §7.4
+  static String joinedViaLink(String number) => '$number se unió con el enlace de invitación.'; // §7.4
+  static String voiceCall(int seconds) =>
+      'Llamada de voz · ${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}'; // §7.4
+  static const blockMenu = 'Bloquear'; // §6
+  static String blockAsk(String name) => '¿Bloquear a $name? No podrá escribirte ni llamarte.'; // §6
+  static const blocked = 'Bloqueaste a este contacto.'; // §6
+  static const call = 'Llamar'; // §6
+  static const hangUp = 'Colgar'; // §6
+  static const callNow = 'No contesta.'; // REVISAR: Llamar cuando la historia no lo pide
+  static const contacts = 'Contactos'; // REVISAR
+  static const message = 'Mensaje'; // REVISAR: botón de la ficha de un contacto
+  static const moreOptions = 'Más opciones'; // REVISAR: lector de pantalla de los tres puntos
+  static const hookMark = 'Marcado con un anzuelo'; // Lector de pantalla del anzuelo en el avatar
+  static const screenshotOf = 'Captura de pantalla'; // REVISAR
+
+  // Mostrón › Chat › Disputas (§2.9.7).
+  static const moDisputesCard =
+      'Solo el árbitro de este chat resuelve tu disputa. No cobra, no te pide tus palabras y no te '
+      'escribe por otra app. Si alguien te escribe sobre tu disputa por fuera de Mostrón, no es de Mostrón.'; // §2.9.7
+
+  // "Los anzuelos" (§12.14).
+  static const hookLabels = {
+    'rush': 'Prisa',
+    'impersonates': 'Se hace pasar por alguien',
+    'asks_payment': 'Te pide pagar',
+    'asks_words': 'Te pide tus palabras',
+    'link_or_file': 'Enlace o archivo',
+    'promises_gift': 'Promete regalos o ganancias',
+    'blocks_check': 'No quiere que compruebes',
+    'knows_your_story': 'Sabe lo que contaste',
+    'doesnt_add_up': 'No cuadra',
+  };
+  static const compareHistory = 'Comparar con mi Historial'; // §2.15
+  static const tzDate = 'Fecha'; // REVISAR: Comparar
+  static const tzTime = 'Hora'; // REVISAR: la hora del comprobante, aparte de la fecha, en Comparar
+  static String yourCard(String card) => 'Tu tarjeta: $card'; // §12.14
+  static const closePhoto = 'Cerrar'; // REVISAR
+  static String hooksCount(int n, int need) => '$n de $need';
+  static String hooksCountSpoken(int n, int need) => '$n anzuelos de $need';
+
+  // "El sello" (§12.15).
+  static const fileDetails = 'Detalles del archivo'; // §12.15
+  static const fileOrigin = 'De dónde viene'; // §12.15
+  static String fileOriginBluetooth(String from) => 'Bluetooth · teléfono de $from'; // §12.15
+  static const filePublisher = 'Publicado por'; // §12.15
+  static const fileNoPublisher = '(no consta)'; // §12.15
+  static const fileSeal = 'Sello'; // §12.15
+  static const fileInstall = 'Instalar'; // §12.15
+  static const fileDelete = 'Borrar'; // §12.15
+  static String fileDeleteAsk(String file) => '¿Borrar $file?'; // §12.15
+  static const unknownApps =
+      'Por tu seguridad, tu teléfono no puede instalar apps desconocidas de esta fuente. Puedes cambiarlo en Ajustes.'; // §12.15
+  static const files = 'Archivos'; // REVISAR
+  static const filesEmpty = 'No hay archivos.'; // REVISAR
+  static const compareSeals = 'Comparar'; // §12.15
+  static String testPhoneOf(String guide) => 'El teléfono viejo de $guide';
+  static const homeScreen = 'Inicio'; // REVISAR
+  static const finish = 'Terminar'; // §12.15
 }

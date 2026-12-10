@@ -371,7 +371,9 @@ class _BlockScreenState extends State<BlockScreen> {
                 final p = pending[pending.length - 1 - i];
                 return _Cube(
                   key: ValueKey('nj-pending-${pending.length - 1 - i}'),
-                  lines: [UiStrings.njWaiting, UiStrings.njPendingIn(p.minutes), UiStrings.njFeeRate(p.feeRate)],
+                  // La comisión, solo la cifra ("~25"): con la unidad no cabe. La leyenda de debajo
+                  // de la tira dice qué es y que sale antes quien paga más.
+                  lines: [UiStrings.njWaiting, UiStrings.njPendingIn(p.minutes), UiStrings.njFeeShort(p.feeRate)],
                   waiting: true,
                   still: still,
                 );
@@ -404,24 +406,35 @@ class _BlockScreenState extends State<BlockScreen> {
             },
           ),
         ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: SizedBox(
-            height: 36,
-            child: ListenableBuilder(
-              listenable: _scroll,
-              builder: (context, _) {
-                final away = _scroll.hasClients && _scroll.offset > _extent * (pending.length + 1.5);
-                if (!away) return const SizedBox.shrink();
-                return TextButton.icon(
+        // Cerca de los bloques en espera, la leyenda de su cifra; lejos, el botón para volver.
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 36),
+          child: ListenableBuilder(
+            listenable: _scroll,
+            builder: (context, _) {
+              final away = _scroll.hasClients && _scroll.offset > _extent * (pending.length + 1.5);
+              if (!away) {
+                if (pending.isEmpty) return const SizedBox.shrink();
+                return const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 2, 16, 2),
+                  child: Text(
+                    UiStrings.njPendingLegend,
+                    key: ValueKey('nj-pending-legend'),
+                    style: TextStyle(color: NjColors.muted, fontSize: 12.5, height: 1.25),
+                  ),
+                );
+              }
+              return Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
                   key: const ValueKey('nj-to-newest'),
                   onPressed: _toNewest,
                   style: TextButton.styleFrom(foregroundColor: NjColors.bandText),
                   icon: const Icon(Icons.first_page, size: 18),
                   label: const Text(UiStrings.njNewest),
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
         ),
         if (selected != null)

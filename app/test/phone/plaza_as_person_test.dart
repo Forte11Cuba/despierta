@@ -1,7 +1,7 @@
-// "La plaza" (capítulo 6) jugado entero como una persona, con toques, a 360×640: la lata con
+// "Timbiriche" (capítulo 6) jugado entero como una persona, con toques, a 360×640: la lata con
 // candado, instalar Mostrón, la tarjeta barata que no se toma (Mayra al lado), comprar 1 500
 // (factura de Naranjita, la tarjeta copiada del chat y pegada en TuZona, Fiat enviado,
-// calificar), vender al primer comprador (sijú-amable) (intentar cancelar, bloquear con Naranjita, QueHay, el
+// calificar), vender al primer comprador (sijú-amable) (intentar cancelar, bloquear con Naranjita, salir de Mostrón, el
 // comprobante falso, el Historial sin ingresos, intentar liberar), la disputa (el comprobante y las
 // palabras no; el Historial sí) y vender al segundo (el ingreso en el Historial y liberar).
 // Al final (marzo): 4 424 en Naranjita y 500 en fichas.
@@ -359,14 +359,14 @@ void main() {
     expect(has('nj-held-4869'), isTrue);
     await shot(tester, '13-naranjita-retenido');
 
-    // QueHay: primero "Dale, te escribo" (el pensamiento lo frena) y después por aquí.
+    // Seguir por TeVeoTodus: primero "Dale, te escribo" (el pensamiento lo frena) y después por aquí.
     await until(tester, c, () => e.currentLine?.id == 'c1' && e.scene.id == 's4-tarde');
     await wait(tester);
-    await shot(tester, '13b-chat-quehay');
+    await shot(tester, '13b-chat-salir');
     await tapKey(tester, 'choice-0');
     await tapKey(tester, 'thought-overlay');
     await tapKey(tester, 'choice-1');
-    expect(e.state.vars['quehay_tentado'], 1);
+    expect(e.state.vars['salir_tentado'], 1);
     // El comprobante falso en el chat.
     await until(tester, c, () => e.currentLine?.id == 's6' && e.scene.id == 's4-tarde');
     expect(find.byKey(const ValueKey('mo-receipt')), findsOneWidget);

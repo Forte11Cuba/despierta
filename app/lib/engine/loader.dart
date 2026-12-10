@@ -17,6 +17,8 @@ import '../minigames/dice/dice_game.dart';
 import '../minigames/ledger/ledger_game.dart';
 import '../minigames/escrow/escrow_game.dart';
 import '../minigames/dispute/dispute_game.dart';
+import '../minigames/hooks/hooks_game.dart';
+import '../minigames/apk_check/apk_check_game.dart';
 import 'card.dart';
 import 'model.dart';
 
@@ -82,6 +84,10 @@ Chapter parseChapter(String scriptYaml, {String? questionsYaml, Set<String>? spe
           minigames['${e.key}'] = EscrowSpec.parse(m);
         case 'dispute':
           minigames['${e.key}'] = DisputeSpec.parse(m);
+        case 'hooks':
+          minigames['${e.key}'] = HooksSpec.parse(m);
+        case 'apk_check':
+          minigames['${e.key}'] = ApkCheckSpec.parse(m);
         default:
           errors.add('minigames/${e.key}: type no válido: ${m['type']}');
       }
@@ -141,9 +147,7 @@ Scene _parseScene(Map s, List<String> errors) {
     battery: (s['battery'] as num?)?.toInt(),
     titleCard: (s['title_card'] as bool?) ?? false,
     detour: (s['detour'] as bool?) ?? false,
-    quoteSpots: [
-      for (final q in ((s['hotspots'] as List?) ?? const [])) ?QuoteSpot.parse(q),
-    ],
+    quoteSpots: [for (final q in ((s['hotspots'] as List?) ?? const [])) ?QuoteSpot.parse(q)],
     props: [
       for (final p in ((s['props'] as List?) ?? const []).whereType<Map>())
         if (p['rect'] case final List r when r.length == 4)
@@ -264,13 +268,47 @@ Line _parseLine(String sceneId, Map l, List<String> errors) {
         fromCard: cardDigits('${r['from_card'] ?? ''}'),
         timeOffsetMin: (r['time_offset_min'] as num?)?.toInt() ?? 0,
         op: '${r['op'] ?? ''}',
+        amount: (r['amount'] as num?)?.toInt(),
+        compare: r['compare'] == true,
       ),
       _ => null,
     },
     tuzonaIncome: _tzMove(l['tuzona_income']),
     tuzonaOutgoing: _tzMove(l['tuzona_outgoing']),
+    // Capítulo 7 (script.md §7.4 y §2.12).
+    forwarded: switch (l['forwarded']) {
+      final Map f => ForwardedSpec('${f['from'] ?? ''}', f['avatar']?.toString()),
+      _ => null,
+    },
+    link: l['link']?.toString(),
+    joined: switch (l['joined']) {
+      final Map j => JoinedSpec('${j['group'] ?? ''}', '${j['number'] ?? ''}'),
+      _ => null,
+    },
+    callWith: switch (l['call']) {
+      final Map c => c['with']?.toString(),
+      _ => null,
+    },
+    screenshot: switch (l['screenshot']) {
+      final Map x => ScreenshotSpec('${x['app'] ?? 'naranjita'}', (x['sats'] as num?)?.toInt() ?? 0),
+      _ => null,
+    },
+    bluetooth: switch (l['bluetooth']) {
+      final Map b => BluetoothSpec(
+        from: '${b['from'] ?? ''}',
+        fileName: '${(b['file'] as Map?)?['name'] ?? ''}',
+        fileSize: '${(b['file'] as Map?)?['size'] ?? ''}',
+        refuse: [for (final r in ((b['refuse'] as List?) ?? const []).cast<Map>()) _asideOrThought(r)],
+      ),
+      _ => null,
+    },
   );
 }
+
+/// Una línea `aside` (`{aside, text}`) o un pensamiento del jugador (`{thought: true, text}`, con
+/// seña vacía).
+AsideLine _asideOrThought(Map r) =>
+    AsideLine(r['thought'] == true ? '' : '${r['aside'] ?? ''}', gtextOf(r['text']) ?? const GText.plain(''));
 
 TzLineMove? _tzMove(Object? raw) => raw is Map
     ? TzLineMove(
@@ -319,9 +357,19 @@ AwaitSpec? _parseAwait(String sceneId, String lineId, Object raw, List<String> e
     for (final k in AwaitKind.values) {
       if (k.yamlName == raw && !_awaitWithValue.contains(k)) return AwaitSpec(k);
     }
+  } else if (raw is Map && raw.length == 2 && raw['app'] != null && raw['screen'] != null) {
+    // `{app: mostron, screen: disputes}` (script.md §2.9.7): la única `app` con dos claves.
+    return AwaitSpec(AwaitKind.app, '${raw['app']}', '${raw['screen']}');
   } else if (raw is Map && raw.length == 1) {
     final key = raw.keys.first;
     if (key == 'app') return AwaitSpec(AwaitKind.app, '${raw['app']}');
+    // Capítulo 7 (script.md §6).
+    if (key == 'block') return AwaitSpec(AwaitKind.block, '${raw[key]}');
+    if (key == 'call') return AwaitSpec(AwaitKind.call, '${raw[key]}');
+    if (key == 'bluetooth') return AwaitSpec(AwaitKind.bluetooth, '${raw[key]}');
+    if (key == 'settings') return AwaitSpec(AwaitKind.settings, '${raw[key]}');
+    if (key == 'browser') return AwaitSpec(AwaitKind.browser, '${raw[key]}');
+    if (key == 'browser_bar') return AwaitSpec(AwaitKind.browserBar, '${raw[key]}');
     if (key == 'install') return AwaitSpec(AwaitKind.install, '${raw['install']}');
     if (key == 'alias') return AwaitSpec(AwaitKind.alias, '${raw['alias']}');
     if (key == 'uninstall') return AwaitSpec(AwaitKind.uninstall, '${raw['uninstall']}');
@@ -370,6 +418,21 @@ AwaitSpec? _parseAwait(String sceneId, String lineId, Object raw, List<String> e
         CreateLnAddressAwait(thoughtName: _gtext(th['name']), thoughtNickname: _gtext(th['nickname'])),
       );
     }
+    if (key == 'have_tokens' && raw[key] is Map) {
+      final v = raw[key] as Map;
+      return AwaitSpec(
+        AwaitKind.haveTokens,
+        '${v['mint']}',
+        HaveTokensAwait(mint: '${v['mint']}', amount: (v['amount'] as num).toInt()),
+      );
+    }
+    if (key == 'have_room') {
+      final v = raw[key];
+      if (v is num) return AwaitSpec(AwaitKind.haveRoom, null, HaveRoomAwait(sats: v.toInt()));
+      if (v is Map && v['lock'] != null) {
+        return AwaitSpec(AwaitKind.haveRoom, null, HaveRoomAwait(lock: '${v['lock']}'));
+      }
+    }
     if (key == 'create_invoice' && raw[key] is Map) {
       return AwaitSpec(AwaitKind.createInvoice, null, _lnAwait('create_invoice', raw[key] as Map));
     }
@@ -398,6 +461,14 @@ const _awaitWithValue = {
   AwaitKind.createOrder,
   AwaitKind.createLnAddress,
   AwaitKind.chooseNode,
+  AwaitKind.haveTokens,
+  AwaitKind.haveRoom,
+  AwaitKind.block,
+  AwaitKind.call,
+  AwaitKind.bluetooth,
+  AwaitKind.settings,
+  AwaitKind.browser,
+  AwaitKind.browserBar,
 };
 
 NaranjitaSpec _parseNaranjita(Map n) => NaranjitaSpec(
@@ -491,6 +562,10 @@ MostronSpec _parseMostron(Map m) {
     lockedDispute: _gtext(locked['dispute']),
     orders: [for (final o in ((m['orders'] as List?) ?? const []).cast<Map>()) _parseOrder(o, mine: false)],
     myOrders: [for (final o in ((m['my_orders'] as List?) ?? const []).cast<Map>()) _parseOrder(o, mine: true)],
+    fallbackDisputes: [
+      for (final d in ((((m['fallback'] as Map?) ?? const {})['disputes'] as List?) ?? const []).cast<Map>())
+        ('${d['alias'] ?? ''}', '${d['result'] ?? 'cancel'}'),
+    ],
     nodePicker: switch (m['node_picker']) {
       final Map p => NodePickerSpec(
         intro: _gtext(p['intro']),
@@ -534,9 +609,21 @@ TuzonaSpec _parseTuzona(Map t) => TuzonaSpec(
       TzMovementSpec(
         day: '${x['day'] ?? 'hoy'}',
         time: '${x['time'] ?? '0:00'}',
-        amount: (x['amount'] as num).toInt(),
+        // Capítulo 7 (script.md §2.15): el importe puede ir por mes.
+        amount: switch (x['amount']) {
+          final num n => n.toInt(),
+          final Map m => (m.values.first as num).toInt(),
+          _ => 0,
+        },
+        amounts: switch (x['amount']) {
+          final Map m => {for (final e in m.entries) '${e.key}': (e.value as num).toInt()},
+          _ => const {},
+        },
         label: '${x['label'] ?? ''}',
         op: '${x['op'] ?? ''}',
+        toCard: x['to_card'] == null ? null : cardDigits('${x['to_card']}'),
+        bank: x['bank']?.toString(),
+        income: x['income'] == true,
       ),
   ],
 );
@@ -574,6 +661,24 @@ PhoneSpec _parsePhone(Map p) {
       for (final c in ((p['contacts'] as List?) ?? const []).cast<Map>())
         if (c['icon'] != null) '${c['name']}': '${c['icon']}',
     },
+    // Capítulo 7 (script.md §2.16 y §2.10).
+    contactNumbers: {
+      for (final c in ((p['contacts'] as List?) ?? const []).cast<Map>())
+        if (c['number'] != null) '${c['name']}': '${c['number']}',
+    },
+    contactCopies: {
+      for (final c in ((p['contacts'] as List?) ?? const []).cast<Map>())
+        if (c['copy_of'] != null) '${c['name']}': '${c['copy_of']}',
+    },
+    contactOrder: [for (final c in ((p['contacts'] as List?) ?? const []).cast<Map>()) '${c['name']}'],
+    web: [
+      for (final w in ((((p['web'] as Map?) ?? const {})['pages'] as List?) ?? const []).cast<Map>())
+        WebPage(
+          url: '${w['url']}',
+          title: '${w['title'] ?? ''}',
+          blocks: [for (final b in ((w['blocks'] as List?) ?? const []).cast<Map>()) ?_webBlock(b)],
+        ),
+    ],
     store: [
       for (final s in (p['store'] as List? ?? const []).cast<Map>())
         StoreItem(
@@ -581,6 +686,7 @@ PhoneSpec _parsePhone(Map p) {
           '${s['text'] ?? ''}',
           publisher: s['publisher']?.toString(),
           version: s['version']?.toString(),
+          website: s['website']?.toString(),
           copies: [
             for (final c in ((s['copies'] as List?) ?? const []).cast<Map>())
               StoreCopy(
@@ -608,6 +714,27 @@ PhoneSpec _parsePhone(Map p) {
         ],
     },
   );
+}
+
+/// Un bloque de una página de Balsa (script.md §2.10): una sola clave.
+WebBlock? _webBlock(Map b) {
+  if (b.isEmpty) return null;
+  final key = '${b.keys.first}';
+  final v = b[key];
+  return switch (key) {
+    'icon' => WebBlock(WebBlockKind.icon, value: '$v'),
+    'heading' => WebBlock(WebBlockKind.heading, text: gtextOf(v)),
+    'text' => WebBlock(WebBlockKind.text, text: gtextOf(v)),
+    'button' => WebBlock(WebBlockKind.button, text: gtextOf(v)),
+    'fields' => WebBlock(
+      WebBlockKind.fields,
+      count: ((v as Map?)?['count'] as num?)?.toInt() ?? 12,
+      think: [for (final t in ((v?['think'] as List?) ?? const [])) gtextOf(t)!],
+    ),
+    'link' => WebBlock(WebBlockKind.link, to: '${(v as Map)['to']}', text: gtextOf(v['text'])),
+    'seal' => WebBlock(WebBlockKind.seal, value: '${(v as Map)['value'] ?? ''}', text: gtextOf(v['label'])),
+    _ => null,
+  };
 }
 
 // --- Indicador -----------------------------------------------------------------
@@ -735,6 +862,11 @@ void _validate(Chapter ch, Set<String>? speakers, List<String> errors) {
       if (a?.kind == AwaitKind.chooseNode && ch.mostron?.nodePicker?.node(a!.value) == null) {
         errors.add('$lw: ${a!.value} no es un nodo de mostron.node_picker');
       }
+      if ((a?.kind == AwaitKind.browser || a?.kind == AwaitKind.browserBar) && ch.phone.page(a!.value) == null) {
+        errors.add('$lw: ${a.value} no es una página de phone.web');
+      }
+      if (l.link != null && ch.phone.page(l.link) == null) errors.add('$lw: link ${l.link} no está en phone.web');
+      if (a?.kind == AwaitKind.bluetooth && l.bluetooth == null) errors.add('$lw: await bluetooth sin bluetooth');
       if (a?.kind == AwaitKind.uninstall && ch.phone.copy(a!.value!) == null) {
         errors.add('$lw: ${a.value} no es una copia de phone.store');
       }

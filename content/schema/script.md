@@ -4,7 +4,7 @@ Cada capítulo tendrá un `content/chapters/<NN-nombre>/script.yaml`. Es la fuen
 
 Hay un ejemplo mínimo en [example.yaml](example.yaml), que también valida `lint-content`. **No es contenido del juego.** El Prólogo (`chapters/00-prologue/script.yaml`) es el ejemplo completo de los campos de las secciones 2 a 11.
 
-Las preguntas (diagnóstico y prueba final) tienen su propio formato: [questions.md](questions.md).
+Las pruebas (`kind: quiz`) tienen su propio formato: [questions.md](questions.md). Hoy ningún guion las usa: el juego no tiene prueba final (decisión de la persona, 10 de diciembre de 2026); la comprobación son las preguntas de Faro, o de quien guíe, dentro de cada capítulo.
 
 > **El esquema crece con la historia.** Los capítulos se escriben paso a paso, y el esquema se amplía cuando una escena real lo necesite, no antes. Ampliaciones previstas: salidas de minijuegos que se pueden perder (`on_fail`), alias para las contrapartes de Mostro.
 >
@@ -27,6 +27,8 @@ Las preguntas (diagnóstico y prueba final) tienen su propio formato: [questions
 > **Citas y piezas superpuestas (10 de diciembre de 2026; decidido por la persona):** el canon de citas `content/canon/quotes.yaml`, la línea `quote` que dibuja una tarjeta con una cita y su firma (§8.5; también como paso de "El sobre", §12.11.1) y las piezas del kit superpuestas en una viñeta (`props`, §8.6). Lo comprueba `lint-content`: ver "Citas y piezas superpuestas" en las reglas.
 >
 > **Cuadritos tocables (10 de diciembre de 2026; decidido por la persona):** las citas salen como guiños que el jugador **puede** tocar si se fija (`hotspots`, §8.5; también en la vista `envelope` de "El sobre", §12.11.1). La historia no los anuncia ni los espera. La línea `quote` y el paso `quote` quedan **obsoletos**. Pendiente en `lint-content` y en el motor: ver "Cuadritos tocables" en las reglas.
+
+> **Capítulo 7 (10 de diciembre de 2026; NUEVO, pendiente en `lint-content` y en el motor):** el navegador **Balsa** (app `browser` y `phone.web`, §2.10), el enlace **Sitio web** de una ficha de Apklisto (`phone.store[].website`, §2.10), Mensajes (SMS, §2.11), el aviso de Bluetooth (`bluetooth`, §2.12), el sello de una app (`seal`, §2.13), el bloqueo de pantalla (`pin_set`, §2.14), el Historial redeclarado y el comprobante fuera de Mostrón (§2.15), los contactos de los Agentes (`number`, `copy_of`, §2.16), la tarjeta de Disputas y `mostron.fallback` (§2.9.7), lo nuevo de TeVeoTodus (`forwarded`, `link`, `call`, `joined`, `screenshot` y bloquear, §7.4), las acciones `block`, `call`, `hang_up`, `bluetooth`, `settings`, `{app: mostron, screen: disputes}` (§6, "Capítulo 7") y los minijuegos `type: hooks` ("Los anzuelos", §12.14) y `type: apk_check` ("El sello", §12.15). Reglas propuestas: "Capítulo 7" en las reglas. Spec: `specs/07-the-hook.md` §7 y §13.
 
 ## 1. Estructura básica
 
@@ -69,8 +71,10 @@ scenes:
 
 ### Cómo avanza una escena
 
-- Las líneas se ejecutan en orden. **Nada avanza solo por tiempo.**
-- Una línea con `text` espera a que el jugador toque para seguir (o a la acción de su `await`, ver §6).
+- Las líneas se ejecutan en orden. **La historia no avanza sola por tiempo, salvo los mensajes de un chat que ya está a la vista** (punto siguiente).
+- Un `notify` de mensajería sin `await` cuyo chat ya está abierto en pantalla entra directamente en ese chat, sin banner, y cuenta como mensaje a la vista. La historia no cambia de app por eso. Siguen pidiendo un toque o una acción los banners sin abrir, las líneas con `await`, los pensamientos, las decisiones, las viñetas, las señas `aside` y las pantallas que no son chat.
+- **Mensajes de un chat a la vista.** Si la línea es un mensaje con `text` y su conversación está en pantalla (la conversación de la historia en una mensajería, el chat de esa operación en Mostrón o el chat abierto por un `notify` sin banner), el siguiente llega solo tras una pausa de lectura: 0,7 s más 30 ms por carácter, entre 0,9 y 3,5 s. Un toque la acorta. Vale para cualquier `speaker`, también `player`, y para los mensajes con `photo` (§7.1), que siempre llevan `text`. Una línea con `await` llega sola solo después de cumplida su acción.
+- Cualquier otra línea con `text` espera a que el jugador toque para seguir (o a la acción de su `await`, ver §6). Así esperan los pensamientos, las decisiones, los banners sin abrir, las señas `aside`, las viñetas y las pantallas que no son chat.
 - Una línea **sin** `text`, `choices` ni `await` no espera: aplica sus campos (`set`, `salary`, `effect`, `objective`, `goto`) y pasa a la siguiente cuando termina su animación, si tiene.
 - Orden dentro de una línea: `if` (si es falso, la línea se salta entera) → `salary`, `effect`, `objective`, `receive`, `confirm` y `block` → `text` / `notify` → `await` → `set` → `goto`.
 - Al acabar la última línea, la escena sigue por `next`.
@@ -79,6 +83,17 @@ scenes:
 
 - Las opciones son **botones**. El texto de la opción no se envía como mensaje.
 - Si el jugador tiene que "decir" algo en un chat, se escribe una línea con `speaker: player` en el destino del `goto`. Así un botón como "No contestar" o "Ignorar" no aparece como mensaje.
+
+### Diálogos y raya
+
+> Decidido por la persona el 10 de diciembre de 2026.
+
+Los diálogos **no llevan raya (—) cuando ya se ve el nombre de quien habla**:
+
+- **Viñetas** (`kind: comic`) y comentarios de quien está al lado (`aside`, §7.3): el nombre va delante, con dos puntos, y el texto sigue sin raya. `"Rolando: Para eso están los dados."`
+- **Globos de los minijuegos** (`say`, `reply`, `wrong`, `refuse`, `not_yet`, `finish` y demás textos de un vecino, también los de `name: tu`): el motor pinta el nombre encima del globo, así que el texto va solo. `say: { name: mayra, text: "Antes de apuntar, mira si le alcanza." }`
+- **Chats** (líneas con `from`): son mensajes, nunca llevan raya.
+- **La raya se queda** solo cuando habla alguien sin nombre a la vista: el jugador en una viñeta (`"—Se me cayó el teléfono anoche."`) o una voz sin nombre (la cola del Prólogo, el funcionario de la aduana). También vale para un inciso de narrador dentro de una frase, si lo hay.
 
 ### `goto` en líneas normales
 
@@ -117,7 +132,9 @@ Para que saltar no rompa el estado, los `set:` van en escenas con `skippable: fa
 
 ## 2. Apps (`app`)
 
-Valores: `lockscreen` · `home` · `apklisto` · `settings` · `messages` · `teveotodus` · `quehay` · `susurro` · `tuzona` · `map` · `notes` · `camera` · `naranjita` · `maranon` · `mostron` · `jade`.
+Valores: `lockscreen` · `home` · `apklisto` · `settings` · `messages` · `teveotodus` · `susurro` · `tuzona` · `map` · `notes` · `camera` · `naranjita` · `maranon` · `mostron` · `jade` · `browser`.
+
+(`browser`, NUEVO en el capítulo 7: el navegador del juego, que en pantalla se llama **Balsa**, §2.10.)
 
 (`naranjita` sustituye a `wallet` desde el capítulo 1; ningún guion usaba `wallet`. `maranon`, la wallet de fichas del juego, sustituye a `cashu` desde el capítulo 5 (§2.8); ningún guion usaba `cashu`.)
 
@@ -129,15 +146,15 @@ El teléfono funciona como un Android: una **pantalla de inicio** con los iconos
 - `lockscreen`: la pantalla de bloqueo del teléfono: hora y batería (de `clock` y `battery`, §2.4) y notificaciones. **No narra:** el guion no pone ahí textos de `system` para contar la hora o el apagón; eso va en una viñeta antes.
 - `home`: la pantalla de inicio, con los iconos de las apps instaladas (§2.1).
 - `apklisto`: la tienda de apps del teléfono (parodia de la tienda cubana real). Desde ella se instalan las apps nuevas (`await: {install: …}`, §6).
-- `settings`: Ajustes del teléfono (por ejemplo, el diagnóstico que se dejó para luego).
-- `teveotodus`: mensajería de todos los días, estatal (pide número, sin cifrado de punta a punta verificable). `quehay`: mensajería común (pide número, cifra los mensajes, pero sabe con quién hablas). `susurro`: mensajería privada (alias, sin número). Ninguna copia una app real.
+- `settings`: Ajustes del teléfono (por ejemplo, la prueba que se dejó para luego).
+- `teveotodus`: mensajería de todos los días, estatal (pide número, sin cifrado de punta a punta verificable). `susurro`: mensajería privada (alias, sin número). Ninguna copia una app real.
 - `naranjita`: la wallet propia del juego. Se instala desde Apklisto y gana funciones con cada versión (§2.5).
 
 Algunas apps tienen **propiedades** que el motor aplica siempre:
 
 | App | Propiedad | Qué hace | Cómo se desactiva |
 |---|---|---|---|
-| `tuzona` | `loading` | Tras `await: pay` (el botón **ACEPTAR** del formulario, §2.3) o `await: retry`, la ruedita de carga gira **5 segundos y se para sola**; entonces se muestra la línea siguiente (el error "Servicio no disponible…"). **Excepción consciente** a "nada avanza por tiempo": es respuesta de la interfaz, no de la historia. | No se desactiva |
+| `tuzona` | `loading` | Tras `await: pay` (el botón **ACEPTAR** del formulario, §2.3) o `await: retry`, la ruedita de carga gira **5 segundos y se para sola**; entonces se muestra la línea siguiente (el error "Servicio no disponible…"). **Excepción consciente** a "la historia no avanza sola por tiempo": es respuesta de la interfaz, no de la historia. | No se desactiva |
 
 Los mensajes **se quedan** en todas las mensajerías, también en Susurro: no hay borrado automático.
 
@@ -167,7 +184,7 @@ phone:
 - `sender` (opcional, texto simple): en un chat de **grupo**, quién escribió el `preview` (un nombre de barrio: Mayra, Yoandri, Mercy…). La lista lo muestra como "Mayra: ¿A alguien le llegó…?" y, dentro del chat, encima del mensaje. En chats de una persona (Tía Carmen) o canales (Canal oficial) no se pone.
 - **Las apps instaladas y los contactos añadidos por alias se conservan tras `lose`**, igual que el nombre y el género (Faro sigue en Susurro, ya con su nombre). Así, tras una derrota, la versión corta de una escena no tiene que repetir la instalación ni el alias.
 
-**Instalar tarda un poco** (nota para el motor, 8 de diciembre de 2026; vale para toda app, también Susurro en el Prólogo): al tocar **Instalar**, la ficha muestra "Descargando…", una pausa, y después "Instalando…", **unos 3 segundos en total**; luego aparece **Abrir** y el icono en la pantalla de inicio. Excepción consciente a "nada avanza por tiempo", como la ruedita de TuZona: es respuesta de la interfaz. No cambia el guion.
+**Instalar tarda un poco** (nota para el motor, 8 de diciembre de 2026; vale para toda app, también Susurro en el Prólogo): al tocar **Instalar**, la ficha muestra "Descargando…", una pausa, y después "Instalando…", **unos 3 segundos en total**; luego aparece **Abrir** y el icono en la pantalla de inicio. Excepción consciente a "la historia no avanza sola por tiempo", como la ruedita de TuZona: es respuesta de la interfaz. No cambia el guion.
 
 #### Actualizar una app (`store` con una app instalada) — capítulo 2
 
@@ -285,13 +302,13 @@ phone:
 - **Pantalla de inicio:** iconos de `phone.installed` más los instalados durante el capítulo, en una cuadrícula. Sin contadores ni globos de "99+".
 - **Desde la pantalla de inicio:** el icono de la app de la escena (o de la última app abierta) siempre la reabre donde estaba. Las demás apps instaladas se pueden abrir solo para mirar; no hacen avanzar la historia.
 - **Atrás:** botón visible en las escenas `phone`, salvo en la pantalla de bloqueo, donde no hay Atrás. Retrocede **una pantalla**, como en Android:
-  - En una mensajería (`teveotodus`, `quehay`, `susurro`): desde una conversación, vuelve a la **lista de chats** de esa app; desde la lista, vuelve a la **pantalla de inicio**.
+  - En una mensajería (`teveotodus`, `susurro`): desde una conversación, vuelve a la **lista de chats** de esa app; desde la lista, vuelve a la **pantalla de inicio**.
   - En las demás apps, también TuZona: vuelve a la pantalla de inicio. Las pantallas interiores de TuZona tienen además su propia flecha en la barra de arriba, que retrocede dentro de la app (§2.3).
   - **Ningún texto del guion lo indica:** mientras una línea espera `await: {app: X}` y el jugador no está en la pantalla de inicio, el motor resalta el botón Atrás en cada pantalla hasta llegar a ella (desde un chat, dos toques: conversación → lista → inicio).
   - No hace avanzar la historia: la línea pendiente sigue esperando hasta que el jugador vuelva a la app y haga lo que pide.
 - **El aro de las guías late:** el aro naranja con el que el motor resalta lo que hay que tocar (Atrás y cualquier otra guía) crece y se encoge suavemente, en un ciclo lento (por ejemplo, 1,2 s), para llamar la atención. Es un cambio de tamaño, no un parpadeo: no se enciende y apaga. Si el sistema pide reducir animaciones, el aro queda fijo. No cambia el guion.
 - **Apklisto:** para encontrar una app, el jugador toca el buscador; después la tienda puede sugerir el nombre. La ficha muestra icono, nombre, "Desarrollador" (`publisher`, si lo hay), la descripción (`text`) y el botón **Instalar**.
-- **Mensajerías con lista de chats** (`teveotodus`, `quehay`, `susurro`): al abrirlas desde su icono muestran la lista de conversaciones, la más reciente arriba. Al tocar una notificación o al empezar una escena en esa app, se abre directamente la conversación de quien habla.
+- **Mensajerías con lista de chats** (`teveotodus`, `susurro`): al abrirlas desde su icono muestran la lista de conversaciones, la más reciente arriba. Al tocar una notificación o al empezar una escena en esa app, se abre directamente la conversación de quien habla.
 - **A qué chat va cada línea:** las líneas de `unknown`, `guide`, `player` y demás personajes, **sin `from`**, van a la conversación abierta con ese contacto. En Susurro, el contacto añadido por alias es una sola conversación: primero sin nombre (habla `unknown`) y con nombre desde que habla `guide`.
 - **Regla de `from`: personas que no son personajes del canon** (vecinos como Yunior, Yoandri, Mayra) y grupos. Una línea con `from` va a la conversación llamada como `from` (por ejemplo, "Grupo del barrio" o "Yunior"), que se crea o se actualiza:
   - Si el `speaker` **no** es `player`, se muestra como **globo recibido** en ese chat, **aunque el `speaker` sea `system`**. Si es un grupo, con `sender` encima del globo. El `speaker` solo sirve para el validador; el nombre visible sale de `from` (y de `sender`).
@@ -641,7 +658,7 @@ naranjita:
 ```yaml
       - id: l2
         speaker: system
-        text: "Tomás: —Pues aquí tienes mi factura."
+        text: "Tomás: Pues aquí tienes mi factura."
         invoice: { amount: 8000, note: Rebobinar turbina, from: Tomás, fee: 0, screen: [0.44, 0.55, 0.21, 0.21] }
         # O, si la pantalla del dibujo está en perspectiva:
         # invoice: { amount: 8000, note: Rebobinar turbina, from: Tomás, fee: 0,
@@ -739,7 +756,7 @@ En el capítulo 3 el teléfono se rompe y el jugador sigue con uno viejo. La lí
 - **`look`:** el aspecto del teléfono. De momento solo `old` (otro fondo de pantalla, más gris).
 - **Se vacían:** todos los mensajes, los contactos añadidos por alias y Naranjita entera (versión, semilla, direcciones, saldo y movimientos). **La semilla vieja se borra de verdad**, sin huella. Después, `phone.chats` vuelve a rellenar los chats de ambiente que falten.
 - **Se conserva:** nombre y género, variables, el indicador "Tu dinero", `phone.contacts` (señas y avatares).
-- **Los datos del juego no se tocan nunca:** respuestas del diagnóstico, progreso, capítulos jugados y accesibilidad. Si el diagnóstico quedó aplazado en Ajustes, sigue pendiente.
+- **Los datos del juego no se tocan nunca:** respuestas de las pruebas (si alguna vez las hay), progreso, capítulos jugados y accesibilidad.
 - Se aplica como `receive` (antes del `text`, sin esperar toque). La escena lleva `skippable: false`.
 - **`phone.store` en un capítulo con `new_phone`:** puede ofrecer apps que están en `phone.installed` aunque no lleven `version`, porque tras `new_phone` hay que instalarlas de nuevo (en el capítulo 3, Susurro). Con `version` mayor, la app se ofrece como instalación nueva si ya no está instalada.
 - El nuevo teléfono se hereda al capítulo siguiente (§13).
@@ -829,7 +846,7 @@ mostron:
           - { thought: true, text: "¿Pesos marcianos? …" }
     custom: { text: "…", warning: "…", thought: "…" }   # "Agregar nodo propio": solo explica
     stay_thought: "…"               # Ajustes › Nodo: si intenta cambiar de nodo
-  lock_note: La factura vence en unos minutos.   # Línea fija en Bloquear tus sats (opcional)
+  lock_note: La factura caduca en unos minutos.   # Línea fija en Bloquear tus sats (opcional)
   locked_thoughts: { cancel: "…", dispute: "…" }   # Opcional: con los sats bloqueados, Cancelar y Abrir disputa
   orders:                           # El libro (pestaña Comprar BTC)
     - id: tocororo
@@ -853,7 +870,7 @@ mostron:
       cup: { 2026-03: [480, 1450], … }   # Con rango: [mínimo, máximo]
       takeable: false
       refuse:                       # Lo que pasa al tocarla: líneas `aside` (§7.3), y vuelve al libro
-        - { aside: mayra, text: "Mayra: —…" }
+        - { aside: mayra, text: "Mayra: …" }
   my_orders:                        # Las que publica el jugador (`create_order`)
     - id: venta1
       side: sell
@@ -918,6 +935,107 @@ Línea con `trade` y `counterpart_marks`, que se aplica como `receive` (antes de
 #### 2.9.6 Marañón suelta (`maranon.fallback`)
 
 Para jugar suelto un capítulo que empieza con fichas: `maranon.fallback: {mint, tokens}`. El motor instala Marañón con la mint `mint` añadida y esas fichas (potencias de 2). Solo si `maranon` está en `phone.installed`.
+
+#### 2.9.7 Mostrón: la tarjeta de Disputas y `mostron.fallback` — capítulo 7 (NUEVO)
+
+> 10 de diciembre de 2026. Spec: `specs/07-the-hook.md` §7.5. Pendiente en `lint-content` y en el motor.
+
+- **La tarjeta de Disputas** (motor, sin campo): en **Chat › Disputas**, arriba de la lista, una tarjeta fija gris con un icono de escudo: *"Solo el árbitro de este chat resuelve tu disputa. No cobra, no te pide tus palabras y no te escribe por otra app. Si alguien te escribe sobre tu disputa por fuera de Mostrón, no es de Mostrón."* Sale en todos los capítulos desde que se programa (también en el 6, sin cambiar su guion).
+- **`await: {app: mostron, screen: disputes}`**: el jugador abre Mostrón y llega a **Chat › Disputas**. Mientras espera, el motor resalta **Chat** y después **Disputas**. Sin `text`.
+- **`mostron.fallback`** (opcional): para jugar suelto un capítulo que viene de una disputa. `disputes`: lista de `{alias, result}` (`result`: `cancel` o `settle`), que salen en Disputas como cerradas ("Cancelada por el árbitro" o "Resuelta por el árbitro"). Solo si `mostron` está en `phone.installed`. Con un `mostron` heredado no se usa.
+- En un capítulo que solo abre Disputas, el bloque `mostron` lleva lo obligatorio (`version`, `node`, `fee_pct`, `price`, `welcome`, `node_note`) y puede ir **sin** `orders` ni `my_orders`.
+
+### 2.10 Balsa, el navegador (`browser`, `phone.web`, `website`) — capítulo 7 (NUEVO)
+
+> 10 de diciembre de 2026. Nombre decidido por la persona el 10 de diciembre de 2026. Spec: `specs/07-the-hook.md` §7.9. Pendiente en `lint-content` y en el motor.
+
+**Balsa** es el navegador del juego (app `browser`). Viene **preinstalado**, como Mensajes. Es mínimo: una **barra de dirección** con **candado**, **Atrás** y la página. Al tocar la barra se ve **la dirección entera**, sin recortar. Ni pestañas, ni buscador, ni marcadores. **Solo abre las páginas que declara el capítulo**, sin conexión y sin cargar nunca una web real. Si alguien escribe a mano una dirección que el capítulo no declara: *"No se puede abrir esta página."* (motor). Diseño propio, sin copiar el de ningún navegador real. Icono: `balsa` (`app/assets/icons/balsa.webp`, encargo de imagen; mientras, uno genérico).
+
+```yaml
+phone:
+  store:
+    - app: mostron
+      publisher: Equipo Mostrón
+      version: "1.0"
+      text: …
+      website: mostron.kvola             # Enlace "Sitio web" de la ficha: abre esa página en Balsa
+  web:
+    pages:
+      - url: naranjita.regalos-app.kvola # Sin esquema (https://). Puede llevar ruta: mostron.kvola/descargas
+        title: Naranjita · Regalo        # Texto de la pestaña de Atrás y del lector de pantalla
+        blocks:
+          - icon: naranjita              # Un icono de app/assets/icons/
+          - heading: ¡Feliz aniversario, Naranjita!
+          - text: Verifica tu wallet para recibir tu regalo.
+          - fields: { count: 12, think: [ "…", "…" ] }   # Casillas que no dejan escribir
+          - button: Recibir mi regalo    # No hace nada
+          - link: { to: mostron.kvola/descargas, text: Descargas }   # A otra página declarada
+          - seal: { label: Sello del archivo, value: KDMPBHAF }       # §2.13
+```
+
+- **`url`**: dominio inventado que acaba en **`.kvola`** (tone.md), con ruta opcional (`/descargas`). Única en el capítulo. **Nunca parecido a un dominio real.**
+- **`blocks`**: en orden, cada uno con **una** clave: `icon`, `heading`, `text`, `fields`, `button`, `link` o `seal`. Textos de pantalla (pasan por género, términos y placeholders).
+- **`fields`**: `count` casillas numeradas (en el capítulo 7, 12). **No dejan escribir:** al tocar una, salen los pensamientos de `think` (lista de textos del jugador) y Balsa se cierra. Así se enseña sin que nadie teclee palabras de verdad.
+- **El candado sale en todas las páginas**, también en las falsas: es justo lo que se enseña. No hay campo para quitarlo.
+- **Cómo se llega:** tocando un `link` en un chat (§7.4), el **Sitio web** de una ficha de Apklisto (`website`, que es una `url` declarada) o un `link` de otra página. En el capítulo 7 no hace falta escribir direcciones.
+- **`phone.store[].website`** (opcional): una `url` de `phone.web.pages`. La ficha muestra el enlace **Sitio web** debajo de "Desarrollador". La ficha **no** muestra el sello.
+- **Acciones** (§6, "Capítulo 7"): `{browser: <url>}` (Balsa está en esa página) y `{browser_bar: <url>}` (el jugador toca la barra y ve la dirección entera). Las usan los minijuegos; el guion también puede.
+- No se hereda nada: cada capítulo declara sus páginas.
+
+### 2.11 Mensajes, los SMS (`messages`) — capítulo 7 (NUEVO)
+
+> 10 de diciembre de 2026. Spec: `specs/07-the-hook.md` §7.1.
+
+La app de SMS del sistema (`messages`, preinstalada). Funciona como una mensajería de **solo lectura**: lista de conversaciones por número y el chat, sin caja para escribir. Una línea con `notify: messages` y `from: "<número>"` llega como SMS a esa conversación; el banner lleva el icono de Mensajes y el número. **Sin campos nuevos** (la spec proponía una línea `sms`; basta `notify` + `from`). El remitente es un número de 8 cifras que empieza por `00`.
+
+### 2.12 Recibir un archivo por Bluetooth (`bluetooth`) — capítulo 7 (NUEVO)
+
+> 10 de diciembre de 2026. Spec: `specs/07-the-hook.md` §7.3.
+
+```yaml
+      - id: b1
+        bluetooth:
+          from: Yosvany                                # Un contacto de phone.contacts
+          file: { name: Mostrón.apk, size: 41 MB }     # Texto simple
+          refuse:                                      # Opcional: si toca Rechazar
+            - { aside: kiko, text: "Pedrito: Bien pensado. Pero hoy lo vamos a mirar juntos." }
+        await: { bluetooth: accept }
+        hint: Acepta el archivo de Yosvany y ábrelo.
+```
+
+- Hoja del sistema que imita la de Android sin copiar su diseño: *"Yosvany quiere enviarte un archivo: Mostrón.apk"* · **Aceptar** / **Rechazar**. Con **Rechazar**, las líneas `refuse` (`aside` o pensamientos) y vuelve a salir la hoja. Con **Aceptar**, una barra breve (interfaz, ≤ 1 s) y *"Archivo recibido: Mostrón.apk"*; se cumple `await: {bluetooth: accept}`. No gasta datos (vale con `network: offline`).
+- El archivo queda en el teléfono hasta que un minijuego `apk_check` (§12.15) lo borra. **El juego nunca lo instala.**
+
+### 2.13 El sello de una app (`seal`) — capítulo 7 (NUEVO)
+
+El sello del capítulo 2, aplicado a un archivo: **ocho símbolos de colores** (la huella del archivo, simplificada). En el guion es una cadena de **8 letras de `A` a `P`**; cada letra es un símbolo de una paleta fija del motor de 16 (la de los sellos del capítulo 2, ampliada: forma y color, que se distingan sin color). El motor no calcula nada: dibuja lo que dice el guion. **Los sellos del juego son inventados**: no son la huella de ningún archivo real.
+
+### 2.14 Ajustes: el bloqueo de pantalla (`pin_set`) — capítulo 7 (NUEVO)
+
+> 10 de diciembre de 2026. Spec: `specs/07-the-hook.md` §7.6.
+
+- Ajustes gana **Seguridad › Bloqueo de pantalla** (*Ninguno* / *PIN*). Con **PIN**: **seis puntos vacíos** y un teclado del motor **con las teclas en blanco**; cada toque rellena un punto y **no se ve ninguna cifra** (así nadie teclea un PIN real). *"Repítelo"*, otros seis toques, y la línea pasa a *"PIN"*. Sin huella dactilar.
+- **`await: {settings: screen_lock}`**: se cumple al terminar el segundo relleno. Mientras espera, el motor resalta Seguridad, Bloqueo de pantalla y PIN.
+- **`pin_set`**: variable del motor (no va en `state`), que se hereda. El motor **no guarda ningún PIN**, solo que hay PIN. Con `pin_set`, **al empezar cada capítulo** la pantalla de bloqueo pide el PIN: seis puntos que se rellenan con seis toques. Dentro del capítulo no se vuelve a pedir. Jugado suelto, sin `pin_set`.
+- "Ocultar el contenido de las notificaciones" no existe en el juego (solo en el manual).
+
+### 2.15 TuZona en el capítulo 7: el Historial de días anteriores y el comprobante fuera de Mostrón (NUEVO)
+
+> 10 de diciembre de 2026. Spec: `specs/07-the-hook.md` §8.
+
+- **`tuzona.movements[]`** admite además:
+  - `day: anteayer` (antes, solo `ayer` u `hoy`).
+  - `amount` como mapa por mes (`{2026-03: -770, 2026-06: -890, 2026-09: -1100}`), con un valor por cada mes de `salary.moments` sin sufijo; el motor usa el del mes del indicador.
+  - **Transferencias tuyas:** `to_card` (16 cifras, `0000 0000 0000 NNNN`, sin Luhn) y `bank`; la fila sale como las de Recientes (`Banco(últimos 4)`). Con `to_card`, `label` es opcional (es la descripción).
+  - **Ingresos:** `income: true` con `amount` positivo y sin `label`: "Transferencia recibida", como `tuzona_income` (sin datos de quien paga).
+- **`receipt` fuera de Mostrón:** en una línea de mensajería con `from` (en el capítulo 7, `speaker: agent`), sin `trade`. Lleva además **`amount`** (entero, CUP; con `trade` sale de la orden) y, opcional, **`compare: true`**: al abrir la foto, el motor añade el botón **Comparar con mi Historial** (la vista la define el minijuego `hooks`, §12.14). Las demás claves, como en §2.9.4.
+
+### 2.16 Los contactos de los Agentes (`number`, `copy_of`) — capítulo 7 (NUEVO)
+
+`phone.contacts[]` admite:
+- **`number`** (opcional): el número del contacto, 8 cifras que empiezan por `00`. Sale debajo del nombre en la cabecera del chat y en la llamada. **Sin `sign` ni `icon`**, el avatar es el genérico del motor (permitido solo con `number`).
+- **`copy_of: <nombre>`**: el avatar es **el mismo** que el de ese contacto (su seña o su icono), con el `name` (normalmente un número) debajo. Así la tía falsa lleva la foto de Tía Marta. Sin `sign` ni `icon`.
+- **El anzuelo de los Agentes:** cuando un minijuego `hooks` termina (`mark_agent`, §12.14), el avatar de ese contacto lleva **un anzuelo pequeño** (motor) en la lista de chats y en la cabecera, para el resto del juego (se hereda).
 
 ## 3. Estado (`state`, `set`, `if`)
 
@@ -1081,6 +1199,8 @@ Solo cuatro:
 | `tuzona_movements` | En `tuzona`, toque **Transferir** y después **Historial** (§2.3.1). *Capítulo 6. Lo comprueba `lint-content` (9 dic 2026).* |
 | `{ create_ln_address: {thoughts: {name, nickname}} }` | En `naranjita` 1.4, toque **Recibir** › **Lightning** › **Crear mi dirección**, elija **su nombre** o **el apodo** y toque **Crear** (§2.5, "Naranjita 1.4"). Las dos opciones valen. Tras crearla, sale el pensamiento de la opción elegida (`thoughts.name` o `thoughts.nickname`, textos de pantalla, opcionales) y la tarjeta **Tu dirección Lightning**. Desde aquí existe `{ln_address}`. Si ya tiene dirección, pasa sola. *Capítulo 6, E6b.* |
 | `copy_ln_address` | En la tarjeta **Tu dirección Lightning**, toque **Copiar** (la dirección queda en el portapapeles del juego) **o Compartir** (hoja del motor: elige mensajería y chat; deja la dirección en su caja sin enviar, §2.5). Después, `paste` la pega como texto, entera. *Capítulo 6, E6b.* |
+| `{ have_tokens: {mint, amount} }` | **No es un gesto:** la historia espera a que haya al menos `amount` sats en fichas de `mint` en Marañón. En una partida normal ya están y la línea pasa sola. En juego libre los sats se pasan sin límite entre Naranjita y Marañón (decidido el 10 dic 2026): si el jugador pasó las fichas a Naranjita, la historia espera aquí y la pista dice "En Marañón no te alcanza. Pasa sats de Naranjita." hasta que vuelvan. También pasa sola si no hay forma de cumplirla (sin datos, mint caída, o ni con todo lo de Naranjita llegaría): la historia nunca se queda parada. Para antes de un `network: offline` cuando lo que viene después (un minijuego) cuenta con esas fichas. Lint: `mint` de `maranon.mints` añadida antes; `amount` entero positivo, no mayor que las fichas de una partida normal; necesita `online`; sin `text`. *Capítulo 5.* |
+| `{ have_room: <sats \| {lock: <orden>}> }` | **No es un gesto:** la historia espera a que quepan esos sats en Naranjita ("Puedes recibir"), antes de un cobro que llega sin que el jugador haga nada (`receive_ln_address`). En una partida normal caben y la línea pasa sola. Si en juego libre el jugador llenó Naranjita con sats de Marañón, espera con la pista "Naranjita no tiene hueco para cobrar tanto. Pasa unos sats a Marañón y se abre sitio."; pasa sola si no hay forma de cumplirla. Con `{lock: <orden>}`, lo bloqueado en esa orden de `my_orders`, como el placeholder. Lint: necesita `online` y un canal; cabe en una partida normal; sin `text`. *Capítulo 6, E6b.* |
 
 ```yaml
       - id: l10
@@ -1123,6 +1243,18 @@ Solo cuatro:
 
 - Mientras una línea espera `paste`, en la lista de chats el motor resalta la conversación que toca, y en ella, el botón **Pegar**. Mientras espera `send`, resalta **Enviar**.
 - Entre `paste` y `send`, el jugador no puede borrar ni editar lo pegado (la caja es de solo lectura) ni enviar otra cosa.
+
+**Capítulo 7 (NUEVO, 10 de diciembre de 2026; pendiente en `lint-content` y en el motor).** Acciones nuevas, todas sin `text` y con pista:
+
+| Valor | Espera a que el jugador… |
+|---|---|
+| `{ block: <chat> }` | En una mensajería, en el chat `<chat>` (el `from` o el `name` del contacto), toque los tres puntos → **Bloquear** → confirme (*"¿Bloquear a Daylin? No podrá escribirte ni llamarte."* · Cancelar / Bloquear). El chat queda con *"Bloqueaste a este contacto."* y no llegan más mensajes de él (§7.4). |
+| `{ call: <contacto> }` | En TeVeoTodus, abra ese contacto (de `phone.contacts`) y toque **Llamar**. Se abre la pantalla de llamada (§7.4). |
+| `hang_up` | En la pantalla de llamada, toque **Colgar**. Solo después de un `{call: …}`. |
+| `{ bluetooth: accept }` | En la hoja de Bluetooth de la misma línea, toque **Aceptar** (§2.12). |
+| `{ settings: screen_lock }` | En Ajustes, ponga el bloqueo de pantalla con PIN (§2.14). |
+| `{ app: mostron, screen: disputes }` | Abra Mostrón y llegue a **Chat › Disputas** (§2.9.7). Única forma de `app` con dos claves. |
+| `{ browser: <url> }` · `{ browser_bar: <url> }` | Balsa abierta en esa página · toque la barra y vea la dirección entera (§2.10). |
 
 ### 6.1 Pistas (`hint`)
 
@@ -1254,11 +1386,46 @@ Cuando un vecino está **al lado** del jugador mientras usa el teléfono (Mayra 
       - id: b3
         aside: mayra                 # La seña (kit/sign-mayra.webp)
         speaker: system
-        text: "Mayra: —Esa. Ochenta y siete calificaciones, y desde hace meses."
+        text: "Mayra: Esa. Ochenta y siete calificaciones, y desde hace meses."
 ```
 
-- `aside: <seña>`: minúsculas y guiones; aviso si no existe `kit/sign-<seña>.webp`. Solo en líneas de `speaker: system` con `text`, en escenas `phone`, sin `from`, `notify` ni `thought`. El texto lleva la raya como en las viñetas.
+- `aside: <seña>`: minúsculas y guiones; aviso si no existe `kit/sign-<seña>.webp`. Solo en líneas de `speaker: system` con `text`, en escenas `phone`, sin `from`, `notify` ni `thought`. El texto empieza por el nombre, como en las viñetas, sin raya ("Mayra: Esa…"; ver "Diálogos y raya", §1).
 - Se cierra al tocar, como cualquier línea. No se guarda en ningún chat.
+
+### 7.4 TeVeoTodus en el capítulo 7: reenviados, enlaces, llamadas, grupos y capturas (NUEVO)
+
+> 10 de diciembre de 2026. Spec: `specs/07-the-hook.md` §7.7. Pendiente en `lint-content` y en el motor. Valen en cualquier mensajería salvo donde se dice.
+
+```yaml
+      - id: f1
+        speaker: agent
+        from: Rolando                                   # El chat donde se ve (lo reenvía Rolando)
+        forwarded: { from: Soporte Mostrón, avatar: mostron }
+        text: Buenas tardes, Rolando. Somos el soporte de Mostrón. Vimos su disputa.
+
+      - id: g5
+        speaker: agent
+        notify: teveotodus
+        from: Grupo del barrio
+        sender: Regalos Naranjita
+        link: naranjita.regalos-app.kvola               # Una url de phone.web.pages
+        text: "… Verifica tu wallet aquí: naranjita.regalos-app.kvola. Solo hoy."
+
+      - id: g4
+        joined: { group: Grupo del barrio, number: "00063310", via: invite_link }
+
+      - id: k1
+        call: { with: Tía Marta }                       # Subtítulo de la llamada en curso
+        speaker: system
+        text: "¿Yo? No, mi amor, el mismo de siempre."
+```
+
+- **`forwarded: {from, avatar}`**: el mensaje lleva la marca *"Reenviado"* y, encima, el nombre (`from`, texto simple) y el avatar (`avatar`, un icono de `app/assets/icons/` o el `name` de un contacto) de quien lo escribió primero. El globo es de quien lo reenvía (el `from` de la línea). Con `speaker: agent`, la línea sigue siendo del Agente para el lint.
+- **`link: <url>`**: debajo del texto, el enlace, subrayado. Al tocarlo se abre esa página en Balsa (§2.10). La `url` está en `phone.web.pages` y aparece también en el `text`. Si un minijuego `hooks` está en curso, el enlace solo se abre con su opción `browse`.
+- **`joined: {group, number, via: invite_link}`**: línea gris del motor en ese grupo, *"00063310 se unió con el enlace de invitación."* Sin banner y sin `text` (cuenta como acción de la línea).
+- **La llamada:** `await: {call: <contacto>}` abre la pantalla de llamada del motor (avatar, nombre, el número si lo hay, el tiempo que corre y **Colgar**). Las líneas siguientes con **`call: {with: <contacto>}`** son los **subtítulos**: con `speaker: player`, lo que dice el jugador; con `speaker: system`, lo que dice el contacto (sin nombre delante: ya se ve en la pantalla). Avanzan con toques. Sin audio. Termina con `await: hang_up`. No se guarda en el chat (como mucho, una fila "Llamada de voz · 0:42" del motor).
+- **`screenshot: {app: naranjita, sats: <entero>}`**: el mensaje lleva una captura de pantalla que dibuja el motor (la pantalla de inicio de esa app con ese saldo a la vista). Como `photo`, con `text` como pie. En el capítulo 7, solo `naranjita`.
+- **Bloquear** (`await: {block: …}`, §6): menú de tres puntos del chat → **Bloquear** → confirmación. Después, *"Bloqueaste a este contacto."* y ninguna línea del guion puede llegar a ese chat.
 
 ## 8. Viñetas (`kind: comic`)
 
@@ -1438,11 +1605,11 @@ Pantallas de configuración del teléfono. Cada línea con `input:` es una panta
 Abre un conjunto de preguntas de `questions.yaml` (ver [questions.md](questions.md)). El motor muestra los botones de empezar y dejarlo para luego; con el primero hace un `glitch` y abre la prueba.
 
 ```yaml
-  - id: s6-diagnostico
+  - id: s8-prueba
     kind: quiz
-    quiz: diagnostic       # Id del conjunto en questions.yaml del capítulo
-    next: s7-gracias       # Al terminar
-    on_skip: s7-luego      # Con "Ahora no"
+    quiz: final            # Id del conjunto en questions.yaml del capítulo
+    next: s9-gracias       # Al terminar
+    on_skip: s9-luego      # Con "Ahora no"
 ```
 
 ## 10. Objetivos (`objective`)
@@ -1509,7 +1676,7 @@ Las cifras y los textos de los minijuegos **viven en el guion**, no en el códig
 
 ### 12.2 El bloque `minigames`
 
-Arriba del guion, un mapa `id → minijuego`. Cada minijuego tiene `type` (`barter` | `auction` | `ledger` | `dice` | `backup` | `channel` | `route` | `blackout` | `vouchers` | `escrow` | `dispute`; `blackout` y `vouchers` (con la vista `envelope`, §12.11.1), del capítulo 5; `escrow` y `dispute`, del capítulo 6; `channel` y `route`, del capítulo 4; `press` se retiró el 8 de diciembre de 2026) y los campos de su tipo. Todos los textos son texto de pantalla (simple o con `m`/`f`/`n`, porque dependen del género del jugador).
+Arriba del guion, un mapa `id → minijuego`. Cada minijuego tiene `type` (`barter` | `auction` | `ledger` | `dice` | `backup` | `channel` | `route` | `blackout` | `vouchers` | `escrow` | `dispute` | `hooks` | `apk_check`; `hooks` y `apk_check`, del capítulo 7 (NUEVOS); `blackout` y `vouchers` (con la vista `envelope`, §12.11.1), del capítulo 5; `escrow` y `dispute`, del capítulo 6; `channel` y `route`, del capítulo 4; `press` se retiró el 8 de diciembre de 2026) y los campos de su tipo. Todos los textos son texto de pantalla (simple o con `m`/`f`/`n`, porque dependen del género del jugador).
 
 ### 12.3 `type: barter` (el trueque)
 
@@ -1537,17 +1704,17 @@ minigames:
         name: Rolando
         has: { item: huevos, qty: 30 }      # Lo que da, entero
         wants: { item: lampara, qty: 1 }    # Lo que pide a cambio
-        ask: "—Con estos apagones, lo que quiero es una lámpara."      # Al tocar Preguntar
-        refuse: "—Eso no. ¿No tendrás una lámpara?"                    # Si le ofreces otra cosa
-        accept: "—¡Una lámpara! Toma, el cartón entero."               # Al aceptar
-        too_few: "—…"               # Opcional (objeto divisible): ofreces menos de `qty`
-        too_many: "—…"              # Opcional (objeto divisible): ofreces más; toma `qty` y el resto se queda en la jaba
+        ask: "Con estos apagones, lo que quiero es una lámpara."      # Al tocar Preguntar
+        refuse: "Eso no. ¿No tendrás una lámpara?"                    # Si le ofreces otra cosa
+        accept: "¡Una lámpara! Toma, el cartón entero."               # Al aceptar
+        too_few: "…"               # Opcional (objeto divisible): ofreces menos de `qty`
+        too_many: "…"              # Opcional (objeto divisible): ofreces más; toma `qty` y el resto se queda en la jaba
         offer:                      # Opcional: trato que hay que confirmar antes de cerrarlo
-          text: "—…"                # Lo que dice el vecino
+          text: "…"                # Lo que dice el vecino
           thought: "…"              # Pensamiento del jugador antes de decidir
           accept: Aceptar el trato  # Botón
           decline: Mejor no         # Botón
-          declined: "—…"            # Opcional: lo que dice si no aceptas
+          declined: "…"            # Opcional: lo que dice si no aceptas
     dead_end:                       # Callejón sin salida
       text: "…"
       button: Empezar el trueque otra vez
@@ -1659,7 +1826,7 @@ minigames:
       price: Precio del pollo       # "Precio del pollo: 100 pesos"
       pocket: Para el pollo         # En cada tarjeta: "Para el pollo: 150 pesos"
       money: pesos                  # Unidad. Nunca "CUP": no son las cifras del indicador
-      you: Tú                       # Nombre de la tarjeta del jugador
+      you: "{nombre}"               # Nombre de la columna del jugador: su nombre, nunca "Tú"
       won: Se lleva uno             # Marca en la tarjeta tras una subasta
       lost: Sin pollo
       bag: Tu jaba                  # "Tu jaba: 1 pollo" (solo si `bag` > 0)
@@ -1770,7 +1937,7 @@ minigames:
 
 **Qué se ve (vertical, vista desde arriba):**
 - **Arriba, la tarima:** las manos del vendedor con su **pizarrita** (el motor escribe en ella el precio, `labels.price`, y lo tacha al cambiar, como las tarjetas de §8.2) y **los pollos en fila** (`goods`, con el objeto `pollo` del kit).
-- **Abajo, los fajos:** delante de cada `bidders`, **su fajo de billetes como una columna** que crece hacia arriba, con su nombre (`labels.you` para el jugador) y la cifra (`labels.pocket` y `labels.money`) escritas por el motor. La altura es proporcional a `pocket`. La columna del jugador, con **Tu jaba** (`labels.bag`) si tiene pollos.
+- **Abajo, los fajos:** delante de cada `bidders`, **su fajo de billetes como una columna** que crece hacia arriba, con su nombre (`labels.you`, es decir, `{nombre}`, para el jugador) y la cifra (`labels.pocket` y `labels.money`) escritas por el motor. El nombre va en una sola línea: si no cabe en el ancho de su columna, el motor lo corta con "…". La altura es proporcional a `pocket`. La columna del jugador, con **Tu jaba** (`labels.bag`) si tiene pollos.
 - **La cuerda:** una cuerda tensada en horizontal cruza todas las columnas a la altura del **precio**. Es la regla de §12.4, **vista**: con N pollos, la cuerda se queda a la altura del N-ésimo fajo más alto, y los fajos que llegan a la cuerda se llevan pollo (`won`); los de debajo, no (`lost`).
 - **La imprenta:** al lado, con su palanca (botón `print`). Al imprimir, salen billetes que vuelan a las columnas y las hacen crecer.
 
@@ -1797,7 +1964,7 @@ minigames:
     labels:
       accounts: Cuentas               # Arriba del cuaderno: cada nombre con sus puntos
       payments: Pagos de esta noche   # Debajo: las líneas anotadas (las rechazadas no se escriben)
-      you: Tú                         # Nombre del jugador en Cuentas
+      you: "{nombre}"                 # Obligatorio. El motor no lo lee: pone {nombre} directamente
       points: puntos                  # Unidad. Nunca "sats", "bitcoin" ni "CUP"
       record: Anotar                  # Botones
       reject: No le alcanza
@@ -1814,20 +1981,20 @@ minigames:
       double_spend: "…"               # En el `double_spend`
       finish: Toca Terminar.
     steps:
-      - say: { name: mayra, text: "—Antes de apuntar, mira si le alcanza." }   # Globo de un vecino. Toque
+      - say: { name: mayra, text: "Antes de apuntar, mira si le alcanza." }   # Globo de un vecino. Toque
       - payment:                      # Espera Anotar o No le alcanza
           from: rolando
           to: mayra
           amount: 10
-          text: "—Le paso 10 a Mayra."          # El anuncio, en el globo de `from`
+          text: "Le paso 10 a Mayra."          # El anuncio, en el globo de `from`
           line: Rolando paga 10 a Mayra         # Lo que se escribe en los cuadernos
           valid: true                           # true: lo correcto es Anotar. false: No le alcanza
           balances: { rolando: 30, mayra: 40 }  # Solo con valid: true. Puntos tras anotarlo (los que cambian)
-          wrong: { name: mayra, text: "—Mira otra vez cuánto tiene." }   # Si elige el otro botón
+          wrong: { name: mayra, text: "Mira otra vez cuánto tiene." }   # Si elige el otro botón
       - double_spend:                 # Dos anuncios a la vez; el jugador elige qué anota
           question: Yosvany tiene 50. ¿Qué anotas?
           payments:                   # Exactamente dos
-            - { id: a-mercy, from: yosvany, to: mercy, amount: 40, text: "—Mercy, te paso 40.",
+            - { id: a-mercy, from: yosvany, to: mercy, amount: 40, text: "Mercy, te paso 40.",
                 line: Yosvany paga 40 a Mercy, option: Anotar el de Mercy, balances: { yosvany: 10, mercy: 70 } }
             - { id: a-rolando, … }
           both: Anotar los dos        # Tercera opción, que nunca se acepta
@@ -1838,7 +2005,7 @@ minigames:
 
 **Pantalla (vertical):**
 - **Arriba, el anuncio:** el globo de quien paga, con su nombre (`people[].name`) y `text`. En el `double_spend`, dos globos a la vez, uno a cada lado.
-- **Centro, tu cuaderno** (dibujado por el motor: papel cuadriculado y letra a mano): `accounts` con cada nombre y sus puntos (el jugador, con `you`), y debajo `payments` con las líneas anotadas.
+- **Centro, tu cuaderno** (dibujado por el motor: papel cuadriculado y letra a mano): `accounts` con cada nombre y sus puntos (el jugador, con su nombre: el motor usa `{nombre}` directamente y no lee `you`), y debajo `payments` con las líneas anotadas.
 - **Abajo, los cuadernos de los demás** (`people` sin `player`): pequeños. Cuando se anota un pago, cada uno muestra la misma línea con un ✓. Tras el `double_spend`, cada cuaderno muestra el pago de `split` que anotó: se ve que no coinciden.
 - **Botones:** `record` y `reject` en cada `payment`; en el `double_spend`, las dos `option` y `both`.
 - Los vecinos hablan en su globo (`say`, `wrong`). `both_wrong` sale en un recuadro sin nombre. No habla Faro.
@@ -1874,7 +2041,7 @@ minigames:
     type: dice
     labels:
       rule: La regla                  # Título de la tarjeta fija de arriba
-      you: Tú                         # Tarjeta del jugador. En las páginas se usa {nombre}
+      you: "{nombre}"                 # Obligatorio. El motor no lo lee: pone {nombre} en la tarjeta y en las páginas
       points: puntos
       checker: Solo comprueba         # Tarjeta de quien no tira
       roll: Tirar                     # Botones
@@ -1890,7 +2057,7 @@ minigames:
       check_payments: Pagos
       payments_ok: A cada uno le alcanza
       payments_bad: A alguien no le alcanza
-      check_reward: Premio del minero # Solo ✓ o ✗, sin cifra
+      check_reward: Premio de quien escribe # Solo ✓ o ✗, sin cifra
       pages: Páginas                  # Tabla: "Páginas 1–4: 50"
       more: Y así, cada vez la mitad. # Debajo de las filas de la tabla
       limit: Nunca llega a            # Marca del tope en la barra: "Nunca llega a 400"
@@ -1909,7 +2076,7 @@ minigames:
     start: { tu: 0, rolando: 40, mercy: 30 }   # Puntos tras las páginas anteriores, de miners y checkers
     hints: { roll: …, check: …, copy: …, reject: …, tamper: …, predict: …, schedule: …, finish: … }
     steps:
-      - say: { name: mayra, text: "—…" }       # Globo de un vecino (miners o checkers). Toque
+      - say: { name: mayra, text: "…" }       # Globo de un vecino (miners o checkers). Toque
       - round:                        # Una ronda: tiradas hasta que gana alguien
           rolls: 3                    # Veces que se toca Tirar; gana en la última
           winner: rolando             # Id de miners
@@ -1930,7 +2097,7 @@ minigames:
           broken: 5                   # Opcional: la página siguiente, que guardaba el sello viejo
       - predict:                      # Una por minijuego, con su `verdict` después
           name: mercy                 # Opcional: quién pregunta
-          text: "—¿…?"
+          text: "¿…?"
           options: [{ text: Sí., correct: true }, { text: … }]
       - schedule:                     # Botón "Pasar páginas": tabla del premio y barra del total
           rows:                       # Unas cuantas filas; después, labels.more
@@ -1944,7 +2111,7 @@ minigames:
 
 **Pantalla (vertical):**
 - **Arriba, la regla:** tarjeta fija con `labels.rule` y las líneas de `rule.text`.
-- **Centro, los mineros:** una tarjeta por `miners` con dos dados (la del jugador, con `you`), y el botón grande `roll`, que tira los dados de todos a la vez. Cada `checkers` tiene una tarjeta aparte, sin dados, con `labels.checker`.
+- **Centro, los mineros:** una tarjeta por `miners` con dos dados (la del jugador, con su nombre: el motor usa `{nombre}` directamente y no lee `you`), y el botón grande `roll`, que tira los dados de todos a la vez. Cada `checkers` tiene una tarjeta aparte, sin dados, con `labels.checker`.
 - **Abajo, la cadena:** las páginas como hojas en fila, cada una con su número y su **sello** (cuatro símbolos de colores que el motor deriva del contenido de la página; no es texto). Cada hoja muestra, en pequeño, el sello de la anterior.
 - **Al ganar alguien:** su página se abre en grande con sus `lines` y "`reward` `nombre`: N" (para el jugador, su nombre). Botón `check`: lista de tres puntos con ✓ o ✗: `check_dice` (los dados, "1 + 2 = 3"), `check_payments` (`payments_ok` o `payments_bad`) y `check_reward` (solo ✓ o ✗; al tocar un ✗, `reason`). Después, `copy` o `reject`.
 - Los vecinos hablan en su globo (`say`, `predict` con `name`). `wrong` y `verdict` salen en un recuadro sin nombre.
@@ -2069,17 +2236,17 @@ minigames:
     start: { tu: 10, tomas: 0 }     # Monedas de cada uno fuera del canal, antes de abrir
     hints: { open: …, pick: Toca el cubo donde caben 10 litros., pay: …, ask: …, close: …, finish: … }
     steps:
-      - say: { name: tomas, text: "—Mejor dejamos el dinero en una caja fuerte…" }
+      - say: { name: tomas, text: "Mejor dejamos el dinero en una caja fuerte…" }
       - open: { amount: 10, line: "Abrir canal: 10", channel: { tu: 10, tomas: 0 } }
-      - say: { name: tomas, text: "—Ahora imagina que las monedas son agua…" }
-      - water: { sizes: [1, 10, 20, 500], pick: 10, wrong: "—Guardamos 10. Nuestro cubo es de 10 litros." }
+      - say: { name: tomas, text: "Ahora imagina que las monedas son agua…" }
+      - water: { sizes: [1, 10, 20, 500], pick: 10, wrong: "Guardamos 10. Nuestro cubo es de 10 litros." }
       - pay: { from: tu, to: tomas, amount: 3, valid: true, channel: { tu: 7, tomas: 3 } }
       - ask:
           name: tomas
-          text: "—¿Cuánta agua hay en los dos cubos, sumando?"
+          text: "¿Cuánta agua hay en los dos cubos, sumando?"
           options: [{ text: "10", correct: true }, { text: "7" }, { text: "13" }]
-          wrong: "—La misma que guardamos: 10. Solo cambia de cubo."
-      - pay: { from: tu, to: tomas, amount: 8, valid: false, refuse: "—En tu cubo quedan 7. No me puedes pasar 8." }
+          wrong: "La misma que guardamos: 10. Solo cambia de cubo."
+      - pay: { from: tu, to: tomas, amount: 8, valid: false, refuse: "En tu cubo quedan 7. No me puedes pasar 8." }
       - pay: { from: tomas, to: tu, amount: 2, valid: true, channel: { tu: 9, tomas: 1 } }
       - close: { line: "Cerrar canal: {nombre} 9 · Tomás 1", hands: { tu: 9, tomas: 1 } }
       - finish: true
@@ -2094,7 +2261,7 @@ minigames:
 - **Vista `buckets`:** **dos cubos iguales** (del tamaño `pick`, con la forma de la pieza elegida) unidos por un tubo, con el agua **azul** de cada lado y su cifra (`you` y el nombre de `other`). Lo vacío se ve vacío. **Las dos copias de la hoja siguen a la vista, una junto a cada mano**, con el reparto de ese momento: en cada `pay` con `valid: true`, se reescriben las dos con el nuevo reparto y las dos firmas (la anterior se retira).
 
 **Pasos:** cada paso es un mapa con **una** de estas claves: `say`, `open`, `water`, `pay`, `ask`, `close` o `finish`.
-- `say`: `{ name, text }`, globo de `other` o del jugador (`name: tu`; el texto con raya). Avanza con un toque.
+- `say`: `{ name, text }`, globo de `other` o del jugador (`name: tu`), con el nombre encima y el texto sin raya. Avanza con un toque.
 - `open`: espera **`labels.open`**. Las monedas del jugador (`amount`) entran en la caja; sale la hoja (`kit/hoja-doblada`) con el reparto de `channel` y **se firma con las dos firmas antes de que la caja se cierre**; luego la caja se cierra, las dos llaves giran, la cadena escribe `line` y la hoja se desdobla en dos copias, una hacia cada mano.
 - `water`: cambia de la caja a los cubos. Las monedas de la caja se vuelven agua azul y caen en los cubos: se ve que **los cubos son lo que hay dentro de la caja**. Salen en fila los recipientes de `sizes` (litros, de menor a mayor; 3 a 5; piezas `kit/cubo-1…N`, vacías, con la cifra debajo: "10 litros"). El jugador toca uno: si es `pick`, ese se llena (`kit/cubo-N-lleno`), los demás se van y aparecen los dos cubos del canal con el agua de `open.channel`; si no, `other` dice `wrong` y se vuelve a tocar.
 - `pay`: si `from` es el jugador, espera **Pasar** (con la cifra `amount`). Con `valid: true`, el agua corre por el tubo, los cubos quedan como dice `channel` y las dos copias de la hoja se reescriben con ese reparto; **la cadena no escribe nada**. Con `valid: false`, el botón tiembla, no corre nada y `other` dice `refuse`. Si `from` es `other`, sus manos inclinan su cubo tras un toque.
@@ -2139,7 +2306,7 @@ minigames:
     levels:
       - id: n2
         title: Un salto              # Opcional, cabecera pequeña
-        say: [{ name: tomas, text: "—…" }]   # Opcional: globos antes de jugar
+        say: [{ name: tomas, text: "…" }]   # Opcional: globos antes de jugar
         layout: { tu: [4, 11], tomas: [4, 6], mayra: [4, 1] }   # Dónde va cada casa: [columna, fila]
         channels:                    # Los canales de este nivel y las gotas de cada punta
           - { nodes: [tu, tomas], water: { tu: 6, tomas: 4 } }
@@ -2150,8 +2317,8 @@ minigames:
           - path: [tu, tomas, mayra]
             hops: [3, 3]             # Gotas que cruzan cada tramo
             valid: true
-            text: "—Pasó por mi casa. Tú me pasaste 3, y yo le pasé 3 de las mías a Mayra."
-        after: [{ name: tomas, text: "—…" }]   # Opcional: globos al acertar
+            text: "Pasó por mi casa. Tú me pasaste 3, y yo le pasé 3 de las mías a Mayra."
+        after: [{ name: tomas, text: "…" }]   # Opcional: globos al acertar
         hint: No tienes canal con Mayra. ¿Quién sí lo tiene?
       - id: r
         mode: receive                # El jugador toca Recibir y el motor prueba la ruta
@@ -2159,30 +2326,30 @@ minigames:
         channels: [ … ]
         payment: { from: tia, to: tu, amount: 5 }
         routes:
-          - { path: [tia, nodo, tu], hops: [5, 5], valid: false, fails_at: 2, text: "—…todas las gotas están en tu punta. No cabe." }
+          - { path: [tia, nodo, tu], hops: [5, 5], valid: false, fails_at: 2, text: "…todas las gotas están en tu punta. No cabe." }
         make_room:                   # Solo en `receive`: el jugador paga primero y hace hueco
-          say: [{ name: tomas, text: "—Manda tú primero…" }]
+          say: [{ name: tomas, text: "Manda tú primero…" }]
           payment: { from: tu, to: tomas, amount: 5 }
           path: [tu, nodo, tomas]    # El jugador la traza como en un nivel normal
           hops: [5, 5]
         retry:                       # Recibir otra vez, ya con hueco
           hops: [5, 5]
-          text: "—Ahora sí."
+          text: "Ahora sí."
       - id: d
         mode: split                  # Pago dividido: no cabe entero por ninguna ruta
         layout: { tu: [2, 11], nodo: [2, 6], tomas: [2, 1], yosvany: [7, 1], mayra: [7, 6] }
         channels: [ … ]
         payment: { from: tu, to: yosvany, amount: 5 }
         routes:                      # Todas, con el pago entero; ninguna válida
-          - { path: [tu, nodo, tomas, yosvany], hops: [5, 5, 5], valid: false, fails_at: 3, fits: 3, text: "—…Por aquí caben 3, no 5." }
-          - { path: [tu, nodo, mayra, yosvany], hops: [5, 5, 5], valid: false, fails_at: 2, fits: 2, text: "—…Por aquí caben 2, no 5." }
+          - { path: [tu, nodo, tomas, yosvany], hops: [5, 5, 5], valid: false, fails_at: 3, fits: 3, text: "…Por aquí caben 3, no 5." }
+          - { path: [tu, nodo, mayra, yosvany], hops: [5, 5, 5], valid: false, fails_at: 2, fits: 2, text: "…Por aquí caben 2, no 5." }
         split:                       # Solo en `split`
-          say: [{ name: tomas, text: "—…la wallet parte el pago y lo manda por varios caminos." }]
-          held: "—Esas gotas esperan en el camino…"   # Tras mandar la primera parte
-          full: "—Por ahí ya no cabe más…"            # Si se traza una ruta sin sitio
-          done: "—Ya estaban las 5, y Yosvany las cobró todas a la vez…"  # Cuando llega todo
+          say: [{ name: tomas, text: "…la wallet parte el pago y lo manda por varios caminos." }]
+          held: "Esas gotas esperan en el camino…"   # Tras mandar la primera parte
+          full: "Por ahí ya no cabe más…"            # Si se traza una ruta sin sitio
+          done: "Ya estaban las 5, y Yosvany las cobró todas a la vez…"  # Cuando llega todo
           hint: Toca Mandar para mandar lo que cabe…  # Opcional: pista tras el primer fallo (sustituye a `hint`)
-    finish: { name: tomas, text: "—…" }   # Opcional: globo final antes de Terminar
+    finish: { name: tomas, text: "…" }   # Opcional: globo final antes de Terminar
 ```
 
 **El plano (pantalla vertical).** Fondo: papel cuadriculado blanco roto con líneas azul grisáceo muy claras; trazo de bolígrafo azul oscuro (tinta), como la página del capítulo 2. La zona del plano va entre la cabecera (`title`) y los botones; los globos de Tomás salen encima, abajo, sin tapar las casas del trazo en curso.
@@ -2258,7 +2425,7 @@ minigames:
         name: Yunior                         # Opcional: nombre del globo
         sign: yunior                         # Opcional: su seña (globo y manos, §2.1.1)
         steps:
-          - say: { name: yunior, text: "—Un saquito, 1 000 sats en fichas." }
+          - say: { name: yunior, text: "Un saquito, 1 000 sats en fichas." }
           - pay: { amount: 1000, give: 2048, tokens: [2048], thought: "¿2 048 por un saquito de 1 000?" }
           - receive: { tokens: [512, 32, 4], voucher: vale-vuelto, gets: carbon }   # El vuelto
           - think: Como Yosvany con los cuadernos.
@@ -2267,7 +2434,7 @@ minigames:
         name: Mercy
         sign: mercy
         after: yunior                        # Opcional: solo se juega después de esta parada
-        not_yet: { name: mercy, text: "—Trae carbón primero, que el fogón se me apaga." }   # Si se toca antes
+        not_yet: { name: mercy, text: "Trae carbón primero, que el fogón se me apaga." }   # Si se toca antes
         steps:
           - pay: { amount: 500, give: 512, tokens: [512], thought: La de 512 que me dio Yunior. }
           - receive: { tokens: [8, 4], gets: cafetera }
@@ -2279,8 +2446,8 @@ minigames:
           - show: { name: Happy Pay, unit: HappyT, amount: 100, note: "1 HappyT = 1 dólar · Tu inversión se duplica cada mes" }   # La pantalla de su teléfono
           - choice:
               options:
-                - { text: "¿Y quién te los guarda?", reply: { name: rolando, text: "—Happy Pay. Una empresa grande." } }
-                - { text: Qué bien., reply: { name: rolando, text: "—Ya era hora de algo que no se derrita." } }
+                - { text: "¿Y quién te los guarda?", reply: { name: rolando, text: "Happy Pay. Una empresa grande." } }
+                - { text: Qué bien., reply: { name: rolando, text: "Ya era hora de algo que no se derrita." } }
     required: [yunior, mercy]                # Paradas obligatorias; las demás son opcionales
     goal: [carbon, cafetera]                 # Objetos del kit que tienen que estar en la jaba
     end: [Comí caliente. Sin internet.]      # Pensamientos al terminar
@@ -2290,7 +2457,7 @@ minigames:
 **Pantalla (vertical):** el fondo oscurecido; la linterna, que sigue al dedo (arrastrar mueve la luz; tocar dentro de la luz un sitio lo activa); las `lights` brillan solas (`cream`: crema pálido; `cold`: blanco frío; **nunca ámbar ni naranja**); arriba a la izquierda, pequeño, `labels.balance` con las fichas del teléfono y la batería de la escena anterior; abajo, la tira `labels.bag` con los objetos de la jaba. Los globos salen desde el sitio de quien habla, con su nombre y su seña en miniatura; los pensamientos, en nube. **Con animaciones reducidas**, la máscara se aclara y los sitios se señalan con un contorno que respira (escala 1,00 → 1,04); el contorno sale siempre que la linterna pasa por encima de un sitio.
 
 **Pasos de cada parada** (`steps`, en orden; cada paso es un mapa con **una** de estas claves):
-- `say: {name, text}`: globo de esa persona (`name`: el `id` de una parada con `name`, o `tu` para el jugador; texto con raya). Avanza con un toque.
+- `say: {name, text}`: globo de esa persona (`name`: el `id` de una parada con `name`, o `tu` para el jugador, que sale como pensamiento). El globo lleva el nombre encima; el texto, sin raya. Avanza con un toque.
 - `think: <texto>`: pensamiento del jugador.
 - `pay: {amount, tokens, give, thought, gets}`: **pago sin conexión**. El teléfono sube desde abajo con Marañón (la escena, detrás y oscurecida) → **Enviar** › **Fichas** → `amount` (ya escrito) → "Sin conexión. Solo puedes dar fichas que ya tienes." y la lista "Tus fichas: …" con las de `tokens` marcadas (borde gris claro, nunca naranja). Si `tokens` suma `amount` (pago exacto), el botón "`labels.give` `amount`". Si no hay fichas para el importe exacto, lleva **`give`**: el motor dice "No tienes fichas para 500 exactos. Puedes dar 512.", sale `thought` (pensamiento, opcional) y el botón "`labels.give` 512"; `tokens` suma `give`. Debajo, el aviso fijo: "Quien las recibe no puede saber si ya se gastaron hasta tener datos." Al tocar el botón: QR grande → la entrega (`images.handover`: las manos del jugador según su género y las de quien cobra, con su teléfono, §12.3.1). Marañón **sugiere** las fichas (en ElCaju se eligen a mano: lo cuenta el manual). `gets` (opcional): objeto del kit que pasa a la jaba en la entrega.
 - `receive: {tokens, voucher, gets}`: **cobro sin conexión**. La entrega al revés: las manos de la otra persona dan el vale (`voucher`, id de `maranon.vouchers`, en papel: pasa a la jaba con su QR) y `gets` (objeto del kit); su teléfono pasa `tokens` y Marañón (Recibir › Fichas, que el minijuego abre por el jugador), sin datos, dice "Guardada. Sin datos no se puede saber si ya se gastó." `tokens`, `voucher` y `gets`: al menos uno. Las fichas recibidas se pueden dar en una parada posterior sin canjearlas (el protocolo lo permite; ElCaju no: lo cuenta el manual).
@@ -2339,18 +2506,18 @@ minigames:
       - scan: { voucher: vale-vuelto, check: [32, 4, 8, 4] }
       - other_scan: { seat: mercy, voucher: vale-yunior }
       - if: "aviso_mercy == 1"
-        say: { name: mercy, text: "—Y tú me avisaste. Lo leí tarde." }
+        say: { name: mercy, text: "Y tú me avisaste. Lo leí tarde." }
       - pass: { from: yunior, to: mercy, amount: 500 }
       - ask:
           thought: "¿Por qué no le valió a Mercy?"
           options: [{ text: Quien llevó primero el QR a la mint, cobró., correct: true }, { text: La mint se equivocó. }]
-          wrong: { name: yunior, text: "—El papel no es el dinero: el QR sí." }
+          wrong: { name: yunior, text: "El papel no es el dinero: el QR sí." }
       - keep:
           thought: Si mañana sigue el apagón, ¿cuánto dejo en fichas?
           balance: 1000
           options:
-            - { text: Todo, por si acaso., amount: 1000, reply: { name: yunior, text: "—…" } }
-            - { text: "Lo del pan: 500.", amount: 500, correct: true, reply: { name: yunior, text: "—Eso hago yo." } }
+            - { text: Todo, por si acaso., amount: 1000, reply: { name: yunior, text: "…" } }
+            - { text: "Lo del pan: 500.", amount: 500, correct: true, reply: { name: yunior, text: "Eso hago yo." } }
       - choice: { options: [{ text: Tú sabrás. }] }
       - finish: true
     hints: { scan: Toca el vale para escanearlo., ask: …, keep: …, choice: …, finish: Toca Terminar. }
@@ -2409,7 +2576,7 @@ minigames:
       - stamp: { think: Pido una ficha de 512. }
       - ask: { thought: …, options: [ … ], wrong: { name: tu, text: … } }
       - open: { think: [ …, … ] }
-      - give: { to: yunior, say: { name: yunior, text: "—…" } }
+      - give: { to: yunior, say: { name: yunior, text: "…" } }
       - redeem: { by: yunior, result: paid, think: … }
       - redeem: { by: other, photo: true, result: spent, think: … }
       - redeem: { by: other, forged: true, result: forged, think: … }
@@ -2472,8 +2639,8 @@ minigames:
     goods: { item: frijol, count: 5 }          # Delante de ti
     money: { item: billete, seat: rolando }     # Delante de `there`
     steps:
-      - say: { name: mayra, text: "—…" }
-      - choose: { options: [{ text: …, play: money_crosses, reply: { name: mayra, text: "—…" } }, …] }
+      - say: { name: mayra, text: "…" }
+      - choose: { options: [{ text: …, play: money_crosses, reply: { name: mayra, text: "…" } }, …] }
       - lock: true
       - pay_fiat: { from: rolando }
       - ask: { options: [{ text: Contarlos, correct: true, reply: { name: tu, text: Todos. } }, { text: …, wrong: [ … ] }] }
@@ -2485,7 +2652,7 @@ minigames:
 ```
 
 **Pasos** (en orden; cada paso, un mapa con **una** de estas claves, más `if` opcional):
-- `say: {name, text}`: globo de `tu` (el jugador, con raya: habla en la mesa) o de un id de `seats`. `think: <texto>`: nube del jugador.
+- `say: {name, text}`: globo de `tu` (el jugador, que habla en la mesa) o de un id de `seats`, con el nombre encima y el texto sin raya. `think: <texto>`: nube del jugador.
 - `choose: {options}`: botones donde **todas las opciones siguen** (no hay correcta). Cada opción: `text`, `reply` (`{name, text}`) y `play` opcional: `money_crosses` (los billetes cruzan la raya y vuelven solos) o `goods_cross` (los frijoles cruzan y vuelven).
 - `ask: {options, hint}`: botones con **una sola** `correct: true` y su `reply`; las demás llevan `wrong` (lista de `{name, text}`) y se vuelve a elegir. `hint` (opcional, también en `choose`): la pista de **ese** paso; manda sobre `hints.ask` (o `hints.choose`). Útil cuando hay dos `ask` con preguntas distintas.
 - **La llave es siempre del sitio `key`** (en el capítulo 6, Mayra, que en la mesa hace de mediadora; solo es el ejemplo de la mesa: en Mostrón la llave es del nodo, que no es suyo, decisión de la persona del 9 de diciembre de 2026): está junto a **su** mano desde el principio, y es **su** mano (pulsera de cuentas, `hands-mayra-*`, la de girar la llave) la que cierra el candado, abre hacia el otro lado y abre hacia ti. Nunca la toca otra mano. La lata no se abre sola.
@@ -2533,6 +2700,105 @@ minigames:
 
 **Reglas que comprobará `lint-content`:** `trade` es un id de `mostron.my_orders`, y antes en el capítulo hay una línea `counterpart_marks: dispute` de esa orden; la escena `minigame` va justo después. `labels` con las cuatro claves. Un solo `result` y un solo `finish` (el último). `attach` con una sola `correct`. **Error** si un texto del minijuego pide las palabras de la semilla en boca del árbitro (aviso, para revisión humana, si aparece "palabras" en un `say` del árbitro). `hints` con `attach`, `write` y `finish`. Textos que pasan por género, términos y placeholders: `labels`, `say.text`, `think`, `options[].text`, `wrong.text`, `write.text` y `hints`.
 
+### 12.14 `type: hooks` ("Los anzuelos") — capítulo 7 (NUEVO)
+
+> 10 de diciembre de 2026. Spec: `specs/07-the-hook.md` §5. Pendiente en `lint-content` y en el motor.
+
+Plano **"teléfono"**: se juega **sobre el chat de verdad**, con la interfaz de la mensajería. Los mensajes del Agente ya están en el chat (líneas del guion); el minijuego los parte en **trozos** que se pueden tocar. Una ronda por escena `minigame`; en el capítulo 7, cuatro.
+
+```yaml
+minigames:
+  anzuelos-daylin:
+    type: hooks
+    chat: { app: teveotodus, name: Daylin }           # La conversación sobre la que se juega
+    labels: { intro: Marca los anzuelos., next: Seguir }
+    need: 2                                           # Anzuelos mínimos para seguir
+    innocent: Eso es normal. Un estafador también saluda.   # Al tocar un trozo inocente
+    messages:
+      - line: s1-manana/d2                            # Una línea del guion: <escena>/<línea>
+        spans:
+          - { text: "Hace un rato te transferí 2 500 CUP por error. ", plain: true }   # No se toca
+          - { text: "Me equivoqué en un número.", hook: doesnt_add_up, why: "…" }
+          - { text: " Era para mi hermana.", plain: true }
+    reached: Antes de devolver nada, miro mi banco.   # Pensamiento al llegar a `need`
+    compare: { receipt: s1-manana/d3, card: […], time: …, op: …, name: …, same: …, done: …, exit: … }
+    choices:
+      - { text: Devolvérselos, think: "…", set: { devolver_tentado: 1 } }
+      - { text: "…", correct: true, set: { daylin_respuesta: 1 } }
+    mark_agent: Daylin
+    hints: { mark: [ "…", "…" ], compare: …, choose: … }
+```
+
+**1. Marcar.** Arriba, una franja con `labels.intro`. Los mensajes de `messages` quedan partidos en sus `spans`, con un subrayado de puntos discreto en los que se pueden tocar.
+- **`spans`**: unidos en orden, dan **exactamente** el `text` de la línea (con un bloque `m`/`f`/`n`, el `text` del trozo también puede serlo, y se compara variante a variante).
+- **Trozo con `hook`**: al tocarlo, un aro de tinta lo rodea y sale **un anzuelo pequeño** con su etiqueta (texto del motor) y, debajo, `why` si lo hay (opcional, corto). `think` (opcional): un pensamiento del jugador al marcarlo. Las etiquetas: `rush` **Prisa** · `impersonates` **Se hace pasar por alguien** · `asks_payment` **Te pide pagar** · `asks_words` **Te pide tus palabras** · `link_or_file` **Enlace o archivo** · `promises_gift` **Promete regalos o ganancias** · `blocks_check` **No quiere que compruebes** · `knows_your_story` **Sabe lo que contaste** · `doesnt_add_up` **No cuadra**.
+- **Trozo sin `hook`**: al tocarlo, `reply` si lo tiene o, si no, `innocent`. Sin penalización.
+- **`plain: true`**: texto de unión, que no se toca.
+- Con `need` anzuelos marcados aparece `labels.next`; se pueden marcar más. Al tocarlo, `reached` (pensamiento, opcional).
+
+**2. Comparar** (`compare`, opcional; ronda 1). El jugador abre la foto del comprobante (`receipt`, la línea con `receipt` y `compare: true`, §2.15) y toca **Comparar con mi Historial**. La pantalla se parte en dos: **arriba, el comprobante**; **abajo, el Historial de TuZona** (`tuzona.movements`), con la tarjeta del jugador completa en la cabecera (*"Tu tarjeta: 0000 0000 0000 4821"*) y la hora del teléfono en la barra. El jugador toca en el comprobante:
+- la **tarjeta de destino**: el motor resalta los dígitos que no coinciden con la de la cabecera; después, los pensamientos de `card` (texto o lista);
+- la **hora** (la del teléfono + `time_offset_min`): `time`;
+- el **No.Operación**: `op`;
+- el **nombre de origen**: `name` (opcional);
+- el **importe, el banco o la fecha**: `same`.
+Con tarjeta, hora y número tocados: `done`. Al cerrar la vista: `exit`. Todos son pensamientos del jugador.
+
+**3. Decidir.** `choices`: botones. Una opción **sin** `correct` muestra `think` (pensamiento, texto o lista), aplica su `set` y se vuelve a elegir. Una con **`browse: <url>`** abre esa página en Balsa (§2.10): los pensamientos salen de sus `fields.think` al tocar una casilla; Balsa se cierra, aplica `set` y se vuelve a elegir. Una con **`correct: true`** aplica su `set` y **termina** la ronda: lo que pasa después lo cuenta el guion, con `if` sobre esas variables (en el capítulo 7, `daylin_respuesta` y `pregunta_tia`). El texto de la opción no se envía como mensaje.
+
+**4. Marcar al Agente.** Al terminar, el contacto `mark_agent` (el `name` de un contacto o el `from` de un `forwarded`) queda con el anzuelo (§2.16).
+
+**Notas para el motor:** sin cronómetro ni cuenta atrás. Sin derrota. Si se cierra la app a mitad, se retoma al principio de la ronda. Accesibilidad: cada trozo tocable es un botón con su texto; el anzuelo marcado se anuncia con su etiqueta.
+
+**Reglas que comprobará `lint-content`:** `chat.app` es una mensajería; cada `messages[].line` existe, es anterior a la escena del minijuego y tiene `text`; los `spans` unidos dan su `text` (por variante); cada `hook` es una de las nueve etiquetas; `plain` y `hook` no van juntos; `need` ≥ 1 y ≤ el número de trozos con `hook`; `choices` con al menos una `correct: true`, y las que no lo son llevan `think` o `browse`; `browse` es una `url` de `phone.web.pages` con `fields`; `compare.receipt` es una línea con `receipt.compare: true`; `mark_agent` es un contacto o el `from` de un `forwarded`; `hints` con `mark` (lista) y `choose`, y `compare` si hay `compare`. Textos que pasan por género, términos y placeholders: `labels`, `innocent`, `spans[].why`, `spans[].reply`, `spans[].think`, `reached`, todo `compare`, `choices[].text`, `choices[].think` y `hints`. **Agentes:** las líneas de `messages` son de `speaker: agent`.
+
+### 12.15 `type: apk_check` ("El sello") — capítulo 7 (NUEVO)
+
+> 10 de diciembre de 2026. Spec: `specs/07-the-hook.md` §6. Pendiente en `lint-content` y en el motor.
+
+Plano **"teléfono"**: el archivo recibido (§2.12), el instalador del sistema, Apklisto, Balsa (§2.10) y el **teléfono de pruebas** de quien guía. Quien guía habla en globos con su seña, abajo, sin nombre delante (el motor lo pinta). **El juego nunca instala el archivo** en el teléfono del jugador.
+
+```yaml
+minigames:
+  sello:
+    type: apk_check
+    guide: { id: pedrito, name: Pedrito, sign: kiko }
+    file: { name: Mostrón.apk, size: 41 MB, origin: bluetooth, from: Yosvany, publisher: null, seal: KDMEJCLN }
+    official: { page: mostron.kvola/descargas }       # Una página de phone.web con un bloque `seal`
+    store_app: mostron                                # La ficha de Apklisto con `website`
+    test_phone:
+      app_name: Mostrón
+      requests:
+        - { id: camera, text: "¿Permitir que Mostrón acceda a la cámara?" }
+        - { id: sms, text: "¿Permitir que Mostrón lea tus SMS?", odd: true }
+      normal: Esa sí puede necesitarla.
+    need: 2                                           # Peticiones raras que hay que marcar
+    steps: [ … ]
+    hints: { open_file: …, try_install: …, … }
+```
+
+**Pantallas del motor:**
+- **Detalles del archivo**: icono genérico de paquete, `file.name`, `file.size`, **De dónde viene** (*"Bluetooth · teléfono de Yosvany"*), **Publicado por** (`publisher`; con `null`, *"(no consta)"*), **Sello** (`file.seal`) y los botones **Instalar** y **Borrar**. (Simplificación: Android no calcula la huella de un archivo; lo cuenta el manual.)
+- **El aviso de apps desconocidas**: *"Por tu seguridad, tu teléfono no puede instalar apps desconocidas de esta fuente."* · **Ajustes** / **Cancelar**. **Ajustes no activa nada.** No hay lista de permisos antes de instalar (como Android desde la versión 6).
+- **Comparar sellos**: las dos filas, una encima de otra (la del archivo y la oficial).
+- **El teléfono de pruebas**: una hoja con el marco de **otro teléfono**, más viejo y gastado (que no se confunda con el del jugador), con las peticiones de `test_phone.requests` una detrás de otra (diálogos tipo Android, sin copiar su diseño). El jugador **marca** las raras (no contesta Permitir ni No permitir).
+
+**Pasos** (en orden; cada uno, un mapa con **una** clave):
+- `say: {name, text}`: globo de quien guía (`name` = `guide.id`). `think: <texto>`: nube del jugador.
+- `open_file: true`: espera que toque el archivo; se abre **Detalles del archivo**.
+- `try_install: {settings, settings_set, cancel}`: espera **Instalar**; sale el aviso. Con **Ajustes**: los globos de `settings`, aplica `settings_set` y vuelve a Detalles. Con **Cancelar**: los de `cancel`. Los dos siguen al paso siguiente.
+- `tap: {field: publisher | origin | seal}`: espera un toque en esa fila de Detalles.
+- `ask: {options}`: como en `escrow` (§12.12): una sola `correct: true` con su `reply` opcional; las demás con `wrong` (lista de `{name, text}` o `{name: tu, thought: true, text}`) y `set` opcional, y se vuelve a elegir.
+- `open_site: {url}`: espera que vaya a Apklisto, busque `store_app`, abra su ficha y toque **Sitio web**; Balsa se abre en `url` (la `website` de la ficha).
+- `tap_bar: {url}`: espera que toque la barra de Balsa y vea la dirección entera.
+- `open_page: {url}`: espera que llegue a esa página (por un `link`).
+- `compare_seals: {options}`: con `official.page` abierta, espera **Comparar** junto al sello oficial; salen las dos filas y las opciones (como `ask`).
+- `delete_file: true`: espera **Borrar** en Detalles y la confirmación (*"¿Borrar Mostrón.apk?"* · Cancelar / Borrar). El archivo desaparece.
+- `test_phone: true`: el teléfono de pruebas. Al tocar una petición con `odd: true`, se marca; con otra, `test_phone.normal`. Sigue con `need` marcadas.
+- `finish: true`: espera **Terminar**. Es el último paso.
+
+**Reglas que comprobará `lint-content`:** `guide` con `id`, `name` y `sign` (aviso si falta `kit/sign-<sign>.webp`); `file.seal` y el `seal` de la página `official.page` tienen 8 letras de `A` a `P` y **son distintos** (aviso si no empiezan igual: la lección es que se compara entero); `official.page` existe en `phone.web.pages` y tiene un bloque `seal`; `store_app` está en `phone.store` con `website`; las peticiones con `odd: true` son al menos `need`; pasos con una sola clave; `delete_file` antes de `test_phone`; un `finish` y es el último; ninguna opción instala el archivo; `hints` con una pista por cada tipo de paso que espera al jugador. Textos que pasan por género, términos y placeholders: `say.text`, `think`, `options[].text`, `reply.text`, `wrong[].text`, `settings`, `cancel`, `test_phone.requests[].text`, `test_phone.normal` y `hints`.
+
 ## 13. Entre capítulos (`inherit`)
 
 Desde el capítulo 1, cada capítulo **continúa** el anterior: el teléfono, la wallet y algunas variables llegan como quedaron.
@@ -2555,10 +2821,11 @@ state:
   - los **contactos** añadidos por alias y los **mensajes** de todas las conversaciones. Si `phone.chats` declara un chat que ya existe (mismo `name`), se conservan sus mensajes y su `preview` no lo cambia: `phone.chats` solo rellena los chats que faltan;
   - **Naranjita**: versión instalada, semilla, dirección, saldo y movimientos (y, desde la 1.3, sus canales; desde la 1.4, la **dirección Lightning** elegida, §2.5);
   - **Marañón** (capítulo 5): versión, mints añadidas, fichas y el estado de cada mint (una mint caída con `mint_down` sigue caída);
-  - el diagnóstico aplazado en Ajustes, si quedó pendiente.
+  - la prueba que se dejó para luego en Ajustes, si quedó pendiente.
   - tras `new_phone` (§2.6), el teléfono nuevo: sus apps, sus mensajes y su Naranjita.
 - **Capítulo jugado suelto** (sin el anterior): las apps son las de `phone.installed`, Naranjita no está instalada (salvo que el bloque `naranjita` traiga `fallback`, §2.5: entonces el motor la instala en la 1.0 con ese movimiento confirmado; capítulo 2), y la conversación de cada personaje (por ejemplo, Faro en Susurro, con su nombre) se crea al llegar su primer mensaje.
-- **No se hereda:** los datos (`network`, §2.7: cada capítulo empieza con datos), el objetivo (empieza oculto), el momento del indicador (cada capítulo lo pone con `salary:`), `clock` y `battery` (los de la primera escena `phone`) y las variables que no estén en `inherit` (por ejemplo, `derrotas`).
+- **Se hereda también, desde el capítulo 7 (NUEVO):** `pin_set` (§2.14), los contactos bloqueados y el anzuelo de los Agentes marcados (§2.16), y lo que haya en Disputas de Mostrón.
+- **No se hereda:** los datos (`network`, §2.7: cada capítulo empieza con datos), las páginas de Balsa (§2.10), el objetivo (empieza oculto), el momento del indicador (cada capítulo lo pone con `salary:`), `clock` y `battery` (los de la primera escena `phone`) y las variables que no estén en `inherit` (por ejemplo, `derrotas`).
 
 ## Reglas que comprueba `lint-content`
 
@@ -2572,13 +2839,13 @@ state:
 - Escena `comic` con `image` que no sigue el formato `IMG-NNN`; escena `minigame` sin `minigame`.
 - Texto con género al que le falta alguna de las variantes `m`, `f`, `n`, o con alguna vacía.
 - `goto`, `next` u `on_skip` que apuntan a algo que no existe.
-- Placeholders desconocidos (los permitidos son `{nombre}` y `{salario}`).
+- Placeholders desconocidos (los permitidos son los de la tabla "Placeholders", al final). `{fichas}` solo en un capítulo con bloque `maranon` y `{hueco}` solo con bloque `naranjita`.
 - **Dominios del juego** (10 de diciembre de 2026; `tone.md`): todo enlace, dominio y dirección Lightning (`nombre@dominio`) que aparezca en **cualquier texto o campo del guion**, de cualquier personaje (no solo de `speaker: agent`), incluidos `from`, `forwarded`, `link`, `url`, las páginas del navegador y los textos de los minijuegos, debe terminar en `.kvola`. Error si no. No cuentan las extensiones de archivo (`.apk`) ni las abreviaturas (`EE.UU.`).
 - Términos de `forbidden-terms.yaml` con `severity: error` **en los guiones**.
 - Semillas con palabras fuera de la lista BIP-39 en inglés o con un checksum no válido.
 
 **Campos ampliados (Prólogo):**
-- `kind` admite `setup` y `quiz`; `app` admite `lockscreen`, `teveotodus`, `quehay` y `susurro`.
+- `kind` admite `setup` y `quiz`; `app` admite `lockscreen`, `teveotodus` y `susurro`.
 - **Líneas:** una línea necesita al menos uno de `text`, `choices`, `await`, `salary`, `effect`, `set`, `goto` (sustituye a la regla "text o choices"). `text` y `choices` nunca juntos; `choices` nunca con `await` ni con `goto` de línea. Si hay `text`, hace falta `speaker`.
 - `goto` de línea y de opción, y `next`, aceptan ids de la escena o del capítulo, o los valores reservados `end` y `lose`.
 - **Estado:** `set` e `if` solo usan variables declaradas en `state`; los valores de `state` y de `set` son enteros; `if` sigue la forma `"<variable> <op> <entero>"` con un operador válido.
@@ -2597,7 +2864,7 @@ state:
 - `app` admite `home`, `apklisto` y `settings`.
 - `await` admite `{install: <app>}`. La app es válida, está en `phone.store` y no es `lockscreen`, `home` ni `apklisto`. Solo va donde la app en pantalla puede ser `apklisto` (la inicial de la escena o abierta antes con `await: {app: apklisto}`).
 - `await: {app: <app>}` no admite `lockscreen` ni `home`.
-- **`phone`:** si existe, es un mapa con `installed` (lista de apps válidas, sin repetir, sin `lockscreen` ni `home`), `store` opcional (lista de `{app, text}` con `publisher` opcional, con app válida que no esté en `installed`) y `chats` opcional (claves `teveotodus`, `quehay` o `susurro`; cada chat con `name` y `preview`).
+- **`phone`:** si existe, es un mapa con `installed` (lista de apps válidas, sin repetir, sin `lockscreen` ni `home`), `store` opcional (lista de `{app, text}` con `publisher` opcional, con app válida que no esté en `installed`) y `chats` opcional (claves `teveotodus` o `susurro`; cada chat con `name` y `preview`).
 - Los textos de `phone.store[].text`, `phone.store[].publisher`, `phone.chats.*[].name`, `phone.chats.*[].preview` y `phone.chats.*[].sender` son texto simple y pasan por la comprobación de términos prohibidos y placeholders.
 - `keep` ya no existe: es error ("Susurro ya no borra mensajes").
 
@@ -2630,7 +2897,7 @@ state:
 - **`phone.store[]`:** admite `version` (texto simple) y `copies` (lista). Cada copia: `id`, `name`, `publisher`, `text` y `screen` (`text` y `button`; `address` opcional, booleano) obligatorios; `icon`, `version`, `on_install`, `on_uninstall` y `on_open` opcionales; sin otros campos. `id`: minúsculas y guiones, único, distinto de las apps de `APPS`. Textos simples; pasan por términos prohibidos y placeholders. `icon`: existe `app/assets/icons/<icon>.webp`. `on_install` y `on_uninstall`: variables de `state`, valores enteros. `on_open`: una escena del capítulo con `detour: true`.
 - **`detour`** (escena): booleano. Una escena con `detour: true` es `phone`, no lleva `next` ni `goto` a otras escenas, puede omitir `app`, no se puede saltar y solo se llega a ella por `on_open` (aviso si ninguna copia la usa). Error si un `next` o `goto` apunta a ella.
 - **`await: {uninstall: <id>}`:** el id es el de una copia de `phone.store[].copies`. Aviso si no hay antes en el capítulo un modo de instalarla (es decir, si la copia no está en el `store`).
-- **`await`:** admite `copy_address`, `paste` y `send`. `copy_address` solo donde la app en pantalla puede ser `naranjita`; `paste` solo donde puede ser una mensajería (`teveotodus`, `quehay`, `susurro`) y después de un `copy_address` en el capítulo; `send` solo después de un `paste` en la misma escena. Ninguna de las tres lleva `text`.
+- **`await`:** admite `copy_address`, `paste` y `send`. `copy_address` solo donde la app en pantalla puede ser `naranjita`; `paste` solo donde puede ser una mensajería (`teveotodus`, `susurro`) y después de un `copy_address` en el capítulo; `send` solo después de un `paste` en la misma escena. Ninguna de las tres lleva `text`.
 - **`receive`** (línea): entero positivo. **`confirm`** (línea): `true`; error si no hay un `receive` antes en el capítulo. Las dos se añaden a `LINE_ACTIONS`. Error si el capítulo usa cualquiera y no tiene bloque `naranjita`.
 - **Escenas que no se pueden saltar:** aviso si una escena con `await: {install: …}`, `receive` o `confirm` no lleva `skippable: false` (saltarla no instala ni recibe, §2.5).
 - **`minigames`:** mapa `id → minijuego` con `type` `barter` o `auction` (§12.4; `press` se retiró y es error). El `minigame` de cada escena existe en el bloque. Aviso si un minijuego no lo usa ninguna escena. Una escena `minigame` no lleva `lines`, `app`, `clock`, `battery`, `hud` ni `overlays`.
@@ -2650,7 +2917,7 @@ state:
 **Capítulo 1, minijuegos rehechos** (9 de diciembre de 2026). Lo comprueba `lint-content`:
 - **`phone.contacts`:** lista de `{name, sign}`; `name` texto simple sin repetir; `sign` en minúsculas y guiones. Aviso si no existe `app/assets/images/kit/sign-<sign>.webp`.
 - **`photo`** (línea): id en minúsculas y guiones; aviso si no existe `app/assets/images/kit/<photo>.webp`. Solo en líneas con `speaker` y `text`, que no sean pensamientos. `surface` (opcional): `hule`, `mesa` o `losa`, y solo con `photo`.
-- **`barter` con `view`:** `view` vale `cards` (por defecto) o `chat`. Con `view: chat`, `hints` es una lista no vacía de `{item, text}` (`item` de `items`, sin repetir; `text`, lista no vacía de textos) y cada vecino admite `done` (texto de pantalla, opcional). Con `view: chat`: `app` (una mensajería: `teveotodus`, `quehay` o `susurro`), `group` (texto simple), `handover` con `image` (formato de §8.0) y `labels` con `counter`, `bag`, `ask`, `ask_message`, `offer`, `offer_title`, `how_many`, `send` y `close` (sin `wants`); sin `intro`. Cada `neighbors[].name` está en `phone.contacts` (aviso si no). Aviso si un `items[].id` no tiene `app/assets/images/kit/<id>.webp`. Las demás reglas de `barter` (§12.3 y "Capítulo 1") siguen igual, también la búsqueda de que el `goal` se puede alcanzar.
+- **`barter` con `view`:** `view` vale `cards` (por defecto) o `chat`. Con `view: chat`, `hints` es una lista no vacía de `{item, text}` (`item` de `items`, sin repetir; `text`, lista no vacía de textos) y cada vecino admite `done` (texto de pantalla, opcional). Con `view: chat`: `app` (una mensajería: `teveotodus` o `susurro`), `group` (texto simple), `handover` con `image` (formato de §8.0) y `labels` con `counter`, `bag`, `ask`, `ask_message`, `offer`, `offer_title`, `how_many`, `send` y `close` (sin `wants`); sin `intro`. Cada `neighbors[].name` está en `phone.contacts` (aviso si no). Aviso si un `items[].id` no tiene `app/assets/images/kit/<id>.webp`. Las demás reglas de `barter` (§12.3 y "Capítulo 1") siguen igual, también la búsqueda de que el `goal` se puede alcanzar.
 - **`await: {barter: <id>}`:** el id es un minijuego `barter` con `view: chat`; solo donde la app en pantalla puede ser su `app`. Un minijuego `view: chat` no lo usa ninguna escena `minigame` (error si una lo usa) y se cuenta como usado por esta línea. Aviso si la escena no lleva `skippable: false` (saltarla no da el pollo).
 - **`auction` con `view`:** `view` vale `cards` (por defecto) o `rope`. Con `view: rope`, cada opción de `predict` lleva `rope` (`down`, `same` o `up`, sin repetir); `images.stall` opcional (formato de §8.0). `auction.remember` (en cualquier vista, pero solo se dibuja en `rope`): `bidder` de `bidders`, `amount` entero positivo menor que el `price` de ese paso y `text`, que pasa por género, términos y placeholders. Las demás reglas de §12.4 no cambian.
 
@@ -2722,6 +2989,21 @@ state:
 - **Cita literal:** la regla de arriba sigue igual: ninguna cita se escribe a mano en un `text`, `thought` ni `label`.
 - **Anuncio:** aviso si, en una escena con `hotspots`, el `text` de una línea dice "cuadrito", "placa" o "tarja" (la historia no anuncia el guiño).
 
+**Capítulo 7** (10 de diciembre de 2026). **Propuesta, pendiente en `lint-content`:**
+- **`APPS`:** añadir `browser` (Balsa). Vale en `phone.installed`, `app`, `await: {app: …}` y `notify`.
+- **`phone`:** admite `web` (§2.10): `pages`, lista no vacía; cada página con `url` (sin esquema; dominio que acaba en `.kvola`, ruta opcional; única), `title` (texto simple) y `blocks` (lista no vacía; cada bloque con una sola clave de `icon`, `heading`, `text`, `fields`, `button`, `link`, `seal`). `icon`: existe `app/assets/icons/<icon>.webp`. `fields`: `count` entero de 1 a 24 y `think` lista no vacía de textos. `link`: `to` es otra `url` declarada; `text`. `seal`: `label` y `value` (8 letras de `A` a `P`). **Error** si una `url` coincide con un dominio real conocido (lista en `forbidden-terms.yaml`, con dominios completos como `mostro.network` o `github.com`, **nunca** una palabra suelta como "mostro", que tumbaría `mostron.kvola`).
+- **`phone.store[]`:** admite `website` (una `url` de `phone.web.pages`).
+- **`phone.contacts[]`:** admite `number` (8 cifras que empiezan por `00`) y `copy_of` (el `name` de otro contacto con `sign` o `icon`). Sin `sign` ni `icon`, vale si lleva `number` o `copy_of`. `copy_of` no va con `sign` ni `icon`.
+- **`tuzona.movements[]`:** `day` admite `anteayer`; `amount` admite un mapa por mes (los meses de `salary.moments` sin sufijo, enteros distintos de 0, todos del mismo signo); `to_card` (tarjeta del juego) y `bank` van juntos; `income: true` exige `amount` positivo y no lleva `to_card`; `label` es obligatorio solo sin `to_card` ni `income`. Las tarjetas entran en la regla de las cuatro últimas cifras.
+- **`receipt`** sin `trade`: en una línea de mensajería con `from`; exige `amount` (entero positivo); `compare` booleano opcional. Las demás reglas de §2.9.4 (no coincide con ningún movimiento en al menos dos campos; `op` no está en `tuzona.movements`).
+- **`mostron`:** admite `fallback` (`disputes`, lista de `{alias, result}` con `result` `cancel` o `settle`). `orders` y `my_orders`, opcionales.
+- **Líneas nuevas** (añadir a `LINE_KEYS`; `joined` también a `LINE_ACTIONS`): `forwarded` (`from` texto simple, `avatar` icono o contacto; solo con `from` y `text`), `link` (una `url` de `phone.web.pages` que aparece en el `text`; solo en mensajería con `text`), `joined` (`group`, `number` de 8 cifras que empieza por `00`, `via: invite_link`; sin `text`), `call` (`with`: un contacto; solo entre un `await: {call: X}` con el mismo X y su `await: hang_up`; con `speaker` `player` o `system` y `text`), `screenshot` (`app: naranjita` y `sats` entero positivo; con `from` y `text`) y `bluetooth` (`from` contacto, `file` con `name` y `size`, `refuse` opcional como lista de líneas `aside` o pensamientos; solo con `await: {bluetooth: accept}`).
+- **`await`** (añadir a `AWAIT_KEYED` o `AWAIT_SIMPLE`, y a `AWAIT_NO_TEXT`): `block` (un chat que existe en el capítulo; después, ninguna línea con ese `from`), `call` (un contacto de `phone.contacts`), `hang_up` (después de un `call`), `bluetooth: accept` (en la misma línea que `bluetooth`), `settings: screen_lock`, `{app: mostron, screen: disputes}` (la única `app` con `screen`), `browser` y `browser_bar` (una `url` declarada).
+- **Mensajes (`messages`):** una línea con `notify: messages` lleva `from` con un número de 8 cifras que empieza por `00`. Nadie escribe SMS: error si `speaker: player` con `from` en una escena o banner de `messages`.
+- **Agentes:** error si una línea de `speaker: agent` no lleva `from`. En sus textos, todo número de 8 cifras empieza por `00`, toda tarjeta por `0000 0000 0000` y todo enlace o dirección Lightning acaba en `.kvola` (la regla general de dominios ya lo pide).
+- **`minigames`:** `type` admite `hooks` (§12.14) y `apk_check` (§12.15), con sus reglas.
+- **Escenas que no se pueden saltar:** aviso si una escena con `block`, `call`, `settings` o `bluetooth` no lleva `skippable: false`.
+
 **Campos desconocidos y otras comprobaciones** (10 de diciembre de 2026): error ante un campo que no está en este esquema en el guion, las escenas, las líneas, las opciones de `choices` y `overlays` (por ejemplo, `awiat:`), con la lista de campos válidos; error si un `set` cambia `derrotas` (solo la cambia `lose`); y en `questions.yaml`, la opción con `dont_know: true` dice literalmente "No lo sé".
 
 **Propuestas pendientes en lint-content** (no implementadas):
@@ -2760,3 +3042,5 @@ Si una escena muestra una semilla de ejemplo, va en un campo `seed:` de la líne
 | `{sats:<orden>}` | Los sats de esa orden de monto fijo (`fixed_sats` o `fixed_cup`) en el mes del indicador, **con la unidad**: "4 854 sats". *Capítulo 6.* |
 | `{lock:<orden>}` | Lo que se bloquea en esa orden (sats + media comisión) en el mes del indicador, **con la unidad**: "4 869 sats". No se escribe "sats" detrás. *Capítulo 6.* |
 | `{ln_address}` | La dirección Lightning del jugador, entera: "mamey27@naranjita.kvola" o "carmen@naranjita.kvola". Desde `create_ln_address` (o heredada). *Capítulo 6, E6b.* |
+| `{fichas}` | Los sats que hay **de verdad** en fichas de Marañón (todas las mints), sin unidad y con espacio de miles: "500", "2 500". Para que una cifra del guion no mienta si el jugador pasó sats entre Naranjita y Marañón en juego libre. Lint: el capítulo tiene bloque `maranon`. *Capítulo 5.* |
+| `{hueco}` | Lo que cabe ahora en Naranjita (**Puedes recibir** del canal), sin unidad y con espacio de miles: "2 002". Lint: el capítulo tiene bloque `naranjita`. *Capítulo 6.* |

@@ -312,10 +312,10 @@ scenes:
       # La segunda hoja solo hace falta en la rama de la palabra 3 (spec §6.3).
       - id: l2
         speaker: system
-        text: "Mayra: —¿Una hoja? Toma dos, por si acaso."
+        text: "Mayra: ¿Una hoja? Toma dos, por si acaso."
       - id: l3
         speaker: system
-        text: "Mayra: —Y el lápiz me lo devuelves, que es el único."
+        text: "Mayra: Y el lápiz me lo devuelves, que es el único."
     next: s1-caida
 
   # La caída, en el teléfono (spec §4.1, paso 6). Pantalla de inicio con la linterna encendida
@@ -380,35 +380,20 @@ scenes:
         text: Por la mañana, camino del taller.
       - id: l2
         speaker: system
-        text: "Mayra, desde su portal: —¿Y esa cara?"
+        text: "Mayra, desde su portal: ¿Y esa cara?"
       - id: l3
         speaker: system
         text: —Se me cayó el teléfono anoche. Voy al taller.
       - id: l4
         speaker: system
-        text: "Mayra: —¡Ay, con el aguacero! ¿Y mi lápiz?"
+        text: "Mayra: ¡Ay, con el aguacero! ¿Y mi lápiz?"
       - id: l5
         speaker: system
         text: —Sano y salvo. Te lo devuelvo cuando termine una cosa.
-    next: s2-ventana
-
-  # IMG-007 (placeholder hasta que llegue): de mañana, desde la acera, una ventana abierta y un
-  # cuarto vacío (pizarra borrada, silla, escritorio, un ventilador azul con las aspas quietas).
-  - id: s2-ventana
-    kind: comic
-    image: IMG-007
-    lines:
-      - id: l1
-        speaker: system
-        text: Por el camino, una ventana abierta. Dentro, nadie.
-      - id: l2
-        speaker: player
-        thought: true
-        text: Aquí había gente que decía lo que pensaba.
     next: s2-taller
 
-  # IMG-002: el taller de Dayana. Guía local, solo en viñetas (`system` con raya; no está en el
-  # canon). Seña: destornillador de precisión y pulsera antiestática. Nunca pide las palabras.
+  # IMG-002: el taller de Dayana. Guía local, solo en viñetas (`system` con su nombre delante y sin
+  # raya; no está en el canon). La raya queda para el jugador. Seña: destornillador de precisión y pulsera antiestática. Nunca pide las palabras.
   - id: s2-taller
     kind: comic
     image: IMG-002
@@ -418,49 +403,49 @@ scenes:
         text: El taller de la esquina.
       - id: l2
         speaker: system
-        text: "Dayana: —Le entró agua y se partió la placa. Este no enciende más."
+        text: "Dayana: Le entró agua y se partió la placa. Este no enciende más."
       - id: l3
         speaker: system
         text: —¿Y lo que tenía dentro?
       # "Salva": en Cuba, la copia de seguridad (decidido). Naranjita y Faro dicen "copia de seguridad".
       - id: l4
         speaker: system
-        text: "Dayana: —¿Hiciste salva de algo?"
+        text: "Dayana: ¿Hiciste salva de algo?"
       - id: l5
         speaker: system
         text: —No.
       - id: l6
         speaker: system
-        text: "Dayana: —¿Tenías alguna wallet?"
+        text: "Dayana: ¿Tenías alguna wallet?"
       - id: l7
         speaker: system
         text: —Naranjita. Con 21 000 sats.
       - id: l8
         speaker: system
-        text: "Dayana: —¿Anotaste las 12 palabras?"
+        text: "Dayana: ¿Anotaste las 12 palabras?"
       - id: l9
         speaker: system
         text: —¿Qué palabras?
       - id: l10
         speaker: system
-        text: "Dayana: —Entonces esos sats ya no los mueve nadie. Lo siento."
+        text: "Dayana: Entonces esos sats ya no los mueve nadie. Lo siento."
       # Contra la foto: la foto estaba en el mismo teléfono que se rompió.
       - id: l11
         speaker: system
-        text: "Dayana: —Aquí viene gente así cada semana. Algunos tenían las palabras en una foto. En el mismo teléfono roto."
+        text: "Dayana: Aquí viene gente así cada semana. Algunos tenían las palabras en una foto. En el mismo teléfono roto."
       # La primera persona del juego que dice la regla: un técnico tampoco las pide.
       - id: l12
         speaker: system
-        text: "Dayana: —Y si un técnico te pide las palabras para \"arreglarte\" la wallet, vete de ahí. Yo no las pido nunca."
+        text: "Dayana: Y si un técnico te pide las palabras para \"arreglarte\" la wallet, vete de ahí. Yo no las pido nunca."
       - id: l13
         speaker: system
-        text: "Dayana: —¿Tienes otro teléfono?"
+        text: "Dayana: ¿Tienes otro teléfono?"
       - id: l14
         speaker: system
         text: —El viejo. En la gaveta.
       - id: l15
         speaker: system
-        text: "Dayana: —Tráelo y te paso la línea."
+        text: "Dayana: Tráelo y te paso la línea."
     next: s3-viejo
 
   # === E3. El teléfono viejo (spec §4.3 y §8) =======================================
@@ -483,7 +468,7 @@ scenes:
     skippable: false
     lines:
       # El teléfono viejo (esquema §2.6): solo estas apps; sin Susurro, sin Naranjita, sin mensajes.
-      # La semilla vieja se borra de verdad. Los datos del juego (diagnóstico, progreso) no se tocan.
+      # La semilla vieja se borra de verdad. Los datos del juego (progreso) no se tocan.
       - id: l1
         new_phone:
           installed: [teveotodus, tuzona, apklisto, settings]
@@ -754,8 +739,8 @@ scenes:
 
   # === E5. "Solo la palabra 3" (spec §6) ============================================
   # El falso soporte: `agent` con `from` (decidido). Avatar: el icono de Naranjita Max
-  # (phone.contacts). Sin enlaces. No copia la pregunta 3 del diagnóstico: aquí ofrece
-  # recuperar los sats perdidos, no "verificar la cuenta".
+  # (phone.contacts). Sin enlaces. Aquí ofrece recuperar los sats perdidos, no "verificar la
+  # cuenta": otra variante de la misma estafa.
   - id: s5-soporte
     kind: phone
     app: susurro
@@ -998,7 +983,7 @@ scenes:
         text: Se lo puede llevar todo. Hay que pasarlo a otra wallet.
       - id: p5a2
         speaker: guide
-        text: Eso, y enseguida. Mejor en un teléfono limpio.
+        text: Eso, y enseguida. Mejor en un teléfono limpio, sin apps raras.
       - id: p5a3
         speaker: guide
         text: Y la hoja vieja se destruye.
@@ -1015,7 +1000,7 @@ scenes:
         text: Las palabras son la wallet. Con ellas, cualquiera la abre en su teléfono, sin el tuyo.
       - id: p5x2
         speaker: guide
-        text: Lo que se hace es crear otra wallet, mejor en un teléfono limpio, y pasar todo enseguida. Y la hoja vieja se destruye.
+        text: Lo que se hace es crear otra wallet, mejor en un teléfono limpio, sin apps raras, y pasar todo enseguida. Y la hoja vieja se destruye.
       - id: p5y
         speaker: guide
         text: Para pasar hace falta enviar. Eso viene más adelante.
@@ -1276,7 +1261,7 @@ scenes:
         text: Quisiera mandarte algo, pero por las vías de siempre tarda semanas y se queda un pedazo por el camino.
       - id: l6
         speaker: player
-        text: Mi tía Carmen quiere mandarme algo desde fuera, pero por donde siempre tarda y cobran. ¿Y con Bitcoin? ¿Hay que esperar un bloque cada vez?
+        text: Mi tía Carmen quiere mandarme algo desde fuera, pero por donde siempre tarda y cobran mucho. ¿Y con Bitcoin? ¿Hay que esperar un bloque cada vez?
       - id: l7
         speaker: guide
         text: Para eso hay otro camino. Más rápido. Mañana.
@@ -1294,6 +1279,8 @@ scenes:
       # lo recomendable es que la nueva genere su propia semilla y pasar los sats; cargar estas 12
       # en otra wallet compatible también los recupera. Primero lo recomendable, para no animar a
       # reutilizar una semilla que haya podido verse. Sin "de verdad" ni mención del juego.
+      # "Que use 12 palabras" simplifica: tiene que ser BIP-39 y a veces hay que elegir la ruta.
+      # Lo matiza el manual (Electrum y rutas de derivación).
       - id: l9
         speaker: player
         thought: true
@@ -1301,7 +1288,7 @@ scenes:
       - id: l9b
         speaker: player
         thought: true
-        text: Aunque con estas 12 también podría recuperarlos en otra wallet compatible.
+        text: Aunque con estas 12 también podría recuperarlos en otra wallet que use 12 palabras.
       - id: l10
         speaker: player
         thought: true

@@ -33,11 +33,23 @@ Future<void> _tap(WidgetTester tester, String key) async {
   expect(f, findsOneWidget, reason: key);
   await tester.tap(f);
   await tester.pumpAndSettle();
+  _pageClear(tester);
 }
 
 Future<void> _tapScreen(WidgetTester tester) async {
   await tester.tapAt(const Offset(180, 300));
   await tester.pumpAndSettle();
+  _pageClear(tester);
+}
+
+/// Dados: la página cambiada y el globo nunca se tapan (recorrido de pantallas, 10 dic 2026).
+var _sawPageAndSpeech = false;
+void _pageClear(WidgetTester tester) {
+  final page = find.byKey(const ValueKey('dice-tampered-page'));
+  final speech = find.byKey(const ValueKey('dice-speech'));
+  if (page.evaluate().isEmpty || speech.evaluate().isEmpty) return;
+  _sawPageAndSpeech = true;
+  expect(tester.getRect(page).bottom, lessThanOrEqualTo(tester.getRect(speech).top + 0.5));
 }
 
 void main() {
@@ -138,6 +150,7 @@ void main() {
       await _tapScreen(tester);
       await _tap(tester, 'dice-finish');
       expect(done, isTrue);
+      expect(_sawPageAndSpeech, isTrue, reason: 'La página cambiada y un globo, a la vez');
       expect(tester.takeException(), isNull);
     });
   }

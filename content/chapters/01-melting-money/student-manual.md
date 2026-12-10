@@ -115,6 +115,10 @@ En la vida real también hay wallets falsas en las tiendas, con nombre e icono c
 - **No instales una APK que te pasan**, aunque venga de alguien conocido, sin comprobar que es la auténtica.
 - **Nadie duplica tus sats.** "Envíame y te devuelvo el doble" es siempre una estafa. Lo que envías no vuelve.
 
+**Los bitcoiners usamos Zapstore.** Es una tienda de apps para Android, abierta y construida sobre Nostr, una red de mensajes que no tiene dueño. Te dice quién publica cada app y, antes de instalarla, comprueba que el archivo es el mismo que publicó su desarrollador. Aun así, mira el desarrollador, como en Apklisto. Zapstore se baja de su web oficial, https://zapstore.dev
+
+<!-- # REVISAR: si zapstore.dev y su catálogo se abren desde Cuba sin VPN (comprobado en zapstore.dev el 2026-12-10). -->
+
 ## 5. Pendiente, confirmado y el Simulador
 
 Cuando Faro te envió los 21 000 sats, el pago salió primero como **Pendiente** y después como **Confirmado**.

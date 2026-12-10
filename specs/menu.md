@@ -15,7 +15,7 @@ Hoy la app abre directamente el teléfono del juego (tras el aviso de la primera
 ## 2. Cómo arranca hoy (lo que hay que tener en cuenta)
 
 - `main.dart` carga `GameController.load()` antes de pintar nada: lee todos los capítulos, el glosario y la partida, y **arranca el motor** (`engine.start()`). Después muestra `NoticeScreen` la primera vez (archivo `notice`) y luego `PhoneFrame` con el teléfono.
-- La partida vive en la carpeta privada de la app, en tres archivos JSON: `save` (estado del capítulo en curso), `answers` (respuestas de los diagnósticos) y `notice` (aviso aceptado). Escritura atómica (temporal + renombrar), sin red. `SaveStore` solo sabe leer y escribir: **no sabe borrar**.
+- La partida vive en la carpeta privada de la app, en tres archivos JSON: `save` (estado del capítulo en curso), `answers` (respuestas de las pruebas `kind: quiz`; hoy vacío, porque el juego ya no tiene prueba final: decisión de la persona, 10 de diciembre de 2026) y `notice` (aviso aceptado). Escritura atómica (temporal + renombrar), sin red. `SaveStore` solo sabe leer y escribir: **no sabe borrar**.
 - Nombre y género se piden **dentro de la historia**: es la primera escena del Prólogo (`s0-configura`, `kind: setup`, "Configura tu teléfono"). El género se cambia luego en Ajustes del teléfono.
 - `GameController.newGame()` vuelve al primer capítulo y borra el estado, pero **conserva `answers`**.
 - Hay dos botones de depuración de "nueva partida": en Ajustes del teléfono (`phone/apps/settings.dart`) y en `phone/phone_shell.dart` (línea 413).
@@ -71,7 +71,7 @@ Se reutilizan las portadas que ya están en el juego; **no se encarga ninguna im
 | 3. Las 12 palabras | `02-everyones-ledger/IMG-005` |
 | 4. El rayo | `03-twelve-words/IMG-006` |
 | 5. El apagón | `04-the-lightning/IMG-004` |
-| 6. La plaza | `05-the-blackout/IMG-006` |
+| 6. Timbiriche | `05-the-blackout/IMG-006` |
 | 7. El anzuelo | `06-the-plaza/IMG-003` |
 | Capítulos siguientes | La `image` de la escena de portada que cierra el capítulo anterior |
 
@@ -96,7 +96,7 @@ Al confirmar se borran `save` **y** `answers` de la historia elegida (con `SaveS
 - Hoy hay una sola: **Despierta**.
   - Línea: *"Aprende Bitcoin desde cero."*
   - Progreso: *"Sin empezar"*, *"Capítulo 4: El rayo"* o *"Terminada"*. **Sin el total ("de 10")**: el APK aún no trae todos los capítulos y el número total confundiría.
-  - **"Terminada"** = se terminó el **capítulo final de la historia**, que se fija en la ficha de la historia (`final_chapter` en `content/story.yaml`; para *Despierta*, el capítulo 9, "El faro"; antes "Fuera del Simulador", título cambiado el 9 de diciembre de 2026). **No** es "el último capítulo que trae el APK": quien termina el capítulo 6 de un APK que llega hasta el 6 ve *"Capítulo 6: La plaza"*, no *"Terminada"*.
+  - **"Terminada"** = se terminó el **capítulo final de la historia**, que se fija en la ficha de la historia (`final_chapter` en `content/story.yaml`; para *Despierta*, el capítulo 9, "El faro"; antes "Fuera del Simulador", título cambiado el 9 de diciembre de 2026). **No** es "el último capítulo que trae el APK": quien termina el capítulo 6 de un APK que llega hasta el 6 ve *"Capítulo 6: Timbiriche"*, no *"Terminada"*.
 - Tocar la tarjeta la elige como historia del menú y vuelve al menú. Continuar, Nueva partida y Borrar la partida actúan siempre sobre la historia elegida. La app **recuerda la última historia elegida** (sección 7).
 - Al final de la lista, el sitio de las historias descargables (sección 6): **un hueco gris, sin texto y que no se puede tocar** (decidido: no se promete nada que no tenga fecha).
 
@@ -112,7 +112,7 @@ Al confirmar se borran `save` **y** `answers` de la historia elegida (con `SaveS
 - Muestra `content/canon/apps.yaml` tal como dice su cabecera: `intro`, después `tips` y después cada app con sus equivalentes reales, su custodia, sus capas y sus enlaces. La frase "Esto no es una recomendación" sale **una vez**, en `intro` (se quitó de `tips`).
 - **Solo las apps con `chapter` menor o igual que el capítulo alcanzado** (sin partida: solo las del Prólogo). Así no se adelanta la historia.
 - Los enlaces se muestran **enteros, sin cortar con "…"**, como texto que se puede copiar. **No se abren** desde la app: sin conexión no sirve, y el juego enseña a mirar la dirección entera antes de entrar.
-- Es **la única pantalla de la app** donde se nombran las apps reales parodiadas (EnZona, WhatsApp, toDus, Apklis, elTOQUE): está fuera del teléfono. (Los manuales del alumno, que no son la app, también lo hacen.)
+- Es **la única pantalla de la app** donde se nombran las apps reales parodiadas (EnZona, WhatsApp, toDus, Apklis, elTOQUE): está fuera del teléfono. (Los manuales del alumno nombran algunas, pero no la tienda real: dicen "la tienda de aplicaciones"; decidido el 10 de diciembre de 2026.)
 
 ### 3.9 Ajustes (de la app, no del teléfono)
 
@@ -120,7 +120,7 @@ Al confirmar se borran `save` **y** `answers` de la historia elegida (con `SaveS
 - **Ver el aviso otra vez**: abre el texto del aviso.
 - **Borrar la partida**: **solo si hay partida**. Borra solo la de la historia elegida (`save` y `answers` de esa historia; `notice` no). Mismo diálogo que 3.5, con *"¿Borrar tu partida?"* y **Borrar**; vuelve al menú sin partida.
 - En depuración (`kDebugMode`): **todos** los botones de depuración de hoy se mudan aquí: "nueva partida" e "ir a escena…" de Ajustes del teléfono y el "nueva partida" de `phone_shell.dart`. En el teléfono no queda ninguno.
-- El diagnóstico pendiente **se queda dentro del teléfono** (Ajustes y Mis notas): es parte de la historia.
+- Una prueba que se dejó para luego **se queda dentro del teléfono** (Ajustes y Mis notas): es parte de la historia. Hoy no hay ninguna (sin diagnóstico ni prueba final, 10 de diciembre de 2026).
 
 ### 3.10 Volver al menú y botón Atrás
 

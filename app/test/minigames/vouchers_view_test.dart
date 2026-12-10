@@ -84,6 +84,24 @@ void main() {
     // Yunior sujeta el puño, sin teléfono: el suyo está en la mesa.
     expect(find.byWidgetPredicate((w) => w is KitPiece && w.kit == 'telefono-vecino'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    // Las piezas nuevas de Mercy y Rolando (mangas arriba) se giran hacia su borde.
+    expect(tester.widget<KitPiece>(find.byKey(const ValueKey('vo-hands-mercy'))).turns, 3);
+    expect(tester.widget<KitPiece>(find.byKey(const ValueKey('vo-hands-rolando'))).turns, 1);
+    final out = Platform.environment['VO_OUT'];
+    if (out != null) {
+      await tester.runAsync(() async {
+        await precacheImage(
+          const AssetImage('assets/images/kit/hands-mercy-sujeta.webp'),
+          tester.element(find.byType(VouchersView)),
+        );
+        await precacheImage(
+          const AssetImage('assets/images/kit/hands-rolando-sujeta.webp'),
+          tester.element(find.byType(VouchersView)),
+        );
+      });
+      await tester.pump();
+      await expectLater(find.byType(VouchersView), matchesGoldenFile('$out/vales-mesa.png'));
+    }
   });
 
   testWidgets('el vale a 170 de ancho; tu teléfono del kit con Marañón en la pantalla; el escaneo', (tester) async {

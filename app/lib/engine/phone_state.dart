@@ -3,10 +3,10 @@
 
 import 'model.dart';
 
-export 'model.dart' show ReceiptSpec;
+export 'model.dart' show ReceiptSpec, ForwardedSpec, ScreenshotSpec;
 
 /// Apps con lista de chats.
-const chatApps = {'teveotodus', 'quehay', 'susurro', 'messages'};
+const chatApps = {'teveotodus', 'susurro', 'messages'};
 
 class ChatMessage {
   ChatMessage({
@@ -22,7 +22,19 @@ class ChatMessage {
     this.mintLink,
     this.voucher,
     this.receipt,
+    this.line,
+    this.forwarded,
+    this.link,
+    this.screenshot,
   });
+
+  /// La línea del guion de la que sale (`escena/línea`): el minijuego `hooks` parte sus trozos.
+  final String? line;
+
+  /// Capítulo 7 (script.md §7.4): reenviado, el enlace a Balsa y la captura de una app.
+  final ForwardedSpec? forwarded;
+  final String? link;
+  final ScreenshotSpec? screenshot;
 
   /// Capítulo 6 (script.md §2.9.4): la foto del comprobante que manda la otra parte; [receiptAt],
   /// la hora que lleva ("H:MM", 24 h) y [receiptCup], el importe.
@@ -79,6 +91,10 @@ class ChatMessage {
     'rc': ?receipt?.toJson(),
     'rca': ?receiptAt,
     'rcc': ?receiptCup,
+    'ln': ?line,
+    'fw': ?forwarded?.toJson(),
+    'lk': ?link,
+    'sh': ?screenshot?.toJson(),
   };
 
   static ChatMessage fromJson(Map j) =>
@@ -95,6 +111,10 @@ class ChatMessage {
           mintLink: j['ml'] as String?,
           voucher: j['vc'] as String?,
           receipt: j['rc'] == null ? null : ReceiptSpec.fromJson(j['rc'] as Map),
+          line: j['ln'] as String?,
+          forwarded: j['fw'] == null ? null : ForwardedSpec.fromJson(j['fw'] as Map),
+          link: j['lk'] as String?,
+          screenshot: j['sh'] == null ? null : ScreenshotSpec.fromJson(j['sh'] as Map),
         )
         ..receiptAt = j['rca'] as String?
         ..receiptCup = (j['rcc'] as num?)?.toInt();
@@ -187,8 +207,19 @@ class PhoneState {
     List<String>? removed,
     Map<String, String>? signs,
     Map<String, String>? icons,
+    Map<String, String>? numbers,
+    Map<String, String>? copies,
+    Set<String>? blocked,
+    Set<String>? hooked,
+    this.pinSet = false,
+    List<String>? files,
   }) : signs = signs ?? {},
        icons = icons ?? {},
+       numbers = numbers ?? {},
+       copies = copies ?? {},
+       blocked = blocked ?? {},
+       hooked = hooked ?? {},
+       files = files ?? [],
        installedExtra = installedExtra ?? [],
        chats = chats ?? [],
        inherited = inherited ?? [],
@@ -212,8 +243,28 @@ class PhoneState {
   /// Avatares que son el icono de una app (`phone.contacts[].icon`): nombre → icono.
   final Map<String, String> icons;
 
-  factory PhoneState.initial(PhoneSpec spec) =>
-      PhoneState(chats: ambientChats(spec), signs: Map.of(spec.contacts), icons: Map.of(spec.contactIcons));
+  /// Capítulo 7 (script.md §2.16): el número de cada contacto y de quién copia el avatar. Se heredan.
+  final Map<String, String> numbers;
+  final Map<String, String> copies;
+
+  /// Chats bloqueados (por nombre) y contactos marcados con el anzuelo (script.md §7.4 y §2.16).
+  /// Se heredan.
+  final Set<String> blocked;
+  final Set<String> hooked;
+
+  /// Hay bloqueo de pantalla con PIN (script.md §2.14). No se guarda ningún PIN. Se hereda.
+  bool pinSet;
+
+  /// Archivos recibidos por Bluetooth que siguen en el teléfono (script.md §2.12).
+  final List<String> files;
+
+  factory PhoneState.initial(PhoneSpec spec) => PhoneState(
+    chats: ambientChats(spec),
+    signs: Map.of(spec.contacts),
+    icons: Map.of(spec.contactIcons),
+    numbers: Map.of(spec.contactNumbers),
+    copies: Map.of(spec.contactCopies),
+  );
 
   /// El teléfono como lo dejó el capítulo anterior (script.md §13): sus apps y todas sus
   /// conversaciones; `phone.chats` del capítulo nuevo solo añade los chats que faltan.
@@ -229,6 +280,12 @@ class PhoneState {
       inherited: List.of(prevInstalled),
       signs: {...prev.signs, ...spec.contacts},
       icons: {...prev.icons, ...spec.contactIcons},
+      numbers: {...prev.numbers, ...spec.contactNumbers},
+      copies: {...prev.copies, ...spec.contactCopies},
+      blocked: Set.of(prev.blocked),
+      hooked: Set.of(prev.hooked),
+      pinSet: prev.pinSet,
+      files: List.of(prev.files),
     );
   }
 
@@ -274,6 +331,12 @@ class PhoneState {
     removed: List.of(removed),
     signs: Map.of(signs),
     icons: Map.of(icons),
+    numbers: Map.of(numbers),
+    copies: Map.of(copies),
+    blocked: Set.of(blocked),
+    hooked: Set.of(hooked),
+    pinSet: pinSet,
+    files: List.of(files),
   );
 
   Map<String, Object?> toJson() => {
@@ -284,6 +347,12 @@ class PhoneState {
     'serial': serial,
     'signs': signs,
     if (icons.isNotEmpty) 'icons': icons,
+    if (numbers.isNotEmpty) 'numbers': numbers,
+    if (copies.isNotEmpty) 'copies': copies,
+    if (blocked.isNotEmpty) 'blocked': blocked.toList()..sort(),
+    if (hooked.isNotEmpty) 'hooked': hooked.toList()..sort(),
+    if (pinSet) 'pin': true,
+    if (files.isNotEmpty) 'files': files,
   };
 
   static PhoneState fromJson(Map j) => PhoneState(
@@ -294,5 +363,11 @@ class PhoneState {
     removed: (j['removed'] as List? ?? const []).cast<String>(),
     signs: ((j['signs'] as Map?) ?? const {}).cast<String, String>(),
     icons: ((j['icons'] as Map?) ?? const {}).cast<String, String>(),
+    numbers: ((j['numbers'] as Map?) ?? const {}).cast<String, String>(),
+    copies: ((j['copies'] as Map?) ?? const {}).cast<String, String>(),
+    blocked: {...((j['blocked'] as List?) ?? const []).cast<String>()},
+    hooked: {...((j['hooked'] as List?) ?? const []).cast<String>()},
+    pinSet: j['pin'] == true,
+    files: ((j['files'] as List?) ?? const []).cast<String>(),
   );
 }

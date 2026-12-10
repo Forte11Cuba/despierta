@@ -216,10 +216,12 @@ class _EnvelopeViewState extends State<EnvelopeView> {
     }
 
     // Un toque en la mesa solo cuando no se espera una acción concreta.
-    final tableTap = game.waitsAction ? null : () => _do(() {
-      game.tap();
-      return true;
-    });
+    final tableTap = game.waitsAction
+        ? null
+        : () => _do(() {
+            game.tap();
+            return true;
+          });
 
     final quote = _openQuote ?? (s?.kind == VouchersStepKind.quote ? widget.quotes[s!.quote] : null);
     if (_openQuote != null) {
@@ -254,43 +256,43 @@ class _EnvelopeViewState extends State<EnvelopeView> {
                 ],
               )
             : SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  height: 40,
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: game.waitsAction
-                        ? IconButton(
-                            key: const ValueKey('en-hint'),
-                            tooltip: UiStrings.hintButton,
-                            onPressed: () => setState(() => _hint = true),
-                            icon: const Icon(Icons.help_outline, color: Colors.white),
-                          )
-                        : null,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        height: 40,
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: game.waitsAction
+                              ? IconButton(
+                                  key: const ValueKey('en-hint'),
+                                  tooltip: UiStrings.hintButton,
+                                  onPressed: () => setState(() => _hint = true),
+                                  icon: const Icon(Icons.help_outline, color: Colors.white),
+                                )
+                              : null,
+                        ),
+                      ),
+                      // Arriba, sobre la ventanilla: lo que se piensa y se dice. Abajo, la pista y los
+                      // botones, para no tapar el papelito ni el sobre.
+                      if (top != null)
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxHeight: 130),
+                          child: SingleChildScrollView(child: top),
+                        ),
+                      const Spacer(),
+                      if (hint != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: TableBubble(key: const ValueKey('en-hint-text'), text: t(hint)),
+                        ),
+                      ...buttons,
+                    ],
                   ),
                 ),
-                // Arriba, sobre la ventanilla: lo que se piensa y se dice. Abajo, la pista y los
-                // botones, para no tapar el papelito ni el sobre.
-                if (top != null)
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 130),
-                    child: SingleChildScrollView(child: top),
-                  ),
-                const Spacer(),
-                if (hint != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: TableBubble(key: const ValueKey('en-hint-text'), text: t(hint)),
-                  ),
-                ...buttons,
-              ],
-            ),
-          ),
-        ),
+              ),
       ),
     );
   }
@@ -389,7 +391,9 @@ class _EnvelopeViewState extends State<EnvelopeView> {
                 fit: StackFit.expand,
                 children: [
                   _Kit(EnvelopeKit.envelopeClosed, kit('envelope'), width: 100),
-                  Center(child: _StampMark(amount: amount, size: 46, color: EnvelopeInk.stamp)),
+                  Center(
+                    child: _StampMark(amount: amount, size: 46, color: EnvelopeInk.stamp),
+                  ),
                 ],
               ),
             ),
@@ -677,12 +681,8 @@ class _Kit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cache = (width * MediaQuery.devicePixelRatioOf(context) * 1.25).round();
-    Widget img(String id, Widget Function() onError) => Image.asset(
-      kitAsset(id),
-      fit: BoxFit.contain,
-      cacheWidth: cache,
-      errorBuilder: (_, _, _) => onError(),
-    );
+    Widget img(String id, Widget Function() onError) =>
+        Image.asset(kitAsset(id), fit: BoxFit.contain, cacheWidth: cache, errorBuilder: (_, _, _) => onError());
     final marker = KitObject('$preferred/$fallback', width: width);
     Widget out = img(
       preferred,
@@ -724,10 +724,7 @@ class _CarbonLining extends StatelessWidget {
     heightFactor: 0.3,
     alignment: Alignment(0, -0.55),
     child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: EnvelopeInk.carbon,
-        borderRadius: BorderRadius.all(Radius.circular(3)),
-      ),
+      decoration: BoxDecoration(color: EnvelopeInk.carbon, borderRadius: BorderRadius.all(Radius.circular(3))),
     ),
   );
 }

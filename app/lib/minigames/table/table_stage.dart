@@ -48,9 +48,8 @@ final tableKit = <String>{
   for (final pose in ['apoyadas', 'senala', 'escribe', 'tira', 'sujeta', 'entrega', 'recibe']) 'hands-yunior-$pose',
   // Manos del jugador según el género elegido (m, f, n); si falta la variante, la n.
   for (final g in ['m', 'f', 'n'])
-    for (final pose in ['apoyadas', 'senala', 'escribe', 'tira', 'sujeta']) 'hands-jugador-$g-$pose',
-  'hands-jugador-f-ofrece',
-  'hands-jugador-n-ofrece', // `ofrece` aún no existe en `m`: usa la `n`.
+    for (final pose in ['apoyadas', 'senala', 'escribe', 'escribe-abajo', 'tira', 'sujeta', 'ofrece'])
+      'hands-jugador-$g-$pose',
   // Manos de los vecinos, con su tono de gris.
   for (final who in ['rolando', 'mayra', 'yosvany'])
     for (final pose in ['apoyadas', 'senala', 'escribe', 'tira']) 'hands-$who-$pose',
@@ -153,9 +152,26 @@ class TableStage extends StatelessWidget {
     this.backgroundDim = const Color(0xB3000000),
     this.objects = const [],
     this.bottom = const [],
+    this.canvasHeight = 640,
     required this.writing,
     required this.ui,
   });
+
+  /// Alto del lienzo principal (360 de ancho). Por defecto, 640. Un minijuego que quiera usar todo
+  /// el alto de una pantalla más alta que 9:16 pide aquí el suyo (ver [canvasHeightFor]).
+  final double canvasHeight;
+
+  /// Alto de lienzo que llena el alto de una pantalla de [size] (nunca menos de 640). El lienzo
+  /// solo se encoge, nunca crece: en pantallas de más de 360 de ancho queda a escala 1, centrado.
+  static double canvasHeightFor(Size size) {
+    final shrink = math.min(1.0, size.width / tableSize.width);
+    return shrink <= 0 ? tableSize.height : math.max(tableSize.height, size.height / shrink);
+  }
+
+  /// Escala del lienzo de [canvasHeight] en una pantalla de [size] (la que aplica el `FittedBox`,
+  /// que dentro de un `Align` solo encoge).
+  static double scaleFor(Size size, double canvasHeight) =>
+      math.min(1.0, math.min(size.width / tableSize.width, size.height / canvasHeight));
 
   /// Fondo del kit (la mesa). Si no existe, se usa [background].
   final String? table;
@@ -221,8 +237,9 @@ class TableStage extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.contain,
               alignment: Alignment.topCenter,
-              child: SizedBox.fromSize(
-                size: tableSize,
+              child: SizedBox(
+                width: tableSize.width,
+                height: canvasHeight,
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [

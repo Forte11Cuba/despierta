@@ -3,7 +3,8 @@
 // crece con sus pesos; una cuerda tensada cruza las columnas a la altura del precio. Con N pollos,
 // la cuerda se queda a la altura del N-ésimo fajo más alto: los que llegan, se llevan pollo.
 //
-// Capas de la mesa (table_stage.dart) sobre el lienzo de 360×640. La placita (`images.stall`) es
+// Capas de la mesa (table_stage.dart) sobre un lienzo de 360 de ancho que llena el alto de la
+// pantalla (640 o más). La placita (`images.stall`) es
 // el fondo; pollo, billete, imprenta, manos del vendedor y pizarrita son piezas del kit, con
 // marcador gris si aún no existen. Con animaciones reducidas, columnas y cuerda saltan a su sitio.
 
@@ -19,12 +20,19 @@ import 'auction_game.dart';
 
 const ropeHintDelay = Duration(seconds: 15);
 
-// Distribución en 360×640 (prueba de la persona, 10 dic 2026): arriba, la pizarrita con el precio
-// y la imprenta; debajo, los pollos en una fila; en medio y a todo lo ancho, los fajos y la cuerda.
+// Distribución (prueba de la persona, 10 dic 2026): arriba, la pizarrita con el precio y la
+// imprenta; debajo, los pollos de la placita, grandes y en el centro; abajo, los fajos y la cuerda,
+// pegados encima del globo y los botones. El sitio del globo se reserva para el texto más largo del
+// minijuego, así los fajos no saltan de un paso a otro.
 
-/// Base de las columnas y su altura máxima, en el lienzo.
-const _base = 440.0;
-const _tallest = 236.0;
+/// Alto de los nombres y cifras bajo los fajos, en el lienzo.
+const _labels = 80.0;
+
+/// Dónde empiezan los pollos (su rótulo va justo encima).
+const _goodsTop = 180.0;
+
+/// Alto del globo como mucho (con scroll si no cabe), en la pantalla.
+const _bubbleMax = 110.0;
 const _ropeLeft = 14.0;
 const _ropeRight = 346.0;
 
@@ -60,6 +68,12 @@ class AuctionRopeView extends StatefulWidget {
 
 class _AuctionRopeViewState extends State<AuctionRopeView> {
   late final AuctionGame game = AuctionGame(widget.spec)..replay(widget.initialLog);
+
+  /// Base de las columnas, su altura máxima y el alto de los pollos, en el lienzo: salen del alto
+  /// de la pantalla en cada `build` (ver [_layout]).
+  double _base = 440;
+  double _tallest = 236;
+  double _goods = 72;
   Timer? _hintTimer;
   bool _hint = false;
 
@@ -155,8 +169,42 @@ class _AuctionRopeViewState extends State<AuctionRopeView> {
     _ => _ropeY(game.price),
   };
 
+  /// Textos que puede llevar el globo: el más largo fija el sitio que se reserva.
+  late final List<GText> _texts = [
+    for (final ph in widget.spec.phases)
+      for (final s in ph.steps) ...[?s.text, ?s.right, ?s.wrong],
+  ];
+
+  /// Reparte el alto: el globo y los botones abajo (en la pantalla), los fajos justo encima y los
+  /// pollos con lo que sobre entre la imprenta y los fajos. Devuelve el alto del sitio del globo.
+  double _layout(BuildContext context, Size size, double canvasHeight) {
+    final scale = TableStage.scaleFor(size, canvasHeight);
+    final width = size.width - 24;
+    var bubble = 0.0;
+    for (final g in _texts) {
+      bubble = math.max(bubble, TableBubble.heightFor(context, text: t(g), width: width));
+    }
+    final zone = math.min(bubble, _bubbleMax) + 6 + 48; // 48: alto de [TableButton].
+    final bottom = 10 + MediaQuery.paddingOf(context).bottom;
+    _base = (size.height - bottom - zone) / scale - _labels - 4;
+    // Los pollos, un 30 % de lo que queda (entre 60 y 100); los fajos, el resto.
+    final free = _base - _goodsTop - 14;
+    _goods = (free * 0.3).clamp(60.0, 100.0);
+    _tallest = math.max(80.0, free - _goods);
+    return zone;
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final size = box.biggest;
+      final canvas = TableStage.canvasHeightFor(size);
+      final zone = _layout(context, size, canvas);
+      return _build(context, canvas, zone);
+    },
+  );
+
+  Widget _build(BuildContext context, double canvasHeight, double zone) {
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final s = game.current;
     final waiting = game.waitingButton;
@@ -171,16 +219,23 @@ class _AuctionRopeViewState extends State<AuctionRopeView> {
     final remember = s?.kind == AuctionStepKind.auction && game.showingResult ? s!.remember : null;
 
     final buttons = <Widget>[
+      // Las opciones de la predicción, en una sola fila: son cortas, y así el sitio de abajo es el
+      // mismo en todos los pasos.
       if (waiting == AuctionStepKind.predict)
-        for (var i = 0; i < s!.options.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: TableButton(
-              t(s.options[i].text),
-              key: ValueKey('rope-predict-$i'),
-              onPressed: () => _do(() => game.choose(i)),
-            ),
-          ),
+        Row(
+          children: [
+            for (var i = 0; i < s!.options.length; i++) ...[
+              if (i > 0) const SizedBox(width: 6),
+              Expanded(
+                child: TableButton(
+                  t(s.options[i].text),
+                  key: ValueKey('rope-predict-$i'),
+                  onPressed: () => _do(() => game.choose(i)),
+                ),
+              ),
+            ],
+          ],
+        ),
       if (waiting == AuctionStepKind.print)
         TableButton(label('print'), key: const ValueKey('rope-print'), onPressed: () => _do(game.print)),
       if (waiting == AuctionStepKind.auction)
@@ -203,6 +258,7 @@ class _AuctionRopeViewState extends State<AuctionRopeView> {
       onTap: game.waitsTap ? () => _do(game.tap) : null,
       child: TableStage(
         table: null,
+        canvasHeight: canvasHeight,
         background: widget.spec.stall,
         folder: widget.folder,
         lamp: const Alignment(0, -1.4),
@@ -239,26 +295,36 @@ class _AuctionRopeViewState extends State<AuctionRopeView> {
               ),
             ),
           ),
-          // Los pollos en fila, debajo del precio.
+          // Los pollos de la placita, grandes y en el centro: lo que se disputan los fajos.
           Positioned(
-            left: 18,
-            top: 146,
-            width: 330,
-            child: Wrap(
-              spacing: 4,
-              runSpacing: 2,
-              crossAxisAlignment: WrapCrossAlignment.center,
+            left: 10,
+            top: _goodsTop - 24,
+            width: 340,
+            child: Text(
+              '${label('goods')}: ${game.goods}',
+              key: ValueKey('rope-goods-${game.goods}'),
+              textAlign: TextAlign.center,
+              style: hand(18, color: const Color(0xFFF4F1EA)),
+            ),
+          ),
+          Positioned(
+            left: 10,
+            top: _goodsTop,
+            width: 340,
+            height: _goods,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: Text(
-                    '${label('goods')}: ${game.goods}',
-                    key: ValueKey('rope-goods-${game.goods}'),
-                    style: hand(15, color: const Color(0xFFF4F1EA)),
-                  ),
-                ),
                 for (var i = 0; i < game.goods; i++)
-                  const SizedBox(width: 32, height: 38, child: KitObject('pollo', width: 32)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    // La pieza mide 237 × 320.
+                    child: SizedBox(
+                      width: _goods * 237 / 320,
+                      height: _goods,
+                      child: KitObject('pollo', width: _goods * 237 / 320),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -312,15 +378,17 @@ class _AuctionRopeViewState extends State<AuctionRopeView> {
                   height: 44,
                   child: Row(
                     children: [
-                      if (title != null)
-                        Flexible(
-                          child: Text(
-                            t(title),
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Color(0xFFE9E4D8), fontSize: 13),
-                          ),
-                        ),
-                      const Spacer(),
+                      // Expanded (no Flexible + Spacer): con el botón de pista, el título se
+                      // quedaba con media fila y salía cortado ("La imprenta tiene due…").
+                      Expanded(
+                        child: title == null
+                            ? const SizedBox.shrink()
+                            : Text(
+                                t(title),
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Color(0xFFE9E4D8), fontSize: 13),
+                              ),
+                      ),
                       if (hint != null)
                         IconButton(
                           key: const ValueKey('rope-hint'),
@@ -332,23 +400,37 @@ class _AuctionRopeViewState extends State<AuctionRopeView> {
                   ),
                 ),
                 const Spacer(),
-                if (speech != null)
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 110),
-                    child: SingleChildScrollView(
-                      child: TableBubble(key: const ValueKey('rope-speech'), text: speech),
-                    ),
+                // El sitio de abajo, de alto fijo: el globo arriba (pegado a los fajos), los
+                // botones abajo. Si la pista no cabe con el globo, el globo hace scroll.
+                SizedBox(
+                  height: zone,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (speech != null) TableBubble(key: const ValueKey('rope-speech'), text: speech),
+                              if (_hint && hint != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: Text(
+                                    t(hint),
+                                    key: const ValueKey('rope-hint-text'),
+                                    style: const TextStyle(color: Color(0xFFFFF3D6), fontSize: 14),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      ...buttons,
+                    ],
                   ),
-                if (_hint && hint != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      t(hint),
-                      key: const ValueKey('rope-hint-text'),
-                      style: const TextStyle(color: Color(0xFFFFF3D6), fontSize: 14),
-                    ),
-                  ),
-                ...buttons,
+                ),
               ],
             ),
           ),

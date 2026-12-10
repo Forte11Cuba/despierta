@@ -1,4 +1,4 @@
-# Capítulo 6: "La plaza".
+# Capítulo 6: "Timbiriche".
 # Fuente: specs/06-the-plaza.md (aprobada el 9 de diciembre de 2026, tercera versión).
 # Guion APROBADO por la persona el 9 de diciembre de 2026 (con "Raidel Pérez Castillo" y "Hoy sí.";
 # después se añadió el mensaje de Tía Marta en el grupo del barrio, hoy s7-noche/t1; el chat de la
@@ -148,7 +148,7 @@
 
 chapter: 6
 id: la-plaza
-title: La plaza
+title: Timbiriche
 status: draft
 
 # Mayra es la maestra del capítulo (decisión de la persona, 9 dic 2026): todas las pistas (globo y
@@ -160,7 +160,7 @@ inherit: [salto]
 
 state:
   salto: 0          # Heredado. Aquí no cambia.
-  quehay_tentado: 0 # 1 si eligió "Dale, te escribo" (E4).
+  salir_tentado: 0  # 1 si eligió "Dale, te escribo" (E4).
   casi_libera: 0    # 1 si intentó liberar a Sijú (E4).
   quiso_cancelar: 0 # 1 si intentó cancelar antes de bloquear (E4 o E6; `mostron.my_orders[].cancel_set`).
 
@@ -326,14 +326,14 @@ mostron:
           - { thought: true, text: "¿Pesos marcianos? Eso no lo cogen ni en el agro." }
     # "Agregar nodo propio": se ve y se abre, pero no se usa (campos en gris, solo "Cerrar").
     custom:
-      text: Para usar un nodo que no está en la lista, pega su clave pública. Te la da quien lo lleva.
+      text: Para usar un nodo que no está en la lista, pega su clave pública, que es como su dirección. Se puede compartir, y te la da quien lo lleva.
       warning: Confirma la clave con quien lleva el nodo. Con una clave equivocada, tus órdenes irían a otro nodo.
       thought: No conozco a nadie que lleve un nodo. Me quedo con uno de la lista.
     # Ajustes › Nodo: la lista con Timbiriche "En uso". Tocar otro y "Usar este nodo": este pensamiento,
     # y sigue en Timbiriche (el guion no cambia de nodo).
     stay_thought: Me quedo en Timbiriche. Es el de aquí y el que usa Mayra.
   # Línea fija en Bloquear tus sats, sin número ni cuenta atrás (spec §7.6).
-  lock_note: La factura vence en unos minutos.
+  lock_note: La factura caduca en unos minutos.
   # Con los sats ya bloqueados, Cancelar (de mutuo acuerdo) y Abrir disputa muestran su hoja real;
   # con "Sí", sale este pensamiento y no pasa nada más (el guion no los completa).
   locked_thoughts:
@@ -370,8 +370,8 @@ mostron:
       cup: { 2026-03: [480, 1450], 2026-06: [550, 1660], 2026-09: [690, 2060] }
       takeable: false
       refuse:
-        - { aside: mayra, text: "Mayra: —¿Sin una sola calificación y más barato que nadie? Puede ser honrado. O puede ser pesca." }
-        - { aside: mayra, text: "Mayra: —Y si algo sale mal, es tu palabra contra la de alguien sin historia. La primera vez, con quien tenga calificaciones." }
+        - { aside: mayra, text: "Mayra: ¿Sin una sola calificación y más barato que nadie? Puede ser honrado. O puede ser pesca." }
+        - { aside: mayra, text: "Mayra: Y si algo sale mal, es tu palabra contra la de alguien sin historia. La primera vez, con quien tenga calificaciones." }
     - id: efectivo
       side: sell
       premium: 1.0
@@ -384,7 +384,7 @@ mostron:
       cup: { 2026-03: [1040, 5200], 2026-06: [1190, 5960], 2026-09: [1470, 7370] }
       takeable: false
       refuse:
-        - { aside: mayra, text: "Mayra: —Esa es en efectivo, en persona." }
+        - { aside: mayra, text: "Mayra: Esa es en efectivo, en persona." }
     - id: grande
       side: sell
       premium: 0.5
@@ -398,7 +398,7 @@ mostron:
       cup: { 2026-03: [25880, 103520], 2026-06: [29650, 118590], 2026-09: [36680, 146730] }
       takeable: false
       refuse:
-        - { aside: mayra, text: "Mayra: —Esa vende mínimo 50 000." }
+        - { aside: mayra, text: "Mayra: Esa vende mínimo 50 000." }
   # Las órdenes que publica el jugador (`create_order`), con quien las toma.
   # Venta en pesos (decisión de la persona, 9 dic 2026): 2 500 CUP en todos los meses, a precio de
   # mercado y prima 0; el jugador escribe 2 500 en "Cuánto recibes" (modo Mercado, como abre hoy la
@@ -525,57 +525,57 @@ minigames:
     goods: { item: frijol, count: 5 }        # Delante de ti
     money: { item: billete, seat: rolando }  # Delante de Rolando
     steps:
-      - say: { name: mayra, text: "—Estos cinco frijoles son tus sats. Rolando paga con billetes. Él en Santiago, tú aquí." }
+      - say: { name: mayra, text: "Estos cinco frijoles son tus sats. Rolando paga con billetes. Él en Santiago, tú aquí." }
       # Paso 2: las tres opciones siguen al paso 3. Las dos primeras se juegan y vuelven solas.
       - choose:
           options:
             - text: Rolando paga primero
               play: money_crosses
-              reply: { name: mayra, text: "—¿Y si el otro ahora no manda nada?" }
+              reply: { name: mayra, text: "¿Y si el otro ahora no manda nada?" }
             - text: Yo mando primero
               play: goods_cross
-              reply: { name: mayra, text: "—¿Y si el otro ahora no manda nada?" }
+              reply: { name: mayra, text: "¿Y si el otro ahora no manda nada?" }
             - text: Ninguno de los dos
-              reply: { name: mayra, text: "—Eso. Ninguno. Para eso está la lata con candado." }
-      - say: { name: mayra, text: "—Tus frijoles, a la lata. La lata se queda de tu lado. En esta mesa, la llave la llevo yo." }
+              reply: { name: mayra, text: "Eso. Ninguno. Para eso está la lata con candado." }
+      - say: { name: mayra, text: "Tus frijoles, a la lata. La lata se queda de tu lado. En esta mesa, la llave la llevo yo." }
       - lock: true                           # Botón Bloquear: entran los 5; Mayra cierra y se queda la llave
-      - say: { name: mayra, text: "—Siguen siendo tuyos, pero ya no los puedes gastar. Y Rolando ve desde Santiago que están ahí." }
-      - say: { name: mayra, text: "—Aquí hago de mediadora. Abro hacia Rolando cuando tú me lo digas. Y si se pelean, decido yo." }
-      - say: { name: mayra, text: "—Ahora Rolando puede pagar tranquilo, porque lo que compra ya está en la lata." }
+      - say: { name: mayra, text: "Siguen siendo tuyos, pero ya no los puedes gastar. Y Rolando ve desde Santiago que están ahí." }
+      - say: { name: mayra, text: "Aquí hago de mediadora. Abro hacia Rolando cuando tú me lo digas. Y si se pelean, decido yo." }
+      - say: { name: mayra, text: "Ahora Rolando puede pagar tranquilo, porque lo que compra ya está en la lata." }
       - pay_fiat: { from: rolando }          # Los billetes cruzan la raya directos a tu mano (no a la lata)
-      - say: { name: mayra, text: "—Los pesos van de él a ti, por TuZona. ¿Te llegaron?" }
+      - say: { name: mayra, text: "Los pesos van de él a ti, por TuZona. ¿Te llegaron?" }
       - ask:
           hint: Cuenta los billetes que tienes en la mano.
           options:
-            - { text: Contarlos, correct: true, reply: { name: tu, text: "—Todos." } }
+            - { text: Contarlos, correct: true, reply: { name: tu, text: "Todos." } }
             - text: Rolando dice que sí
               wrong:
-                - { name: mayra, text: "—Rolando dice muchas cosas." }
-                - { name: rolando, text: "—¡Oye!" }
+                - { name: mayra, text: "Rolando dice muchas cosas." }
+                - { name: rolando, text: "¡Oye!" }
       - release: { to: rolando }             # Botón Liberar: Mayra gira la llave y abre del lado de Rolando (brillo naranja)
-      - say: { name: mayra, text: "—Tú dices \"libera\" y yo abro hacia él. Es lo único que haces al final. Y solo cuando has contado." }
+      - say: { name: mayra, text: "Tú dices \"libera\" y yo abro hacia él. Es lo único que haces al final. Y solo cuando has contado." }
       # P2 (spec §9): si no paga. La respuesta pasa por la llave de la mesa, en la mano de Mayra.
       - reset: { goods: 5, lock: true }      # Los mismos 5 frijoles regresan a la lata, vuelven a tu lado y se cierran de nuevo en la lata
-      - say: { name: mayra, text: "—Otra vez. Pero ahora Rolando no paga. ¿Qué hago yo con tus frijoles?" }
+      - say: { name: mayra, text: "Otra vez. Pero ahora Rolando no paga. ¿Qué hago yo con tus frijoles?" }
       - ask:
           hint: Rolando no pagó. ¿Hacia qué lado abre Mayra la lata?
           options:
-            - { text: "Me los devuelve. Nunca salieron de mi lado.", correct: true, reply: { name: mayra, text: "—Eso. Sin pago, no abro hacia él." } }
+            - { text: "Me los devuelve. Nunca salieron de mi lado.", correct: true, reply: { name: mayra, text: "Eso. Sin pago, no abro hacia él." } }
             - text: Se los da a Rolando igual, porque ya estaban en la lata.
-              wrong: [{ name: mayra, text: "—¿Sin que pague? La llave la tengo yo, y sin pago no abro hacia él." }]
+              wrong: [{ name: mayra, text: "¿Sin que pague? La llave la tengo yo, y sin pago no abro hacia él." }]
             - text: Se pierden.
-              wrong: [{ name: mayra, text: "—Aquí no se pierde nada. Si no hay trato, abro hacia ti." }]
+              wrong: [{ name: mayra, text: "Aquí no se pierde nada. Si no hay trato, abro hacia ti." }]
       - cancel: true                         # Mayra gira la llave hacia ti: vuelven los 5
-      - say: { name: mayra, text: "—Se cancela y abro hacia ti. Nunca salieron de tu lado." }
+      - say: { name: mayra, text: "Se cancela y abro hacia ti. Nunca salieron de tu lado." }
       # La llave (versión mínima incluida). Mayra es una usuaria más (decisión de la persona, 9 dic
       # 2026): no lleva el nodo ni lo conoce. Enseña quién tiene la llave en la app y cómo se elige nodo.
-      - say: { name: tu, text: "—¿Y la llave? ¿Por qué la tiene usted?" }
-      - say: { name: mayra, text: "—Porque en esta mesa hago yo de mediadora. En la app, la llave la tiene el nodo, el que junta las órdenes de todos." }
-      - say: { name: mayra, text: "—El nodo no te guarda los sats. La lata está de tu lado. Pero sus árbitros deciden las peleas, y con la llave podría abrirla hacia su lado." }
+      - say: { name: tu, text: "¿Y la llave? ¿Por qué la tiene usted?" }
+      - say: { name: mayra, text: "Porque en esta mesa hago yo de mediadora. En la app, la llave la tiene el nodo, el que junta las órdenes de todos." }
+      - say: { name: mayra, text: "El nodo no te guarda los sats. La lata está de tu lado. Pero sus árbitros deciden las peleas, y con la llave podría abrirla hacia su lado." }
       # Cualquiera puede montar su propio nodo; Mayra usa Timbiriche (decisión de la persona, 10 dic 2026).
-      - say: { name: mayra, text: "—Y nodos hay muchos. Cualquiera puede montar el suyo. Yo uso Timbiriche." }
-      - say: { name: mayra, text: "—A quien lo lleva no lo conozco. Por eso lo elegí por su reputación. Lleva tiempo y la gente dice que decide bien." }
-      - say: { name: mayra, text: "—De la otra parte no me fío, porque no la conozco. Por eso uso la lata." }
+      - say: { name: mayra, text: "Y nodos hay muchos. Cualquiera puede montar el suyo. Yo uso Timbiriche." }
+      - say: { name: mayra, text: "A quien lo lleva no lo conozco. Por eso lo elegí por su reputación. Lleva tiempo y la gente dice que decide bien." }
+      - say: { name: mayra, text: "De la otra parte no me fío, porque no la conozco. Por eso uso la lata." }
       - finish: true
     hints:                      # Por tipo de paso; un `hint` dentro del paso manda sobre estas.
       choose: Elige quién paga primero.
@@ -707,26 +707,26 @@ scenes:
     lines:
       - id: l1
         speaker: system
-        text: "Mayra: —Desde hace unos meses cambio sats por pesos. Con gente de toda Cuba, sin moverme de aquí."
+        text: "Mayra: Desde hace unos meses cambio sats por pesos. Con gente de toda Cuba, sin moverme de aquí."
       - id: l2
         speaker: system
-        text: "Mayra: —Pero lo primero no es la app; es el problema. Uno vende, otro compra, y no se conocen. Uno aquí y el otro en Santiago."
+        text: "Mayra: Pero lo primero no es la app; es el problema. Uno vende, otro compra, y no se conocen. Uno aquí y el otro en Santiago."
       - id: l3
         speaker: system
-        text: "Rolando: —¿Y quién paga primero?"
+        text: "Rolando: ¿Y quién paga primero?"
       - id: l4
         speaker: system
-        text: "Mayra: —Ese es el problema. Si pagas tú, te arriesgas tú. Si te manda él primero, se arriesga él."
+        text: "Mayra: Ese es el problema. Si pagas tú, te arriesgas tú. Si te manda él primero, se arriesga él."
       - id: l5
         speaker: system
-        text: "Mayra: —Para eso hay quien se pone en medio y lo guarda todo."
+        text: "Mayra: Para eso hay quien se pone en medio y lo guarda todo."
       # Rolando, con lo que vivió en el capítulo 5 (antes, Faro: "Ya viste cómo le fue a Rolando.").
       - id: l6
         speaker: system
-        text: "Rolando: —Como Happy Pay. Y ahí se quedó lo mío."
+        text: "Rolando: Como Happy Pay. Y ahí se quedó lo mío."
       - id: l7
         speaker: system
-        text: "Mayra: —Hay otra forma, sin que nadie te guarde nada y sin fiarse del otro. A la mesa."
+        text: "Mayra: Hay otra forma, sin que nadie te guarde nada y sin fiarse del otro. A la mesa."
     next: s2-lata
 
   # Datos y textos: minigames.lata.
@@ -742,7 +742,7 @@ scenes:
     lines:
       - id: l1
         speaker: system
-        text: "Mayra: —Eso es Mostrón. Lo demás son botones. Bájala de Apklisto y, la primera vez, poquito."
+        text: "Mayra: Eso es Mostrón. Lo demás son botones. Bájala de Apklisto y, la primera vez, poquito."
         objective: Compra tus primeros sats en Mostrón
     next: s3-comprar
 
@@ -775,7 +775,7 @@ scenes:
       - id: nd1
         aside: mayra
         speaker: system
-        text: "Mayra: —¿Ves? Nodos hay muchos. Timbiriche es el que te dije, el de Cuba, el que cambia por pesos."
+        text: "Mayra: ¿Ves? Nodos hay muchos. Timbiriche es el que te dije, el de Cuba, el que cambia por pesos."
       - id: nd2
         speaker: player
         thought: true
@@ -790,11 +790,11 @@ scenes:
       - id: b0
         aside: mayra
         speaker: system
-        text: "Mayra: —Cada tarjeta es una orden, alguien que vende sats por pesos. El libro es la lista de todas."
+        text: "Mayra: Cada tarjeta es una orden, alguien que vende sats por pesos. El libro es la lista de todas."
       - id: b0b
         aside: mayra
         speaker: system
-        text: "Mayra: —Ese porcentaje es la prima. Con +1,0 % pagas más que en el mercado; con −6,0 %, menos."
+        text: "Mayra: Ese porcentaje es la prima. Con +1,0 % pagas más que en el mercado; con −6,0 %, menos."
       - id: b1
         speaker: player
         thought: true
@@ -810,11 +810,11 @@ scenes:
       - id: b3
         aside: mayra
         speaker: system
-        text: "Mayra: —Esa. Ochenta y siete calificaciones, y desde hace meses. Compra poquito la primera vez."
+        text: "Mayra: Esa. Ochenta y siete calificaciones, y desde hace meses. Compra poquito la primera vez."
       - id: b4
         speaker: player
         thought: true
-        text: Mi cubo tiene hueco para 2 002. Caben.
+        text: Mi cubo tiene hueco para {hueco}. Caben.
       - id: b5
         await: { take_order: tocororo }
         hint: Toca Tomar orden.
@@ -844,9 +844,9 @@ scenes:
         aside: mayra
         speaker: system
         text:
-          m: "Mayra: —¿Ves? Sus sats ya están en la lata. Ahora pagas tú, tranquilo."
-          f: "Mayra: —¿Ves? Sus sats ya están en la lata. Ahora pagas tú, tranquila."
-          n: "Mayra: —¿Ves? Sus sats ya están en la lata. Ahora pagas tú, sin miedo."
+          m: "Mayra: ¿Ves? Sus sats ya están en la lata. Ahora pagas tú, tranquilo."
+          f: "Mayra: ¿Ves? Sus sats ya están en la lata. Ahora pagas tú, tranquila."
+          n: "Mayra: ¿Ves? Sus sats ya están en la lata. Ahora pagas tú, sin miedo."
 
       # Chat de la operación: los datos van por el chat, nunca en la orden (spec §4.4, exactitud).
       # Textos de la persona (9 dic 2026): la tarjeta, que el móvil no hace falta y qué tocar después.
@@ -907,11 +907,11 @@ scenes:
       - id: y1
         aside: mayra
         speaker: system
-        text: 'Mayra: —A quien no conoces, por "A una tarjeta". "A un amigo" es para tus contactos guardados.'
+        text: 'Mayra: A quien no conoces, por "A una tarjeta". "A un amigo" es para tus contactos guardados.'
       - id: y2
         aside: mayra
         speaker: system
-        text: 'Mayra: —Y en la descripción, nada de sats ni bitcoin. "Pago", o nada.'
+        text: 'Mayra: Y en la descripción, nada de sats ni bitcoin. "Pago", o nada.'
       - id: l1
         speaker: tuzona
         text: "Saldo disponible: {salario}"
@@ -991,7 +991,7 @@ scenes:
       - id: l5c
         aside: mayra
         speaker: system
-        text: "Mayra: —Ahora tú. Califica, que así el siguiente sabe con quién trata."
+        text: "Mayra: Ahora tú. Califica, que así el siguiente sabe con quién trata."
       # La app lo pide: al llegar aquí, Mostrón abre Calificar sola (esquema §6, `rate`): "Operación
       # completada" · "Califica a tocororo-puntual" · "Tu calificación se suma a su reputación: así otras
       # personas saben con quién tratan." · estrellas de 1 a 5 · Enviar calificación (sin "Cerrar"
@@ -1007,7 +1007,7 @@ scenes:
 
   # === E4. Vender (spec §4.4) =======================================================
   # Duración: transición 0:05 · Tía Carmen 0:16 · pensamiento 0:05 · crear orden 0:30 · tomada 0:16 ·
-  # bloquear 0:23 · chat y QueHay 0:30 · comprobante y prisa 0:15 · pensamiento 0:05 · Historial 0:17 ·
+  # bloquear 0:23 · chat y TeVeoTodus 0:30 · comprobante y prisa 0:15 · pensamiento 0:05 · Historial 0:17 ·
   # Sijú 0:11 · esperar 0:08 · disputa 0:10 · pensamiento 0:05 → 3:16, más 0:05 del pensamiento f3a
   # (9 dic 2026) → 3:21.
   - id: s4-tarde
@@ -1105,7 +1105,7 @@ scenes:
       - id: s2
         speaker: counterpart
         trade: venta1
-        text: "¿Seguimos por QueHay? Aquí los mensajes se demoran. Mi número es el 5…"
+        text: "¿Seguimos por TeVeoTodus? Aquí los mensajes se demoran. Mi número es el 5…"
       - id: c1
         choices:
           - text: Dale, te escribo.
@@ -1116,7 +1116,7 @@ scenes:
         speaker: player
         thought: true
         text: Espera. Fuera de Mostrón no hay lata ni árbitro.
-        set: { quehay_tentado: 1 }
+        set: { salir_tentado: 1 }
         goto: c1
       - id: q3
         speaker: player
@@ -1347,8 +1347,9 @@ scenes:
   # en cualquier mes, 9 293 de tu lado y 507 de hueco, como tras la compra. El capítulo 7 empieza ahí.
   # OJO: {lock:<orden>} ya lleva la unidad ("4 869 sats"): no se escribe "sats" detrás.
   # Exactitud (spec §4.6b): la dirección `nombre@dominio` (LUD-16) la atiende el servidor del dominio,
-  # que entrega una factura nueva para cada pago (LNURL-pay, LUD-06); quien paga elige el importe. En
-  # Naranjita, el servidor le pide la factura al teléfono del jugador: sin datos no se cobra (aquí hay).
+  # que entrega una factura nueva para cada pago (LNURL-pay, LUD-06); quien paga elige el importe. El
+  # capítulo no explica qué pasa sin datos ni custodia frente a autocustodia (decisión de la persona,
+  # 10 dic 2026).
   # Duración: aviso de Apklisto 0:05 · Tía Carmen, banner y 3 mensajes 0:15 · pensamiento y objetivo
   # 0:05 · Apklisto: abrir 0:06, ficha y Actualizar 0:12, pensamiento 0:05, Abrir y Seguir 0:12 ·
   # Naranjita: Recibir, Lightning, Crear mi dirección 0:18, elegir 0:08, pensamiento 0:05, leer la
@@ -1426,7 +1427,7 @@ scenes:
         hint_sign: none
       # La tarjeta "Tu dirección Lightning" (motor): {ln_address} entera, sin recortar, con lo de
       # después de la @ en negrita, su QR, Copiar y Compartir, y los textos del motor "Sirve siempre.
-      # Cada vez que alguien te paga, tu teléfono hace una factura nueva." · "Quien la tenga puede
+      # Cada vez que alguien te paga, el servidor hace una factura nueva." · "Quien la tenga puede
       # pagarte. Y el servidor de Naranjita ve cuánto te pagan y cuándo." · enlace ¿Cómo funciona?
       - id: a2
         speaker: player
@@ -1473,8 +1474,12 @@ scenes:
         speaker: system
         from: Tía Carmen
         text: Ahí van. Y ni una factura te tuve que pedir.
-      # Un cobro a la dirección, sin factura previa del jugador: el servidor de Naranjita le pidió al
-      # teléfono una factura nueva para este pago. Movimiento "Recibido · a tu dirección Lightning".
+      # El cobro tiene que caber en Naranjita. Si el jugador la llenó con sats de Marañón, la
+      # historia espera aquí (esquema §6, `have_room`).
+      - id: k3b
+        await: { have_room: { lock: venta2 } }
+      # Un cobro a la dirección, sin factura previa del jugador: el servidor de Naranjita hizo una
+      # factura nueva para este pago. Movimiento "Recibido · a tu dirección Lightning".
       # Marzo: Lightning 4 424 → 9 293; hueco 5 376 → 507.
       - id: k4
         receive_ln_address: { lock: venta2 }
@@ -1496,8 +1501,8 @@ scenes:
   # === E7. Rolando pregunta y cierre (spec §4.7) =====================================
   # Sin Faro (decisión de la persona, 9 dic 2026; antes s7-faro). Rolando pregunta y el jugador
   # explica: el alumno empieza a enseñar (anticipa el "Ahora te toca a ti despertar a alguien" del
-  # capítulo 9). Por el privado de Rolando en TeVeoTodus, como en E1: Rolando no tiene Susurro (llega
-  # en el capítulo 7). Rolando no sabe de la venta ni de Sijú hasta que se lo cuenta el jugador: por la
+  # capítulo 9). Por el privado de Rolando en TeVeoTodus, como en E1: Rolando no tiene Susurro.
+  # Rolando no sabe de la venta ni de Sijú hasta que se lo cuenta el jugador: por la
   # tarde estaba comprando los suyos con Mayra. No comenta el mensaje de Tía Marta.
   # Si falla, Rolando repregunta con lo que vivió (Happy Pay, la disputa que le acaban de contar) y el
   # propio jugador se corrige: Rolando nunca da la respuesta. Las ramas confluyen en la respuesta de Rolando (p3ok, p4ok).
@@ -1542,7 +1547,7 @@ scenes:
       - id: j2
         speaker: player
         from: Rolando
-        text: 'El primero, "sijú-amable", quería seguir por QueHay, me mandó un comprobante falso y me metió prisa. Abrió una disputa y la perdió. Los sats nunca salieron de mi wallet.'
+        text: 'El primero, "sijú-amable", quería seguir por TeVeoTodus, me mandó un comprobante falso y me metió prisa. Abrió una disputa y la perdió. Los sats nunca salieron de mi wallet.'
       # Quitado j2b ("La disputa la resolvió Mayra…"): el árbitro es un desconocido del nodo (9 dic 2026).
 
       # P3 (spec §9).
@@ -1662,10 +1667,10 @@ scenes:
     lines:
       - id: l1
         speaker: system
-        text: "Rolando: —Los primeros que compro yo. Con mis pesos."
+        text: "Rolando: Los primeros que compro yo. Con mis pesos."
       - id: l2
         speaker: system
-        text: "Rolando: —Estos no me los guarda nadie."
+        text: "Rolando: Estos no me los guarda nadie."
     next: s7-gancho
 
   # Gancho del capítulo 7 (antes, dos banners de Faro en Susurro). Por su privado de TeVeoTodus, sin
@@ -1683,7 +1688,7 @@ scenes:
         speaker: system
         notify: teveotodus
         from: Mayra
-        text: "En la plaza, el tramposo de hoy vuelve mañana con otro nombre. Y no es el único."
+        text: "En Mostrón, el tramposo de hoy vuelve mañana con otro nombre. Y no es el único."
       - id: l2
         speaker: system
         notify: teveotodus
@@ -1692,7 +1697,7 @@ scenes:
       - id: l3
         speaker: player
         thought: true
-        text: La plaza es de todos. También de ellos.
+        text: El mercado es de todos. También de ellos.
         objective: null
     next: s7-fin
 

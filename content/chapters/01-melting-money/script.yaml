@@ -301,7 +301,7 @@ minigames:
       price: Precio del pollo         # En la pizarrita del vendedor: "Precio del pollo: 100 pesos"
       pocket: Para el pollo           # Debajo de cada fajo: "Para el pollo: 150 pesos"
       money: pesos
-      you: Tú
+      you: "{nombre}"
       won: Se lleva uno
       lost: Sin pollo
       bag: Tu jaba
@@ -881,7 +881,7 @@ scenes:
     next: s5-bitcoin
 
   # === E5. Bitcoin (spec §4.5) ======================================================
-  # Primera vez que sale la palabra en todo el juego: en un mensaje solo, tras un `glitch`.
+  # Primera vez que sale la palabra en todo el juego, en un mensaje solo.
   - id: s5-bitcoin
     kind: phone
     app: susurro
@@ -911,8 +911,6 @@ scenes:
       - id: l5
         speaker: guide
         text: Existe desde 2009.
-      - id: l6
-        effect: glitch
       - id: l7
         speaker: guide
         text: Se llama Bitcoin.

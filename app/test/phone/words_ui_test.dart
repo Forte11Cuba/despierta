@@ -64,12 +64,15 @@ void main() {
     expect(find.byKey(const ValueKey('notes-app')), findsOneWidget);
   }
 
-  testWidgets('en el Prólogo no hay palabras: Mis notas no muestra la entrada', (tester) async {
+  testWidgets('en el Prólogo solo se aprende "alias" (Susurro): Mis notas ya muestra la entrada', (tester) async {
     final c = await bootAt(tester, '00-prologue/s1-telefono');
     await wait(tester);
-    expect(c.learnedWords, isEmpty);
+    expect(c.learnedWords.map((w) => w.term), ['alias']);
     await openNotes(tester, c);
-    expect(find.byKey(const ValueKey('notes-words')), findsNothing);
+    expect(find.byKey(const ValueKey('notes-words')), findsOneWidget);
+    await tapKey(tester, 'notes-words');
+    expect(find.byKey(const ValueKey('word-alias')), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
   });
 
   testWidgets('capítulo 2: Palabras abre el diccionario, busca y Atrás vuelve a las notas', (tester) async {

@@ -101,7 +101,7 @@ Con una wallet real, **haz la copia antes de recibir nada**. En el juego, el ord
 
 - **Foto ni captura de pantalla.** Una foto acaba en la galería, en la nube, en una copia automática o en el chat equivocado. Y si pierdes el teléfono, la pierdes con él. Por eso las buenas wallets no dejan hacer capturas de esa pantalla.
 - **Nube, correo, notas del teléfono ni documentos en la computadora.** Todo lo que se escribe en un aparato conectado puede acabar fuera de él.
-- **Ningún chat.** Tampoco el chat contigo, ni un mensaje "guardado". Ni QueHay, ni TeVeoTodus, ni Susurro, ni ninguno real.
+- **Ningún chat.** Tampoco el chat contigo, ni un mensaje "guardado". Ni TeVeoTodus, ni Susurro, ni ninguno real.
 - **Ni copiar y pegar, ni teclados que aprenden.** Lo que copias queda en el portapapeles, y otras apps lo pueden leer. Muchos teclados guardan lo que escribes, o lo mandan a la nube, para sugerirte palabras. Al recuperar, escribe las palabras a mano y, si puedes, con el teclado de la propia wallet.
 - **Ninguna web ni app desconocida.** Las palabras solo se escriben en tu propia wallet, la que instalaste de la tienda o de la web oficial y comprobaste.
 - **No las digas en voz alta.** Ni para dictarlas a alguien que te ayude a escribir.

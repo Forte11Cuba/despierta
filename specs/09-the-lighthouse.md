@@ -2,6 +2,8 @@
 
 > **BORRADOR, segunda versión del 9 de diciembre de 2026. No aprobado.** Escrito a partir de la idea de la persona del mismo día (sección 16.1). **Revisado el mismo día** y corregido (sección 16.1, "Aplicado de la revisión"). Las preguntas abiertas, con una recomendación en cada una, están en la sección 16.2. El título **"El faro"** sustituye a "Fuera del Simulador" (que nombraba el Simulador dentro de la historia; spec 08, pregunta 12).
 >
+> **Sin prueba final** (decisión de la persona, 10 de diciembre de 2026): *"Sin una prueba pesada: ese capítulo tiene mucha emoción, y Faro ya se va despidiendo en capítulos anteriores, como Satoshi."* E8 pasa directo a la despedida de Faro. Quitados: la prueba, la comparación con el diagnóstico ("Las mismas preguntas del primer día"), `questions.yaml`, `same_as` y `compare_with`. Duración recontada: ≈ 27:38.
+>
 > Spec de diseño. Describe qué se aprende, qué pasa en pantalla y qué hace falta para construirlo. El guion (`content/chapters/09-the-lighthouse/script.yaml`) se escribe después, a partir de esta spec. Los textos de ejemplo marcan la voz; no son el guion final. El formato y las reglas del teléfono están en las specs de los capítulos 0 a 8; aquí solo se repite lo que cambia o se añade. Lo técnico o lo real que falta confirmar va marcado con `# REVISAR`.
 >
 > **Lo que se hereda del capítulo 8** (borrador, sin aprobar): Naranjita **1.5** con su canal de 9 800 (**2 153** de tu lado, **7 647** de hueco), **1 000** en la cadena del teléfono, la tarjeta **Cajita · solo mirar** con **5 440** (si aceleró) o **5 720** (si esperó; variable `acelero`), **500 sats en fichas** de La Esquina en Marañón, Mostrón 1.0, La Cola en el navegador, el PIN del teléfono (`pin_set`) y el de la cajita (`cajita_pin_set`). **La cajita y la chapa** (12 filas de cuatro letras, guardada lejos de la cajita). La carta de Rolando para su hijo. El gancho de Faro: *"Ya sabes recibir, enviar, guardar y desconfiar. Te queda lo último."* De antes: Tía Carmen vive fuera (sin decir dónde) y repuso los sats de la abuela en el capítulo 7; Tía Marta, en el barrio, presume en el *Grupo del barrio*; la abuela (Banco Unánime, `…5086`); Rolando no pudo sacar de Happy Pay lo que le mandó su hijo, que vive fuera (capítulo 5); Mostrón y **tocororo-puntual** (capítulo 6); los Agentes y el anzuelo (capítulo 7); la hoja de Mayra con las 12 palabras de Naranjita (capítulo 3). Pendientes de los capítulos 3 y 7: **la estafa del cebo** (*una semilla que te dan nunca es tuya*) y la pregunta sobre la web real de una wallet en el navegador (sección 16.2, pregunta 9).
@@ -19,7 +21,7 @@ El jugador ya sabe lo que hace falta. Antes de irse, **lo deja todo en orden** c
 5. **A la fortaleza.** Mira **la cola** (llena: mañana vuela, hoy sí tiene prisa) y manda **6 000 sats a la cajita por la cadena**. En Lightning deja **solo lo del día**. El cubo queda con hueco: allá podrá recibir (P3).
 6. **El taller.** Pedrito: *"¿Y la cajita?"* Un viaje es robo, pérdida o alguien que te obliga: mejor que el aparato no guarde nada. El jugador **comprueba la chapa entera** (minijuego 2), **borra la cajita** y la **quita de Naranjita**: el teléfono ya no enseña el saldo de la cajita. Decide cómo viajan sus palabras.
 7. **La despedida.** El portal de Rolando, sin corriente, con todos. Yosvany: *"¿Y ahora a quién le pregunto yo?"*
-8. **Faro se despide.** Antes, la **prueba final** (las mismas preguntas del diagnóstico del Prólogo, y la comparación). Después: *"Ya no me necesitas."* · *"Voy a estar en otras cosas."* Su chat se queda en silencio.
+8. **Faro se despide**, sin prueba ni preguntas (decisión de la persona, 10 de diciembre de 2026): *"Ya no me necesitas."* · *"Voy a estar en otras cosas."* Su chat se queda en silencio.
 9. **La aduana.** Cuentan el efectivo. A la señora de delante la apartan con el sobre que le mandó su hijo. Al jugador le piden el teléfono abierto y le miran la wallet y las fotos: solo hay lo del día. **Lo suyo no estaba en el bolsillo ni en el teléfono.**
 10. **El faro.** Desde la ventanilla, de noche, la luz naranja de un faro en la costa.
 11. **La llegada.** En casa de Tía Carmen, el jugador **recupera la cajita con la chapa** (minijuego 3) y la vuelve a **conectar a Naranjita** para mirar: **11 440 sats. Todo está ahí.** Le escribe a Faro: no contesta.
@@ -27,11 +29,11 @@ El jugador ya sabe lo que hace falta. Antes de irse, **lo deja todo en orden** c
 
 El título del juego es *Despierta*: al principio te despiertan; al final, despiertas tú a otro.
 
-**Duración:** contada paso a paso, **≈ 31 minutos** (≈ 31:05, sección 4.0, con el último paseo; la tarja es opcional y no cuenta). **La duración es solo una referencia** (decisión de la persona, 9 de diciembre de 2026): no hay máximo y no se recorta nada por ella.
+**Duración:** contada paso a paso, **≈ 28 minutos** (≈ 27:38, sección 4.0, sin la prueba final; antes, con ella, ≈ 30:08; la tarja es opcional y no cuenta). **La duración es solo una referencia** (decisión de la persona, 9 de diciembre de 2026): no hay máximo y no se recorta nada por ella.
 
 **El mes se hereda** (`salto`). Cambian el indicador y **los pesos de la compra** en Mostrón y de la transferencia a la abuela (sección 11).
 
-**Regla de ritmo:** la del Prólogo. Nada avanza solo por tiempo; los minijuegos no tienen cronómetro; los bloques llegan con el guion. La prisa del vuelo la dicen las personas, no una cuenta atrás.
+**Regla de ritmo:** la del Prólogo. La historia no avanza sola por tiempo, salvo los mensajes de un chat a la vista (pausa de lectura; un toque la acorta); los minijuegos no tienen cronómetro; los bloques llegan con el guion. La prisa del vuelo la dicen las personas, no una cuenta atrás.
 
 **Inmersión:** nadie nombra el juego, el Simulador ni la práctica. La visa, la aduana y el viaje son de verdad dentro de la historia. **Solo la tarjeta final** (sección 9.6) está fuera de la ficción, como el menú.
 
@@ -51,7 +53,7 @@ Al terminar el capítulo, el jugador:
 4. **Reconoce la estafa del cebo:** alguien ofrece una wallet con sats ya dentro, o sus 12 palabras; quien te da las palabras **también las tiene**, y se lleva lo que entre. **Una semilla que te dan nunca es tuya.** *Se comprueba:* ronda del anzuelo (E3), P2.
 5. **Comprueba su copia antes de borrar nada**, y sabe que la wallet **son las palabras**, no el aparato: una cajita borrada no guarda nada, y con la chapa se recupera en otra (o en la misma). *Se comprueba:* minijuegos 2 y 3.
 6. **Decide cómo viajan sus palabras:** en metal y **en el equipaje de mano** (si es la única copia, no se factura), y mejor también en la cabeza; **nunca en el teléfono**, ni en una foto, ni en un chat, ni en manos de otro. Sabe que **lo que no se ve no se pide**, y (en el manual) que si alguien le obliga a dar las palabras, las da: su vida vale más. *Se comprueba:* minijuego 1, E6.
-7. **Mide lo aprendido:** la prueba final con las mismas preguntas del diagnóstico del Prólogo, comparadas en el propio teléfono. *Se comprueba:* E8.
+7. ~~**Mide lo aprendido:** la prueba final con las mismas preguntas del diagnóstico del Prólogo.~~ **Quitado** (decisión de la persona, 10 de diciembre de 2026): el capítulo no tiene prueba final. Lo aprendido lo comprueban P1–P3 y los minijuegos.
 8. **Sabe cómo dar el paso a una wallet de verdad** (fuera de la historia): con poco, desde la web oficial, con palabras nuevas y nunca las del juego. *Se comprueba:* tarjeta final, "Apps de verdad" y manual.
 
 **Fuera del alcance** (solo el manual, o más adelante): **ampliar el canal** (*splicing*) o abrir otro (sección 9.3); **multifirma** para viajar; la **passphrase** como protección frente a quien te obliga (se cuenta en el manual con sus riesgos); cerrar el canal; cómo cobrar un salario en sats en el país de destino; los impuestos de cada país. **El juego no da precio de bitcoin** ni dice que vaya a subir. **No se dan instrucciones para burlar ningún control** (sección 8).
@@ -66,9 +68,9 @@ Al terminar el capítulo, el jugador:
 | `guide` | **Faro**, en Susurro: E1, E5 y E8 (la despedida). Después, silencio. |
 | `agent` | El Agente del cebo (E3), con su `from` (número `00…`). |
 | `counterpart` | Quien le vende en Mostrón (E3), con un alias animal + adjetivo (sección 7.2; ya no hay alias de guiño, spec 06 §7.11). |
-| `system` | Narración de viñetas, avisos y voces con raya (*"Pedrito: —…"*). Con `from`, Tía Carmen y `{contacto}` (E12) en TeVeoTodus, Pedrito en Susurro y el *Grupo del barrio* (`sender`). Con `aside`, Pedrito en el minijuego 2. La prueba final usa la interfaz del fallo, como el diagnóstico. |
+| `system` | Narración de viñetas, avisos y voces con su nombre delante, sin raya (*"Pedrito: …"*). Con `from`, Tía Carmen y `{contacto}` (E12) en TeVeoTodus, Pedrito en Susurro y el *Grupo del barrio* (`sender`). Con `aside`, Pedrito en el minijuego 2. |
 
-**Sin personajes nuevos en el canon.** El funcionario de la aduana y la señora de la cola hablan con `system` y raya (*"—Desbloquee el teléfono."*), sin nombre.
+**Sin personajes nuevos en el canon.** El funcionario de la aduana y la señora de la cola hablan con `system`. El funcionario, sin nombre y con raya (*"—Desbloquee el teléfono."*). La señora, con su nombre delante y sin raya (*"Señora: Lo que me mandó mi hijo…"*).
 
 **Sin guía local:** se despide todo el barrio. Pedrito, en el taller (E6). Rolando, Mayra, Mercy y Yosvany, en el portal (E7). Tía Carmen, al llegar (E11).
 
@@ -103,13 +105,13 @@ Al terminar el capítulo, el jugador:
 E0  Pantalla de bloqueo: PIN del teléfono
 E1  La noticia: Tía Carmen ("¡Salió la visa!") → Grupo del barrio y Rolando (la aduana, el hijo) → Faro: P1
 E2  La maleta (IMG-001): minijuego 1 → la lista "Antes de irme" en Mis notas
-E3  Los últimos pesos: Mostrón › comprar 6 000 (TuZona) → el resto, a la abuela (TuZona) → el Agente del cebo (anzuelo) → Faro: P2
+E3  Los últimos pesos: la ventana (IMG-007) → Mostrón › comprar 6 000 (TuZona) → el resto, a la abuela (TuZona) → el Agente del cebo (anzuelo) → Faro: P2
 E4  Las fichas: Pedrito ("La Esquina se queda") → Marañón › Enviar › Lightning (498 a Naranjita)
 E5  A la fortaleza: Enviar › On-chain a la cajita → Ver la cola (llena) → Normal (4 sat/vB) → comparar en la cajita → block → el cubo con hueco → Faro: P3
 E6  El taller (08-the-fortress/IMG-001, reutilizada): ¿y la cajita? → minijuego 2 "La chapa entera" → Borrar la cajita → Naranjita › Quitar → ¿cómo viajan tus palabras?
 E6b El último paseo (IMG-006): el parquecito y el busto de Martí; la tarja, si el jugador la toca
 E7  La despedida en el portal (IMG-002)
-E8  Faro: la prueba final (questions.yaml) y la comparación → la despedida → silencio
+E8  Faro: la despedida (sin prueba) → silencio
 E9  La aduana (IMG-003): el efectivo, la señora de delante, el teléfono abierto (Naranjita y la galería)
 E10 El faro desde la ventanilla (IMG-004)
 E11 La llegada (IMG-005, manos en tres variantes): minijuego 3 "Las palabras viajan" (recuperar la cajita con la chapa → Conectar → Naranjita › Añadir: solo mirar · 11 440) → todo está ahí → Susurro: Faro no contesta
@@ -125,20 +127,20 @@ E12 El final: {contacto} escribe (por decidir) → "Despierta, {contacto}." · "
 | E0 | PIN 6 | **0:06** |
 | E1 | Banners Tía Carmen 3, 15 · abrir chat 6 · Tía Carmen 3 mensajes 15, jugador 2, 10 · pensamiento 5 · Grupo del barrio 3 mensajes 15 · Rolando 3 mensajes 15 · Susurro: jugador 3 mensajes 15 · Faro y P1 13 · Faro 3 mensajes 15 | **2:04** |
 | E2 | Viñeta, 2 líneas 10 · minijuego 1, 2:40 (sección 5) | **2:50** |
-| E3 | Pensamiento 5 · Mostrón: libro, elegir, Tomar orden 24 · factura en Naranjita 30 · chat 2 mensajes 10 · TuZona transferir 24 · Fiat enviado 6 · 2 mensajes 10 · calificar 12 · TuZona a la abuela 30, pensamiento 5 · Tía Marta en el grupo 5 · Agente 4 mensajes 20, decisión y anzuelo 16, pensamiento 5 · Susurro: jugador 2 mensajes 10, Faro y P2 13, Faro 2 mensajes 10 | **3:55** |
+| E3 | Viñeta, 2 líneas 10 · pensamiento 5 · Mostrón: libro, elegir, Tomar orden 24 · factura en Naranjita 30 · chat 2 mensajes 10 · TuZona transferir 24 · Fiat enviado 6 · 2 mensajes 10 · calificar 12 · TuZona a la abuela 30, pensamiento 5 · Tía Marta en el grupo 5 · Agente 4 mensajes 20, decisión y anzuelo 16, pensamiento 5 · Susurro: jugador 2 mensajes 10, Faro y P2 13, Faro 2 mensajes 10 | **4:05** |
 | E4 | Pedrito 3 mensajes 15 · Marañón y Naranjita, 9 pasos 54 · pensamiento 5 | **1:14** |
-| E5 | Pensamiento 5 · la cajita: encender, PIN y Recibir 18 · tarjeta Cajita: Recibir y Copiar 12 · Enviar › On-chain, pegar, importe, Sale de 30 · Ver la cola y volver 18, 2 pensamientos 10 · comisión 8 · Resumen y Coinciden 18 · Enviar 6 · `block` y línea 10 · cajita: saldo 6, pensamiento 5 · el cubo: pensamiento 5 · Susurro: jugador 2 mensajes 10, Faro y P3 13, Faro 1 mensaje 5 | **2:47** |
-| E6 | Viñeta, 6 líneas 30 · ¿y la cajita? 8, Pedrito 2 líneas 10 · minijuego 2, 2:05 (sección 6) · Borrar la cajita 18, 2 líneas 10 · Naranjita › Quitar 24, pensamiento 5 · ¿cómo viajan tus palabras? 8, pensamiento 5 · Pedrito 3 líneas 15 | **4:38** |
+| E5 | Pensamiento 5 · la cajita: encender, PIN y Recibir 18 · tarjeta Cajita: Recibir y Copiar 12 · Enviar › On-chain, pegar, importe, Sale de 30 · Ver la cola y volver 18, 2 pensamientos 10 · comisión 8 · Resumen y Coinciden 18 · Enviar 6 · `block` y línea 10 · cajita: saldo 6, pensamiento 5 · el cubo: pensamiento 5 · Susurro: jugador 2 mensajes 10, Faro y P3 13, Faro 1 mensaje 5 | **2:59** |
+| E6 | Viñeta, 6 líneas 30 · ¿y la cajita? 8, Pedrito 2 líneas 10 · minijuego 2, 2:05 (sección 6) · Borrar la cajita 18, 2 líneas 10 · Naranjita › Quitar 24, pensamiento 5 · ¿cómo viajan tus palabras? 8, pensamiento 5 · Pedrito 3 líneas 15 | **4:18** |
 | E6b | Viñeta, 1 línea 5 (la tarja y el pensamiento, opcionales, no cuentan; con ellos, +0:15) | **0:05** |
 | E7 | Viñeta, 9 líneas 45 · pensamiento 5 | **0:50** |
-| E8 | Susurro: jugador 3 mensajes 15 · Faro 2 mensajes 10 · prueba final 8 × 15 s = 2:00 · comparación 20 · Faro 8 mensajes 40 · jugador 1 mensaje 5 · silencio y pensamiento 5 | **3:35** |
+| E8 | Susurro: jugador 3 mensajes 15 · Faro 8 mensajes 40 · jugador 1 mensaje 5 · silencio y pensamiento 5 | **1:05** (antes, con la prueba final, 3:35) |
 | E9 | Viñeta, 10 líneas 50 · el teléfono: desbloquear 6 · 2 decisiones 16 · 3 pensamientos 15 | **1:27** |
 | E10 | Viñeta, 3 líneas 15 · pensamiento 5 | **0:20** |
 | E11 | Viñeta, 5 líneas 25 · minijuego 3, 2:50 (sección 7, con Conectar) · 2 pensamientos 10 · Susurro: jugador 2 mensajes 10, "Enviado" y pensamiento 10 · Tía Carmen 1 línea 5 | **3:50** |
 | E12 | `{contacto}` 3 mensajes 15 · pensamientos 8 · escribir 2 mensajes 12 · respuesta 5 · viñeta 2 líneas 10 · Fin y tarjeta final 15 | **1:05** |
-| **Suma** | | **≈ 29:46** (con la tarja como línea, 30:01; antes del último paseo, 29:41) |
+| **Suma** | | **≈ 26:18** (con la tarja como línea, 26:33; con la prueba final, 28:48) |
 | Fallos probables (≈ 8 de: la maleta ×3, cebo, comisión, la cajita, las palabras, P1–P3) | ≈ 8 × 10 s | **+1:20** |
-| **Total realista** | | **≈ 31:05** (con la tarja como línea, ≈ 31:20; antes del último paseo, ≈ 31:00) |
+| **Total realista** | | **≈ 27:38** (con la tarja como línea, ≈ 27:53; con la prueba final, ≈ 30:08) |
 
 **Es el capítulo más largo**, y el último. No se recorta por ello. Si la persona quiere aligerarlo, la pregunta 15 propone qué podría pasar a una versión corta.
 
@@ -162,7 +164,7 @@ E12 El final: {contacto} escribe (por decidir) → "Despierta, {contacto}." · "
 
 ### 4.3 E3 — Los últimos pesos
 
-1. **Miércoles, el último día** (9:00). Pensamiento: *"Los pesos no se pueden llevar. Pero se pueden cambiar."*
+1. **Viñeta IMG-007**, a primera hora, antes de la pantalla de las 9:00 (de mañana, desde la acera, una ventana de reja abierta y un cuarto vacío). `system`: *"Miércoles, el último día. Temprano, una vuelta por el barrio."* · pensamiento: *"Aquí había gente que decía lo que pensaba."* Nadie más habla. Después, de vuelta, el teléfono (**9:00**). Pensamiento: *"Los pesos no se pueden llevar. Pero se pueden cambiar."*
 2. **Mostrón › Comprar BTC** (flujo del capítulo 6, sección 7.3 de su spec; sección 7 aquí): el libro con 4 órdenes; la buena, **monto fijo de 6 000 sats** por `{cup:compra}` CUP, con buena reputación; una barata sin calificaciones (frena el pensamiento *"Sin una sola calificación. Hoy no estoy para sustos."*). Antes de tomarla, pensamiento: *"Mi cubo tiene hueco para 7 647. Caben."* → **Tomar orden** → factura de Naranjita por **5 982** (6 000 menos 18 de comisión) → los sats, **bloqueados** → el chat: *"Buenas. Mi tarjeta TuZona: 0000 0000 0000 NNNN"* · *"Son {cup:compra} CUP exactos."* → **TuZona** › Transferir › A una tarjeta → **Fiat enviado** → *"Me llegó. Libero."* → *"Recibidos 5 982 sats por Lightning."* → calificar.
 3. **TuZona.** Pensamiento: *"Lo que sobra, para la abuela."* → Transferir a su tarjeta (Banco Unánime, `…5086`; **Recientes**, del capítulo 6) **todo el saldo**: `{cup:abuela}` (lo calcula el motor: el saldo que quede tras la compra) → *"Transferencia realizada."* → inicio de TuZona: **"Saldo disponible: 0,00 CUP"**. Pensamiento: *"Lo último que me quedaba en sus pesos."* El indicador se apaga (`hud: none`; sección 11 y pregunta 12). Pensamiento: *"Ya no tengo nada que se derrita."*
 4. **Banner del Grupo del barrio**, Tía Marta: *"La abuela dice que gracias, mi amor. Que eres un sol."*
@@ -181,7 +183,7 @@ E12 El final: {contacto} escribe (por decidir) → "Despierta, {contacto}." · "
 
 ### 4.4 E4 — Las fichas
 
-1. **Susurro**, Pedrito: *"Me dijo Rolando que te vas. Felicidades."* · *"Si te quedan fichas de La Esquina, pásalas a tu wallet antes de irte. La Esquina se queda aquí, conmigo."* · *"Y mañana pásate por el taller, con la cajita."*
+1. **Susurro**, Pedrito: *"Me dijo Rolando que te vas. Felicidades."* · *"Si te quedan fichas de La Esquina, pásalas a tu wallet antes de irte. La Esquina se queda aquí, conmigo."* · *"Y luego pásate por el taller, con la cajita."*
 2. Pensamiento: *"Fichas: poco y por poco tiempo. Y nunca para un viaje."*
 3. **Marañón › Enviar › Lightning** (flujo del capítulo 5, sección 4.4, paso 8 de su spec): *"¿Cuánto quieres pasar a tu wallet?"* → 500 → *"Para pasar 500 en fichas, la comisión será de unos 2: pide 498."* → Naranjita › Recibir › Lightning › 498 → Copiar → Marañón › Pegar factura → **Pagar** → *"Pagado"* → *"Recibidos 498 sats por Lightning."* Marañón: **0 en fichas**.
 4. Pensamiento: *"Marañón, vacía. Lo que me debía La Esquina, ya es mío."* Objetivo: **Guarda lo grande en la cajita**.
@@ -205,27 +207,27 @@ E12 El final: {contacto} escribe (por decidir) → "Despierta, {contacto}." · "
 ### 4.6 E6 — El taller
 
 1. **Viñeta `08-the-fortress/IMG-001`** (reutilizada: el banco de Pedrito; aquí con una sola cajita encima, `# REVISAR` si basta o hace falta otra). **Sin `props`:** la hoja de calendario que el capítulo 8 pone sobre esta imagen no sale aquí (spec 08, sección 17.3). `system`:
-   - *"El taller de Pedrito. El último día."*
-   - *"Pedrito: —Así que te vas."*
-   - *"Pedrito: —¿Y la cajita? ¿Te la llevas, me la dejas o qué?"*
-   - *"Pedrito: —Piénsalo. En un viaje te pueden robar la maleta, se te puede perder, o alguien te puede obligar a abrirla. Una cajita llena es un problema en cualquiera de las tres."*
+   - *"El taller de Pedrito. Por última vez."*
+   - *"Pedrito: Así que te vas."*
+   - *"Pedrito: ¿Y la cajita? ¿Te la llevas, me la dejas o qué?"*
+   - *"Pedrito: Piénsalo. En un viaje te pueden robar la maleta, se te puede perder, o alguien te puede obligar a abrirla. Una cajita llena es un problema en cualquiera de las tres."*
 2. **Decisión: ¿y la cajita?**
    - **Borrarla y llevármela vacía. Con la chapa, la lleno allá** ✔.
    - **Llevármela tal cual, con su PIN** → pensamiento: *"El PIN para a un ladrón de guagua. Pero si se pierde, no sé en qué manos acaba; y si me obligan a abrirla, la abro."* y se vuelve a elegir (sección 16.2, pregunta 3).
-   - **Dejársela a Pedrito, con todo dentro** → *"Pedrito: —¿Y allá con qué firmas? La chapa sola no firma. Y esta cajita, sin ti, no le sirve a nadie."* y se vuelve a elegir.
-   - Con la buena: *"Pedrito: —Eso. La cajita es una caja. La wallet son las palabras. Vacía, que la roben, que se pierda o que la abran: no hay nada."*
-3. *"Pedrito: —Pero antes de borrar nada, la chapa entera. Fila por fila. Si una letra está mal, después no hay arreglo."* · *"Pedrito: —Yo, de espaldas. Como el primer día."*
+   - **Dejársela a Pedrito, con todo dentro** → *"Pedrito: ¿Y allá con qué firmas? La chapa sola no firma. Y esta cajita, sin ti, no le sirve a nadie."* y se vuelve a elegir.
+   - Con la buena: *"Pedrito: Eso. La cajita es una caja. La wallet son las palabras. Vacía, que la roben, que se pierda o que la abran: no hay nada."*
+3. *"Pedrito: Pero antes de borrar nada, la chapa entera. Fila por fila. Si una letra está mal, después no hay arreglo."* · *"Pedrito: Yo, de espaldas. Como el primer día."*
 4. → **Minijuego 2, "La chapa entera"** (sección 6).
-5. **Borrar.** La cajita › **Ajustes** › **Borrar la cajita** → *"Se borran las palabras de esta cajita. Sin la copia, no se pueden recuperar."* → **Borrar** (y el PIN de la cajita) → *"Cajita vacía."* El menú: **Crear una wallet nueva** · **Recuperar una wallet**. *"Pedrito: —Ahora es un aparatico. No guarda nada."* · pensamiento: *"Y mis sats siguen donde estaban. En la cadena."*
+5. **Borrar.** La cajita › **Ajustes** › **Borrar la cajita** → *"Se borran las palabras de esta cajita. Sin la copia, no se pueden recuperar."* → **Borrar** (y el PIN de la cajita) → *"Cajita vacía."* El menú: **Crear una wallet nueva** · **Recuperar una wallet**. *"Pedrito: Ahora es un aparatico. No guarda nada."* · pensamiento: *"Y mis sats siguen donde estaban. En la cadena."*
 6. **Quitar.** Naranjita › Ajustes › **Hardware wallet** › Cajita › **Quitar** → *"Naranjita deja de mirar esta hardware wallet. No se borra nada en ella."* → la tarjeta **Cajita** desaparece del inicio. Pensamiento: *"El teléfono ya no enseña el saldo de la cajita."* (No *"lo que guardo"*: el historial de Naranjita sigue diciendo que mandé 6 000 por la cadena, y la cadena es pública. Lo cuenta el manual, sección 12.)
 7. **¿Cómo viajan tus palabras?** (decisión; sección 16.2, pregunta 4). Ahora **la chapa es la única copia**: la cajita está vacía.
-   - **En la chapa, en el equipaje de mano** ✔ → *"Pedrito: —Bien. Que no se separe de ti."*
-   - **En la cabeza y en la chapa, de mano: me las aprendo, y la chapa viene conmigo** ✔ → *"Pedrito: —Eso es lo mejor. Si una falla, te queda la otra."* (variable `viaja_cabeza: 1`).
-   - **La chapa, facturada en la maleta** → *"Pedrito: —¿Y si la maleta no llega? Es tu única copia. Contigo."* y se vuelve a elegir.
+   - **En la chapa, en el equipaje de mano** ✔ → *"Pedrito: Bien. Que no se separe de ti."*
+   - **En la cabeza y en la chapa, de mano: me las aprendo, y la chapa viene conmigo** ✔ → *"Pedrito: Eso es lo mejor. Si una falla, te queda la otra."* (variable `viaja_cabeza: 1`).
+   - **La chapa, facturada en la maleta** → *"Pedrito: ¿Y si la maleta no llega? Es tu única copia. Contigo."* y se vuelve a elegir.
    - **Una foto de la chapa en el teléfono** → *"Entonces van en lo primero que revisan."* y se vuelve a elegir.
    - **Se las mando a Tía Carmen por Susurro, para que me las guarde** → *"Entonces las tiene Tía Carmen. Y su teléfono. Las palabras no se mandan."* y se vuelve a elegir.
 8. **Y la hoja de Naranjita** (la del capítulo 3): pensamiento: *"Y la hoja de Mayra, conmigo, lejos del teléfono. Con eso, lo del día también se recupera."*
-9. Pedrito: *"Pedrito: —Una cosa más. Si un día alguien te obliga a dar las palabras, las das. Tu vida vale más que tus sats."* · *"Pedrito: —Por eso, lo que no se ve, no se pide."* · *"Pedrito: —Buen viaje, muchacho."* (`m`; `f`: *"…muchacha."*; `n`: *"Buen viaje, {nombre}."*).
+9. Pedrito: *"Pedrito: Una cosa más. Si un día alguien te obliga a dar las palabras, las das. Tu vida vale más que tus sats."* · *"Pedrito: Por eso, lo que no se ve, no se pide."* · *"Pedrito: Buen viaje, muchacho."* (`m`; `f`: *"…muchacha."*; `n`: *"Buen viaje, {nombre}."*).
 
 ### 4.6b E6b — El último paseo
 
@@ -256,11 +258,11 @@ Nadie más habla. Ningún personaje dice que Martí hablara de Bitcoin; la frase
 
 1. **Viñeta IMG-002** (el portal de Rolando de noche, la lámpara, manos que levantan tacitas de café). `system`:
    - *"La última noche. Sin corriente, como siempre."*
-   - *"Mercy: —El café va por la casa. Y el de mañana también, aunque no estés."*
-   - *"Mayra: —Allá también hay plaza. Cambia con gente que tenga calificaciones."*
-   - *"Rolando: —Dile a mi hijo, si lo ves, que ya tengo cajita."*
-   - *"Yosvany: —¿Y ahora a quién le pregunto yo?"* (variantes de género en la sección 3) · *"Yosvany: —Es broma. No me hace falta. Creo."*
-   - *"Mayra: —Aquí también se despierta, Yosvany. Ya verás."*
+   - *"Mercy: El café va por la casa. Y el de mañana también, aunque no estés."*
+   - *"Mayra: Allá también hay plaza. Cambia con gente que tenga calificaciones."*
+   - *"Rolando: Dile a mi hijo, si lo ves, que ya tengo cajita."*
+   - *"Yosvany: ¿Y ahora a quién le pregunto yo?"* (variantes de género en la sección 3) · *"Yosvany: Es broma. No me hace falta. Creo."*
+   - *"Mayra: Aquí también se despierta, Yosvany. Ya verás."*
 2. Pensamiento: *"Me voy yo. Ellos se quedan. Y nadie aquí tiene la culpa de eso."* (sección 8: respeto a quien se va y a quien se queda).
 
 ### 4.8 E8 — Faro se despide
@@ -270,17 +272,17 @@ Susurro (23:40, 28 %). El jugador escribe primero:
 - *"La cajita, vacía. Las palabras, conmigo."*
 - *"Mañana me voy."*
 
-1. Faro: *"Antes de irte, déjame ver qué sabes."* · *"Las mismas preguntas del primer día."*
-2. **La prueba final** (sección 10.2): la interfaz del fallo, como el diagnóstico (*"Diagnóstico del fallo"*, *"Tus respuestas no salen de este teléfono."*), las **8 preguntas**, y al final **la comparación** con el diagnóstico del Prólogo (sección 9.5). **Si el jugador nunca hizo el diagnóstico** (lo dejó con "Ahora no"), Faro dice *"Las preguntas que te dejaste el primer día."* en vez de *"Las mismas preguntas del primer día."*, sale solo el resultado de hoy y el diagnóstico pendiente desaparece de Ajustes (ya no tiene sentido medir "antes").
-3. **La despedida de Faro** (sin preguntas; el jugador no puede contestar hasta el final):
+Sin prueba final (decisión de la persona, 10 de diciembre de 2026): de los mensajes del jugador se pasa directo a la despedida.
+
+1. **La despedida de Faro** (sin preguntas; el jugador no puede contestar hasta el final):
    - *"¿Lo ves? Ya no me necesitas."*
    - *"Sabes recibir, mandar, guardar, desconfiar y llevarte lo tuyo."*
    - *"Voy a estar en otras cosas."*
    - *"Lo que te enseñé no era mío. Era de todos. Está en el código, que cualquiera puede leer. Y ahora, en ti."*
    - *"No me busques. Y no me creas, compruébalo todo."*
    - *"Buen viaje, {nombre}."*
-4. Jugador (elige una; las tres valen): *"Gracias, Faro."* · *"¿Quién eres?"* · *"¿Te vuelvo a ver?"* → **sin respuesta**. Debajo del mensaje, solo **"Enviado"** (sección 9.3).
-5. Pensamiento: *"No contesta."* Objetivo oculto.
+2. Jugador (elige una; las tres valen): *"Gracias, Faro."* · *"¿Quién eres?"* · *"¿Te vuelvo a ver?"* → **sin respuesta**. Debajo del mensaje, solo **"Enviado"** (sección 9.3).
+3. Pensamiento: *"No contesta."* Objetivo oculto.
 
 ### 4.9 E9 — La aduana
 
@@ -288,7 +290,7 @@ Susurro (23:40, 28 %). El jugador escribe primero:
 
 1. **Viñeta IMG-003** (el mostrador de la aduana en primera persona; desaturada). `system`:
    - *"El aeropuerto. La cola de la aduana."*
-   - *"Delante, una señora con un sobre."* · *"—¿Cuánto lleva ahí?"* · *"Señora: —Lo que me mandó mi hijo. Para empezar allá."* · *"—¿Y eso lo declaró?"* · *"Señora: —¿Declarar? Es mío…"* · *"—Hágase a un lado."* · *"El sobre se queda en la bandeja. A ella se la llevan a otra mesa."*
+   - *"Delante, una señora con un sobre."* · *"—¿Cuánto lleva ahí?"* · *"Señora: Lo que me mandó mi hijo. Para empezar allá."* · *"—¿Y eso lo declaró?"* · *"Señora: ¿Declarar? Es mío…"* · *"—Hágase a un lado."* · *"El sobre se queda en la bandeja. A ella se la llevan a otra mesa."*
    - **La escena no inventa la norma:** no dice cuánto es el límite ni qué pasa después con el sobre; enseña lo que ve quien está en la cola. `# REVISAR` antes del guion, con fuente oficial y fecha: el límite de efectivo (en pesos y en divisas), **si lo que pasa del límite se puede declarar o justificar** y qué pasa si no se declara (retención, decomiso, multa). Si la norma real es "se declara y se pasa", la escena se cambia para mostrar el abuso que sí ocurra (por ejemplo, la revisión o la espera), no uno inventado (sección 8.3).
 2. *"—¿Efectivo?"* → el jugador enseña **los billetes del camino** (los que apartó en "La maleta"). *"—Pase."*
 3. *"—Desbloquee el teléfono."* (`# REVISAR` si en la realidad se revisan teléfonos al salir y cómo; sección 16.2, pregunta 10.) → **el PIN** (seis toques) → el teléfono **sale de las manos del jugador**: la pantalla se ve desde fuera, inclinada (como la de Tomás en el capítulo 4), y el funcionario abre **la galería** (las fotos: ninguna de la chapa) y **Naranjita**: *Lightning · 2 073* · *On-chain · 1 000*. **No abre los chats ni Mis notas** (el guion no los enseña; aun así, Mis notas no nombra la cajita, sección 9.4). *"—¿Y esto?"* → jugador (decisión; las dos valen, las dos dicen la verdad): **"Una wallet. Para los gastos del día."** · **"Unos sats. Es lo que llevo en el teléfono."** → *"—Aquí con eso no se compra nada."* → el teléfono vuelve.
@@ -301,7 +303,7 @@ Susurro (23:40, 28 %). El jugador escribe primero:
 
 ### 4.11 E11 — La llegada
 
-1. **Viñeta IMG-005** (la mesa de Tía Carmen, de día; sus antebrazos ponen una taza de café; las manos del jugador sacan la cajita vacía y la chapa; variantes `-m`, `-f`, `-n`). `system`: *"Casa de Tía Carmen. El primer café."* · *"Tía Carmen: —Ay, mi niño. Ya estás aquí."* (`m`/`f`/`n`) · *"Tía Carmen: —¿Y eso? ¿Un aparatico?"* · jugador: *"Mis ahorros, tía. Bueno, la llave."* · *"Tía Carmen: —Voy a colar más café. Tú a lo tuyo."* (Sale: nadie mira.)
+1. **Viñeta IMG-005** (la mesa de Tía Carmen, de día; sus antebrazos ponen una taza de café; las manos del jugador sacan la cajita vacía y la chapa; variantes `-m`, `-f`, `-n`). `system`: *"Casa de Tía Carmen. El primer café."* · *"Tía Carmen: Ay, mi niño. Ya estás aquí."* (`m`/`f`/`n`) · *"Tía Carmen: ¿Y eso? ¿Un aparatico?"* · jugador: *"Mis ahorros, tía. Bueno, la llave."* · *"Tía Carmen: Voy a colar más café. Tú a lo tuyo."* (Sale: nadie mira.)
 2. → **Minijuego 3, "Las palabras viajan"** (sección 7): recuperar la cajita con la chapa. La cajita dice *"Wallet lista."*: **no sabe su saldo** (no tiene internet; quien mira la cadena es el teléfono).
 3. **Conectar otra vez.** La cajita › **Conectar** → su QR → Naranjita › Ajustes › **Hardware wallet** › **Añadir** → escanear → *"¿Cómo la llamas?"* (*Cajita*) → **Guardar** → *"Buscando tus movimientos…"* → en el inicio, **Cajita · solo mirar · 11 440 sats** (o 11 720). Pensamientos: *"Todo. Lo de antes y lo de ayer."* · *"Nadie me lo pudo quitar. Ni en la puerta ni en el teléfono."*
 4. **Susurro**, jugador a Faro: *"Llegué. Todo está aquí."* · *"Gracias."* → solo **"Enviado"**. Pensamiento: *"Faro no va a contestar. Ya lo sabía."*
@@ -378,12 +380,12 @@ Susurro (23:40, 28 %). El jugador escribe primero:
 | # | Paso | Qué pasa | Tiempo |
 |---|---|---|---|
 | 1 | Encender | PIN de la cajita → menú → **Ajustes** › **Comprobar la copia**. | 0:15 |
-| 2 | Aviso | *"Vas a escribir tus 12 palabras, en orden. Mira la chapa."* · **Seguir**. *"Pedrito: —Yo no miro."* | 0:10 |
+| 2 | Aviso | *"Vas a escribir tus 12 palabras, en orden. Mira la chapa."* · **Seguir**. *"Pedrito: Yo no miro."* | 0:10 |
 | 3 | **Fila por fila** | La rueda de letras del capítulo 8: el jugador escribe las letras de la fila N; **a la cuarta letra, la cajita completa la palabra**; las de tres letras, **Listo**. *"N de 12"*. Si una no coincide: *"Esa no es la palabra N. Mira la chapa."* (no se avanza). | 1:30 |
-| 4 | Listo | *"Las 12 coinciden. Tu copia está bien."* · *"Pedrito: —Ahora sí. Ya puedes borrarla."* | 0:10 |
+| 4 | Listo | *"Las 12 coinciden. Tu copia está bien."* · *"Pedrito: Ahora sí. Ya puedes borrarla."* | 0:10 |
 | | | **Total** | **≈ 2:05** |
 
-- **Versión mínima** (respaldo del motor): 4 filas al azar (aviso del revisor: para borrar de verdad, se comprueban las 12; el manual lo dice).
+- **Versión mínima** (respaldo del motor): 4 filas al azar (aviso de la revisión: para borrar de verdad, se comprueban las 12; el manual lo dice).
 - **Pistas:** *"Escribe las cuatro primeras letras de la fila que toca."* · *"Si la palabra tiene tres letras, toca Listo."*
 - **Seguridad del motor:** como en el capítulo 8: la chapa y la rueda con `FLAG_SECURE`; nada se guarda como imagen.
 
@@ -454,19 +456,15 @@ Susurro (23:40, 28 %). El jugador escribe primero:
 ### 9.3 Susurro: el silencio de Faro
 
 - Los mensajes del jugador a Faro después de la despedida salen con **"Enviado"** y nunca con respuesta. **No** pone "visto", ni "entregado", ni "cuenta eliminada": solo silencio (pregunta 6).
-- **Opcional, abierto** (huevo de pascua del tablero): el estado de Faro, bajo su nombre, **"Corriendo Bitcoin"** (guiño al tuit más conocido de Hal Finney). El revisor recomienda usarlo **solo si ya salía antes** en el juego (si aparece por primera vez aquí, se lee como un mensaje). Pregunta 6.
+- **Opcional, abierto** (huevo de pascua del tablero): el estado de Faro, bajo su nombre, **"Corriendo Bitcoin"**. La revisión recomienda usarlo **solo si ya salía antes** en el juego (si aparece por primera vez aquí, se lee como un mensaje). Pregunta 6.
 
 ### 9.4 Mis notas › "Antes de irme"
 
 Una nota del motor que sale del minijuego 1, con casillas que se tachan solas cuando se hace cada cosa: *Cambiar los pesos* · *El resto, a la abuela* · *Pasar las fichas* · *Lo grande, a la cadena* · *Comprobar la copia* · *Dejar el teléfono con lo del día*. **Sin palabras, sin saldos y sin nombrar la cajita ni la chapa** (el teléfono se puede revisar). Sirve de panel de objetivos y de recuerdo.
 
-### 9.5 La prueba final y la comparación
+### 9.5 ~~La prueba final y la comparación~~ (quitada)
 
-- Se abre como el diagnóstico (escena `kind: quiz`, `quiz: final`), con la interfaz del fallo. **Las 8 preguntas del diagnóstico, iguales y en el mismo orden** (esquema de preguntas, `questions.md`).
-- **La comparación** (nueva; la pedía el Prólogo, sección 7.3 de su spec): una pantalla del motor, en la misma interfaz: *"Primer día: N de 8 · Hoy: M de 8"* y *"«No lo sé»: A → B"*. Sin nota, sin aprobado ni suspenso. Las respuestas no salen del teléfono.
-- **Sin diagnóstico previo** (se saltó con "Ahora no" y nunca se hizo): solo *"Hoy: M de 8"*.
-- Si el diagnóstico se hizo más tarde, la línea discreta *"El primer diagnóstico se hizo en el capítulo N."* (Prólogo, sección 7.3).
-- **No se enseñan las respuestas correctas** ni en qué falló (pregunta 11).
+**Quitada** (decisión de la persona, 10 de diciembre de 2026). No hay prueba final ni pantalla de comparación. Las 8 preguntas quedan como banco sin uso en `content/chapters/00-prologue/questions.yaml`.
 
 ### 9.6 La tarjeta final (fuera de la historia)
 
@@ -478,7 +476,7 @@ Pantalla del motor, como el menú: fondo oscuro (`DColors.ink`), sin marco de te
 - Al volver, el menú muestra la historia **"Terminada"** y la portada del Prólogo (`00-prologue/IMG-008`), que cierra el círculo (decidido en la spec del menú).
 - **Créditos** (pregunta 14): quizá una línea *"Despierta · Cuba Bitcoin"* y el enlace al repositorio, como texto.
 
-## 10. Preguntas de Faro y prueba final
+## 10. Preguntas de Faro
 
 ### 10.1 Preguntas de Faro (dentro de la historia)
 
@@ -493,12 +491,9 @@ Decisiones en el chat (`choices`), sin nota, como en los capítulos 1 a 8.
 - **Respuesta correcta:** *"Eso."*, *"Exacto."*
 - **El orden de las opciones** varía.
 
-### 10.2 La prueba final (`questions.yaml`)
+### 10.2 ~~La prueba final (`questions.yaml`)~~ (quitada)
 
-- **Sí hay `questions.yaml`** en este capítulo: el conjunto **`final`**, con las **8 preguntas del diagnóstico** del Prólogo (`content/chapters/00-prologue/questions.yaml`), **idénticas**: mismo texto, mismas opciones, mismo orden, mismo "No lo sé". Títulos: *"Diagnóstico del fallo"* · *"Tus respuestas no salen de este teléfono."* · **Empezar** · **Ahora no** · *"Diagnóstico guardado."* · `show_results: false` (la comparación es una pantalla aparte, sección 9.5).
-- **Para que no se separen**, mejor **no copiarlas**: que el conjunto `final` diga `same_as: diagnostic` y el motor las lea del Prólogo (cambio de esquema, sección 14; pregunta 11). Mientras, copia exacta con un aviso del lint si difieren.
-- **"Ahora no"** en la prueba final: Faro *"Cuando quieras. Está en Ajustes."* y sigue la despedida (la prueba se puede hacer después desde Ajustes del teléfono, como el diagnóstico; la comparación sale entonces).
-- **Sin pregunta del capítulo 9** en la prueba (el diagnóstico no la tiene y la comparación sería desigual). El capítulo 9 lo comprueban P1–P3 y los minijuegos.
+**Sin `questions.yaml`** (decisión de la persona, 10 de diciembre de 2026). El capítulo lo comprueban P1–P3 y los minijuegos, como los capítulos 1 a 8. Faro se despide sin examinar.
 
 ## 11. El mes, el indicador y las cifras
 
@@ -549,7 +544,7 @@ Canal de 9 800. "Hueco" = lo que puede recibir por Lightning. Cajita: **A** = ac
 - **Faro y Satoshi:** quien creó Bitcoin firmó como Satoshi Nakamoto y nunca dijo quién era. Su último mensaje en el foro es del 12 de diciembre de 2010; su último correo conocido, del 23 de abril de 2011, a otro programador: *"Me he pasado a otras cosas"* (*"I've moved on to other things"*), y que el proyecto quedaba en buenas manos. Bitcoin siguió sin él: no le hace falta nadie al mando. Faro hace lo mismo.
 - **Hal Finney y "Corriendo Bitcoin"** (solo si se usa, pregunta 6): su tuit más conocido, *"Running bitcoin"*, de enero de 2009 (`# REVISAR` el día exacto).
 - **La aduana y la ley:** lo que de verdad dice la norma sobre efectivo y revisiones, con fuente y fecha (`# REVISAR`, sección 8.3). Sin consejos para burlarla.
-- **Los sats del juego no tienen valor;** lo aprendido, sí. La prueba final y la comparación quedan en el teléfono.
+- **Los sats del juego no tienen valor;** lo aprendido, sí.
 - **Lo que el juego simplificó:** la visa en tres días; la cola llena justo ese día; la cajita "borrada" que el motor recuerda; nadie pregunta en la aduana por la cajita ni por la chapa (en la vida real, cualquier aparato o papel puede llamar la atención); el saldo de TuZona; las comisiones.
 - **Un guiño en el barrio (obligatorio):** al final del manual, con un "si te fijaste" (la tarja es opcional en el juego, así que el manual la da entera para quien no la tocó), la frase de la tarja del busto (E6b) **tal cual**, entre comillas rectas, igual que en `content/canon/quotes.yaml` (`marti-moneda`), con su fuente: "La Conferencia Monetaria de las Repúblicas de América", *La Revista Ilustrada*, Nueva York, mayo de 1891; *Obras Completas*, tomo 6, página 161. Y **el contexto honesto de 1891**, que no se quita: entre 1889 y 1890, en una conferencia de los países de América en Washington, convocada por Estados Unidos, se recomendó crear una moneda común de plata para el continente, una idea que favorecía a los países que producían plata, como Estados Unidos; en 1891 se reunió en Washington una comisión para decidirlo; Martí fue delegado de Uruguay, estuvo en contra y redactó y leyó el informe del 30 de marzo de 1891, que la declaró inoportuna, porque una moneda impuesta por el país más fuerte ataba a los demás; la comisión se cerró sin crear esa moneda (comprobado el 10 de diciembre de 2026; certeza alta en los hechos generales). Para Martí, una sola moneda para todo el mundo era un ideal lejano que nadie podía imponer; unas líneas más abajo escribe "La moneda del comercio ha de ser aceptable a los países que comercian." y, de la plata, "Forzarla, es depreciarla." (estas dos, solo en el manual). Cierre: Martí murió en 1895 y no conoció Bitcoin; lee el texto entero y saca tus conclusiones. Borrador en `specs/easter-eggs.md` §1.6 (al copiarlo, comillas rectas, no angulares).
 - **Glosario:** estafa del cebo, comprobar la copia, borrar una hardware wallet, recuperar, *splicing* (solo manual), y los del curso entero.
@@ -565,18 +560,18 @@ Reglas de siempre: ilustración plana o cómic, contorno negro limpio, primera p
 | IMG-003 | E9 · la aduana | Interior frío de un aeropuerto, desaturado, luz de tubo. En primer plano, **un mostrador** visto desde donde está el jugador; detrás, **solo los antebrazos de un funcionario** con manga de uniforme **sin insignias, sin emblemas ni banderas**; en el mostrador, **una bandeja de plástico** con un sobre abierto y billetes estilizados (sin cifras ni rostros) que se queda en la bandeja. Al fondo, borrosa, una cola de gente con maletas. Ninguna cara. Sin letreros. | Ninguno |
 | IMG-004 | E10 · el faro desde el avión | De noche, a través de **una ventanilla de avión** (el borde redondeado en primer plano): abajo, la costa oscura, pocas luces de ciudad, el mar; en la punta, **un faro** sobre una fortaleza de piedra con su **haz naranja**. El haz es el único color vivo. Eco de `00-prologue/IMG-009`. | El haz del faro |
 | IMG-005 | E11 · la llegada (**tres variantes**: `-m`, `-f`, `-n`) | De día, luz clara. Una mesa de cocina en otra casa (azulejos sencillos, una ventana luminosa; nada que diga qué país). **Por el borde derecho, los antebrazos de Tía Carmen** ponen una taza de café (seña: por decidir). **Las manos del jugador** (según la variante) sobre la mesa: una sostiene **la cajita** (la del kit del capítulo 8, pantalla en blanco) y al lado está **la chapa de acero, boca abajo** (no se ven letras). Una maleta abierta al fondo. | Un brillo naranja muy tenue en la pantallita |
-
 | IMG-006 | E6b · el último paseo | Viñeta vertical **a la caída de la tarde**, luz cálida pero desaturada, en primera persona desde la acera. El parquecito del barrio: unos bancos de hormigón, un árbol (un flamboyán sin flores o una ceiba joven) y la acera. A un tercio del encuadre, **un busto genérico de José Martí** en su pedestal, de yeso blanco o bronce apagado, de tres cuartos: frente amplia, pelo hacia atrás, bigote poblado, traje oscuro con lazo al cuello. **Pedestal de barrio bien cuidado:** cemento pintado de blanco, limpio, sin descascarar, **una tarja lisa, sin letras ni relieves**, y una jardinerita con plantas cuidadas. Sin copiar ninguna escultura concreta. Sin flores de plástico, banderas, emblemas ni letreros. Hueco arriba para la tarjeta del motor. Nadie, o un vecino lejano de espaldas. El busto no es naranja. | Ninguno, o como mucho una ventana al fondo |
+| IMG-007 | E3 · la ventana, a primera hora | De mañana, sol suave filtrado entre las hojas de un árbol, en primera persona desde la acera. Una ventana de reja abierta, con sus persianas de madera, en la fachada desconchada de una casa de barrio. Dentro, un cuarto pequeño y vacío: una pizarra de pared verde, borrada (manchas de tiza, sin letras ni dibujos), una silla de madera, un escritorio sencillo y, encima, un ventilador azul de mesa con la cabeza girada a un lado y las aspas quietas; un saco en el suelo. Nadie dentro ni en la acera. Sin texto, letreros ni símbolos. **Ya hecha y aceptada** (10 de diciembre de 2026). | Ninguno |
 
 **Reutilizadas (sin encargo):** `08-the-fortress/IMG-001` (el taller, E6, **sin** la hoja de calendario del capítulo 8; `# REVISAR` si sirve con dos cajitas o hace falta una variante), `00-prologue/IMG-008` (la ventana naranja, E12), el kit del capítulo 8 (cajita, chapa) para los minijuegos 2 y 3, las señas de los vecinos y las manos del jugador.
 
 **La portada de este capítulo** es `08-the-fortress/IMG-005` (encargada como provisional): amanecer sobre el barrio con ventanas naranjas y un faro al fondo. **Sirve tal cual para "El faro"** (recomendado, pregunta 16).
 
-**No se encargan (lo hace el motor):** las tarjetas de "La maleta", la chapa con sus letras, las pantallas de la cajita, la comparación de la prueba, la tarjeta final, la pantalla del teléfono en manos del funcionario (el motor inclina la pantalla, como la de Tomás en el capítulo 4).
+**No se encargan (lo hace el motor):** las tarjetas de "La maleta", la chapa con sus letras, las pantallas de la cajita, la tarjeta final, la pantalla del teléfono en manos del funcionario (el motor inclina la pantalla, como la de Tomás en el capítulo 4).
 
 **Seña de Tía Carmen:** es la primera vez que sale en una viñeta. Hace falta decidir su seña (por ejemplo, una pulsera fina o una manga de blusa de flores).
 
-**Presupuesto:** 6 viñetas (una con tres variantes) ≈ 850–1 150 KB.
+**Presupuesto:** 7 viñetas (una con tres variantes) ≈ 850–1 150 KB.
 
 ## 14. Cambios necesarios en el esquema
 
@@ -587,7 +582,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 3. **Naranjita:** acción `hw_remove` (Quitar). Lint: después de `hw_remove`, nada que use la tarjeta Cajita hasta un `hw_add`.
 4. **Susurro:** el estado **"Enviado"** sin respuesta (campo `delivery: sent` en los mensajes del jugador o en el contacto: `silent: true` desde una línea del guion). Opcional: `status: "Corriendo Bitcoin"` del contacto.
 5. **TeVeoTodus:** `{contacto}` en E12 (fijo o elegido, según la pregunta 8; si es elegido, `choose_contact: [...]`). Lint: el placeholder solo tras fijarlo.
-6. **Prueba final:** `quiz: final` y, en `questions.yaml`, **`same_as: diagnostic`** (con la ruta del Prólogo) para no copiar las preguntas. **Pantalla de comparación** del motor tras un `quiz` con `compare_with: diagnostic`.
+6. ~~**Prueba final:** `quiz: final`, `same_as: diagnostic` y `compare_with: diagnostic`.~~ **Quitado** (decisión de la persona, 10 de diciembre de 2026): sin prueba final, no hace falta ningún cambio de esquema aquí.
 7. **Tarjeta final** fuera de la historia: escena `kind: end_card` con `title`, `body`, botones `real_apps` y `menu`. Lint: solo en el último capítulo de la historia; sin género del jugador; fuera de la regla de inmersión.
 8. **`hud: none`** desde una línea (ya existe por escena; aquí, a mitad de escena, tras `tuzona.balance: 0`).
 9. **Mostrón:** la compra del capítulo 6 con `amount: 6000`; **alias**: uno de la lista de decorado de la spec 06 §7.11, que ya no lleva guiños (propuesta: **manatí-bonachón**; o **flamenco-elegante**). Pregunta 17.
@@ -606,7 +601,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 
 **Duración y flujo**
 - [ ] Se mide cuánto tarda una persona a ritmo normal (tres personas, Android de gama baja). **Sin techo.**
-- [ ] Nada avanza solo por tiempo; la prisa del vuelo no es una cuenta atrás.
+- [ ] La historia solo avanza sola en un chat a la vista (pausa de lectura; un toque la acorta); la prisa del vuelo no es una cuenta atrás.
 - [ ] Cada acción esperada tiene pista; el panel de objetivos sigue la sección 4.13 y "Antes de irme" se va tachando.
 
 **Lo que se aprende**
@@ -631,7 +626,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 
 **Faro y el final**
 - [ ] Faro se despide sin revelar quién es y nunca habla de sí con género; después, solo "Enviado".
-- [ ] La prueba final usa las mismas 8 preguntas del diagnóstico y enseña la comparación sin nota; sin diagnóstico previo, solo el resultado.
+- [ ] No hay prueba final: Faro se despide sin examinar.
 - [ ] El jugador escribe *"Despierta, {contacto}."* y *"Aquí no. Instala Susurro."* a quien decida la persona (pregunta 8).
 - [ ] La tarjeta final dice **"Ahora te toca a ti despertar a alguien."**, abre "Apps de verdad" y vuelve al menú con la historia "Terminada".
 
@@ -672,30 +667,32 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 - *"Se nos va otro / otra / Otra despedida en el barrio."*
 - Días: noticia el lunes, todo el miércoles, vuelo el jueves. Alta frenada sin contradecir las etiquetas. *"Más de la mitad"* (56 %). Hal Finney: *"su tuit más conocido"*. Satoshi: último foro, 12 de diciembre de 2010; último correo, 23 de abril de 2011 (*"Me he pasado a otras cosas"*). Prueba final sin diagnóstico previo. P1 y P3 con opciones de largo parecido. El saldo de TuZona lo calcula el motor. El cebo con programa barredor. Faro: *"Está en el código"*. Currículo *"(en rediseño)"*. `tone.md`: *"según decidió la dirección"*.
 
-**Recomendaciones del revisor aplicadas ya** (las confirmará la persona): borrar la cajita se motiva por **robo, pérdida o coacción** en general, con la aduana solo como confirmación; *"Y no le pedí permiso a nadie"* → *"Me llevo todo lo mío. Y nadie me lo pudo contar."*; **una sola frase política fuerte por personaje** (se quitan *"Durante años te dijeron…"* de Faro y *"Que nadie te cuente los billetes"* de Rolando).
+**Recomendaciones de la revisión aplicadas ya** (las confirmará la persona): borrar la cajita se motiva por **robo, pérdida o coacción** en general, con la aduana solo como confirmación; *"Y no le pedí permiso a nadie"* → *"Me llevo todo lo mío. Y nadie me lo pudo contar."*; **una sola frase política fuerte por personaje** (se quitan *"Durante años te dijeron…"* de Faro y *"Que nadie te cuente los billetes"* de Rolando).
 
-**Decidido en esta spec (propuestas del autor, a confirmar al aprobar):** Tía Carmen espera al llegar; Rolando cuenta lo de su hijo; el cebo sustituye a la "wallet con premio"; la prueba final es la despedida de Faro.
+**Decidido en esta spec (propuestas del autor, a confirmar al aprobar):** Tía Carmen espera al llegar; Rolando cuenta lo de su hijo; el cebo sustituye a la "wallet con premio"; ~~la prueba final es la despedida de Faro~~ (sin prueba final, decisión de la persona, 10 de diciembre de 2026).
 
-**Decidido por la persona (10 de diciembre de 2026), guiños** (`specs/easter-eggs.md`): el último paseo (E6b, sección 4.6b), escena nueva y corta entre el taller y la despedida, con el busto de Martí (IMG-006) y la tarja entera (`marti-moneda`), y el pensamiento *"Tantos años pasando por delante. Hoy la leí entera."*; el manual cuenta el contexto honesto de 1891 (sección 12, obligatorio). +0:20 (≈ 31:20). **Cambiado el mismo día:** el busto y su tarja son tocables y opcionales, y el pensamiento sale solo si el jugador la lee; E6b cuenta 0:05 (≈ 31:05).
+**Decidido por la persona (10 de diciembre de 2026), guiños** (`specs/easter-eggs.md`): el último paseo (E6b, sección 4.6b), escena nueva y corta entre el taller y la despedida, con el busto de Martí (IMG-006) y la tarja entera (`marti-moneda`), y el pensamiento *"Tantos años pasando por delante. Hoy la leí entera."*; el manual cuenta el contexto honesto de 1891 (sección 12, obligatorio). +0:20. **Cambiado el mismo día:** el busto y su tarja son tocables y opcionales, y el pensamiento sale solo si el jugador la lee; E6b cuenta 0:05 (total en la sección 4.0).
+
+**Decidido por la persona (10 de diciembre de 2026), la ventana:** al empezar E3, la última mañana, una viñeta (IMG-007, sección 4.3) antes de la pantalla de las 9:00, con *"Miércoles, el último día. Temprano, una vuelta por el barrio."* y el pensamiento *"Aquí había gente que decía lo que pensaba."* La imagen ya existe (antes era del capítulo 3, que la deja). +0:10 (total en la sección 4.0).
 
 ### 16.2 Abiertas (para la persona; con recomendación)
 
 1. **El objetivo y la fila 9 del currículo.** La idea nueva deja fuera "juntar las 12 palabras y mover el premio de una semilla comprometida" (ya estaba en rediseño desde el capítulo 3, decisión 12). **Recomendación:** fila 9 = *"Llevarte tu dinero contigo con todo lo aprendido; la estafa del cebo; prueba final; el paso a una wallet de verdad"*, minijuegos *"La maleta", "La chapa entera", "Las palabras viajan"*; quitar de `game-design.md` la "Mecánica de las 12 palabras" (o dejarla como idea descartada). Lo de "mover fondos de una semilla comprometida" queda en el manual y en P5 del capítulo 3 (y en la pregunta 7, si se quiere jugable).
 2. **"Añadir liquidez al canal".** Técnicamente, *añadir liquidez* puede ser dos cosas: **(a) meter más sats tuyos en el canal** (abrir otro o ampliarlo con *splicing*): sirve para **mandar** más por Lightning, pero pone más dinero en el teléfono, que es justo lo que se revisa y se pierde en un viaje; y en el juego "el cubo no crece" (glosario, capítulo 4). **(b) Tener hueco para recibir** allá: eso sí tiene sentido, y **se consigue solo al mandar lo grande a la cadena**: el cubo se vacía y crece "Puedes recibir" (de 1 167 a 7 727). **Recomendación:** sustituir "añadir liquidez" por **mover lo grande a la cadena**, y enseñar (b) con el pensamiento de E5 y P3; (a), solo en el manual.
 3. **La cajita: ¿borrarla y llevarla vacía?** Alternativas: llevarla llena con su PIN (frenada en E6: si te obligan, la abres), dejársela a Pedrito (custodia), o dejarla vacía a Pedrito para otro vecino y recuperar allá en otra. **Recomendación:** borrarla y llevarla vacía; la recuperación al llegar es el clímax del capítulo. `# REVISAR` si un aparato hecho a mano puede llamar la atención en una aduana; la historia no lo muestra.
-4. **"Solo en la cabeza"** como opción válida. La persona dijo *"en la chapa o en la cabeza"*. Riesgo: la memoria falla, y el juego no puede examinar la memoria de quien juega; además, con la cajita borrada, la chapa es la única copia. **Recomendación (y del revisor):** válidas *"en la chapa, de mano"* y *"en la cabeza y en la chapa, de mano"* (la que Pedrito elogia); *"solo en la cabeza"*, en el manual con sus riesgos. Si la persona la quiere en la historia: tercera opción válida, y el minijuego 3 enseña la chapa igual ("la recuerdas"), lo que es menos fiel.
+4. **"Solo en la cabeza"** como opción válida. La persona dijo *"en la chapa o en la cabeza"*. Riesgo: la memoria falla, y el juego no puede examinar la memoria de quien juega; además, con la cajita borrada, la chapa es la única copia. **Recomendación (también de la revisión):** válidas *"en la chapa, de mano"* y *"en la cabeza y en la chapa, de mano"* (la que Pedrito elogia); *"solo en la cabeza"*, en el manual con sus riesgos. Si la persona la quiere en la historia: tercera opción válida, y el minijuego 3 enseña la chapa igual ("la recuerdas"), lo que es menos fiel.
 5. **El Agente del cebo** en este capítulo (no lo pidió la persona). Cierra los ganchos de los capítulos 3 y 7 y encaja con la historia (quien emigra con pesos que no salen es presa fácil). **Recomendación:** dejarlo, corto (≈ 45 s).
-6. **Faro: el silencio, quién es y "Corriendo Bitcoin".** **Recomendación:** no revelar nunca quién es; solo "Enviado" sin respuesta. **Abierto para la persona:** el estado *"Corriendo Bitcoin"*; el revisor recomienda usarlo **solo si ya salía antes** en el juego (como huevo de pascua de capítulos anteriores), para que aquí no se lea como un mensaje de Faro.
+6. **Faro: el silencio, quién es y "Corriendo Bitcoin".** **Recomendación:** no revelar nunca quién es; solo "Enviado" sin respuesta. **Abierto para la persona:** el estado *"Corriendo Bitcoin"*; la revisión recomienda usarlo **solo si ya salía antes** en el juego (como huevo de pascua de capítulos anteriores), para que aquí no se lea como un mensaje de Faro.
 7. **El teléfono "comprometido" en la aduana.** Estuvo abierto en otras manos; las palabras de Naranjita se pueden ver desde sus Ajustes. ¿Se juega mover lo del teléfono a una wallet nueva al llegar (el antiguo objetivo del capítulo 9)? Coste: ≈ 3 minutos y una wallet nueva con su hoja. **Recomendación:** no jugarlo; un pensamiento en E9 (*"Por eso solo llevaba lo del día"*) y el manual: *"si tu teléfono estuvo abierto en otras manos, mueve lo que tenía a una wallet nueva"*. (Volver a añadir la cajita como "solo mirar" ya está en E11.)
-8. **¿A quién despiertas? (abierta, para la persona).** El revisor señala que Yosvany ya tiene Naranjita y sats desde el capítulo 7 y que Mercy usa LaChispa: ninguno está "dormido". Opciones:
+8. **¿A quién despiertas? (abierta, para la persona).** La revisión señala que Yosvany ya tiene Naranjita y sats desde el capítulo 7 y que Mercy usa LaChispa: ninguno está "dormido". Opciones:
     - **El hijo de Rolando:** vive fuera, como el jugador ahora; Rolando lo nombra en E7 (*"Dile a mi hijo…"*) y fue quien perdió los 100 dólares en Happy Pay (capítulo 5). Personaje nuevo que nunca habla antes (se le daría `from` en TeVeoTodus, sin entrar en el canon).
     - **Tía Marta:** en Cuba, presume en el grupo pero no sabe lo que es; su lección pendiente es la privacidad (capítulo 7), y *"Aquí no. Instala Susurro."* le cae justo.
     - **Yosvany, preguntando por la cajita:** ya despierto a medias; el jugador le abre la siguiente puerta (la fortaleza), no la primera. Menos espejo del Prólogo.
     
-    **Recomendación del autor:** Tía Marta (el espejo más limpio: está dormida y en Cuba). La del revisor: decidirlo la persona entre las tres.
+    **Recomendación del autor:** Tía Marta (el espejo más limpio: está dormida y en Cuba). La de la revisión: decidirlo la persona entre las tres.
 9. **La web real de una wallet en el navegador** (pregunta pendiente del capítulo 7): ¿excepción a `.kvola`? **Recomendación:** no. El paso a una wallet real va **fuera de la historia** (tarjeta final, "Apps de verdad" y manual); el navegador del juego sigue sin dominios reales.
 10. **La revisión del teléfono en la aduana.** Si no se puede confirmar que pasa (`# REVISAR`), o si la persona la ve arriesgada (pregunta 13). **Recomendación:** dejarla si se confirma que ocurre; si no, que se la hagan a la señora de delante y al jugador solo le cuenten el efectivo.
-11. **La prueba final:** `same_as: diagnostic` en vez de copiar las preguntas. **Recomendación:** sí. **Abierto para la persona:** tras la comparación, una línea por pregunta fallada **"Repasa: capítulo N"** (sin enseñar la respuesta correcta). El revisor la recomienda: orienta sin examinar y lleva al manual de ese capítulo. Coste: una pantalla más del motor.
+11. ~~**La prueba final:** `same_as: diagnostic` en vez de copiar las preguntas.~~ **Cerrada** (decisión de la persona, 10 de diciembre de 2026): no hay prueba final. (Texto anterior: **Recomendación:** sí. **Abierto para la persona:** tras la comparación, una línea por pregunta fallada **"Repasa: capítulo N"** (sin enseñar la respuesta correcta). La revisión la recomienda: orienta sin examinar y lleva al manual de ese capítulo. Coste: una pantalla más del motor.)
 12. **El indicador se apaga** al vaciar TuZona (*"Ya no tengo nada que se derrita."*). Cambia una regla fija del juego (el indicador acompaña siempre). **Recomendación:** sí; es el cierre del indicador.
 13. **Riesgo de distribución** (lo pide la persona). Un capítulo con crítica dura a la aduana y a quienes controlan el dinero puede (a) **no pasar** la revisión de la tienda cubana de apps, o hacer que retiren el juego entero; (b) **poner en riesgo a quien lo juega** si le revisan el teléfono (¡en la propia aduana!) y encuentran un juego que critica el control y enseña a sacar dinero; (c) poner en riesgo a quien lo reparte en talleres. Opciones:
     - **A. Una sola versión, dura, como está.** Fiel a la decisión. Se reparte fuera de la tienda (Zapya, Telegram, USB, GitHub), como ya dice el currículo.
@@ -704,9 +701,9 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
     - **D. El capítulo 9 como historia descargable** (menú, sección 6) más adelante. Retrasa el final.
     - Además, en cualquier opción: un nombre e icono de la app neutros en el teléfono real; "Borrar la partida" ya existe en el menú; el manual (que es un PDF aparte) puede llevar la parte más política, fuera del APK.
     
-    **Recomendación (del autor y del revisor): A + B,** **abierta para la persona.** Mantener la postura, con los hechos delante y **una sola frase fuerte por personaje** (ya aplicado); repartir fuera de la tienda; nombre e icono neutros; no subir este capítulo a la tienda cubana sin consultarlo. `# REVISAR` la política de contenidos de la tienda y la normativa sobre activos virtuales. Que decida la persona, que conoce el terreno.
-14. **Graduación y certificado:** el currículo habla de "graduación" y `architecture.md` de un certificado. **Recomendación:** sin certificado en el APK (se puede saltar); la tarjeta final y la comparación son la graduación; un certificado, si acaso, en los talleres.
-15. **Duración (≈ 31:00).** **Recomendación:** aceptarla. Si se quiere aligerar, por orden: las versiones mínimas de "La chapa entera" (4 filas) y de "La maleta"; quitar el Agente del cebo; la compra en Mostrón con menos pasos (sin calificar).
+    **Recomendación (del autor y de la revisión): A + B,** **abierta para la persona.** Mantener la postura, con los hechos delante y **una sola frase fuerte por personaje** (ya aplicado); repartir fuera de la tienda; nombre e icono neutros; no subir este capítulo a la tienda cubana sin consultarlo. `# REVISAR` la política de contenidos de la tienda y la normativa sobre activos virtuales. Que decida la persona, que conoce el terreno.
+14. **Graduación y certificado:** el currículo habla de "graduación" y `architecture.md` de un certificado. **Recomendación:** sin certificado en el APK (se puede saltar); la tarjeta final es la graduación (sin comparación desde el 10 de diciembre de 2026); un certificado, si acaso, en los talleres.
+15. **Duración (≈ 30:00).** **Recomendación:** aceptarla. Si se quiere aligerar, por orden: las versiones mínimas de "La chapa entera" (4 filas) y de "La maleta"; quitar el Agente del cebo; la compra en Mostrón con menos pasos (sin calificar).
 16. **La portada** `08-the-fortress/IMG-005` (amanecer, ventanas naranjas, faro al fondo) para "El faro". **Recomendación:** dejarla como está.
 17. **El alias de Mostrón** de E3: **manatí-bonachón** o **flamenco-elegante** (de la lista de decorado, sin guiños desde el 9 de diciembre de 2026). **Recomendación:** manatí-bonachón.
 18. **El faro de la ventanilla (IMG-004):** ¿el Morro reconocible, como `00-prologue/IMG-009` (excepción consciente), o un faro genérico? **Recomendación:** reconocible, con la misma excepción: es el último vistazo y cierra el Prólogo.
@@ -720,3 +717,4 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 - **IMG-004** · E10 · desde la ventanilla del avión: la costa de noche y un faro con su haz naranja.
 - **IMG-005** · E11 · la llegada (`-m`, `-f`, `-n`): la mesa de Tía Carmen, sus antebrazos con el café, las manos del jugador con la cajita y la chapa boca abajo.
 - **IMG-006** · E6b · el último paseo: el parquecito a la caída de la tarde, el busto genérico de Martí en un pedestal blanco y cuidado, con la tarja lisa; sin texto ni emblemas.
+- **IMG-007** · E3 · la ventana, a primera hora: un cuarto vacío tras una reja abierta, pizarra borrada, silla, escritorio y un ventilador azul quieto (ya hecha).

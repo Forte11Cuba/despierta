@@ -11,6 +11,9 @@ import '../guide_ring.dart';
 import '../theme.dart';
 import '../ui_strings.dart';
 import 'barter_chat_view.dart';
+import 'chat_extras.dart';
+import 'tuzona_details.dart' show TzTransferDetails;
+import '../../engine/tuzona_state.dart' show time12;
 
 /// Aspecto de cada app de mensajería. Ninguna copia una app real.
 class ChatStyle {
@@ -73,7 +76,28 @@ class ChatStyle {
     inputBar: false,
   );
 
-  static ChatStyle of(String app) => app == 'susurro' ? susurro : teveotodus;
+  /// Mensajes (SMS, script.md §2.11): la app del sistema, gris azulada y de solo lectura.
+  static const messages = ChatStyle(
+    bar: Color(0xFF37474F),
+    barText: Colors.white,
+    background: Color(0xFFF2F4F5),
+    listBackground: Colors.white,
+    listText: DColors.tvtText,
+    listMuted: DColors.tvtMuted,
+    incoming: Color(0xFFE3E7EA),
+    incomingText: DColors.tvtText,
+    outgoing: Color(0xFFCFE3F0),
+    outgoingText: DColors.tvtText,
+    systemText: DColors.tvtMuted,
+    pattern: Color(0x00000000),
+    inputBar: false,
+  );
+
+  static ChatStyle of(String app) => switch (app) {
+    'susurro' => susurro,
+    'messages' => messages,
+    _ => teveotodus,
+  };
 }
 
 /// Una mensajería: lista de chats o conversación abierta (script.md §2.2).
@@ -95,6 +119,11 @@ class _ChatAppState extends State<ChatApp> {
     final conv = e.conversation(e.openChatKey);
     // La mini viñeta de entrega del trueque, a pantalla completa (script.md §12.3.1).
     if (e.barter?.handover != null) return HandoverView(key: const ValueKey('handover'), engine: e);
+    // Capítulo 7: la llamada en curso, a pantalla completa (script.md §7.4), y Contactos.
+    if (e.callWith != null) return CallScreen(key: const ValueKey('call'), engine: e);
+    if (conv == null && e.contactsOpen) {
+      return ContactsView(engine: e, app: widget.app, bar: style.bar, barText: style.barText);
+    }
     if (conv != null) return _ConversationView(engine: e, conv: conv, style: style);
     if (e.aliasFormOpen && widget.app == 'susurro') return AddByAlias(engine: e);
     return _ChatList(engine: e, app: widget.app, style: style, onAdd: widget.app == 'susurro' ? e.openAliasForm : null);
@@ -125,10 +154,20 @@ class _ChatList extends StatelessWidget {
               children: [
                 AppIcon(app, size: 30),
                 const SizedBox(width: 10),
-                Text(
-                  UiStrings.appNames[app] ?? '',
-                  style: TextStyle(color: style.barText, fontSize: 18, fontWeight: FontWeight.w600),
+                Expanded(
+                  child: Text(
+                    UiStrings.appNames[app] ?? '',
+                    style: TextStyle(color: style.barText, fontSize: 18, fontWeight: FontWeight.w600),
+                  ),
                 ),
+                // Contactos (capítulo 7): para abrir a alguien y llamarle.
+                if (app == 'teveotodus')
+                  IconButton(
+                    key: const ValueKey('chat-contacts'),
+                    tooltip: UiStrings.contacts,
+                    icon: Icon(Icons.contacts, color: style.barText),
+                    onPressed: () => engine.showContacts(true),
+                  ),
               ],
             ),
           ),
@@ -151,6 +190,7 @@ class _ChatList extends StatelessWidget {
                       size: 40,
                       sign: engine.signOf(c.name),
                       icon: engine.iconOf(c.name),
+                      hooked: engine.isHooked(c.name),
                     ),
                   ),
                   title: Text(
@@ -192,7 +232,17 @@ class _ChatList extends StatelessWidget {
 }
 
 class _Avatar extends StatelessWidget {
-  const _Avatar({required this.conv, required this.style, required this.size, this.sign, this.icon});
+  const _Avatar({
+    required this.conv,
+    required this.style,
+    required this.size,
+    this.sign,
+    this.icon,
+    this.hooked = false,
+  });
+
+  /// El anzuelo de los Agentes (script.md §2.16).
+  final bool hooked;
 
   /// Avatar que es el icono de una app (`phone.contacts[].icon`, script.md §2.1.1).
   final String? icon;
@@ -207,7 +257,13 @@ class _Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (conv.app == 'susurro' && conv.contact == 'guide') return AppIcon('faro', size: size);
-    if (icon != null) return ClipOval(child: AppIcon(icon!, size: size));
+    if (icon != null) {
+      return withHook(
+        ClipOval(child: AppIcon(icon!, size: size)),
+        hooked: hooked,
+        size: size,
+      );
+    }
     // Icono de grupo solo en los grupos; un chat con una persona lleva avatar de persona.
     final group = conv.isGroup;
     final light = style.pattern != null;
@@ -220,7 +276,13 @@ class _Avatar extends StatelessWidget {
         color: light ? const Color(0xFF8A8A8A) : DColors.susMuted,
       ),
     );
-    return group ? generic : SignAvatar(sign: sign, size: size, fallback: generic);
+    return group
+        ? generic
+        : withHook(
+            SignAvatar(sign: sign, size: size, fallback: generic),
+            hooked: hooked,
+            size: size,
+          );
   }
 }
 
@@ -243,7 +305,11 @@ class _ConversationView extends StatelessWidget {
     final here = conv.key == engine.openChatKey;
     final pasting = here && (engine.canPaste || (engine.composer != null && conv.key == engine.storyChat));
     final neighbor = engine.barterNeighborIn(conv);
-    final showInput = style.inputBar && engine.choices == null && !pasting && neighbor == null;
+    final blocked = engine.isBlocked(conv.name);
+    final showInput = style.inputBar && engine.choices == null && !pasting && neighbor == null && !blocked;
+    final number = engine.numberOf(conv.name);
+    final person = conv.name != null && !conv.isGroup && conv.app == 'teveotodus';
+    final blockable = engine.canBlock(conv) && conv.app != 'susurro';
     final b = engine.barter;
 
     Widget list = ListView.builder(
@@ -274,6 +340,7 @@ class _ConversationView extends StatelessWidget {
                 },
           guideLink: m.mintLink != null && engine.awaits(AwaitKind.addMint),
           voucher: m.voucher == null ? null : engine.voucherDrawing(m.voucher!),
+          engine: engine,
         );
       },
     );
@@ -294,12 +361,32 @@ class _ConversationView extends StatelessWidget {
                 // espera otra app (primero a la lista, después al inicio).
                 _BarBack(color: style.barText, highlighted: engine.suggestsBack, onPressed: engine.goBack),
                 Expanded(
-                  child: Text(
-                    engine.conversationTitle(conv),
-                    style: TextStyle(color: style.barText, fontSize: 17, fontWeight: FontWeight.w600),
-                    overflow: TextOverflow.ellipsis,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        engine.conversationTitle(conv),
+                        style: TextStyle(color: style.barText, fontSize: 17, fontWeight: FontWeight.w600),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      // El número del contacto (script.md §2.16), si lo tiene y no es su nombre.
+                      if (number != null && number != conv.name)
+                        Text(
+                          number,
+                          key: const ValueKey('chat-number'),
+                          style: TextStyle(color: style.barText.withValues(alpha: 0.8), fontSize: 12.5),
+                        ),
+                    ],
                   ),
                 ),
+                if (person)
+                  IconButton(
+                    key: const ValueKey('chat-call'),
+                    tooltip: UiStrings.call,
+                    icon: Icon(Icons.call, color: style.barText),
+                    onPressed: () => callOrSay(context, engine, conv.name!),
+                  ),
                 if (style.pattern == null) ...[
                   Icon(Icons.lock_outline, color: style.barText.withValues(alpha: 0.4), size: 16),
                   const SizedBox(width: 10),
@@ -310,7 +397,14 @@ class _ConversationView extends StatelessWidget {
                   size: 36,
                   sign: engine.signOf(conv.name),
                   icon: engine.iconOf(conv.name),
+                  hooked: engine.isHooked(conv.name),
                 ),
+                if (blockable && !blocked)
+                  _ChatMenu(
+                    color: style.barText,
+                    guide: engine.awaits(AwaitKind.block) && engine.pendingAwait!.value == conv.name,
+                    onBlock: () => confirmBlock(context, engine, conv),
+                  ),
               ],
             ),
           ),
@@ -318,6 +412,44 @@ class _ConversationView extends StatelessWidget {
           if (pasting) _Composer(engine: engine, style: style),
           if (neighbor != null) BarterBar(engine: engine, neighbor: neighbor),
           if (showInput) const _InputBar(),
+          if (blocked)
+            Container(
+              key: const ValueKey('chat-blocked'),
+              width: double.infinity,
+              color: style.background,
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+              child: Text(
+                UiStrings.blocked,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: style.systemText, fontSize: 13),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Los tres puntos del chat: **Bloquear** (capítulo 7).
+class _ChatMenu extends StatelessWidget {
+  const _ChatMenu({required this.color, required this.onBlock, this.guide = false});
+
+  final Color color;
+  final VoidCallback onBlock;
+  final bool guide;
+
+  @override
+  Widget build(BuildContext context) {
+    return GuideRing(
+      active: guide,
+      padding: const EdgeInsets.all(2),
+      child: PopupMenuButton<String>(
+        key: const ValueKey('chat-menu'),
+        tooltip: UiStrings.moreOptions,
+        icon: Icon(Icons.more_vert, color: color),
+        onSelected: (_) => onBlock(),
+        itemBuilder: (_) => const [
+          PopupMenuItem(value: 'block', key: ValueKey('chat-menu-block'), child: Text(UiStrings.blockMenu)),
         ],
       ),
     );
@@ -422,7 +554,8 @@ class _BarBack extends StatelessWidget {
       child: IconButton(
         key: const ValueKey('chat-back'),
         tooltip: UiStrings.back,
-        visualDensity: VisualDensity.compact,
+        // Sin VisualDensity.compact: con ella la zona tocable se quedaba en 40 dp (recorrido de
+        // pantallas, 10 dic 2026). 48 dp como pide Android.
         icon: Icon(Icons.arrow_back, color: color),
         onPressed: onPressed,
       ),
@@ -442,8 +575,10 @@ class _Bubble extends StatelessWidget {
     this.onMintLink,
     this.guideLink = false,
     this.voucher,
+    this.engine,
   });
 
+  final StoryEngine? engine;
   final String? mintUrl;
   final VoidCallback? onMintLink;
   final bool guideLink;
@@ -549,6 +684,33 @@ class _Bubble extends StatelessWidget {
                       ],
                     ),
                   ),
+                if (m.forwarded != null && engine != null) ForwardedHeader(engine: engine!, forwarded: m.forwarded!),
+                if (m.screenshot != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4, top: 2),
+                    child: AppScreenshot(shot: m.screenshot!),
+                  ),
+                // El comprobante fuera de Mostrón (capítulo 7, script.md §2.15): la captura que
+                // dibuja el motor.
+                if (m.receipt != null && engine != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4, top: 2),
+                    child: SizedBox(
+                      width: 230,
+                      child: TzTransferDetails(
+                        key: ValueKey('receipt-${m.serial}'),
+                        compact: true,
+                        amount: m.receiptCup ?? 0,
+                        date: engine!.tzDate('hoy'),
+                        time: time12(m.receiptAt ?? '0:00'),
+                        op: m.receipt!.op,
+                        toCard: m.receipt!.card,
+                        bank: m.receipt!.bank,
+                        fromName: m.receipt!.fromName,
+                        fromCard: m.receipt!.fromCard,
+                      ),
+                    ),
+                  ),
                 if (m.photo != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4, top: 2),
@@ -571,6 +733,27 @@ class _Bubble extends StatelessWidget {
                   m.text,
                   style: TextStyle(color: mine ? style.outgoingText : style.incomingText, fontSize: 15.5, height: 1.3),
                 ),
+                if (m.link != null && engine != null)
+                  GuideRing(
+                    active: engine!.awaits(AwaitKind.browser) && engine!.pendingAwait!.value == m.link,
+                    shape: BoxShape.rectangle,
+                    radius: 6,
+                    child: InkWell(
+                      key: ValueKey('chat-link-${m.link}'),
+                      onTap: () => engine!.openUrl(m.link!),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Text(
+                          m.link!,
+                          style: const TextStyle(
+                            color: Color(0xFF1565C0),
+                            decoration: TextDecoration.underline,
+                            fontSize: 14.5,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 if (mintUrl != null)
                   GuideRing(
                     active: guideLink,

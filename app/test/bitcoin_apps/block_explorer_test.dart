@@ -187,7 +187,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('1.3 (mempool): bloques en espera en gris a la izquierda y comisión mediana', (tester) async {
+  testWidgets('1.3 (mempool): bloques en espera en gris a la izquierda y comisión típica', (tester) async {
     _small(tester);
     final w = _wallet();
     final h = w.movements.single.height!;
@@ -203,8 +203,14 @@ void main() {
       final cube = find.byKey(ValueKey('nj-pending-$i'));
       expect(cube, findsOneWidget);
       expect(find.descendant(of: cube, matching: find.text(UiStrings.njPendingIn(p[i].minutes))), findsOneWidget);
-      expect(find.descendant(of: cube, matching: find.text(UiStrings.njFeeRate(p[i].feeRate))), findsOneWidget);
+      // En el cubo, la comisión solo con la cifra; la unidad y el porqué, en la leyenda.
+      expect(find.descendant(of: cube, matching: find.text(UiStrings.njFeeShort(p[i].feeRate))), findsOneWidget);
+      expect(find.descendant(of: cube, matching: find.textContaining('por unidad de espacio')), findsNothing);
     }
+    expect(find.text(UiStrings.njPendingLegend), findsOneWidget);
+    // Salen antes los que pagan más: de izquierda a derecha, la comisión sube.
+    final fees = [for (var i = p.length - 1; i >= 0; i--) p[i].feeRate];
+    expect(fees, [...fees]..sort());
     // El que sale antes, junto al más nuevo (más a la derecha que los otros en espera).
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('nj-pending-0'))).dx,

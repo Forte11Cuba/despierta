@@ -14,8 +14,8 @@
 //   3. Dos cubos iguales (la capacidad elegida), dibujados por el motor en corte (decidido el 9 dic
 //      2026 tras jugarlo): metal gris con contorno negro, el frente abierto y el agua azul dentro, a
 //      su nivel exacto. Unidos por un tubo por el que se ve correr el agua en cada pago. Al elegir,
-//      la pieza `kit/cubo-N-lleno` se funde con ellos. Las copias de la hoja se reescriben en cada
-//      pago. Al cerrar, la caja vuelve y se abre con las dos
+//      la pieza `kit/cubo-N-lleno` se funde con ellos. En cada pago, las dos libretas tachan el
+//      reparto anterior y apuntan el nuevo debajo. Al cerrar, la caja vuelve y se abre con las dos
 //      llaves; cada uno se lleva sus monedas.
 //
 // Los globos van abajo, con una flecha y un botón redondo para seguir (como en "La ruta"). Las
@@ -56,8 +56,9 @@ const _youCoins = Rect.fromLTWH(230, 388, 150, 64);
 // (`_boxCoinsOver`); después, un poco más abajo, con la fila de delante tapada por el frente.
 const _boxCoinsOver = Rect.fromLTWH(149, 284, 67, 24);
 const _boxCoinsIn = Rect.fromLTWH(149, 297, 67, 24);
-const _otherCopy = Rect.fromLTWH(284, 150, 72, 70);
-const _youCopy = Rect.fromLTWH(276, 392, 70, 68);
+// Las libretas (los nombres arriba y tres renglones): algo más grandes que la hoja firmada.
+const _otherCopy = Rect.fromLTWH(266, 148, 90, 84);
+const _youCopy = Rect.fromLTWH(264, 392, 90, 84);
 const _signing = Rect.fromLTWH(126, 206, 108, 104);
 const _boxOpen = Rect.fromLTWH(95, 222, 170, 150);
 const _boxShut = Rect.fromLTWH(95, 262, 170, 110);
@@ -324,18 +325,18 @@ class _ChannelViewState extends State<ChannelView> {
             )
           else
             ..._safe(ob, cb),
-          // Las copias de la hoja, una junto a cada mano (tras abrir y hasta cerrar).
+          // Las libretas, una junto a cada mano (tras abrir y hasta cerrar): en cada pago, las dos
+          // tachan el reparto anterior y apuntan el nuevo debajo (decidido el 10 dic 2026).
           if (youSheet != null && ob >= 6 && cb < 0) ...[
             for (final (id, rect) in [(channelYou, _youCopy), (other, _otherCopy)])
               Positioned.fromRect(
                 rect: rect,
-                child: AnimatedSwitcher(
-                  duration: _moveTime,
-                  child: _Sheet(
-                    key: ValueKey('channel-copy-$id-${youSheet[channelYou]}-${youSheet[other]}'),
-                    lines: ['${label('you')} ${youSheet[channelYou]}', '${name(other)} ${youSheet[other]}'],
-                    signed: 2,
-                  ),
+                child: _Notebook(
+                  key: ValueKey('channel-copy-$id'),
+                  id: id,
+                  names: (label('you'), name(other)),
+                  history: [for (final h in game.sheetHistory) (h[channelYou] ?? 0, h[other] ?? 0)],
+                  animate: !_reduce,
                 ),
               ),
           ],
@@ -733,6 +734,162 @@ class _Sheet extends StatelessWidget {
       );
     },
   );
+}
+
+/// Una libreta junto a cada mano: los nombres arriba, en dos columnas, y debajo los repartos
+/// firmados, uno por renglón. Se ven como mucho los [_notebookRows] últimos; los anteriores al
+/// último, tachados con una línea de bolígrafo. Un reparto nuevo tacha el anterior y se escribe
+/// debajo (con animaciones reducidas, sin animación). El renglón del último lleva la clave
+/// `channel-copy-<id>-<tú>-<otro>`.
+class _Notebook extends StatefulWidget {
+  const _Notebook({super.key, required this.id, required this.names, required this.history, required this.animate});
+
+  final String id;
+  final (String, String) names;
+
+  /// Todos los repartos (tú, el otro), en orden.
+  final List<(int, int)> history;
+  final bool animate;
+
+  @override
+  State<_Notebook> createState() => _NotebookState();
+}
+
+/// Renglones de reparto que caben en la libreta.
+const _notebookRows = 3;
+
+/// Lo que tarda en tacharse un renglón y en escribirse el siguiente.
+const _strikeTime = Duration(milliseconds: 350);
+const _writeTime = Duration(milliseconds: 900);
+
+class _NotebookState extends State<_Notebook> {
+  /// Repartos que ya estaban apuntados al aparecer la libreta (al retomar): sin animación.
+  late final int _seen = widget.history.length;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final w = box.maxWidth;
+      final h = widget.history;
+      final first = math.max(0, h.length - _notebookRows);
+      Widget cell(String text, TextStyle style) => Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(text, style: style),
+          ),
+        ),
+      );
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          KitObject('hoja-doblada', width: w, fit: BoxFit.fill),
+          Padding(
+            padding: EdgeInsets.fromLTRB(w * 0.1, w * 0.07, w * 0.1, w * 0.07),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: Row(children: [cell(widget.names.$1, hand(14)), cell(widget.names.$2, hand(14))]),
+                ),
+                for (var slot = 0; slot < _notebookRows; slot++)
+                  Expanded(
+                    flex: 3,
+                    child: first + slot < h.length
+                        ? _NotebookRow(
+                            key: ValueKey('channel-copy-${widget.id}-row-${first + slot}'),
+                            tag: first + slot == h.length - 1
+                                ? ValueKey('channel-copy-${widget.id}-${h.last.$1}-${h.last.$2}')
+                                : null,
+                            cells: [cell('${h[first + slot].$1}', hand(16)), cell('${h[first + slot].$2}', hand(16))],
+                            struck: first + slot < h.length - 1,
+                            write: widget.animate && first + slot >= _seen,
+                            animate: widget.animate,
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                Expanded(
+                  flex: 2,
+                  child: Row(
+                    children: [for (var i = 0; i < 2; i++) Expanded(child: CustomPaint(painter: _SignaturePainter(i)))],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// Un renglón de la libreta: se escribe de izquierda a derecha si [write] y se tacha cuando
+/// [struck] pasa a verdadero (con [animate], la línea cruza de un lado a otro).
+class _NotebookRow extends StatelessWidget {
+  const _NotebookRow({
+    super.key,
+    this.tag,
+    required this.cells,
+    required this.struck,
+    required this.write,
+    required this.animate,
+  });
+
+  /// Clave del renglón del último reparto (para los tests).
+  final Key? tag;
+  final List<Widget> cells;
+  final bool struck;
+  final bool write;
+  final bool animate;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = Row(key: tag, children: cells);
+    final written = write
+        ? TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: _writeTime,
+            // Primero se tacha el anterior; luego se escribe este.
+            curve: const Interval(0.35, 1),
+            builder: (context, f, child) => ClipRect(
+              child: Align(alignment: Alignment.centerLeft, widthFactor: f, child: child),
+            ),
+            child: row,
+          )
+        : row;
+    final s = struck ? 1.0 : 0.0;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: s, end: s),
+      duration: animate ? _strikeTime : Duration.zero,
+      builder: (context, f, child) => CustomPaint(foregroundPainter: f > 0 ? _StrikePainter(f) : null, child: child),
+      child: written,
+    );
+  }
+}
+
+/// La línea de bolígrafo que tacha un renglón, dibujada hasta la fracción [f].
+class _StrikePainter extends CustomPainter {
+  const _StrikePainter(this.f);
+
+  final double f;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    final p = Paint()
+      ..color = TableInk.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(1.2, h / 9)
+      ..strokeCap = StrokeCap.round;
+    // Un trazo algo torcido, como a mano: sube un poco de izquierda a derecha.
+    final a = Offset(w * 0.02, h * 0.6), b = Offset(w * 0.98, h * 0.45);
+    canvas.drawLine(a, Offset.lerp(a, b, f)!, p);
+  }
+
+  @override
+  bool shouldRepaint(_StrikePainter old) => old.f != f;
 }
 
 /// Una firma a mano: un garabato distinto para cada uno (0 el jugador, 1 el otro).

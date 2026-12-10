@@ -7,6 +7,8 @@
 import '../bitcoin_apps/maranon/maranon_state.dart';
 import '../bitcoin_apps/mostron/mostron_state.dart';
 import '../minigames/dispute/dispute_game.dart';
+import '../minigames/hooks/hooks_game.dart';
+import '../minigames/apk_check/apk_check_game.dart';
 import 'tuzona_state.dart';
 import '../bitcoin_apps/naranjita/naranjita_chain.dart';
 import '../minigames/blackout/blackout_game.dart';
@@ -42,6 +44,11 @@ GameState? debugStateAt(List<Chapter> chapters, Chapter target, String sceneId, 
   MostronState? ms;
   TuzonaState? tz;
   String? moment;
+  // Capítulo 7: los Agentes marcados, los chats bloqueados, el archivo recibido y el PIN.
+  final hooked = <String>{};
+  final blocked = <String>{};
+  final files = <String>[];
+  var pin = false;
 
   // Lo que hace un capítulo (o el trozo jugado del de destino): instalar, recibir, confirmar…
   String? clockNow;
@@ -72,6 +79,8 @@ GameState? debugStateAt(List<Chapter> chapters, Chapter target, String sceneId, 
         if (t?.holdCode != null) wallet?.settleHold(t!.holdCode!, paid: !cancel);
         t?.status = cancel ? TradeStatus.canceledByAdmin : TradeStatus.settledByAdmin;
       }
+      if (mg is HooksSpec) hooked.add(mg.markAgent);
+      if (mg is ApkCheckSpec) files.remove(mg.fileName);
       if (mg is VouchersSpec && mr != null) {
         for (final st in mg.steps.where((x) => x.kind == VouchersStepKind.scan)) {
           mr!.add(mg.mint, ch.maranon?.voucher(st.voucher!)?.tokens ?? const []);
@@ -95,6 +104,9 @@ GameState? debugStateAt(List<Chapter> chapters, Chapter target, String sceneId, 
           );
         }
         if (l.network != null) offline = l.network == 'offline';
+        if (a?.kind == AwaitKind.block) blocked.add(a!.value!);
+        if (a?.kind == AwaitKind.settings) pin = true;
+        if (l.bluetooth != null && !files.contains(l.bluetooth!.fileName)) files.add(l.bluetooth!.fileName);
         if (a?.kind == AwaitKind.install && a!.value == 'maranon') {
           mr ??= MaranonState(version: ch.maranon?.version ?? '1.0');
         }
@@ -207,6 +219,16 @@ GameState? debugStateAt(List<Chapter> chapters, Chapter target, String sceneId, 
     icons: {
       for (final ch in [...before, target]) ...ch.phone.contactIcons,
     },
+    numbers: {
+      for (final ch in [...before, target]) ...ch.phone.contactNumbers,
+    },
+    copies: {
+      for (final ch in [...before, target]) ...ch.phone.contactCopies,
+    },
+    hooked: hooked,
+    blocked: blocked,
+    files: files,
+    pinSet: pin,
     removed: [
       for (final a in {...prevApps, ...target.phone.installed})
         if (!inherited.contains(a)) a,

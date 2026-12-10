@@ -104,13 +104,15 @@ class SavedProgress {
   /// escena que no es la de configurar (menu.md §3.2).
   bool get exists {
     if (gender != null) return true;
-    final setup = {for (final s in chapter.scenes) if (s.kind == 'setup') s.id};
+    final setup = {
+      for (final s in chapter.scenes)
+        if (s.kind == 'setup') s.id,
+    };
     return seen.any((s) => !setup.contains(s));
   }
 
   /// La historia está terminada: se cerró su capítulo final.
-  bool finishedIn(StoryManifest story) =>
-      ended && story.finalChapter != null && chapter.number >= story.finalChapter!;
+  bool finishedIn(StoryManifest story) => ended && story.finalChapter != null && chapter.number >= story.finalChapter!;
 
   /// Lee una partida guardada de [storyId] contra los capítulos cargados. Null si no es de esta
   /// historia o su capítulo no está en el APK.

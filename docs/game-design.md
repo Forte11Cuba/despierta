@@ -30,13 +30,13 @@ Los detalles técnicos están en [architecture.md](architecture.md).
 
 | Cap. | Título | Tema | Notas |
 |---|---|---|---|
-| 0 | **Despierta** | Prólogo y prueba inicial | Cajero sin dinero, TuZona caída, el dinero se derrite (ver abajo) |
+| 0 | **Despierta** | Prólogo | Cajero sin dinero, TuZona caída, el dinero se derrite (ver abajo) |
 | 1 | **El dinero que se derrite** | Dinero e inflación | Trueque y "la imprenta" |
 | 2 | **El libro de todos** | Cadena de bloques, minería, 21M | "El libro de todos", minar con dados |
 | 3 | **Las 12 palabras** | Claves, semillas, autocustodia | Recuperar la wallet tras "perder el móvil" |
 | 4 | **El rayo** | Lightning | Serie de minijuegos "La ruta" (ver abajo) |
 | 5 | **El apagón** | Cashu y ElCaju sin internet | Giro: Rolando no puede sacar de Happy Pay (exchange de custodia inventado) |
-| 6 | **La plaza** | P2P sin KYC con Mostro; dirección Lightning | **Prioritario.** Elegir nodo (Timbiriche), comprar, vender y una disputa como jefe final; al cerrar, crear tu dirección Lightning para que Tía Carmen te reponga |
+| 6 | **Timbiriche** | P2P sin KYC con Mostro; dirección Lightning | **Prioritario.** Elegir nodo (Timbiriche), comprar, vender y una disputa como jefe final; al cerrar, crear tu dirección Lightning para que Tía Carmen te reponga |
 | 7 | **El anzuelo** | Estafas y phishing | Capítulo propio con Los Agentes, que recoge lo que ya se repartió (Naranjita Max en el 1, la palabra 3 en el 3, Sijú en el 6) |
 | 8 | **La fortaleza** | On-chain, comisiones, hardware wallet | "La subasta de la mempool" |
 | 9 | **El faro** | Graduación: llevarte lo tuyo, la despedida de Faro y despertar a otro | Antes "Fuera del Simulador" (título cambiado el 9 de diciembre de 2026). Borrador en [specs/09-the-lighthouse.md](../specs/09-the-lighthouse.md); sustituiría la "Mecánica de las 12 palabras" (pendiente de decisión) |
@@ -56,9 +56,9 @@ Los detalles técnicos están en [architecture.md](architecture.md).
 
 **Escena 5. La elección.** Al salir del mercado, el barrio está en apagón y al fondo de la calle una sola ventana tiene luz naranja. Faro: *"¿Ves esa luz? Ve hacia ella."* (Decidido el 8 de diciembre de 2026: la luz naranja sustituye al "rayo naranja", que en Cuba se leía como electricidad o peligro; el rayo queda para el capítulo 4.)
 - **Ignorar:** pasan unos tres meses (marzo → junio → septiembre de 2026) y el indicador hace correr los meses con la tasa real. El salario sube un poco, el dólar mucho más. Al tercer salto llega diciembre de 2026: el salario medio valía unos 7,5 dólares, se pierde el capítulo y se vuelve a empezar.
-- **Seguir la luz:** Faro hace el diagnóstico y después empieza el capítulo 1, donde te guía Faro, sin guía local.
+- **Seguir la luz:** Faro se despide hasta mañana, se ve el faro y empieza el capítulo 1, donde te guía Faro, sin guía local.
 
-**La prueba inicial** se disfraza de "diagnóstico" del fallo: unas preguntas que Faro hace después de seguir la luz.
+**Sin prueba inicial** (decidido el 10 de diciembre de 2026, tras jugar): el diagnóstico que salía después de seguir la luz se quitó porque cortaba la historia.
 
 ## Faro y las guías locales
 
@@ -73,9 +73,8 @@ Decidido el 7 de diciembre de 2026.
 
 Decidido el 7 de diciembre de 2026.
 
-- **QueHay** (parodia de WhatsApp): pide el número de teléfono y la usan muchos en el barrio; no sale en el Prólogo. Cifra los mensajes, pero la empresa sabe con quién hablas, cuándo y desde qué número. Por ahí llegan las cadenas, los grupos de compraventa y las estafas.
 - **Susurro** (inspirada en Signal): no pide número, cifra los mensajes de punta a punta. Es la app de Faro.
-- **TeVeoTodus** (parodia de toDus, la mensajería estatal): puede verlo todo, lo que dices y con quién. Es la app que el protagonista usa a diario y por la que Faro escribe primero en el Prólogo (decidido el 8 de diciembre de 2026).
+- **TeVeoTodus** (parodia de toDus, la mensajería estatal): puede verlo todo, lo que dices y con quién. Es la app que el protagonista usa a diario y por la que Faro escribe primero en el Prólogo (decidido el 8 de diciembre de 2026). Por ahí llegan también las cadenas, los grupos de compraventa y las estafas; en el capítulo 6, el estafador pide seguir por TeVeoTodus para sacarte de Mostrón (QueHay se quitó el 10 de diciembre de 2026).
 - Ninguna copia nombre, logo ni diseño de la app real.
 - Distintas guías te escriben en distintos momentos, cada una por la app que prefiere. Enseña privacidad igual que Bitcoin enseña custodia: ¿quién tiene tus datos?
 

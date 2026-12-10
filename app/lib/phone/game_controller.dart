@@ -31,6 +31,7 @@ const knownChapterFolders = [
   '04-the-lightning',
   '05-the-blackout',
   '06-the-plaza',
+  '07-the-hook',
 ];
 
 /// La ficha si no se puede leer `story.yaml` (un test con otro bundle): solo id y título.

@@ -755,7 +755,7 @@ scenes:
       - id: c1
         choices:
           - text: Seguir la luz
-            goto: s6-diagnostico-intro
+            goto: s7-cierre
           - text: Ignorar
             goto: l7
 
@@ -775,54 +775,21 @@ scenes:
         set: { salto: 3 }
         goto: s8-derrota
 
-  # === Diagnóstico (spec §7) ========================================================
-  - id: s6-diagnostico-intro
-    kind: phone
-    app: susurro
-    hud: salary
-    lines:
-      - id: l1
-        speaker: guide
-        text: Antes de enseñarte nada, déjame ver qué sabes.
-        objective: null           # Se sigue la luz: se oculta el panel de objetivos
-      - id: l2
-        speaker: guide
-        text: No hay respuestas malas. Bueno, sí las hay. Pero hoy no cuentan.
-    next: s6-diagnostico
-
-  - id: s6-diagnostico
-    kind: quiz
-    quiz: diagnostic
-    hud: salary
-    next: s7-gracias
-    on_skip: s7-luego
-
   # === Cierre del Prólogo (spec §4.6) ==============================================
-  - id: s7-gracias
-    kind: phone
-    app: susurro
-    hud: salary
-    lines:
-      - id: l1
-        speaker: guide
-        text: Gracias. Ya sé por dónde empezar.
-    next: s7-cierre
-
-  - id: s7-luego
-    kind: phone
-    app: susurro
-    hud: salary
-    lines:
-      - id: l1
-        speaker: guide
-        text: Vale. Cuando quieras, está en Ajustes.
-    next: s7-cierre
-
+  # Seguir la luz lleva aquí directamente. El diagnóstico del Prólogo se quitó (10 dic 2026).
   - id: s7-cierre
     kind: phone
     app: susurro
     hud: salary
     lines:
+      # Se sigue la luz: se oculta el panel de objetivos.
+      - id: l0
+        objective: null
+      # Narración común a todos los meses (10 dic 2026). Va antes de la nota de honestidad,
+      # así se lee bien tras "Ve hacia ella.", "La luz sigue ahí." o "Esta vez, síguela."
+      - id: l0b
+        speaker: system
+        text: Vas hacia la luz.
       # Nota de honestidad si se siguió la luz tras uno o dos saltos. Inmersión (9 dic 2026): Faro
       # no nombra el juego. Las tasas son estimaciones que siempre suben (515 → 590 → 730 → 975),
       # basadas en elTOQUE: Faro habla de la tendencia, no de cifras exactas.

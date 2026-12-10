@@ -343,4 +343,8 @@ Happy Pay no tiene equivalente real en esta lista, porque es una plataforma inve
 
 En Cuba, Google Play casi nunca funciona sin VPN. Descarga cada app solo desde la web oficial de su proyecto, y nunca instales un APK que te pasen por Zapya o por chat si no puedes comprobarlo con lo que publica el propio proyecto. Lo mismo vale para *Despierta*: si te pasan una versión nueva del juego, compruébala como se explica en el Prólogo antes de instalarla.
 
+**Los bitcoiners usamos Zapstore.** Además de la web oficial, es otro buen sitio para bajar apps. Es una tienda de apps para Android, abierta y construida sobre Nostr, una red de mensajes que no tiene dueño. Te dice quién publica cada app y, antes de instalarla, comprueba que el archivo es el mismo que publicó su desarrollador. Aun así, mira quién la publica. Zapstore se baja de su web oficial, https://zapstore.dev
+
+<!-- # REVISAR: si zapstore.dev y su catálogo se abren desde Cuba sin VPN. Comprobado en zapstore.dev el 2026-12-10: tienda de apps para Android, de código abierto, con las fichas firmadas en Nostr; el teléfono comprueba la huella del archivo y el certificado de firma antes de instalar. Hay apps que su desarrollador todavía no ha reclamado. -->
+
 <!-- # REVISAR: decidir el canal oficial de Despierta donde se publica la huella SHA-256 del certificado de firma (mejor en dos sitios, como hace Signal). -->

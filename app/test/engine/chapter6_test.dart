@@ -1,4 +1,4 @@
-// Capítulo 6 en el motor ("La plaza"): el capítulo suelto (Naranjita 1.3 con 7 798 de tu lado y
+// Capítulo 6 en el motor ("Timbiriche"): el capítulo suelto (Naranjita 1.3 con 7 798 de tu lado y
 // Marañón con 500 en fichas), comprar 1 500 en Mostrón (recibes 1 495), vender 5 000 al primer comprador
 // (bloqueo retenido, sin liberar, disputa cancelada: los sats nunca salen), vender al segundo
 // (liberar: 4 278 en Naranjita), el Historial de TuZona, las cifras de las órdenes y empezar a mitad.
@@ -307,7 +307,7 @@ void main() {
     // Los pagos retenidos: uno cancelado (no salió) y uno pagado.
     final holds = w.lightning.payments.where((p) => p.hold != null).map((p) => p.hold).toList();
     expect(holds, ['canceled', 'paid']);
-    expect(e.state.vars['quehay_tentado'], 1);
+    expect(e.state.vars['salir_tentado'], 1);
     expect(e.state.vars['casi_libera'], 1);
     // Historial: el pago a Tocororo, el ingreso del segundo comprador y la salida a la abuela.
     final h = e.state.tuzona!.entries;
@@ -469,7 +469,7 @@ void main() {
 
   test('empezar en s4-tarde y en s6-venta (depuración)', () {
     final chapters = all();
-    ch = chapters.last;
+    ch = chapters.firstWhere((c) => c.number == 6);
     final s4 = debugStateAt(chapters, ch, 's4-tarde')!;
     expect(s4.naranjita!.lightning.sendable, 9293);
     expect(s4.mostron!.trade('tocororo')!.status, TradeStatus.success);
@@ -482,7 +482,7 @@ void main() {
 
   test('Mostrón y el Historial se guardan y se retoman', () {
     final chapters = all();
-    ch = chapters.last;
+    ch = chapters.firstWhere((c) => c.number == 6);
     final st = debugStateAt(chapters, ch, 's6-venta')!;
     final back = GameState.fromJson(st.toJson(), ch)!;
     expect(back.mostron!.trade('venta1')!.status, TradeStatus.canceledByAdmin);
@@ -492,7 +492,7 @@ void main() {
 
   test('una partida guardada en s7-faro (antes de quitar a Faro) retoma en s7-noche y llega al final', () {
     final chapters = all();
-    ch = chapters.last;
+    ch = chapters.firstWhere((c) => c.number == 6);
     final st = debugStateAt(chapters, ch, 's7-noche')!;
     final old = jsonDecode(jsonEncode(st.toJson())) as Map<String, Object?>
       ..['scene'] = 's7-faro'
@@ -537,7 +537,7 @@ void main() {
 
   test('publicar venta1 muestra el Libro con la notificación y solo abre Bloquear tus sats al tocarla', () {
     final chapters = all();
-    final c6 = chapters.last;
+    final c6 = chapters.firstWhere((c) => c.number == 6);
     final st = debugStateAt(chapters, c6, 's4-tarde')!;
     final e = StoryEngine(chapter: c6, state: st)..start();
     final tried = <String>{};
@@ -587,7 +587,7 @@ void main() {
   /// el guion lo pide: Mostrón no libera ni la historia se mueve; después, el capítulo sigue.
   void releaseEarly(String scene, String order) {
     final chapters = all();
-    final c6 = chapters.last;
+    final c6 = chapters.firstWhere((c) => c.number == 6);
     final e = StoryEngine(chapter: c6, state: debugStateAt(chapters, c6, scene)!)..start();
     final tried = <String>{};
     for (var i = 0; i < 400 && e.trade(order)?.status != TradeStatus.fiatSent; i++) {

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../engine/game_state.dart';
 import '../../engine/model.dart';
 import '../../engine/quiz.dart';
+import '../../engine/story_engine.dart';
 import '../app_icons.dart';
+import '../guide_ring.dart';
 import '../game_controller.dart';
 import '../quiz_view.dart';
 import '../theme.dart';
@@ -28,6 +30,8 @@ class SettingsApp extends StatelessWidget {
         .firstOrNull;
     // El diagnóstico se ofrece aquí si ya se propuso en la historia y no se terminó.
     final quizSet = c.pendingDiagnostic;
+    // Capítulo 7 (script.md §2.14): Seguridad › Bloqueo de pantalla.
+    if (e.settingsPage != null) return _Security(e: e);
 
     return Material(
       color: const Color(0xFF1C1F22),
@@ -70,9 +74,193 @@ class SettingsApp extends StatelessWidget {
               onTap: () => openLaterQuiz(context, c, quizSet),
             ),
           ],
+          const SizedBox(height: 12),
+          GuideRing(
+            active: e.guideScreenLock,
+            shape: BoxShape.rectangle,
+            radius: 10,
+            child: ListTile(
+              key: const ValueKey('settings-security'),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              leading: const Icon(Icons.security, color: Color(0xFFB4BABF)),
+              title: const Text(UiStrings.security, style: TextStyle(color: Colors.white)),
+              trailing: const Icon(Icons.chevron_right, color: Color(0xFF7D848B)),
+              onTap: () => e.settingsGo('security'),
+            ),
+          ),
           // Los botones de depuración se mudaron a Ajustes del menú (specs/menu.md §3.9).
         ],
       ),
+    );
+  }
+}
+
+/// Seguridad › Bloqueo de pantalla › PIN (script.md §2.14): seis puntos y un teclado con las
+/// teclas en blanco; cada toque rellena un punto y no se ve ninguna cifra. El motor no guarda el PIN.
+class _Security extends StatelessWidget {
+  const _Security({required this.e});
+
+  final StoryEngine e;
+
+  @override
+  Widget build(BuildContext context) {
+    final page = e.settingsPage;
+    const fg = Colors.white;
+    Widget header(String title) => Row(
+      children: [
+        IconButton(
+          key: const ValueKey('settings-back'),
+          tooltip: UiStrings.back,
+          icon: const Icon(Icons.arrow_back, color: fg),
+          onPressed: e.goBack,
+        ),
+        Text(
+          title,
+          style: const TextStyle(color: fg, fontSize: 20, fontWeight: FontWeight.w600),
+        ),
+      ],
+    );
+    final Widget body;
+    switch (page) {
+      case 'security':
+        body = ListView(
+          padding: const EdgeInsets.fromLTRB(8, 12, 16, 24),
+          children: [
+            header(UiStrings.security),
+            const SizedBox(height: 12),
+            GuideRing(
+              active: e.guideScreenLock,
+              shape: BoxShape.rectangle,
+              radius: 10,
+              child: ListTile(
+                key: const ValueKey('settings-screen-lock'),
+                title: const Text(UiStrings.screenLock, style: TextStyle(color: fg)),
+                subtitle: Text(
+                  e.pinSet ? UiStrings.lockPin : UiStrings.lockNone,
+                  key: const ValueKey('settings-lock-state'),
+                  style: const TextStyle(color: Color(0xFFB4BABF)),
+                ),
+                onTap: () => e.settingsGo('lock'),
+              ),
+            ),
+          ],
+        );
+      case 'lock':
+        body = ListView(
+          padding: const EdgeInsets.fromLTRB(8, 12, 16, 24),
+          children: [
+            header(UiStrings.screenLock),
+            const SizedBox(height: 12),
+            ListTile(
+              key: const ValueKey('settings-lock-none'),
+              title: const Text(UiStrings.lockNone, style: TextStyle(color: fg)),
+              trailing: e.pinSet ? null : const Icon(Icons.check, color: DColors.orange),
+              onTap: e.pinNone,
+            ),
+            GuideRing(
+              active: e.guideScreenLock,
+              shape: BoxShape.rectangle,
+              radius: 10,
+              child: ListTile(
+                key: const ValueKey('settings-lock-pin'),
+                title: const Text(UiStrings.lockPin, style: TextStyle(color: fg)),
+                trailing: e.pinSet ? const Icon(Icons.check, color: DColors.orange) : null,
+                onTap: () => e.settingsGo('pin1'),
+              ),
+            ),
+          ],
+        );
+      default:
+        body = Column(
+          children: [
+            Align(alignment: Alignment.centerLeft, child: header(UiStrings.lockPin)),
+            const Spacer(),
+            Text(
+              page == 'pin2' ? UiStrings.pinRepeat : UiStrings.pinNew,
+              key: ValueKey('pin-title-$page'),
+              style: const TextStyle(color: fg, fontSize: 18),
+            ),
+            const SizedBox(height: 18),
+            PinDots(filled: e.pinDots),
+            const Spacer(),
+            PinPad(onTap: e.pinTap),
+            const SizedBox(height: 20),
+          ],
+        );
+    }
+    return Material(color: const Color(0xFF1C1F22), child: body);
+  }
+}
+
+/// Seis puntos: los rellenos, blancos.
+class PinDots extends StatelessWidget {
+  const PinDots({super.key, required this.filled, this.color = Colors.white});
+
+  final int filled;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      key: ValueKey('pin-dots-$filled'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < 6; i++)
+          Container(
+            width: 14,
+            height: 14,
+            margin: const EdgeInsets.symmetric(horizontal: 7),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: i < filled ? color : Colors.transparent,
+              border: Border.all(color: color, width: 1.6),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// El teclado del PIN con las teclas en blanco (así nadie teclea un PIN real).
+class PinPad extends StatelessWidget {
+  const PinPad({super.key, required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var r = 0; r < 4; r++)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var k = 0; k < 3; k++)
+                if (r == 3 && k != 1)
+                  const SizedBox(width: 76, height: 60)
+                else
+                  Semantics(
+                    button: true,
+                    label: UiStrings.pinKey,
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      key: ValueKey('pin-key-${r * 3 + k}'),
+                      onTap: onTap,
+                      child: Container(
+                        width: 60,
+                        height: 52,
+                        margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF30353A),
+                          borderRadius: BorderRadius.circular(26),
+                        ),
+                      ),
+                    ),
+                  ),
+            ],
+          ),
+      ],
     );
   }
 }

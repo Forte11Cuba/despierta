@@ -36,7 +36,7 @@ Future<void> playCuadra(WidgetTester tester, GameController c) async {
   var sawNotYet = false, sawHappy = false, sawGive = false;
   for (var i = 0; i < 120 && c.engine.scene.id == 's3-cuadra'; i++) {
     expect(tester.takeException(), isNull);
-    if (find.text('—Trae carbón primero, que el fogón se me apaga.').evaluate().isNotEmpty) sawNotYet = true;
+    if (find.text('Trae carbón primero, que el fogón se me apaga.').evaluate().isNotEmpty) sawNotYet = true;
     if (has('bo-other-phone')) sawHappy = true;
     if (has('bo-send')) {
       // Marañón › Enviar › Fichas (Lightning, en gris: sin conexión).

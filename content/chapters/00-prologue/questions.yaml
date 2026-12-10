@@ -1,8 +1,10 @@
-# Diagnóstico del fallo: prueba inicial anónima (spec §7).
+# BANCO DE PREGUNTAS SIN USO (10 de diciembre de 2026). Ningún guion lo abre: el Prólogo ya no
+# tiene diagnóstico y el capítulo 9 ya no tiene prueba final (decisión de la persona). Se conserva
+# como banco, por si sirve más adelante (talleres, repaso). Spec del Prólogo §7.
 # Esquema: content/schema/questions.md.
-# La prueba final (capítulo 9) usa este mismo conjunto, sin cambios de orden.
-# Reglas: una pregunta por capítulo del 1 al 8; los términos se nombran pero no se explican;
-# no se usa el nombre del dinero del capítulo 2 ("un dinero digital").
+# Reglas: una pregunta por capítulo del 1 al 8; los términos se nombran pero no se explican.
+# (La regla de no usar la palabra "Bitcoin" se quitó el 10 de diciembre de 2026: ya no hace falta,
+# porque las preguntas no se hacen antes del capítulo 1.)
 
 sets:
   - id: diagnostic
@@ -108,7 +110,7 @@ sets:
             text: No lo sé
             dont_know: true
 
-      # 6 · La plaza: a quién protege la garantía en Mostro.
+      # 6 · Timbiriche: a quién protege la garantía en Mostro.
       - id: q6
         chapter: 6
         text: >-

@@ -23,10 +23,10 @@ class AppIcon extends StatelessWidget {
   final double size;
 
   /// Apps sin archivo de icono: se dibujan siempre.
-  static const _drawn = {'settings'};
+  static const _drawn = {'settings', 'messages'};
 
   /// Apps cuyo archivo de icono no se llama como su id.
-  static const _files = {'notes': 'notas'};
+  static const _files = {'notes': 'notas', 'browser': 'balsa'};
 
   @override
   Widget build(BuildContext context) {
@@ -120,6 +120,24 @@ class _PlaceholderIcon extends CustomPainter {
           ..quadraticBezierTo(r * 0.9, r * 0.2, r * 1.35, r * 0.45)
           ..quadraticBezierTo(r * 1.1, r * 0.7, r * 0.7, r * 0.75);
         canvas.drawPath(seed, p..color = const Color(0xFF9AA1A7));
+      case 'messages':
+        // Mensajes (SMS, script.md §2.11): un globo blanco sobre gris azulado. Dibujo propio.
+        canvas.drawCircle(c, r, p..color = const Color(0xFF37474F));
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(center: Offset(r, r * 0.92), width: r * 1.1, height: r * 0.8),
+            Radius.circular(r * 0.22),
+          ),
+          p..color = Colors.white,
+        );
+        canvas.drawPath(
+          Path()
+            ..moveTo(r * 0.7, r * 1.25)
+            ..lineTo(r * 0.62, r * 1.55)
+            ..lineTo(r * 0.98, r * 1.28)
+            ..close(),
+          p,
+        );
       default:
         canvas.drawCircle(c, r, p..color = Colors.grey);
     }

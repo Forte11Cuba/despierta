@@ -20,6 +20,12 @@ const diceHintDelay = Duration(seconds: 15);
 
 const _kit = ['cubilete-pie', 'cubilete-volcado', 'lupa', 'pagina', 'lampara-mesa'];
 
+/// Sitio de cada minero (a los lados), alto de la cadena y sitio de quien comprueba (en el centro).
+const _seatW = 92.0, _seatH = 112.0, _chainH = 96.0, _checkerW = 120.0, _checkerH = 124.0;
+
+/// Dónde empieza cada cosa en el lienzo (y).
+typedef _DiceLayout = ({double seat1, double seat2, double chain, double checker});
+
 /// Colores de los símbolos del sello (sin naranja: el naranja marca la página aceptada).
 const _sealColors = [Color(0xFF4F7CAC), Color(0xFF5E9C6A), Color(0xFFB0584F), Color(0xFF8A6BB0)];
 
@@ -88,19 +94,15 @@ class _DiceViewState extends State<DiceView> {
   String t(GText g) => widget.text(g);
   String label(String k) => widget.spec.labels[k] == null ? '' : t(widget.spec.labels[k]!);
 
-  /// Nombre en las tarjetas (el jugador, `you`).
+  /// Nombre en las tarjetas y en las páginas: el jugador, con el nombre que eligió (`{nombre}`, no
+  /// la etiqueta `you`).
   String name(String? id) {
-    final p = id == null ? null : widget.spec.person(id);
-    if (p == null) return '';
-    return p.player || p.name == null ? label('you') : t(p.name!);
-  }
-
-  /// Nombre en las páginas (el jugador, su nombre).
-  String pageName(String? id) {
     final p = id == null ? null : widget.spec.person(id);
     if (p == null) return '';
     return p.player ? t(const GText.plain('{nombre}')) : (p.name == null ? '' : t(p.name!));
   }
+
+  String pageName(String? id) => name(id);
 
   String? get _hintKey => switch (game.waiting) {
     'decide' => game.check?.valid == true ? 'copy' : 'reject',
@@ -126,28 +128,71 @@ class _DiceViewState extends State<DiceView> {
     if (game.finished) widget.onComplete();
   }
 
-  /// Manos de un sitio de la mesa (0–4), con los dedos hacia arriba y la manga desvanecida.
-  Widget _seatHands(int i, String kit, {double top = 222, double height = 62}) => Positioned(
-    left: 3 + i * 72.0,
-    top: top,
-    width: 66,
-    height: height,
-    child: IgnorePointer(
-      child: ShaderMask(
-        blendMode: BlendMode.dstIn,
-        shaderCallback: (r) => const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          stops: [0.6, 1],
-          colors: [Colors.white, Colors.transparent],
-        ).createShader(r),
-        child: RotatedBox(quarterTurns: 2, child: KitObject(kit, width: 66)),
-      ),
+  /// Lo tachado de la mesa (pagos que ya no valen), en un papelito.
+  Widget _struck(DiceGame game) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    color: TableInk.paper,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final l in game.struck)
+          Text(
+            l.text == null ? '' : widget.text(l.text!),
+            key: const ValueKey('dice-struck'),
+            style: hand(14, decoration: TextDecoration.lineThrough),
+          ),
+      ],
     ),
   );
 
+  /// Manos de un minero: apoyadas hasta que hay dados; luego, tirando (las de los vecinos ya
+  /// llevan el cubilete en la mano).
+  String _minerHands(DicePerson m) {
+    final pose = game.dice.isEmpty ? 'apoyadas' : 'tira';
+    return m.player ? playerHands(widget.gender, pose) : neighborHands(m.id, pose, fallback: const ['apoyadas']);
+  }
+
+  /// El cubilete suelto delante del minero, o null si ya lo tiene en la mano.
+  String? _cup(DicePerson m) {
+    if (game.dice.isEmpty) return 'cubilete-pie';
+    return !m.player && tableKit.contains(neighborHands(m.id, 'tira')) ? null : 'cubilete-volcado';
+  }
+
+  /// Textos que puede llevar el globo de abajo: el más largo (hasta un tope) fija el sitio que se
+  /// deja libre abajo.
+  late final List<(String?, GText)> _speeches = [
+    for (final s in widget.spec.steps)
+      if (s.say != null) (s.say!.name, s.say!.text),
+  ];
+
+  /// Reparte el alto del lienzo entre la regla (arriba) y el globo con el botón (abajo): los
+  /// mineros a los lados, separados; la cadena y quien comprueba, centrados entre ellos.
+  _DiceLayout _layout(BuildContext context, Size size, double canvasHeight) {
+    final scale = TableStage.scaleFor(size, canvasHeight);
+    var bubble = 0.0;
+    for (final (n, g) in _speeches) {
+      bubble = math.max(bubble, TableBubble.heightFor(context, name: name(n), text: t(g), width: size.width - 24));
+    }
+    final zone = 10 + MediaQuery.paddingOf(context).bottom + 48 + 8 + math.min(bubble, 100.0);
+    const top = 166.0;
+    final bottom = math.max(top + 2 * _seatH + 40, (size.height - zone) / scale - 6);
+    final h = bottom - top;
+    final spread = (h - 2 * _seatH) * 0.15;
+    const group = _chainH + 34 + _checkerH;
+    final chain = top + math.max(0.0, (h - group) / 2);
+    return (
+      seat1: top + spread,
+      seat2: bottom - _seatH - spread,
+      chain: chain,
+      checker: math.min(chain + _chainH + 34, bottom - _checkerH),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) => _build(context, box.biggest));
+
+  Widget _build(BuildContext context, Size size) {
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final s = game.current;
     final waiting = game.waiting;
@@ -206,43 +251,72 @@ class _DiceViewState extends State<DiceView> {
     ];
 
     final open = game.open;
+    final canvasHeight = TableStage.canvasHeightFor(size);
+    final l = _layout(context, size, canvasHeight);
+    final miners = widget.spec.miners.take(4).toList();
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: game.waitsTap ? () => _do(game.tap) : null,
       child: TableStage(
         background: widget.background,
         folder: widget.folder,
+        canvasHeight: canvasHeight,
         lamp: const Alignment(0.9, -0.95),
-        objects: [
-          for (var i = 0; i < widget.spec.miners.length && i < 4; i++)
-            TableObject(
-              game.dice.isEmpty ? 'cubilete-pie' : 'cubilete-volcado',
-              Rect.fromLTWH(14 + i * 72.0, 188, 48, 52),
-            ),
-        ],
         writing: [
-          // Las manos de cada uno delante de su cubilete, desde su lado de la mesa: los dedos hacia el
-          // cubilete (la pieza tiene la manga arriba: media vuelta) y la manga que se desvanece. Tiran
-          // cuando ya hay dados. Quien solo comprueba, en el mismo sitio, con la lupa.
-          for (var i = 0; i < widget.spec.miners.length && i < 4; i++)
-            _seatHands(
-              i,
-              widget.spec.miners[i].player
-                  ? playerHands(widget.gender, game.dice.isEmpty ? 'apoyadas' : 'tira')
-                  : neighborHands(
-                      widget.spec.miners[i].id,
-                      game.dice.isEmpty ? 'apoyadas' : 'tira',
-                      fallback: const ['apoyadas'],
-                    ),
+          // Los mineros, dos a cada lado de la mesa, con las manos desde su borde y el cubilete
+          // delante; en el centro, la cadena de páginas y, debajo, quien solo comprueba con su lupa.
+          for (var i = 0; i < miners.length; i++)
+            Positioned(
+              left: i < 2 ? 0 : tableSize.width - _seatW,
+              top: i.isEven ? l.seat1 : l.seat2,
+              width: _seatW,
+              height: _seatH,
+              child: _Seat(
+                key: ValueKey('dice-miner-${miners[i].id}'),
+                left: i < 2,
+                name: name(miners[i].id),
+                hands: _minerHands(miners[i]),
+                cup: _cup(miners[i]),
+                dice: game.dice[miners[i].id],
+                won: game.dice.isNotEmpty && game.round?.winner == miners[i].id && open != null,
+                roll: game.rollsDone,
+                still: still,
+                checked: game.round?.auto == true && game.check != null && !miners[i].player,
+              ),
+            ),
+          Positioned(
+            left: _seatW + 2,
+            top: l.chain,
+            width: tableSize.width - 2 * _seatW - 4,
+            height: _chainH,
+            child: _Chain(game: game, label: label),
+          ),
+          // Con la página cambiada a la vista, lo tachado va con ella en la columna de abajo.
+          if (game.struck.isNotEmpty && game.tampered == null)
+            Positioned(
+              left: _seatW + 2,
+              top: l.chain + _chainH + 4,
+              width: tableSize.width - 2 * _seatW - 4,
+              // En una línea por pago; si no cabe (letra grande), más pequeña.
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: FittedBox(fit: BoxFit.scaleDown, child: _struck(game)),
+              ),
             ),
           if (widget.spec.checkers.isNotEmpty)
-            _seatHands(
-              4,
-              tableKit.contains(neighborHands(widget.spec.checkers.first.id, 'lupa'))
-                  ? neighborHands(widget.spec.checkers.first.id, 'lupa')
-                  : 'lupa',
-              top: 196,
-              height: 78,
+            Positioned(
+              left: (tableSize.width - _checkerW) / 2,
+              top: l.checker,
+              width: _checkerW,
+              height: _checkerH,
+              child: _CheckerCard(
+                name: name(widget.spec.checkers.first.id),
+                note: label('checker'),
+                hands: tableKit.contains(neighborHands(widget.spec.checkers.first.id, 'lupa'))
+                    ? neighborHands(widget.spec.checkers.first.id, 'lupa')
+                    : 'lupa',
+                checked: game.round?.auto == true && game.check != null,
+              ),
             ),
           Positioned(
             left: 8,
@@ -251,70 +325,6 @@ class _DiceViewState extends State<DiceView> {
             height: 152,
             child: _RuleCard(game: game, label: label, t: t),
           ),
-          for (var i = 0; i < widget.spec.miners.length && i < 4; i++)
-            Positioned(
-              left: 6 + i * 72.0,
-              top: 162,
-              width: 66,
-              height: 128,
-              child: _MinerCard(
-                key: ValueKey('dice-miner-${widget.spec.miners[i].id}'),
-                name: name(widget.spec.miners[i].id),
-                dice: game.dice[widget.spec.miners[i].id],
-                won: game.dice.isNotEmpty && game.round?.winner == widget.spec.miners[i].id && open != null,
-                roll: game.rollsDone,
-                still: still,
-                checked: game.round?.auto == true && game.check != null && !widget.spec.miners[i].player,
-              ),
-            ),
-          for (var i = 0; i < widget.spec.checkers.length && i < 1; i++)
-            Positioned(
-              left: 294,
-              top: 162,
-              width: 66,
-              height: 128,
-              child: _CheckerCard(
-                name: name(widget.spec.checkers[i].id),
-                note: label('checker'),
-                checked: game.round?.auto == true && game.check != null,
-              ),
-            ),
-          Positioned(
-            left: 4,
-            top: 298,
-            width: 352,
-            height: 96,
-            child: _Chain(game: game, label: label),
-          ),
-          if (game.struck.isNotEmpty)
-            Positioned(
-              left: 8,
-              top: 398,
-              width: 220,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                color: TableInk.paper,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final l in game.struck)
-                      Text(
-                        l.text == null ? '' : t(l.text!),
-                        key: const ValueKey('dice-struck'),
-                        style: hand(14, decoration: TextDecoration.lineThrough),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          if (game.tampered != null)
-            Positioned(
-              left: 18,
-              top: 430,
-              width: 324,
-              height: 132,
-              child: _TamperedPage(game: game, label: label, t: t, pageName: pageName),
-            ),
           if (open != null)
             Positioned(
               left: 18,
@@ -358,7 +368,36 @@ class _DiceViewState extends State<DiceView> {
                         )
                       : const SizedBox(height: 48),
                 ),
-                const Spacer(),
+                // La página cambiada va en la columna, justo encima del globo: así el globo nunca
+                // tapa su última línea (recorrido de pantallas, 10 dic 2026). Si falta sitio, se
+                // encoge.
+                if (game.tampered != null)
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (game.struck.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: SizedBox(width: 220, child: _struck(game)),
+                              ),
+                            // 100: con un globo de tres renglones, lo tachado no tapa la cadena (la página se encoge un poco).
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxHeight: 100),
+                              child: _TamperedPage(game: game, label: label, t: t, pageName: pageName),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  const Spacer(),
                 if (speech != null)
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxHeight: 130),
@@ -476,10 +515,58 @@ class _DiePainter extends CustomPainter {
   bool shouldRepaint(_DiePainter old) => old.value != value;
 }
 
-class _MinerCard extends StatelessWidget {
-  const _MinerCard({
+/// Manos de una pieza del kit (con la manga arriba) giradas para que lleguen desde [turns] y con la
+/// manga desvanecida hacia ese borde, sin corte.
+class _FadedHands extends StatelessWidget {
+  const _FadedHands(this.kit, {required this.turns, required this.width, required this.height});
+
+  final String kit;
+
+  /// Cuartos de vuelta: 1, la manga a la derecha; 2, abajo; 3, a la izquierda.
+  final int turns;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final (begin, end) = switch (turns) {
+      1 => (Alignment.centerLeft, Alignment.centerRight),
+      3 => (Alignment.centerRight, Alignment.centerLeft),
+      _ => (Alignment.topCenter, Alignment.bottomCenter),
+    };
+    final side = turns.isOdd ? height : width;
+    return IgnorePointer(
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (r) => LinearGradient(
+          begin: begin,
+          end: end,
+          stops: const [0.6, 1],
+          colors: const [Colors.white, Colors.transparent],
+        ).createShader(r),
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: RotatedBox(
+            quarterTurns: turns,
+            child: KitObject(kit, width: side),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// El sitio de un minero a un lado de la mesa: su nombre arriba, sus manos desde el borde, el
+/// cubilete delante y, debajo, sus dados. Con [left], el lado izquierdo; si no, el derecho (en
+/// espejo).
+class _Seat extends StatelessWidget {
+  const _Seat({
     super.key,
+    required this.left,
     required this.name,
+    required this.hands,
+    required this.cup,
     required this.dice,
     required this.won,
     required this.roll,
@@ -487,19 +574,33 @@ class _MinerCard extends StatelessWidget {
     required this.checked,
   });
 
+  final bool left;
   final String name;
+  final String hands;
+  final String? cup;
   final (int, int)? dice;
   final bool won;
   final int roll;
   final bool still;
   final bool checked;
 
+  /// Un hijo a [inner] del borde de la mesa (izquierdo o derecho, según el lado).
+  Widget _at({required double inner, required double top, double? width, double? height, required Widget child}) =>
+      Positioned(
+        left: left ? inner : null,
+        right: left ? null : inner,
+        top: top,
+        width: width,
+        height: height,
+        child: child,
+      );
+
   @override
   Widget build(BuildContext context) {
     final d = dice;
     Widget pair = d == null
         ? const SizedBox(height: 24)
-        : Row(mainAxisAlignment: MainAxisAlignment.center, children: [Die(d.$1), const SizedBox(width: 4), Die(d.$2)]);
+        : Row(mainAxisSize: MainAxisSize.min, children: [Die(d.$1), const SizedBox(width: 4), Die(d.$2)]);
     if (d != null && !still) {
       // Los dados ruedan un instante (rotación corta) en cada tirada.
       pair = TweenAnimationBuilder<double>(
@@ -510,58 +611,84 @@ class _MinerCard extends StatelessWidget {
         child: pair,
       );
     }
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: won ? const Color(0xFFFFF3D6) : Colors.transparent, width: 2),
       ),
-      child: Column(
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          Container(
-            margin: const EdgeInsets.only(top: 2),
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            color: TableInk.paper,
-            child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: hand(14)),
+          _at(inner: -6, top: 22, child: _FadedHands(hands, turns: left ? 3 : 1, width: 64, height: 76)),
+          if (cup != null)
+            _at(inner: 44, top: 28, width: 44, height: 48, child: IgnorePointer(child: KitObject(cup!, width: 44))),
+          _at(
+            inner: 4,
+            top: 2,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 84),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                color: TableInk.paper,
+                child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: hand(14)),
+              ),
+            ),
           ),
-          const Spacer(),
-          pair,
-          SizedBox(height: 20, child: checked ? const HandMark(MarkKind.ok) : null),
+          _at(inner: 34, top: 80, width: 56, child: Center(child: pair)),
+          if (checked) _at(inner: 70, top: 24, child: const HandMark(MarkKind.ok)),
         ],
       ),
     );
   }
 }
 
+/// Quien solo comprueba, en el centro: su nombre, la nota y sus manos con la lupa desde abajo.
 class _CheckerCard extends StatelessWidget {
-  const _CheckerCard({required this.name, required this.note, required this.checked});
+  const _CheckerCard({required this.name, required this.note, required this.hands, required this.checked});
 
   final String name;
   final String note;
+  final String hands;
   final bool checked;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Stack(
+      clipBehavior: Clip.none,
       children: [
-        Container(
-          margin: const EdgeInsets.only(top: 2),
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          color: TableInk.paper,
-          child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: hand(14)),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: -6,
+          child: Center(child: _FadedHands(hands, turns: 2, width: 76, height: 72)),
         ),
-        const SizedBox(height: 2),
-        // Entera, sin cortar: en dos líneas y, si no cabe, más pequeña.
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            note.replaceFirst(' ', '\n'),
-            key: const ValueKey('dice-checker-note'),
-            textAlign: TextAlign.center,
-            style: hand(12.5, color: const Color(0xFFE9E4D8)).copyWith(shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 3)]),
-          ),
+        Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              color: TableInk.paper,
+              child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: hand(14)),
+            ),
+            const SizedBox(height: 2),
+            // Entera, sin cortar: en dos líneas y, si no cabe, más pequeña.
+            SizedBox(
+              height: 34,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  note.replaceFirst(' ', '\n'),
+                  key: const ValueKey('dice-checker-note'),
+                  textAlign: TextAlign.center,
+                  style: hand(
+                    12.5,
+                    color: const Color(0xFFE9E4D8),
+                  ).copyWith(shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 3)]),
+                ),
+              ),
+            ),
+          ],
         ),
-        const Spacer(),
-        SizedBox(height: 20, child: checked ? const HandMark(MarkKind.ok) : null),
+        if (checked) const Positioned(right: 14, top: 2, child: HandMark(MarkKind.ok)),
       ],
     );
   }

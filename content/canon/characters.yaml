@@ -28,7 +28,7 @@ characters:
 
   - id: system
     name: Sistema
-    notes: Mensajes del teléfono o del fallo del sistema (glitches, avisos, el "diagnóstico").
+    notes: Mensajes del teléfono o del fallo del sistema (glitches, avisos). Narración de viñetas y vecinos con `from`.
 
   - id: agent
     name: Agente
@@ -36,7 +36,7 @@ characters:
 
   - id: counterpart
     name: Contraparte
-    notes: Contrapartes de Mostrón (el Mostro del juego) en el nodo Timbiriche, desde el capítulo 6 (La plaza). Cada escena puede darles un alias.
+    notes: Contrapartes de Mostrón (el Mostro del juego) en el nodo Timbiriche, desde el capítulo 6 (Timbiriche). Cada escena puede darles un alias.
 
 # Quien no es `speaker` (vecinos y familia) habla con `system` y `from` (o `sender` en un grupo),
 # así que no va en esta lista. La familia del jugador (decidido el 9 de diciembre de 2026):

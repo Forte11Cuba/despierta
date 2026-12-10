@@ -113,7 +113,6 @@ Si Android te dice que la firma no coincide, o que la app "entra en conflicto" c
 - **Los precios no suben dos veces en una hora.** En la placita del juego pasa para que lo veas. En la realidad, la subida se nota de semana en semana.
 - **Las apps son inventadas.** TuZona (banco), TeVeoTodus y Susurro (mensajería), Apklisto (tienda) y elTope (la tasa) no existen. Se parecen a las reales, pero no copian su nombre ni su diseño.
 - **Faro es de fiar en el juego.** En la vida real, un número desconocido que te escribe "despierta" no lo es hasta que lo compruebas.
-- **El diagnóstico** del final es una prueba anónima. Tus respuestas no salen del teléfono. Al terminar el juego, la app compara la prueba del principio con la del final.
 
 <!-- # REVISAR: nombre exacto de la publicación de la ONEI con el salario medio de abril y agosto de 2026 ("Salario medio en cifras" o el Anuario Estadístico) y que cubre entidades estatales y mixtas; fuente del cartón de huevos a 3800 CUP. -->
 

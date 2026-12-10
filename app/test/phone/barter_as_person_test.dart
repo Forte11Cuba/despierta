@@ -223,4 +223,4 @@ void main() {
   });
 }
 
-bool chatAppsOf(StoryEngine e) => const {'teveotodus', 'quehay', 'susurro'}.contains(e.storyApp);
+bool chatAppsOf(StoryEngine e) => const {'teveotodus', 'susurro'}.contains(e.storyApp);

@@ -130,6 +130,13 @@ terms:
     learned_in: { chapter: 2, scene: s6-naranjita }
     image_idea: 'kit/paginas-pila: una pila de páginas con la de abajo marcada en naranja. Mientras tanto: Una pila de páginas (kit/pagina repetida) con la de abajo marcada en naranja.'
 
+  - term: Satoshi Nakamoto
+    avoid: []
+    notes: 'Nombre propio. Sale por primera vez en el capítulo 2 (Faro, s5-faro, en la respuesta p3x de la pregunta sobre quién decide si un bloque vale) y vuelve en el capítulo 6, en el nodo de broma de "Elige tu nodo". No confundir con "sat": la moneda se dice "sats", nunca "satoshis". Su último mensaje conocido es de abril de 2011; la definición no da fecha.'
+    definition: El nombre con el que firmaba quien creó Bitcoin. Nadie sabe quién es, hace años que no escribe y no manda en nada.
+    learned_in: { chapter: 2, scene: s5-faro }
+    image_idea: 'kit/nodo-satoshi (el avatar del nodo de broma de Elige tu nodo). Alternativa: kit/moneda-naranja.'
+
   # --- Capítulo 3: Las 12 palabras ----------------------------------------------
 
   - term: semilla
@@ -145,6 +152,13 @@ terms:
     definition: El secreto que permite mover tus sats. Vive en tu wallet y sale de tus 12 palabras.
     learned_in: { chapter: 3, scene: s3-telefono }
     image_idea: 'kit/llave: una llave antigua de hierro sobre la mesa.'
+
+  - term: copia de seguridad
+    avoid: []
+    notes: 'La de las 12 palabras, en papel. En la calle, en Cuba, se dice "salva" (Dayana, s2-taller); Naranjita y Faro dicen "copia de seguridad". Se comprueba en el minijuego de la hoja.'
+    definition: Tus 12 palabras escritas en papel, comprobadas y guardadas lejos del teléfono. Con ella recuperas tu wallet en otro teléfono; sin ella, si lo pierdes, lo pierdes todo.
+    learned_in: { chapter: 3, scene: s4-hoja }
+    image_idea: kit/hoja-doblada (la hoja de Mayra, doblada, sin palabras visibles).
 
   - term: autocustodia
     avoid: [auto-custodia, autocustodio]
@@ -172,7 +186,7 @@ terms:
     avoid: [fee]
     notes: 'Cubre la cadena y Lightning (opción B de la revisión, 9 dic 2026). En la cadena, la eliges tú y depende del espacio que ocupa el pago, no de cuánto mandas; la lección es la de Rolando, que pagó la más baja y se quedó en "Pendiente". En Lightning suele ser muy pequeña. Aparece en el manual del capítulo 2; en la historia, en el capítulo 4.'
     definition: 'Lo que paga quien envía para mover sats. En la cadena la eliges tú y no depende de cuánto mandas, sino del espacio que ocupa el pago. Si pagas poco, tarda en entrar en un bloque. En Lightning suele ser muy pequeña.'
-    learned_in: { chapter: 4, scene: s3-ruta }
+    learned_in: { chapter: 4, scene: s2-faro }
     image_idea: 'kit/monedas-grande-chica: una moneda naranja grande y otra pequeñita apartada.'
 
   - term: Lightning
@@ -189,7 +203,7 @@ terms:
     avoid: [canal de pago]
     notes: 'Analogía del juego: dos cubos de agua unidos por un tubo. Abrir y cerrar van a la cadena; lo de dentro, no.'
     definition: Sats que se bloquean una vez en la cadena para que dos se paguen muchas veces, al momento. Abrir y cerrar se apuntan en un bloque; los pagos de dentro, no.
-    learned_in: { chapter: 4, scene: s3-cubos }
+    learned_in: { chapter: 4, scene: s3-caja }
     image_idea: 'Motor: dos cubos unidos por un tubo, con agua azul. Mientras tanto: Motor: dos cubos unidos por un tubo, con agua naranja.'
 
   - term: liquidez
@@ -201,7 +215,7 @@ terms:
 
   - term: ruta
     avoid: []
-    notes: 'Un pago puede pasar por varios canales. Quien está en medio no puede quedarse el pago. Elegir ruta y comisiones de ruta, más adelante.'
+    notes: 'En la historia se dice "camino"; "ruta" sale en un botón del minijuego ("Borrar la ruta") y es la entrada del diccionario. Un pago puede pasar por varios canales. Quien está en medio no puede quedarse el pago. Elegir ruta y comisiones de ruta, más adelante.'
     definition: El camino de canales por el que pasa un pago de Lightning. En cada tramo tiene que haber bastante del lado que manda.
     learned_in: { chapter: 4, scene: s3-ruta }
     image_idea: 'kit/cordel-ruta: una tablita con puntillas y un cordel naranja que va de una a otra. Mientras tanto: Motor: el plano del barrio de "La ruta", con casas unidas por tubos y un camino en naranja.'
@@ -223,6 +237,8 @@ terms:
     more:
       - learned_in: { chapter: 6, scene: s6-direccion }
         text: Con una dirección Lightning no tienes que hacer ni mandar la factura. Cada pago trae su propia factura nueva.
+      - learned_in: { chapter: 6, scene: s4-tarde }
+        text: Una factura retenida se paga, pero los sats quedan apartados en tu wallet hasta que se liberan o se cancela.
     image_idea: 'kit/tirita-recibo: una tirita de papel de recibo en blanco con un cuadradito de puntos.'
 
   - term: custodia
@@ -288,13 +304,13 @@ terms:
     learned_in: { chapter: 5, scene: s6-faro }
     image_idea: Un billete del kit (kit/billete) desvaído, como impreso en papel fino.
 
-  # --- Capítulo 6: La plaza -------------------------------------------------------
+  # --- Capítulo 6: Timbiriche -------------------------------------------------------
 
   - term: P2P
     avoid: [peer-to-peer, de par a par]
     notes: 'En la historia, "entre personas". "P2P" en el manual y como entrada del diccionario.'
     definition: Comprar y vender directamente entre personas, sin un banco ni una casa de cambio en medio. El problema de siempre es quién paga primero.
-    learned_in: { chapter: 6, scene: s1-manana }
+    learned_in: { chapter: 6, scene: s2-portal }
     image_idea: 'kit/billete-moneda: un billete gris doblado con una moneda naranja encima. Mientras tanto: Dos manos que se pasan a la vez un billete y una moneda naranja lisa (kit/hands-* con kit/billete).'
 
   - term: garantía
@@ -326,18 +342,35 @@ terms:
     learned_in: { chapter: 6, scene: s3-comprar }
     image_idea: 'kit/tarjeta-estrellas: una tarjetita con una fila de cinco estrellas estampadas.'
 
+  - term: prima
+    avoid: []
+    notes: 'El porcentaje de una orden de Mostrón sobre el precio de mercado (+1,0 %, −6,0 %). La explica Mayra en s3-comprar (b0b). Una orden con monto fijo no lleva prima.'
+    definition: Lo que una orden pide por encima o por debajo del precio de mercado, en tanto por ciento. Con +1 % pagas más; con −6 %, menos, y eso también es para desconfiar.
+    learned_in: { chapter: 6, scene: s3-comprar }
+    image_idea: 'kit/tarjeta-anuncio con una flechita naranja hacia arriba y otra gris hacia abajo, sin números.'
+
+  - term: clave pública
+    avoid: [llave pública, public key, pubkey]
+    notes: 'Sale en "Agregar nodo propio" de Elige tu nodo (s3-comprar): un nodo de Mostrón se identifica por su clave pública. Se explica como "una dirección": se puede compartir. Lo contrario de la clave privada (capítulo 3), que nunca se da.'
+    definition: La parte de una clave que se puede dar, como una dirección. Sirve para encontrar o comprobar a alguien; la privada, nunca se da.
+    learned_in: { chapter: 6, scene: s3-comprar }
+    image_idea: 'kit/sobre junto a kit/llave: el sobre se enseña, la llave se guarda.'
+
   - term: calificación
     avoid: []
     notes: 'Cada parte califica a la otra de 1 a 5 estrellas al terminar una operación completada. En la tarjeta del libro se cuentan las calificaciones, no las operaciones.'
-    definition: Las estrellas, de 1 a 5, que cada parte le da a la otra al terminar un trato. La primera cuenta la mitad, para que nadie parezca perfecto con un solo voto.
-    learned_in: { chapter: 6, scene: s3-recibido }
+    definition: Las estrellas, de 1 a 5, que cada parte le da a la otra al terminar un trato (operación). La primera cuenta la mitad, para que nadie parezca perfecto con un solo voto.
+    learned_in: { chapter: 6, scene: s3-comprar }
     image_idea: 'kit/sello-estrella: un sello de goma y la estrella que estampa.'
 
   - term: alias
     avoid: []
-    notes: 'En Mostrón, el nombre que la app le da a cada parte en cada operación (en minúsculas y con guion, siempre un animal de Cuba con un adjetivo, "tocororo-puntual", "sijú-amable"; nunca el nombre de una persona real; ver tone.md). Lo genera la app al azar y no es el nombre de nadie ni dice quién es; cambia en cada operación, también para la gente honrada, y no sale en el libro.'
-    definition: El nombre que la app le pone a cada uno en un trato. Cambia en cada trato, así que el nombre no vale nada; lo que pesa es la reputación.
-    learned_in: { chapter: 6, scene: s3-comprar }
+    notes: 'Dos usos. En Susurro (desde el Prólogo), el nombre que eliges tú para que te encuentren sin dar tu número; es fijo ("Mi alias es faro"). En Mostrón, el nombre que la app le da a cada parte en cada operación (en minúsculas y con guion, siempre un animal de Cuba con un adjetivo, "tocororo-puntual", "sijú-amable"; nunca el nombre de una persona real; ver tone.md). Lo genera la app al azar y no es el nombre de nadie ni dice quién es; cambia en cada operación, también para la gente honrada, y no sale en el libro.'
+    definition: Un nombre que no es el tuyo. En Susurro lo eliges tú, y con él te encuentran sin saber tu número.
+    learned_in: { chapter: 0, scene: s1-telefono }
+    more:
+      - learned_in: { chapter: 6, scene: s3-comprar }
+        text: En una app de compraventa, la app le pone uno a cada uno y cambia en cada trato (operación). Así que el nombre no vale nada; lo que pesa es la reputación.
     image_idea: 'kit/careta: una careta de cartón de un animal (cambia en cada trato).'
 
   - term: disputa

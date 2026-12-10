@@ -6,6 +6,7 @@
 // Sin arrastres ni cronómetro; no se puede perder. Pensado para 360×640 dp.
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -18,6 +19,9 @@ import 'ledger_game.dart';
 const ledgerHintDelay = Duration(seconds: 15);
 
 const _kit = ['cuaderno-abierto', 'pagina', 'lampara-mesa', 'taza', 'lapiz'];
+
+/// Alto de los cuadernos de los vecinos con sus manos debajo (la manga se desvanece al final).
+const _neighborsH = 152.0;
 
 class LedgerView extends StatefulWidget {
   const LedgerView({
@@ -83,10 +87,22 @@ class _LedgerViewState extends State<LedgerView> {
 
   String t(GText g) => widget.text(g);
   String label(String k) => widget.spec.labels[k] == null ? '' : t(widget.spec.labels[k]!);
+
+  /// El jugador, con el nombre que eligió (`{nombre}`, no la etiqueta `you`).
   String name(String id) {
     final p = widget.spec.people.where((p) => p.id == id).firstOrNull;
     if (p == null) return '';
-    return p.player || p.name == null ? label('you') : t(p.name!);
+    return p.player ? t(const GText.plain('{nombre}')) : (p.name == null ? '' : t(p.name!));
+  }
+
+  /// Lo de abajo de la pantalla (pregunta, aviso o pista y botones), para dejarle sitio a los
+  /// cuadernos de los vecinos justo encima.
+  final _bottomKey = GlobalKey();
+  double _bottomH = 0;
+
+  void _measureBottom() {
+    final h = _bottomKey.currentContext?.size?.height ?? 0;
+    if ((h - _bottomH).abs() > 0.5 && mounted) setState(() => _bottomH = h);
   }
 
   /// Quién habla ahora (su globo): sus manos señalan.
@@ -124,7 +140,20 @@ class _LedgerViewState extends State<LedgerView> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) => _build(context, box.biggest));
+
+  Widget _build(BuildContext context, Size size) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measureBottom());
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final canvasHeight = TableStage.canvasHeightFor(size);
+    final scale = TableStage.scaleFor(size, canvasHeight);
+    // Los cuadernos de los vecinos van abajo, pegados a lo de abajo (un botón como poco, para que no
+    // salten entre un globo y otro); el tuyo baja un poco si sobra sitio, para repartirlo. Si no
+    // cabe todo (pantallas bajas), los de abajo nunca suben encima del tuyo.
+    double neighborsTop(double bottom) =>
+        (size.height - MediaQuery.paddingOf(context).bottom - 10 - math.max(bottom, 48) - 8) / scale + 10 - _neighborsH;
+    final shift = ((neighborsTop(0) - 420) * 0.4).clamp(0.0, 100.0);
+    final neighbors = math.max(420 + shift, neighborsTop(_bottomH));
     final s = game.current;
     final levels = widget.spec.hints[game.hintKey] ?? const <GText>[];
     final hint = _hintLevel == null || levels.isEmpty ? null : t(levels[_hintLevel!]);
@@ -230,33 +259,55 @@ class _LedgerViewState extends State<LedgerView> {
       child: TableStage(
         background: widget.background,
         folder: widget.folder,
+        canvasHeight: canvasHeight,
         objects: [
-          const TableObject('lampara-mesa', Rect.fromLTWH(-26, 96, 84, 100)),
-          const TableObject('taza', Rect.fromLTWH(296, 120, 60, 58)),
-          const TableObject('cuaderno-abierto', Rect.fromLTWH(6, 156, 348, 262)),
-          TableObject(playerHands(widget.gender, 'escribe'), const Rect.fromLTWH(258, 336, 102, 84)),
+          TableObject('lampara-mesa', Rect.fromLTWH(-26, 96 + shift, 84, 100)),
+          TableObject('taza', Rect.fromLTWH(296, 120 + shift, 60, 58)),
+          TableObject('cuaderno-abierto', Rect.fromLTWH(6, 156 + shift, 348, 262)),
         ],
         writing: [
           // Tu cuaderno: las cuentas en la hoja izquierda, los pagos en la derecha.
           Positioned(
             left: 34,
-            top: 178,
+            top: 178 + shift,
             width: 136,
             height: 212,
             child: _Accounts(game: game, label: label, name: name),
           ),
           Positioned(
             left: 192,
-            top: 178,
+            top: 178 + shift,
             width: 140,
-            height: 212,
+            height: 144,
             child: _Payments(title: label('payments'), lines: [for (final e in game.lines) t(e.line)]),
+          ),
+          // Tu mano con el lápiz, apoyada en la hoja de los pagos, abajo a la derecha: llega desde tu
+          // lado de la mesa (la pieza tiene la manga arriba: media vuelta) y la manga se desvanece
+          // hacia la esquina, dentro de la hoja.
+          Positioned(
+            left: 244,
+            top: 324 + shift,
+            width: 92,
+            height: 80,
+            child: IgnorePointer(
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (r) => const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  stops: [0.6, 1],
+                  colors: [Colors.white, Colors.transparent],
+                ).createShader(r),
+                child: RotatedBox(quarterTurns: 2, child: KitObject(playerHands(widget.gender, 'escribe'), width: 92)),
+              ),
+            ),
           ),
           // Los cuadernos de los vecinos.
           for (var i = 0; i < widget.spec.others.length && i < 4; i++)
-            Positioned(
+            AnimatedPositioned(
+              duration: still ? Duration.zero : const Duration(milliseconds: 250),
               left: 8 + i * 88.0,
-              top: 420,
+              top: neighbors,
               width: 80,
               height: 104,
               child: _SmallNotebook(
@@ -271,9 +322,10 @@ class _LedgerViewState extends State<LedgerView> {
           // él (la pieza tiene la manga arriba: media vuelta). La manga se desvanece hacia abajo, sin
           // corte. Quien habla, señala.
           for (var i = 0; i < widget.spec.others.length && i < 4; i++)
-            Positioned(
+            AnimatedPositioned(
+              duration: still ? Duration.zero : const Duration(milliseconds: 250),
               left: 10 + i * 88.0,
-              top: 506,
+              top: neighbors + 86,
               width: 76,
               height: 66,
               child: IgnorePointer(
@@ -325,26 +377,32 @@ class _LedgerViewState extends State<LedgerView> {
                   child: SingleChildScrollView(child: top),
                 ),
                 const Spacer(),
-                if (s?.kind == LedgerStepKind.doubleSpend && !game.splitShown && fb == null && s!.question != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: TableBubble(key: const ValueKey('ledger-question'), text: t(s.question!)),
-                  ),
-                if (fb != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: TableBubble(
-                      key: const ValueKey('ledger-feedback'),
-                      name: fb.name == null ? null : name(fb.name!),
-                      text: t(fb.text),
-                    ),
-                  )
-                else if (hint != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: TableBubble(key: const ValueKey('ledger-hint-text'), text: hint),
-                  ),
-                ...buttons,
+                Column(
+                  key: _bottomKey,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (s?.kind == LedgerStepKind.doubleSpend && !game.splitShown && fb == null && s!.question != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: TableBubble(key: const ValueKey('ledger-question'), text: t(s.question!)),
+                      ),
+                    if (fb != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: TableBubble(
+                          key: const ValueKey('ledger-feedback'),
+                          name: fb.name == null ? null : name(fb.name!),
+                          text: t(fb.text),
+                        ),
+                      )
+                    else if (hint != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: TableBubble(key: const ValueKey('ledger-hint-text'), text: hint),
+                      ),
+                    ...buttons,
+                  ],
+                ),
               ],
             ),
           ),

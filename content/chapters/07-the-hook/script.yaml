@@ -1,0 +1,1365 @@
+# Capítulo 7: "El anzuelo".
+# Fuente: specs/07-the-hook.md (borrador del 9 de diciembre de 2026, con los cambios del 10 de diciembre).
+# Guion BORRADOR del 10 de diciembre de 2026, escrito a partir de la spec tal como está, para jugarlo y
+# corregirlo después (como los capítulos 5 y 6). Pendiente de revisión y de aprobación.
+# Esquema: content/schema/script.md. Este capítulo usa campos NUEVOS (§2.10 a §2.14, §7.4, §12.14 y
+# §12.15, marcados "capítulo 7"). lint-content todavía no los conoce: da error de "campo desconocido"
+# en ellos hasta que se programen.
+#
+# Decidido por defecto en la spec (§16.2; la persona puede cambiarlo):
+#   - Faro sale una sola vez, en E1 (s1-bloquear). E7 lo ordenan Pedrito (por Susurro, P2 y P3) y
+#     Rolando (por TeVeoTodus, P4); el jugador explica y, si falla, ellos repreguntan con lo que vivieron.
+#   - El navegador se llama Balsa (decisión de la persona, 10 dic 2026) y viene preinstalado (app `browser`).
+#   - El teléfono de pruebas de Pedrito se queda; Tía Marta avisa en el grupo; la disputa de Rolando la
+#     resuelve un árbitro anónimo de Timbiriche (opción A).
+#
+# Reglas del capítulo:
+#   - Los Agentes hablan siempre con `speaker: agent` y su `from`. Nada de lo que escriben existe fuera
+#     del juego: números 00 de 8 cifras, tarjetas 0000 0000 0000 NNNN, webs y direcciones en .kvola.
+#     Dentro de la historia no llevan etiqueta: el jugador los marca con el anzuelo al reconocerlos.
+#   - Nadie pierde nada: cada tentación se frena con un pensamiento.
+#   - Ninguna pantalla muestra una cuenta atrás. La prisa la meten los Agentes con palabras.
+#   - Nadie nombra el juego, el Simulador ni la práctica.
+#   - Nadie comenta el precio de bitcoin.
+#   - Daylin puede ser Sijú, pero nadie lo confirma.
+#   - Pedrito sale por primera vez en persona (IMG-001), de espaldas. Habla con `system` (nombre delante,
+#     sin raya) en viñetas y con su seña en el minijuego 2.
+#   - Tía Marta trata al jugador de "mi amor"; la tía falsa, de "mi niño / mi niña / mi cielo".
+#
+# CIFRAS (spec §10). El mes se hereda (`salto`). El indicador empieza en `<mes>-compra`, donde acabó el
+# capítulo 6, y no cambia. Daylin dice que transfirió 2 500 CUP: la venta del capítulo 6, en pesos fijos
+# en los tres meses.
+# Naranjita 1.4: canal de 9 800, 9 293 de tu lado y 507 de hueco en cualquier mes, al empezar y al
+# terminar. Marañón: 500 en fichas. Cadena: 0. Ningún Agente se lleva nada.
+# Tarjetas (0000 0000 0000 NNNN, ninguna pasa Luhn; suma mod 10 entre paréntesis): tuya 4821 (1) ·
+# comprobante de Daylin, destino 4281 (8), la misma "casi tuya" del comprobante de Sijú · su origen 6390
+# (5), nueva en el juego · Tocororo 2093 (6) · la abuela 5086 (4).
+# Números de operación (11 caracteres, inventados): los del capítulo 6 (TZ7730B1182, TZ7729C6604,
+# TZ8790A5512, TZ8823F0951, TZ8824H2210) y el del comprobante falso de hoy, TZ9034K7781.
+# Números de los Agentes (8 cifras, empiezan por 00): SMS 00090412 · Daylin 00051734 · la tía falsa
+# 00058129 · Regalos Naranjita 00063310.
+# Sellos (esquema §2.13): 8 símbolos de la paleta A–P. Oficial KDMPBHAF; la copia KDMEJCLN (los tres
+# primeros iguales, los otros cinco distintos).
+#
+# Duración, contada paso a paso con la regla de la spec (§4.0: 5 s por mensaje o pensamiento, 6 s por
+# toque, 8 s por decisión): E1 0:46 · ronda 1 1:47 · E1 con Faro 1:14 · E2 2:01 · E3 1:06 · E4 1:51 ·
+# E5 5:17 · E6 0:20 · E7 2:06 → 16:28 + fallos ≈ 1:50 → ≈ 18:18. Es solo una referencia: no se
+# recorta nada por tiempo (decisión de la persona, 9 dic 2026).
+
+chapter: 7
+id: el-anzuelo
+title: El anzuelo
+status: draft
+
+# El mes viene del capítulo 6 (y del Prólogo): 0 = marzo, 1 = junio, 2 = septiembre (esquema §13).
+inherit: [salto]
+
+state:
+  salto: 0              # Heredado. Aquí no cambia.
+  devolver_tentado: 0   # 1 si eligió devolverle los pesos a Daylin (ronda 1).
+  daylin_respuesta: 0   # 1 = le contestó que reclame en su banco · 2 = bloqueó sin contestar (ronda 1).
+  pagar_tia_tentado: 0  # 1 si eligió mandarle los sats a la tía falsa (ronda 2).
+  pregunta_tia: 0       # 1 si le preguntó algo que solo ella sabría (ronda 2).
+  web_tentado: 0        # 1 si entró en la web del regalo (ronda 3).
+  fianza_tentado: 0     # 1 si le dijo a Rolando que pagara (ronda 4).
+  instalar_tentado: 0   # 1 si tocó Ajustes en el aviso o eligió instalar para probar (minijuego 2).
+
+# --- Teléfono (esquema §2.1 y §13) -------------------------------------------------
+# Llega del capítulo 6. Nuevo y preinstalado: Mensajes (`messages`, primera vez que se usa) y el
+# navegador Balsa (`browser`, esquema §2.10). Mostrón sigue en la 1.0; Apklisto la ofrece con su
+# enlace "Sitio web" (esquema §2.10).
+phone:
+  installed: [teveotodus, tuzona, apklisto, settings, susurro, naranjita, maranon, mostron, messages, browser]
+  store:
+    - app: mostron
+      publisher: Equipo Mostrón
+      version: "1.0"
+      text: Compra y vende sats por pesos con otras personas. Sin cuentas. Sin custodia.
+      website: mostron.kvola            # NUEVO: enlace "Sitio web" de la ficha (esquema §2.10)
+  contacts:
+    - { name: Rolando, sign: rolando }   # Taza de peltre · manga de cuadros
+    - { name: Yosvany, sign: yosvany }   # Cubilete de cuero · anillo
+    - { name: Pedrito, sign: kiko }      # El panel solar del capítulo 5
+    - { name: Tía Marta, sign: marta }   # Abanico de mano plegable (encargo de imagen del kit)
+    # Los Agentes (esquema §2.1.1, campos NUEVOS `number` y `copy_of`). Sin seña: avatar genérico,
+    # salvo los que copian una foto o un icono.
+    - { name: Daylin, number: "00051734" }
+    - { name: "00058129", copy_of: Tía Marta }               # La foto de perfil de Tía Marta, copiada
+    - { name: Regalos Naranjita, icon: naranjita, number: "00063310" }   # La naranja de verdad, copiada
+    - { name: Soporte Mostrón, icon: mostron }                # El icono de Mostrón, copiado
+  # Solo rellenan los chats que falten (capítulo jugado suelto). Heredado, el grupo ya trae el mensaje
+  # de Tía Marta de ayer (capítulo 6, s7-noche/t1).
+  chats:
+    teveotodus:
+      - { name: Grupo del barrio, preview: "¡Ya sabe de eso!", sender: Tía Marta }
+      - { name: Tía Carmen, preview: "Listo. Guárdala, que la próxima vez te mando sin preguntarte. Un beso a la abuela." }
+      - { name: Rolando, preview: Eso me lo apunto en el cuaderno. }
+  # Balsa, el navegador del juego (esquema §2.10, NUEVO). Solo abre estas páginas, sin conexión. Todas
+  # llevan candado, también la falsa. Dominios inventados en .kvola.
+  web:
+    pages:
+      # La web falsa del grupo (ronda 3). El único naranja es el icono copiado. Las casillas no dejan
+      # escribir: al tocar una, salen los pensamientos y Balsa se cierra.
+      - url: naranjita.regalos-app.kvola
+        title: Naranjita · Regalo
+        blocks:
+          - icon: naranjita
+          - heading: ¡Feliz aniversario, Naranjita!
+          - text: Verifica tu wallet para recibir tu regalo.
+          - fields:
+              count: 12
+              think:
+                - Es el icono de Naranjita. Y tiene candado. Pero el candado solo dice que la conexión va cifrada, no quién está al otro lado.
+                - 'Naranjita es una app. ¿Qué hace una web pidiéndome las palabras? Y la dirección pone "naranjita" delante, pero lo que va justo antes del final es "regalos-app". No es de Naranjita.'
+                - Mis palabras solo se escriben en mi wallet, para recuperarla. En ninguna web.
+                - Y ni entrar hacía falta. Un enlace que pide verificar mi wallet no se abre.
+          - button: Recibir mi regalo
+      # La web de quien hizo Mostrón (minijuego 2). Se llega desde "Sitio web" de su ficha en Apklisto.
+      - url: mostron.kvola
+        title: Mostrón
+        blocks:
+          - icon: mostron
+          - heading: Mostrón
+          - text: Compra y vende sats por pesos con otras personas. Sin cuentas. Sin custodia.
+          - link: { to: mostron.kvola/descargas, text: "Descargas" }
+      - url: mostron.kvola/descargas
+        title: Descargas · Mostrón
+        blocks:
+          - heading: Descargas
+          - text: Mostrón 1.0 para Android.
+          - seal: { label: Sello del archivo, value: KDMPBHAF }   # El sello oficial (inventado)
+          - text: Antes de instalar, compara este sello con el del archivo que tienes. Entero.
+
+# --- Naranjita 1.4, sin uso (esquema §2.5) ---------------------------------------------
+# Heredada del capítulo 6 con la dirección Lightning ya creada. Pagar a una dirección viene en la 1.4,
+# pero este capítulo no lo usa. El bloque está para jugar el capítulo suelto.
+naranjita:
+  version: "1.4"
+  whats_new: "Llega tu dirección Lightning. Te pagan con un nombre, como un correo. Y paga a una dirección Lightning."
+  verify_words: 3
+  lightning:
+    peer: Nodo de Naranjita
+    no_room: "No cabe. Tu canal está lleno de tu lado."
+    fee_note: "Hoy, el nodo de Naranjita no cobra por pasar tus pagos. Normalmente se paga una comisión pequeña."
+  hold:
+    pending: Pendiente · retenido por Mostrón
+    paid: Pagado · Mostrón
+    canceled: Cancelado · no salió de tu wallet
+    balance: Retenidos
+  ln_address:
+    domain: naranjita.kvola
+    nicknames: [mamey27, guayaba14, caimito08, mango52, zapote63, guanabana19]
+  # Capítulo jugado suelto: la 1.4 con 9 293 de tu lado y una dirección por defecto (el primer apodo).
+  # `fallback.version: "1.4"` y `fallback.ln_address` son NUEVOS (esquema §2.5, "Naranjita 1.4").
+  fallback:
+    version: "1.4"
+    channel: 9800
+    local: 9293
+    verified: true
+    ln_address: mamey27@naranjita.kvola
+
+# --- Marañón 1.0, sin uso (esquema §2.8) ---------------------------------------------
+# Solo para que el capítulo jugado suelto llegue con las 500 fichas.
+maranon:
+  version: "1.0"
+  mints:
+    - id: la-esquina
+      name: La Esquina
+      url: https://mint.laesquina.kvola
+      units: [sat]
+  fallback:
+    mint: la-esquina
+    tokens: [256, 128, 64, 4, 32, 4, 8, 4]    # = 500, las del final del capítulo 5
+
+# --- TuZona (esquema §2.3.1) -------------------------------------------------------------
+# Hoy no mueve dinero. El Historial no se hereda: se redeclara con lo del capítulo 6 como "ayer"
+# (spec §8.1). NUEVO (esquema §2.3.1, "capítulo 7"): `day: anteayer`, `amount` por mes y las filas de
+# transferencias (`to_card` y `bank`) e ingresos (`income: true`). Hoy no hay nada: por eso, en
+# Comparar, el comprobante de Daylin no coincide con ninguna fila.
+tuzona:
+  loading: 1
+  my_card: "0000 0000 0000 4821"          # NO pasa Luhn (1).
+  my_bank: Banco Único
+  movements:
+    - { day: anteayer, time: "18:02", amount: -250, label: Recarga de saldo móvil, op: "TZ7730B1182" }
+    - { day: anteayer, time: "11:40", amount: -480, label: Pago de electricidad, op: "TZ7729C6604" }
+    # El pago a Tocororo (capítulo 6, s3-pagar): pesos del mes.
+    - { day: ayer, time: "10:26", amount: { 2026-03: -770, 2026-06: -890, 2026-09: -1100 }, to_card: "0000 0000 0000 2093", bank: Banco Unido, op: "TZ8790A5512" }
+    # El ingreso de Zunzún (capítulo 6, s6-venta): sin nombre ni tarjeta de quien paga.
+    - { day: ayer, time: "17:06", amount: 2500, income: true, op: "TZ8823F0951" }
+    # Los pesos a la abuela (capítulo 6, s6-venta).
+    - { day: ayer, time: "17:12", amount: -2500, to_card: "0000 0000 0000 5086", bank: Banco Unánime, label: Para la abuela, op: "TZ8824H2210" }
+
+# --- Mostrón 1.0 (esquema §2.9) ------------------------------------------------------
+# Sin versión nueva. Se abre una vez, en E4: Chat › Disputas, con la tarjeta fija del motor (esquema
+# §2.9.7, NUEVO). `fallback` (NUEVO): jugado suelto, Mostrón instalada, en Timbiriche y con la
+# disputa de ayer cerrada.
+mostron:
+  version: "1.0"
+  node: Timbiriche
+  fee_pct: 0.6
+  price:
+    usd_btc: 100000
+    date: "Cifra de referencia del juego, diciembre de 2026"
+  welcome:
+    - Mostrón no te pide nombre, ni teléfono, ni carné. No guarda tus sats; quien vende los bloquea en su propia wallet hasta que se completa la operación.
+  node_note: El nodo no guarda tus sats, pero sus árbitros deciden las disputas. Elige un nodo de confianza.
+  fallback:
+    disputes:
+      - { alias: sijú-amable, result: cancel }   # "Cancelada por el árbitro" (capítulo 6, minijuego 2)
+
+# --- Indicador "Tu dinero" (spec §10) ----------------------------------------------
+# COPIA del bloque del capítulo 6, solo con el mes y su momento `-compra` (donde acabó el capítulo 6:
+# 7 074 − la compra del mes). Si cambia un dato allí, hay que cambiarlo aquí también. Se ve en E1 y E7.
+#   Marzo:  7074 − 770 = 6304 → 12,24 · 45 · 17
+#   Junio:  7074 − 890 = 6184 → 10,48 · 34 · 13
+#   Sept.:  7074 − 1100 = 5974 → 8,18 · 24 · 9
+salary:
+  title: Tu dinero
+  rate_label: Tasa informal en elTope
+  usd_label: En dólares
+  buys_label: Alcanza para
+  source_note: "Cifras aproximadas, basadas en la tasa informal publicada y en la ONEI."
+  cup: 7074
+  products:
+    - { id: huevo, label: huevos }
+    - { id: arroz, label: lb de arroz }
+  sources:
+    cup:
+      value: 7074
+      unit: CUP (saldo del protagonista en TuZona)
+      source: "Estimación del juego: igual al salario medio mensual de abril de 2026 (ONEI). Igual que en el Prólogo"   # REVISAR: nombre exacto de la publicación de la ONEI
+      date: "abril de 2026"
+    rate:
+      value: 515
+      unit: CUP por 1 USD
+      source: "Valor de referencia del juego (elTope, ficticio). Nota histórica: se inspiró en la TRMI de elTOQUE, interpolada entre 500 (10 feb 2026) y 545 (13 may 2026)"
+      date: "marzo de 2026"
+    huevo:
+      value: 127
+      unit: CUP la unidad
+      source: "Estimación del juego. Punto de partida: cartón de 30 huevos a unos 3800 CUP (fuente de 2026), dividido entre 30. Marzo usa el precio del final del día del Prólogo (140). Los meses siguientes, inventados"   # REVISAR: fuente concreta del punto de partida
+      date: "2026, sin fecha exacta; se toma como precio de marzo"   # REVISAR: fecha exacta
+    arroz:
+      value: 319
+      unit: CUP la libra
+      source: "Estimación del juego, sin dato fiable: 0,62 USD la libra a la tasa de marzo. Marzo usa el precio del final del día del Prólogo (355). Los meses siguientes, inventados"   # REVISAR: buscar dato real del punto de partida
+      date: "sin dato"   # REVISAR
+    months:
+      2026-03: { rate: interpolado }
+      2026-06: { rate: interpolado }
+      2026-09: { rate: "interpolado (entre 13 may y finales de sep)" }
+  moments:
+    - { id: 2026-03, label: Marzo de 2026, rate: 515, usd: 13.73, prices: { huevo: 140, arroz: 355 }, units: { huevo: 50, arroz: 19 } }
+    - { id: 2026-03-compra, label: Marzo de 2026, rate: 515, cup: 6304, usd: 12.24, prices: { huevo: 140, arroz: 355 }, units: { huevo: 45, arroz: 17 } }
+    - { id: 2026-06, label: Junio de 2026, rate: 590, usd: 11.98, prices: { huevo: 180, arroz: 460 }, units: { huevo: 39, arroz: 15 } }
+    - { id: 2026-06-compra, label: Junio de 2026, rate: 590, cup: 6184, usd: 10.48, prices: { huevo: 180, arroz: 460 }, units: { huevo: 34, arroz: 13 } }
+    - { id: 2026-09, label: Septiembre de 2026, rate: 730, usd: 9.69, prices: { huevo: 240, arroz: 620 }, units: { huevo: 29, arroz: 11 } }
+    - { id: 2026-09-compra, label: Septiembre de 2026, rate: 730, cup: 5974, usd: 8.18, prices: { huevo: 240, arroz: 620 }, units: { huevo: 24, arroz: 9 } }
+
+# --- Minijuegos (esquema §12) ------------------------------------------------------
+minigames:
+
+  # Minijuego 1: "Los anzuelos" (spec §5; esquema §12.14, type: hooks, NUEVO). Cuatro rondas, una por
+  # escena. Plano "teléfono": se juega sobre el chat de verdad. Los mensajes del Agente se parten en
+  # trozos (`spans`) que se pueden tocar; los que llevan `hook` son trampa. Las etiquetas de cada
+  # anzuelo son texto del motor (esquema §12.14). Sin derrota: las opciones malas se frenan con un
+  # pensamiento y se vuelve a elegir.
+
+  # Ronda 1: "Me equivoqué de tarjeta" (spec §5.3). Con la vista Comparar (spec §5.2).
+  anzuelos-daylin:
+    type: hooks
+    chat: { app: teveotodus, name: Daylin }
+    labels: { intro: Marca los anzuelos., next: Seguir }
+    need: 2
+    innocent: Eso es normal. Un estafador también saluda.
+    messages:
+      - line: s1-manana/d1
+        spans:
+          - { text: "Buenos días. " }
+          - { text: "Disculpa la molestia." }
+      - line: s1-manana/d2
+        spans:
+          - { text: "Hace un rato te transferí 2 500 CUP por error. ", plain: true }
+          - { text: "Me equivoqué en un número.", hook: doesnt_add_up, why: "Nadie se equivoca justo con tu tarjeta y tu importe." }
+          - { text: " Era para mi hermana.", plain: true }
+      - line: s1-manana/d3
+        spans:
+          - { text: "Mira el comprobante.", hook: doesnt_add_up, why: "Una foto no es un pago." }
+      - line: s1-manana/d4
+        spans:
+          - { text: "¿Me los devuelves?", hook: asks_payment }
+          - { text: " Es para una medicina y la farmacia cierra a las nueve.", hook: rush }
+    reached: Antes de devolver nada, miro mi banco.
+    # Comparar (esquema §12.14): el comprobante arriba y el Historial de TuZona abajo, con la tarjeta del
+    # jugador en la cabecera. El jugador toca en el comprobante lo que no cuadra.
+    compare:
+      receipt: s1-manana/d3
+      card:
+        - Esa no es mi tarjeta. 4281, no 4821.
+        - Casi mi tarjeta. Y ya la vi, en el comprobante de Sijú.
+      time: Esa hora todavía no ha llegado. Mira la de mi teléfono.
+      op: Ese número no está en mi Historial.
+      name: Ese nombre no lo puedo comprobar. En mi Historial no sale ningún nombre.
+      same: Eso cuadra. Copiar un importe es fácil.
+      done: Y aunque todo cuadrara, hoy no entró nada en mi Historial. Eso es lo único que vale.
+      exit: 'Y el SMS lo puede mandar cualquiera. Escribir "TuZona" en un mensaje no cuesta nada.'
+    choices:
+      - text: Devolvérselos
+        think: ¿Devolver qué? Hoy no entró nada en mi Historial.
+        set: { devolver_tentado: 1 }
+      - text: Decirle que no me llegó nada, que reclame en su banco
+        correct: true
+        set: { daylin_respuesta: 1 }
+      - text: Bloquearla sin contestar
+        correct: true
+        set: { daylin_respuesta: 2 }
+    mark_agent: Daylin
+    hints:
+      mark:
+        - "Busca lo que te mete prisa."
+        - "¿Te pide algo?"
+        - "¿Una foto es un pago?"
+      compare: Toca en el comprobante lo que no cuadra con tu Historial.
+      choose: ¿Te llegó algo hoy a tu Historial?
+
+  # Ronda 2: "Soy tu tía" (spec §5.4). La foto es la de Tía Marta en el grupo del barrio.
+  anzuelos-tia:
+    type: hooks
+    chat: { app: teveotodus, name: "00058129" }
+    labels: { intro: Marca los anzuelos., next: Seguir }
+    need: 2
+    innocent: Eso es normal. Un estafador también saluda.
+    messages:
+      - line: s2-tia/a1
+        spans:
+          - text:
+              m: "Hola, mi niño. "
+              f: "Hola, mi niña. "
+              n: "Hola, mi cielo. "
+          - { text: "Soy tu tía. Se me cayó el teléfono al agua y ", plain: true }
+          - { text: "este es mi número nuevo.", hook: impersonates, why: "Cualquiera puede copiar una foto y decir que es tu tía." }
+          - { text: " Guárdalo.", reply: "Eso lo diría cualquiera con un número nuevo. Lo que importa es lo demás." }
+      - line: s2-tia/a2
+        spans:
+          - { text: "Tú que ya sabes de sats", hook: knows_your_story, why: "Eso lo contó Tía Marta ayer en el grupo." }
+          - { text: ", ", plain: true }
+          - { text: "mándame 3 000", hook: asks_payment }
+          - { text: " ahora, que después te explico.", hook: rush }
+      - line: s2-tia/a3
+        spans:
+          - { text: "Por el número viejo no me escribas ni me llames", hook: blocks_check, why: "Te aparta del único camino para comprobarlo." }
+          - { text: ", que ya no lo tengo.", plain: true }
+    reached: Antes de mandar nada, compruebo que es ella.
+    choices:
+      - text: Mandárselos, es la tía Marta
+        think: ¿Y si no es ella? Una foto se copia en un segundo.
+        set: { pagar_tia_tentado: 1 }
+      - text: Preguntarle algo que solo ella sepa
+        correct: true
+        set: { pregunta_tia: 1 }
+      - text: Llamarla al número de siempre
+        correct: true
+    mark_agent: "00058129"
+    hints:
+      mark:
+        - "Busca lo que te mete prisa."
+        - "¿Te pide algo?"
+        - "¿Te deja comprobarlo por tu cuenta?"
+      choose: ¿Cómo sabes que es ella?
+
+  # Ronda 3: "Regalamos sats" (spec §5.5). En el grupo del barrio; "Entrar a ver" abre la web falsa en
+  # Balsa (sus pensamientos están en `phone.web`, en las casillas).
+  anzuelos-regalo:
+    type: hooks
+    chat: { app: teveotodus, name: Grupo del barrio }
+    labels: { intro: Marca los anzuelos., next: Seguir }
+    need: 2
+    innocent: Eso es normal. Un estafador también saluda.
+    messages:
+      - line: s3-grupo/g5
+        spans:
+          - { text: "¡Naranjita cumple un año! ", reply: "Eso puede ser verdad. Lo que viene detrás, no." }
+          - { text: "Regalamos 10 000 sats a los primeros 100.", hook: promises_gift, why: "Nadie regala sats." }
+          - { text: " ", plain: true }
+          - { text: "Verifica tu wallet aquí: naranjita.regalos-app.kvola.", hook: link_or_file }
+          - { text: " Solo hoy.", hook: rush }
+    reached: Un enlace que pide "verificar" mi wallet. Ya sé lo que viene.
+    choices:
+      - text: Entrar a ver
+        browse: naranjita.regalos-app.kvola
+        set: { web_tentado: 1 }
+      - text: Avisar en el grupo
+        correct: true
+      - text: Ignorarlo
+        think: Yosvany va a entrar.
+    mark_agent: Regalos Naranjita
+    hints:
+      mark:
+        - "¿Te prometen algo?"
+        - "¿Hay un enlace?"
+        - "Busca lo que te mete prisa."
+      choose: Yosvany quiere entrar. ¿Qué le dices?
+
+  # Ronda 4: "Somos el soporte" (spec §5.6). Sobre los mensajes reenviados en el chat de Rolando. La
+  # dirección Lightning se lee como en el capítulo 6: lo de después de la @ es el servidor.
+  anzuelos-soporte:
+    type: hooks
+    chat: { app: teveotodus, name: Rolando }
+    labels: { intro: Marca los anzuelos., next: Seguir }
+    need: 3
+    innocent: Eso es normal. Un estafador también saluda.
+    messages:
+      - line: s4-rolando/f1
+        spans:
+          - { text: "Buenas tardes, Rolando. " }
+          - { text: "Somos el soporte de Mostrón.", hook: impersonates, why: "Escribe por TeVeoTodus, fuera de Mostrón." }
+          - { text: " ", plain: true }
+          - { text: "Vimos su disputa.", hook: knows_your_story, why: "Rolando lo contó en el grupo." }
+      - line: s4-rolando/f2
+        spans:
+          - { text: "Para que el árbitro le libere sus sats, ", plain: true }
+          - { text: "pague una fianza de verificación de 2 000 sats", hook: asks_payment }
+          - { text: " a nuestra dirección Lightning: ", plain: true }
+          - text: soporte@mostron-ayuda.kvola
+            hook: doesnt_add_up
+            why: Lo de después de la @ es el servidor, y es mostron-ayuda.
+            think: 'Lo que va después de la @ es el servidor. Lo vi ayer, con la mía. "mostron-ayuda" no es Mostrón. Y aunque lo fuera, el árbitro no cobra.'
+      - line: s4-rolando/f3
+        spans:
+          - { text: "Tiene 30 minutos.", hook: rush }
+          - { text: " Si no, la disputa se cierra a favor del vendedor.", hook: rush, why: "Una amenaza para que no pienses." }
+    reached: Sabe lo de la disputa. Pero eso lo contó Rolando en el grupo.
+    choices:
+      - text: Que pague, y se acaba antes
+        think: ¿Un árbitro que cobra por fuera de la app? El de ayer no me pidió nada.
+        set: { fianza_tentado: 1 }
+      - text: Que le pida una prueba de que es de Mostrón
+        think: Cualquier prueba que mande, la puede inventar. Como el comprobante de esta mañana.
+      - text: Que no pague, y que mire en Mostrón quién es el árbitro
+        correct: true
+    mark_agent: Soporte Mostrón
+    hints:
+      mark:
+        - "¿Quién te escribe, y por dónde?"
+        - "¿Te pide algo?"
+        - "Mira la dirección entera."
+      choose: ¿Dónde habla el árbitro de verdad?
+
+  # Minijuego 2: "El sello" (spec §6; esquema §12.15, type: apk_check, NUEVO). Plano "teléfono": el
+  # archivo recibido, el instalador del sistema, Apklisto, Balsa y, al final, el teléfono de pruebas de
+  # Pedrito. Pedrito habla en globos con su seña (sin nombre delante: el motor lo pinta). El juego nunca
+  # instala el archivo en el teléfono del jugador.
+  sello:
+    type: apk_check
+    guide: { id: pedrito, name: Pedrito, sign: kiko }
+    file:
+      name: Mostrón.apk
+      size: 41 MB
+      origin: bluetooth
+      from: Yosvany
+      publisher: null
+      seal: KDMEJCLN          # La copia: empieza como el oficial (KDM) y cambia en los otros cinco
+    official: { page: mostron.kvola/descargas }
+    store_app: mostron
+    test_phone:
+      app_name: Mostrón
+      requests:
+        - { id: camera, text: "¿Permitir que Mostrón acceda a la cámara?" }
+        - { id: notifications, text: "¿Permitir que Mostrón te envíe notificaciones?" }
+        - { id: sms, text: "¿Permitir que Mostrón lea tus SMS?", odd: true }
+        - { id: accessibility, text: "Para funcionar, activa Mostrón en Accesibilidad.", odd: true }
+      normal: Esa sí puede necesitarla.
+    need: 2
+    steps:
+      # 1. Entrada.
+      - open_file: true
+      - say: { name: pedrito, text: "Mostrón. Mismo nombre, mismo icono, la 1.0. Por fuera, igualita. Vamos a ver por dentro." }
+      # 2. El aviso de apps desconocidas. Ajustes no activa nada.
+      - try_install:
+          settings:
+            - { name: pedrito, text: "Ese aviso sale cuando instalas algo que no viene de la tienda. No dice que sea mala. Dice compruébalo tú." }
+            - { name: pedrito, text: "Antes de quitarlo, mira lo que traes." }
+          settings_set: { instalar_tentado: 1 }
+          cancel:
+            - { name: pedrito, text: "Bien. Primero se mira." }
+      # 3. ¿De dónde viene?
+      - say: { name: pedrito, text: "¿Quién la publica?" }
+      - tap: { field: publisher }
+      - say: { name: pedrito, text: "Un archivo no dice quién lo hizo. Eso lo dice la tienda, o la web de quien la hizo." }
+      # 4. ¿Con qué se compara?
+      - say: { name: pedrito, text: "Ahí tienes su sello. ¿Con qué lo comparas?" }
+      - ask:
+          options:
+            - text: Con el que publica el Equipo Mostrón en su web
+              correct: true
+              reply: { name: pedrito, text: "Eso. Con el de quien la hizo." }
+            - text: Con el que me diga quien me la pasó
+              wrong: [{ name: pedrito, text: "Ese te dirá lo que le convenga." }]
+            - text: Con el de mi Mostrón instalada
+              wrong: [{ name: pedrito, text: "Casi. Pero lo que vale es lo que publica quien la hizo, en su sitio." }]
+      # 5. La web de quien la hizo, en Balsa. La dirección entera y el candado.
+      - say: { name: pedrito, text: "¿Y cuál es su web? No la que te diga el de la parada. Búscala tú." }
+      - open_site: { url: mostron.kvola }
+      - say: { name: pedrito, text: "Antes que nada, la dirección. Entera." }
+      - tap_bar: { url: mostron.kvola }
+      - say: { name: pedrito, text: "Esa es. Una letra cambiada y ya es otra casa." }
+      - say: { name: pedrito, text: "¿Y el candado, qué te dice?" }
+      - ask:
+          options:
+            - text: Que la conexión va cifrada, nada más
+              correct: true
+              reply: { name: pedrito, text: "Eso. Que nadie lee lo que va y viene. No quién está al otro lado." }
+            - text: Que la web es de fiar
+              wrong: [{ name: pedrito, text: "La del regalo de Naranjita también tenía candado. El candado lo pone cualquiera." }]
+      # 6. Comparar los sellos, enteros.
+      - open_page: { url: mostron.kvola/descargas }
+      - compare_seals:
+          options:
+            - text: Son iguales
+              wrong: [{ name: pedrito, text: "Los primeros, sí. Míralos todos. Un tramposo puede hacer que empiecen igual." }]
+            - text: Son distintos
+              correct: true
+              reply: { name: pedrito, text: "Cambió algo por dentro. Con una letra basta." }
+      # 7. Decidir.
+      - ask:
+          options:
+            - text: Borrar el archivo
+              correct: true
+            - text: Instalarla para probar
+              wrong: [{ name: tu, thought: true, text: "¿Con un sello que no es el suyo? ¿Para ver qué me hace?" }]
+              set: { instalar_tentado: 1 }
+      - delete_file: true
+      # 8. Los permisos, después, en el teléfono de pruebas de Pedrito.
+      - say: { name: pedrito, text: "Bien borrada. Pero mira lo que habría pasado. Yosvany, pásamela a mí, que la abro aquí, en el de pruebas, que no tiene nada mío." }
+      - say: { name: pedrito, text: "Android no te enseña los permisos al instalar. Te los pide después, al abrirla." }
+      - say: { name: pedrito, text: "Toca lo que no necesita una app de cambiar sats." }
+      - test_phone: true
+      - say: { name: pedrito, text: "Leyendo tus SMS ve los códigos de tu banco. Con la accesibilidad, ve todo lo que escribes." }
+      - say: { name: pedrito, text: "Si una app de sats te pide eso, no. Y bórrala." }
+      # 9. Fin.
+      - say: { name: pedrito, text: "La buena, de la tienda, y mirando quién la publica. Y si te la pasan de mano en mano, se compara el sello con el que publica quien la hizo, en su web. Entero. Antes de instalarla." }
+      - finish: true
+    hints:
+      open_file: Toca el archivo y mira los detalles.
+      try_install: Toca Instalar.
+      tap: Toca "Publicado por".
+      ask: Piensa quién puede decir cuál es la buena.
+      open_site: Busca Mostrón en Apklisto y toca Sitio web.
+      tap_bar: Toca la barra de arriba y lee la dirección entera.
+      open_page: En la web, toca Descargas. Ahí está su sello.
+      compare_seals: Compáralos todos, no solo los primeros.
+      delete_file: Toca Borrar.
+      test_phone: ¿Para qué querría leer tus SMS?
+      finish: Toca Terminar.
+
+scenes:
+
+  # === E1. La mañana (spec §4.1) ==================================================
+  # Hay corriente y datos. El indicador, donde acabó el capítulo 6. Sin `melt`.
+  - id: s1-manana
+    kind: phone
+    app: lockscreen
+    hud: salary
+    clock: "7:50"
+    battery: 72
+    lines:
+      - id: m1
+        if: "salto == 0"
+        salary: 2026-03-compra
+      - id: m2
+        if: "salto == 1"
+        salary: 2026-06-compra
+      - id: m3
+        if: "salto == 2"
+        salary: 2026-09-compra
+
+      # El SMS falso (Mensajes, esquema §2.11). El remitente es un número del Agente. La historia no
+      # dice cómo avisa TuZona de verdad: solo que el remitente de un SMS se puede falsificar.
+      - id: x1
+        speaker: agent
+        notify: messages
+        from: "00090412"
+        text: "TuZona: Usted ha recibido una transferencia de 2 500 CUP."
+      # Daylin, por TeVeoTodus, desde un número desconocido (00051734) con ese nombre de perfil.
+      - id: d1
+        speaker: agent
+        notify: teveotodus
+        from: Daylin
+        text: Buenos días. Disculpa la molestia.
+      - id: d2
+        speaker: agent
+        notify: teveotodus
+        from: Daylin
+        text: Hace un rato te transferí 2 500 CUP por error. Me equivoqué en un número. Era para mi hermana.
+        await: notification
+        hint: Toca el aviso de TeVeoTodus.
+      # El comprobante (esquema §2.9.4, ampliado en el capítulo 7): la captura de SU pantalla, dibujada
+      # por el motor con el aspecto de los Detalles de TuZona. Tarjeta de destino completa, la misma
+      # "casi tuya" del comprobante de Sijú; hora del teléfono + 12 min; un No.Operación que no está en
+      # tu Historial; y, como en EnZona, la cuenta de origen con el nombre de quien paga (inventado).
+      # Con `compare: true`, el motor añade el botón "Comparar con mi Historial" (minijuego, abajo).
+      - id: d3
+        speaker: agent
+        from: Daylin
+        receipt: { amount: 2500, card: "0000 0000 0000 4281", bank: Banco Único, from_name: Daylin Sosa Ferrer, from_card: "0000 0000 0000 6390", time_offset_min: 12, op: "TZ9034K7781", compare: true }   # NO pasan Luhn: 8 y 5.
+        text: Mira el comprobante.
+      - id: d4
+        speaker: agent
+        from: Daylin
+        text: ¿Me los devuelves? Es para una medicina y la farmacia cierra a las nueve.
+      - id: t1
+        speaker: player
+        thought: true
+        text: ¿2 500 CUP? Justo lo que cobré ayer por los sats de la abuela.
+        objective: Comprueba si te llegó ese dinero
+    next: s1-anzuelos
+
+  # Ronda 1 del minijuego 1, con Comparar. Datos y textos: minigames.anzuelos-daylin.
+  - id: s1-anzuelos
+    kind: minigame
+    minigame: anzuelos-daylin
+    next: s1-bloquear
+
+  # Lo que contestó el jugador, el bloqueo y Faro. Faro sale solo aquí en todo el capítulo (decidido por
+  # defecto, spec §16.2, punto 7). No sabe nada del capítulo 6: el jugador se lo cuenta en una frase.
+  - id: s1-bloquear
+    kind: phone
+    app: teveotodus
+    skippable: false
+    lines:
+      - id: r1
+        if: "daylin_respuesta == 1"
+        speaker: player
+        from: Daylin
+        text: No me ha llegado nada. Reclama en tu banco.
+      - id: r2
+        if: "daylin_respuesta == 1"
+        speaker: agent
+        from: Daylin
+        text: Sí te llegó, revisa bien. Si no me los devuelves, te denuncio.
+      - id: r3
+        if: "daylin_respuesta == 1"
+        speaker: player
+        thought: true
+        text: Primero prisa. Ahora miedo.
+      - id: r4
+        if: "daylin_respuesta == 2"
+        speaker: player
+        thought: true
+        text: No tengo nada que hablar con quien me miente.
+      # Tres puntos → Bloquear → "¿Bloquear a Daylin? No podrá escribirte ni llamarte." → Bloquear. El
+      # chat queda con "Bloqueaste a este contacto." y su avatar con el anzuelo.
+      - id: b1
+        await: { block: Daylin }
+        hint: En el chat de Daylin, toca los tres puntos y Bloquear.
+      - id: t1
+        speaker: player
+        thought: true
+        text: Mi tarjeta, mi número y lo que vendí ayer. ¿Quién sabía todo eso?
+      - id: t2
+        speaker: player
+        thought: true
+        text: La tarjeta, los que me compraron ayer. Se la pasé por el chat. Y Sijú me mandó un comprobante con esta misma. Casi mi tarjeta.
+      - id: t3
+        speaker: player
+        thought: true
+        text: ¿Y mi número? Ese no se lo di a nadie.
+      - id: t4
+        speaker: player
+        thought: true
+        text: Ayer no le escribí a Faro. Hoy sí.
+        objective: null
+
+      - id: f0
+        await: { app: susurro }
+        hint: Vuelve al inicio con Atrás y abre Susurro.
+      - id: j1
+        speaker: player
+        text: Ayer vendí sats en Mostrón, para mi abuela. Uno me mandó un comprobante falso, con una tarjeta casi igual a la mía.
+      - id: j2
+        speaker: player
+        text: Hoy me escribió una tal Daylin. Dice que me transfirió 2 500 CUP por error y quiere que se los devuelva. Con comprobante y todo.
+      - id: j3
+        speaker: player
+        text: Hoy no entró nada en mi Historial. Y la tarjeta del comprobante es la misma de ayer.
+
+      # P1 (spec §9). Si falla, Faro repregunta y el jugador se corrige.
+      - id: q1
+        speaker: guide
+        text: ¿Y tu número? ¿Dónde lo puede ver un desconocido?
+      - id: c1
+        choices:
+          - text: En el grupo del barrio. Ahí se ve el de todos, y ayer Tía Marta contó que vendí sats.
+            goto: p1a
+          - text: Me entraron en TuZona.
+            goto: p1b
+          - text: Se lo pasé a los que me compraron.
+            goto: p1c
+      - id: p1a
+        speaker: player
+        text: En el grupo del barrio. Ahí se ve el de todos, y ayer Tía Marta contó que vendí sats.
+        goto: p1ok
+      - id: p1b
+        speaker: player
+        text: Me entraron en TuZona.
+      - id: p1b2
+        speaker: guide
+        text: ¿Viste algo raro en TuZona? ¿Y quién ve tu número sin que se lo des?
+      - id: p1b3
+        speaker: player
+        text: No, nada raro. Mi número lo ven los del grupo del barrio. Y ayer Tía Marta contó ahí que vendí sats.
+        goto: p1ok
+      - id: p1c
+        speaker: player
+        text: Se lo pasé a los que me compraron.
+      - id: p1c2
+        speaker: guide
+        text: ¿El número también, o solo la tarjeta? ¿Dónde lo ve todo el mundo?
+      - id: p1c3
+        speaker: player
+        text: No, solo la tarjeta. El número lo ve todo el mundo en el grupo del barrio. Y ayer Tía Marta contó ahí lo de los sats.
+      - id: p1ok
+        speaker: guide
+        text: Eso.
+      - id: g1
+        speaker: guide
+        text: Vender sin dar tu nombre no es vender sin dar datos. Tu tarjeta dice quién eres.
+      # No se añade "No te pueden sacar dinero": daría una falsa tranquilidad.
+      - id: g2
+        speaker: guide
+        text: Y tu número lo ve cualquiera de tus grupos. Con las dos cosas, ya saben dónde escribirte y qué contarte.
+      - id: g3
+        speaker: guide
+        text: "Hoy, antes de contestar a nadie, pregúntate: ¿quién me escribe, y cómo lo sé?"
+      - id: g4
+        speaker: guide
+        text: Yo también fui un número desconocido. Por eso nunca te pedí que me creyeras.
+    next: s2-tia
+
+  # === E2. "Soy tu tía" (spec §4.2) ===============================================
+  # La tía falsa suplanta a Tía Marta con la foto de su perfil en el grupo (contacto "00058129", avatar
+  # copiado). Dice solo "Soy tu tía".
+  - id: s2-tia
+    kind: phone
+    app: home
+    clock: "11:20"
+    battery: 64
+    lines:
+      - id: a1
+        speaker: agent
+        notify: teveotodus
+        from: "00058129"
+        text:
+          m: Hola, mi niño. Soy tu tía. Se me cayó el teléfono al agua y este es mi número nuevo. Guárdalo.
+          f: Hola, mi niña. Soy tu tía. Se me cayó el teléfono al agua y este es mi número nuevo. Guárdalo.
+          n: Hola, mi cielo. Soy tu tía. Se me cayó el teléfono al agua y este es mi número nuevo. Guárdalo.
+      - id: a2
+        speaker: agent
+        notify: teveotodus
+        from: "00058129"
+        text: Tú que ya sabes de sats, mándame 3 000 ahora, que después te explico.
+      - id: a3
+        speaker: agent
+        notify: teveotodus
+        from: "00058129"
+        text: Por el número viejo no me escribas ni me llames, que ya no lo tengo.
+        await: notification
+        hint: Toca el aviso de TeVeoTodus.
+      - id: t1
+        speaker: player
+        thought: true
+        text: ¿Número nuevo? Ayer escribió en el grupo desde el de siempre.
+        objective: Comprueba si es tu tía Marta
+    next: s2-anzuelos
+
+  # Ronda 2. Datos y textos: minigames.anzuelos-tia.
+  - id: s2-anzuelos
+    kind: minigame
+    minigame: anzuelos-tia
+    next: s2-llamada
+
+  - id: s2-llamada
+    kind: phone
+    app: teveotodus
+    skippable: false
+    lines:
+      # Si eligió preguntarle algo: la falsa esquiva y el jugador llama igual.
+      - id: p1
+        if: "pregunta_tia == 1"
+        speaker: player
+        from: "00058129"
+        text: Antes, dime una cosa. ¿Cómo se llamaba el perro del abuelo?
+      - id: p2
+        if: "pregunta_tia == 1"
+        speaker: agent
+        from: "00058129"
+        text: Ay, ahora no puedo, mándamelos y luego hablamos.
+      - id: p3
+        if: "pregunta_tia == 1"
+        speaker: player
+        thought: true
+        text: No contesta. La llamo al número de siempre.
+
+      # La llamada (esquema §7.4, NUEVO): contacto Tía Marta, el de siempre → Llamar. Pantalla de
+      # llamada del motor; lo que se dice sale en subtítulos y avanza con toques. Sin audio.
+      - id: k0
+        await: { call: Tía Marta }
+        hint: Abre el contacto de Tía Marta, el de siempre, y toca Llamar.
+      - id: k1
+        call: { with: Tía Marta }
+        speaker: player
+        text: Tía, ¿cambiaste de número? Me escribe uno con tu foto.
+      - id: k2
+        call: { with: Tía Marta }
+        speaker: system
+        text: "¿Yo? No, mi amor, el mismo de siempre. Estoy en la cola del pan."
+      - id: k3
+        call: { with: Tía Marta }
+        speaker: system
+        text: ¿Alguien escribiendo con mi foto? Ahora mismo lo aviso en el grupo. Y a Carmen, por si acaso.
+      - id: k4
+        await: hang_up
+        hint: Toca Colgar.
+      - id: t1
+        speaker: player
+        thought: true
+        text: La foto es la de su perfil en el grupo del barrio. Y lo de los sats lo contó ella misma ayer, en el grupo.
+
+      # Tía Carmen, la de fuera, por su chat de siempre: Marta la avisó.
+      - id: c1
+        speaker: system
+        notify: teveotodus
+        from: Tía Carmen
+        text: Marta me contó lo del número falso. Yo sigo en el mío.
+      - id: c2
+        speaker: system
+        notify: teveotodus
+        from: Tía Carmen
+        text: Si alguien te pide algo en mi nombre, llámame antes.
+      - id: t2
+        speaker: player
+        thought: true
+        text: Ayer Tía Carmen me pidió mi dirección Lightning. Algo que solo sirve para pagarme. Esta, que le pague yo.
+
+      # Bloquear el número nuevo. Su avatar (la foto de Marta copiada) queda con el anzuelo.
+      - id: b1
+        await: { block: "00058129" }
+        hint: En el chat del número nuevo, toca los tres puntos y Bloquear.
+      - id: b2
+        objective: null
+    next: s3-grupo
+
+  # === E3. El grupo (spec §4.3) ===================================================
+  # Más arriba en el grupo, sin banner, el mensaje de Tía Marta de ayer (capítulo 6, s7-noche/t1), con
+  # su foto de perfil. Los de hoy llegan como banners.
+  - id: s3-grupo
+    kind: phone
+    app: home
+    clock: "1:10"
+    battery: 58
+    lines:
+      - id: g1
+        speaker: system
+        notify: teveotodus
+        from: Grupo del barrio
+        sender: Tía Marta
+        text: Si alguien les escribe con mi foto desde otro número, no soy yo.
+      # La captura de Yosvany la dibuja el motor (esquema §7.4, NUEVO `screenshot`): una pantalla de
+      # Naranjita con el saldo a la vista.
+      - id: g2
+        speaker: system
+        notify: teveotodus
+        from: Grupo del barrio
+        sender: Yosvany
+        screenshot: { app: naranjita, sats: 8000 }
+        text: ¡Ya tengo mis primeros sats! Mayra me vendió. Miren.
+      - id: g3
+        speaker: system
+        notify: teveotodus
+        from: Grupo del barrio
+        sender: Rolando
+        text: Esta mañana compré en Mostrón y el vendedor no me libera. Abrí una disputa. ¿Alguien sabe cuánto demora eso?
+      # Línea gris del motor en el grupo: "00063310 se unió con el enlace de invitación." Sin banner.
+      - id: g4
+        joined: { group: Grupo del barrio, number: "00063310", via: invite_link }
+      - id: g5
+        speaker: agent
+        notify: teveotodus
+        from: Grupo del barrio
+        sender: Regalos Naranjita
+        link: naranjita.regalos-app.kvola
+        text: "¡Naranjita cumple un año! Regalamos 10 000 sats a los primeros 100. Verifica tu wallet aquí: naranjita.regalos-app.kvola. Solo hoy."
+        await: notification
+        hint: Toca el aviso del grupo.
+      - id: g6
+        speaker: system
+        from: Grupo del barrio
+        sender: Yosvany
+        text: ¿Esto es verdad? Yo me lo quiero ganar.
+    next: s3-anzuelos
+
+  # Ronda 3. Datos y textos: minigames.anzuelos-regalo.
+  - id: s3-anzuelos
+    kind: minigame
+    minigame: anzuelos-regalo
+    next: s3-aviso
+
+  - id: s3-aviso
+    kind: phone
+    app: teveotodus
+    lines:
+      - id: j1
+        speaker: player
+        from: Grupo del barrio
+        text: No entren. Nadie regala sats, y las 12 palabras no se escriben en ninguna web.
+      - id: t1
+        speaker: player
+        thought: true
+        text: El enlace del grupo lo tiene cualquiera. Y aquí, la foto de la tía Marta, Yosvany enseñando su saldo, Rolando contando su disputa. Para quien quiera leerlo.
+    next: s4-rolando
+
+  # === E4. Rolando y el soporte (spec §4.4) =======================================
+  # Rolando reenvía tres mensajes de "Soporte Mostrón" (esquema §7.4, NUEVO `forwarded`): marca
+  # "Reenviado" con el nombre y el avatar de quien los escribió (el icono de Mostrón, copiado).
+  - id: s4-rolando
+    kind: phone
+    app: home
+    clock: "2:40"
+    battery: 55
+    lines:
+      - id: r1
+        speaker: system
+        notify: teveotodus
+        from: Rolando
+        text: Mira lo que me escriben. ¿Esto es de verdad? Antes de pagar, te pregunto. Con lo de Happy Pay ya tuve.
+        await: notification
+        hint: Toca el aviso de Rolando.
+      - id: f1
+        speaker: agent
+        from: Rolando
+        forwarded: { from: Soporte Mostrón, avatar: mostron }
+        text: Buenas tardes, Rolando. Somos el soporte de Mostrón. Vimos su disputa.
+      - id: f2
+        speaker: agent
+        from: Rolando
+        forwarded: { from: Soporte Mostrón, avatar: mostron }
+        text: "Para que el árbitro le libere sus sats, pague una fianza de verificación de 2 000 sats a nuestra dirección Lightning: soporte@mostron-ayuda.kvola"
+      - id: f3
+        speaker: agent
+        from: Rolando
+        forwarded: { from: Soporte Mostrón, avatar: mostron }
+        text: Tiene 30 minutos. Si no, la disputa se cierra a favor del vendedor.
+        objective: Ayuda a Rolando
+    next: s4-anzuelos
+
+  # Ronda 4. Datos y textos: minigames.anzuelos-soporte.
+  - id: s4-anzuelos
+    kind: minigame
+    minigame: anzuelos-soporte
+    next: s4-mostron
+
+  # Exactitud (spec §4.4): en Mostro, la disputa la atiende un resolutor del nodo por un chat cifrado
+  # aparte dentro de la app; la disputa no cuesta nada.
+  - id: s4-mostron
+    kind: phone
+    app: teveotodus
+    lines:
+      # Mostrón › Chat › Disputas: la disputa de ayer, cerrada, y arriba la tarjeta fija del motor
+      # (esquema §2.9.7): "Solo el árbitro de este chat resuelve tu disputa. No cobra, no te pide tus
+      # palabras y no te escribe por otra app. Si alguien te escribe sobre tu disputa por fuera de
+      # Mostrón, no es de Mostrón."
+      - id: m1
+        await: { app: mostron, screen: disputes }
+        hint: Abre tu Mostrón. Chat y después Disputas.
+      - id: m2
+        speaker: player
+        thought: true
+        text: Lo dice la propia app.
+      - id: m3
+        await: { app: teveotodus }
+        hint: Vuelve al inicio con Atrás y abre TeVeoTodus.
+      - id: j1
+        speaker: player
+        from: Rolando
+        text: No le pagues. Es falso. El árbitro de verdad solo te escribe dentro de Mostrón, en Chat, Disputas.
+      - id: j2
+        speaker: player
+        from: Rolando
+        text: Bloquéalo. Y borra lo del grupo.
+      - id: r1
+        speaker: system
+        from: Rolando
+        text: En Disputas, el árbitro asignado me pide una captura de mi Historial.
+      - id: r2
+        speaker: system
+        from: Rolando
+        text: Eso sí se lo mando. Por ahí.
+        objective: null
+    next: s5-taller
+
+  # === E5. El taller de Pedrito (spec §4.5) ========================================
+  # IMG-001: por la tarde, el taller en un rincón de la casa de Pedrito. Pedrito de espaldas en su banco
+  # (gafas de aumento subidas a la frente, bolsillo lleno de destornilladores); Yosvany de perfil, con su
+  # cubilete y su anillo, enseña su teléfono (pantalla en blanco). En la pared, el inversor y las
+  # baterías. Nadie de frente. Nada naranja.
+  # En la pared, junto a las baterías, un cuadrito que se puede tocar (esquema §8.5). Ninguna línea lo
+  # menciona. `rect` provisional: se ajusta con la imagen final.
+  - id: s5-taller
+    kind: comic
+    image: IMG-001
+    hotspots:
+      - quote: marti-culto
+        rect: [0.79, 0.13, 0.10, 0.07]
+        kit: cuadrito-pared
+    lines:
+      - id: l1
+        speaker: system
+        text: Por la tarde, en casa de Pedrito, el de los paneles.
+      - id: l2
+        speaker: system
+        text: "Yosvany: Un muchacho de la parada me pasó Mostrón por Bluetooth, para no gastar datos. ¿La pongo?"
+      - id: l3
+        speaker: system
+        text: "Pedrito: Pásasela a {nombre}, que ya tiene la buena. Que la mire con su teléfono."
+      - id: l4
+        speaker: system
+        text: "Pedrito: Una app que te pasan de mano en mano puede ser la buena. O no. Eso se comprueba."
+    next: s5-archivo
+
+  # El aviso de Bluetooth (esquema §2.12, NUEVO): "Yosvany quiere enviarte un archivo: Mostrón.apk" ·
+  # Aceptar / Rechazar. Con Rechazar, la línea de Pedrito y vuelve a salir el aviso. Con Aceptar,
+  # "Archivo recibido: Mostrón.apk". No gasta datos.
+  - id: s5-archivo
+    kind: phone
+    app: home
+    clock: "5:00"
+    battery: 51
+    skippable: false
+    lines:
+      - id: b1
+        bluetooth:
+          from: Yosvany
+          file: { name: Mostrón.apk, size: 41 MB }
+          refuse:
+            - { aside: kiko, text: "Pedrito: Bien pensado. Pero hoy lo vamos a mirar juntos." }
+        await: { bluetooth: accept }
+        hint: Acepta el archivo de Yosvany y ábrelo.
+        objective: Comprueba la app de Yosvany
+    next: s5-sello
+
+  # Minijuego 2. Datos y textos: minigames.sello.
+  - id: s5-sello
+    kind: minigame
+    minigame: sello
+    next: s5-despues
+
+  - id: s5-despues
+    kind: comic
+    image: IMG-001
+    hotspots:
+      - quote: marti-culto
+        rect: [0.79, 0.13, 0.10, 0.07]
+        kit: cuadrito-pared
+    lines:
+      - id: l1
+        speaker: system
+        text: "Pedrito: Y esa captura de tu saldo en el grupo, Yosvany… Te lee medio barrio. Y el que no es del barrio, también."
+      - id: l2
+        speaker: system
+        text: "Pedrito: TeVeoTodus. Ese nombre es lo único honesto que tiene esa app."
+      - id: l3
+        speaker: system
+        text: "Pedrito: Lo que tienes, no se cuenta. Y si me quieres escribir, por Susurro."
+      - id: l4
+        speaker: system
+        text:
+          m: "Pedrito: Mira, muchacho. ¿Y tu teléfono tiene clave? Si te lo quitan en la guagua, ¿qué ven?"
+          f: "Pedrito: Mira, muchacha. ¿Y tu teléfono tiene clave? Si te lo quitan en la guagua, ¿qué ven?"
+          n: "Pedrito: Mira tú. ¿Y tu teléfono tiene clave? Si te lo quitan en la guagua, ¿qué ven?"
+      - id: l5
+        speaker: system
+        text: "Pedrito: Seis cifras o más. Y que no sea tu cumpleaños."
+        objective: Pon bloqueo de pantalla
+    next: s5-bloqueo
+
+  # Ajustes › Seguridad › Bloqueo de pantalla › PIN (esquema §2.14, NUEVO): seis puntos vacíos y un
+  # teclado con las teclas en blanco; cada toque rellena un punto, sin mostrar cifras. "Repítelo" → la
+  # línea pasa a "PIN". El motor no guarda ningún PIN, solo `pin_set`. Desde aquí, el PIN se pide al
+  # empezar cada capítulo.
+  - id: s5-bloqueo
+    kind: phone
+    app: home
+    skippable: false
+    lines:
+      - id: p1
+        await: { app: settings }
+        hint: Abre Ajustes.
+      - id: p2
+        await: { settings: screen_lock }
+        hint: Ajustes, Seguridad, Bloqueo de pantalla. Elige PIN.
+      - id: p3
+        speaker: player
+        thought: true
+        text: Ahora, para ver lo que hay dentro, hace falta algo más que tenerlo en la mano.
+        objective: null
+    next: s6-tarde
+
+  # === E6. La tarde (spec §4.6) ===================================================
+  # Exactitud: cuando el resolutor da la razón a quien compra (admin-settle), el nodo cobra los sats
+  # bloqueados y paga la factura de quien compra.
+  - id: s6-tarde
+    kind: phone
+    app: lockscreen
+    clock: "7:00"
+    battery: 49
+    lines:
+      - id: r1
+        speaker: system
+        notify: teveotodus
+        from: Rolando
+        text: El árbitro de verdad me dio la razón. Por dentro de Mostrón. Ya tengo mis sats.
+      - id: r2
+        speaker: system
+        notify: teveotodus
+        from: Rolando
+        text: Y borré lo del grupo.
+      - id: y1
+        speaker: system
+        notify: teveotodus
+        from: Yosvany
+        text: Borré la captura. Y borré el archivo. Mostrón la bajé de Apklisto, mirando quién la publica.
+      - id: t1
+        speaker: player
+        thought: true
+        text: Cuatro anzuelos en un día. Y un archivo.
+    next: s7-pedrito
+
+  # === E7. Lo ordenan Pedrito y Rolando (spec §4.7, sin Faro: decidido por defecto, §16.2, punto 7) ===
+  # Pedrito escribe por Susurro (se lo dijo en el taller; su conversación se crea con este mensaje) y
+  # pregunta como quien comprueba. Después Rolando, por TeVeoTodus. El jugador explica; si falla, ellos
+  # repreguntan con lo que vivieron y el jugador se corrige. Nadie le da la respuesta.
+  - id: s7-pedrito
+    kind: phone
+    app: lockscreen
+    hud: salary
+    clock: "8:30"
+    battery: 44
+    lines:
+      - id: e1
+        speaker: system
+        notify: susurro
+        from: Pedrito
+        text: Ya estoy por aquí. ¿Y el resto del día? ¿Cuántos te escribieron?
+        await: notification
+        hint: Toca el aviso de Susurro.
+      - id: j1
+        speaker: player
+        from: Pedrito
+        text: Cuatro. Una con mi tarjeta y lo que vendí ayer. Otro con la foto de mi tía Marta, sacada del grupo.
+      - id: j2
+        speaker: player
+        from: Pedrito
+        text: Una web con la naranja de Naranjita, igualita, en el grupo. Y un "soporte de Mostrón" a Rolando, que había contado su disputa en el grupo.
+      - id: j3
+        speaker: player
+        from: Pedrito
+        text: Y el Mostrón de Yosvany, que ya lo viste tú.
+
+      # P2 (spec §9).
+      - id: q2
+        speaker: system
+        from: Pedrito
+        text: Ninguno rompió nada. ¿Qué tenían en común?
+      - id: c2
+        choices:
+          - text: "Prisa, hacerse pasar por alguien y pedirme algo. Pagar, devolver o mis palabras."
+            goto: p2a
+          - text: Que escribían con faltas.
+            goto: p2b
+          - text: Que eran números que no conocía.
+            goto: p2c
+      - id: p2a
+        speaker: player
+        from: Pedrito
+        text: "Prisa, hacerse pasar por alguien y pedirme algo. Pagar, devolver o mis palabras."
+        goto: p2ok
+      - id: p2b
+        speaker: player
+        from: Pedrito
+        text: Que escribían con faltas.
+      - id: p2b2
+        speaker: system
+        from: Pedrito
+        text: ¿Con faltas? La de la mañana escribía perfecto. Y el soporte, con las palabras de Mostrón. ¿Qué te pedían todos?
+      - id: p2b3
+        speaker: player
+        from: Pedrito
+        text: Algo. Pagar, devolver o mis palabras. Y todos con prisa, haciéndose pasar por alguien.
+        goto: p2ok
+      - id: p2c
+        speaker: player
+        from: Pedrito
+        text: Que eran números que no conocía.
+      - id: p2c2
+        speaker: system
+        from: Pedrito
+        text: ¿Y el del grupo? Ese escribía desde dentro del grupo. ¿Qué te pedían?
+      - id: p2c3
+        speaker: player
+        from: Pedrito
+        text: Algo. Pagar, devolver o mis palabras. Y todos con prisa, haciéndose pasar por alguien.
+      - id: p2ok
+        speaker: system
+        from: Pedrito
+        text: Eso. Prisa, una cara prestada y la mano abierta.
+
+      # P3 (spec §9).
+      - id: q3
+        speaker: system
+        from: Pedrito
+        text: Yo no me fío de un archivo. Me fío de lo que puedo comprobar. ¿Y tú, cómo sabes si un mensaje es de verdad?
+      - id: c3
+        choices:
+          - text: "Lo compruebo por mi cuenta. Mi banco, mi app, una llamada al número de siempre."
+            goto: p3a
+          - text: Le pido a quien me escribe que me lo demuestre.
+            goto: p3b
+          - text: Miro si tiene foto y logo.
+            goto: p3c
+      - id: p3a
+        speaker: player
+        from: Pedrito
+        text: "Lo compruebo por mi cuenta. Mi banco, mi app, una llamada al número de siempre."
+        goto: p3ok
+      - id: p3b
+        speaker: player
+        from: Pedrito
+        text: Le pido a quien me escribe que me lo demuestre.
+      - id: p3b2
+        speaker: system
+        from: Pedrito
+        text: ¿Y lo que te mande? El comprobante de esta mañana también era una prueba.
+      - id: p3b3
+        speaker: player
+        from: Pedrito
+        text: Lo puede inventar. Lo compruebo por mi cuenta. Mi banco, mi app, una llamada al número de siempre.
+        goto: p3ok
+      - id: p3c
+        speaker: player
+        from: Pedrito
+        text: Miro si tiene foto y logo.
+      - id: p3c2
+        speaker: system
+        from: Pedrito
+        text: ¿Y el número nuevo con la foto de tu tía? ¿Y la web con la naranja?
+      - id: p3c3
+        speaker: player
+        from: Pedrito
+        text: Una foto se copia. Lo compruebo por un camino que elija yo. Mi banco, mi app, una llamada al número de siempre.
+      - id: p3ok
+        speaker: system
+        from: Pedrito
+        text: Por un camino que eliges tú. Eso.
+    next: s7-rolando
+
+  - id: s7-rolando
+    kind: phone
+    app: susurro
+    lines:
+      # P4 (spec §9), en boca de Rolando, que también contó lo suyo en el grupo.
+      - id: q4
+        speaker: system
+        notify: teveotodus
+        from: Rolando
+        text: Yosvany ya borró la captura. Pero ¿qué le digo para que no lo vuelva a hacer?
+        await: notification
+        hint: Toca el aviso de Rolando.
+      - id: c4
+        choices:
+          - text: Que lo que tiene no se cuenta. Así saben a quién pescar.
+            goto: p4a
+          - text: Que solo lo enseñe en el grupo del barrio, que es de confianza.
+            goto: p4b
+          - text: Que tape el número de arriba y ya.
+            goto: p4c
+      - id: p4a
+        speaker: player
+        from: Rolando
+        text: Que lo que tiene no se cuenta. Así saben a quién pescar.
+        goto: p4ok
+      - id: p4b
+        speaker: player
+        from: Rolando
+        text: Que solo lo enseñe en el grupo del barrio, que es de confianza.
+      - id: p4b2
+        speaker: system
+        from: Rolando
+        text: ¿De confianza? Hoy entró uno con el enlace. Y a mí me leyeron lo de la disputa.
+      - id: p4b3
+        speaker: player
+        from: Rolando
+        text: En un grupo lee quien tú no ves. Lo que tiene, no se cuenta.
+        goto: p4ok
+      - id: p4c
+        speaker: player
+        from: Rolando
+        text: Que tape el número de arriba y ya.
+      - id: p4c2
+        speaker: system
+        from: Rolando
+        text: ¿Y la cifra? Con la cifra ya saben a quién escribirle.
+      - id: p4c3
+        speaker: player
+        from: Rolando
+        text: Tienes razón. Lo que tiene, no se cuenta. Ni la cifra.
+      - id: p4ok
+        speaker: system
+        from: Rolando
+        text: Ni lo que uno tiene ni sus líos. Yo tampoco vuelvo a contar una disputa en el grupo.
+      - id: j1
+        speaker: player
+        from: Rolando
+        text: Menos datos, menos anzuelos.
+      - id: t1
+        speaker: player
+        thought: true
+        text: Y antes de contestar a nadie, la misma pregunta de esta mañana. ¿Quién me escribe, y cómo lo sé?
+
+      # Gancho del capítulo 8 (spec §4.7, paso 5).
+      - id: h1
+        speaker: system
+        from: Rolando
+        text: Hoy casi pago una fianza falsa. ¿No hay algo más fuerte que el teléfono para guardar lo mío?
+      - id: h2
+        speaker: system
+        notify: susurro
+        from: Pedrito
+        text: Mañana pásate por el taller con Rolando. Estoy armando una cajita.
+      - id: h3
+        speaker: player
+        thought: true
+        text: ¿Una cajita?
+        objective: null
+    next: s7-fin
+
+  - id: s7-fin
+    kind: comic
+    title_card: true
+    lines:
+      - id: l1
+        speaker: system
+        text: Fin del capítulo 7
+    next: s7-capitulo8
+
+  # Portada del capítulo 8 (IMG-002, provisional hasta la spec del capítulo 8): de noche, el banco de
+  # trabajo de Pedrito desde arriba, bajo una lámpara de luz crema pálida; en el centro, una cajita
+  # hecha a mano con una pantallita de brillo naranja tenue. Sin figuras. Sin texto en la imagen.
+  - id: s7-capitulo8
+    kind: comic
+    image: IMG-002
+    lines:
+      - id: l1
+        speaker: system
+        text: "Capítulo 8: La fortaleza"
+    next: end

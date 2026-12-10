@@ -266,39 +266,39 @@ minigames:
       # cubos de tamaños va antes, en las viñetas s3-caja, s3-hoja y s3-agua (decidido el 9 dic
       # 2026). Aquí solo se practica: instrucciones y reacciones.
       # 1. La caja fuerte.
-      - say: { name: tomas, text: "—Guarda tus 10 en la caja." }
+      - say: { name: tomas, text: "Guarda tus 10 en la caja." }
       # Al guardar: la hoja sale y se firma ANTES de que la caja se cierre (esquema §12.8).
       - open: { amount: 10, line: "Abrir canal: 10", channel: { tu: 10, tomas: 0 } }
       # 2. Del dinero al agua: el tamaño del cubo es la capacidad del canal.
-      - say: { name: tomas, text: "—Lo de la caja, en cubos. ¿Cuál es el nuestro?" }
-      - water: { sizes: [1, 10, 20, 500], pick: 10, wrong: "—Guardamos 10. Nuestro cubo es de 10 litros." }
-      - say: { name: tomas, text: "—Uno tuyo y otro mío, unidos por un tubo. Tu agua es lo que me puedes pasar." }
+      - say: { name: tomas, text: "Lo de la caja, en cubos. ¿Cuál es el nuestro?" }
+      - water: { sizes: [1, 10, 20, 500], pick: 10, wrong: "Guardamos 10. Nuestro cubo es de 10 litros." }
+      - say: { name: tomas, text: "Uno tuyo y otro mío, unidos por un tubo. Tu agua es lo que me puedes pasar." }
       # 3. Pagar dentro del canal.
-      - say: { name: tomas, text: "—Pásame 3." }
+      - say: { name: tomas, text: "Pásame 3." }
       - pay: { from: tu, to: tomas, amount: 3, valid: true, channel: { tu: 7, tomas: 3 } }
-      - say: { name: tomas, text: "—En la cadena no se apunta nada. Solo firmamos otra hoja, y al momento." }
+      - say: { name: tomas, text: "En la cadena no se apunta nada. Solo firmamos otra hoja, y al momento." }
       - ask:
           name: tomas
-          text: "—¿Cuánta agua hay en los dos cubos, sumando?"
+          text: "¿Cuánta agua hay en los dos cubos, sumando?"
           options:
             - { text: "10", correct: true }
             - { text: "7" }
             - { text: "13" }
-          wrong: "—La misma que guardamos, 10. Solo cambia de cubo."
-      - say: { name: tomas, text: "—Y ahora, pásame 8." }
+          wrong: "La misma que guardamos, 10. Solo cambia de cubo."
+      - say: { name: tomas, text: "Y ahora, pásame 8." }
       - pay:
           from: tu
           to: tomas
           amount: 8
           valid: false
-          refuse: "—En tu cubo quedan 7. No me puedes pasar 8."
-      - say: { name: tomas, text: "—Ahora te paso yo 2." }
+          refuse: "En tu cubo quedan 7. No me puedes pasar 8."
+      - say: { name: tomas, text: "Ahora te paso yo 2." }
       - pay: { from: tomas, to: tu, amount: 2, valid: true, channel: { tu: 9, tomas: 1 } }
       # La lección del capítulo: para recibir hace falta hueco en tu cubo.
-      - say: { name: tomas, text: "—Para que te llegue agua, tiene que haber hueco en tu cubo. Lleno, no cabe nada." }
-      - say: { name: tomas, text: "—Si un día cerramos el canal, abrimos la caja con las dos llaves. Y repartimos según la última hoja." }
+      - say: { name: tomas, text: "Para que te llegue agua, tiene que haber hueco en tu cubo. Lleno, no cabe nada." }
+      - say: { name: tomas, text: "Si un día cerramos el canal, abrimos la caja con las dos llaves. Y repartimos según la última hoja." }
       - close: { line: "Cerrar canal: {nombre} 9 · Tomás 1", hands: { tu: 9, tomas: 1 } }
-      - say: { name: tomas, text: "—Dos líneas en la cadena. Y en medio, todos los pagos que quieras." }
+      - say: { name: tomas, text: "Dos líneas en la cadena. Y en medio, todos los pagos que quieras." }
       - finish: true
 
   # Minijuego 2: "La ruta", niveles 1, 2, "recibir" y "partir el pago" (spec §6; esquema §12.9).
@@ -384,10 +384,10 @@ minigames:
       - id: n1
         title: Canal directo
         say:
-          - { name: tomas, text: "—Este es el barrio, visto desde arriba. Cada círculo es una casa. El tubo entre dos casas es un canal, como el de los cubos." }
-          - { name: tomas, text: "—Dentro van las gotas. Las tuyas, en tu punta, junto a tu casa. Es lo que puedes mandar." }
-          - { name: tomas, text: "—En la otra punta, las mías. Es lo que te puedo mandar. En los cubos, era tu hueco." }
-          - { name: tomas, text: "—Págame 3. Toca tu círculo, luego el mío, y toca Pagar." }
+          - { name: tomas, text: "Este es el barrio, visto desde arriba. Cada círculo es una casa. El tubo entre dos casas es un canal, como el de los cubos." }
+          - { name: tomas, text: "Dentro van las gotas. Las tuyas, en tu punta, junto a tu casa. Es lo que puedes mandar." }
+          - { name: tomas, text: "En la otra punta, las mías. Es lo que te puedo mandar. En los cubos, era tu hueco." }
+          - { name: tomas, text: "Págame 3. Toca tu círculo, luego el mío, y toca Pagar." }
         layout: { tu: [4, 11], tomas: [4, 6] }   # 5 casillas, como los demás tubos; el plano se estira solo
         channels:
           - { nodes: [tu, tomas], water: { tu: 6, tomas: 4 } }
@@ -396,13 +396,13 @@ minigames:
           - path: [tu, tomas]
             hops: [3]
             valid: true
-            text: "—Tus 3 gotas corrieron por el tubo hasta mi punta. Como los litros entre los cubos."
+            text: "Tus 3 gotas corrieron por el tubo hasta mi punta. Como los litros entre los cubos."
         hint: Toca tu círculo, el que lleva tu nombre. Luego el de Tomás. Luego Pagar.
 
       - id: n2
         title: Un salto
         say:
-          - { name: tomas, text: "—Ahora págale 3 a Mayra. No tienes canal con ella. Yo sí. Soy un nodo, paso pagos." }
+          - { name: tomas, text: "Ahora págale 3 a Mayra. No tienes canal con ella. Yo sí. Soy un nodo, paso pagos." }
         layout: { tu: [4, 11], tomas: [4, 6], mayra: [4, 1] }
         channels:
           - { nodes: [tu, tomas], water: { tu: 6, tomas: 4 } }
@@ -412,11 +412,11 @@ minigames:
           - path: [tu, tomas, mayra]
             hops: [3, 3]
             valid: true
-            text: "—Pasó por mi casa. Tú me pasaste 3, y yo le pasé 3 de las mías a Mayra."
+            text: "Pasó por mi casa. Tú me pasaste 3, y yo le pasé 3 de las mías a Mayra."
         after:
           # REVISAR: simplifica los pagos con candado (HTLC). Es exacto en lo que dice: el
           # intermediario no puede quedarse el pago; o lo pasa, o el pago no se completa.
-          - { name: tomas, text: "—Quien está en medio no puede quedarse tus gotas. O llega el pago, o vuelven a ti." }
+          - { name: tomas, text: "Quien está en medio no puede quedarse tus gotas. O llega el pago, o vuelven a ti." }
         hint: Toca tu círculo, luego el de Tomás, luego el de Mayra. Luego Pagar.
 
       # Nivel R: recibir. Lo mismo que le pasará con la factura de la tía en E4. La tía, fuera del
@@ -426,8 +426,10 @@ minigames:
         title: Recibir
         mode: receive
         say:
-          - { name: tomas, text: "—Ahora al revés. Tu tía te manda 5." }
-          - { name: tomas, text: "—Imagina que ya tienes canal con el nodo de Naranjita, esa casa grande. Ella te lo manda por ahí. Yo también tengo canal con él." }
+          - { name: tomas, text: "Ahora al revés. Tu tía te manda 5." }
+          # Dos globos: el de arriba del plano es pequeño (pantalla de 360x640).
+          - { name: tomas, text: "Imagina que ya tienes canal con el nodo de Naranjita. Es un nodo grande, con canales con mucha gente." }
+          - { name: tomas, text: "Tu tía te lo manda por ahí. Yo también tengo canal con él." }
         layout: { tia: [2, 1], nodo: [2, 6], tu: [2, 11], tomas: [7, 6] }
         channels:
           - { nodes: [tia, nodo], water: { tia: 10, nodo: 0 } }
@@ -439,16 +441,16 @@ minigames:
             hops: [5, 5]
             valid: false
             fails_at: 2
-            text: "—Mira tu tubo con el nodo. Todas las gotas están en tu punta. En la suya, ninguna. Hacia ti no puede correr nada. No cabe."
+            text: "Mira tu tubo con el nodo. Todas las gotas están en tu punta. En la suya, ninguna. Hacia ti no puede correr nada. No cabe."
         make_room:
           say:
-            - { name: tomas, text: "—Manda tú primero. Págame 5 por el nodo. Así quedan gotas en su punta, y esas sí pueden correr hacia ti." }
+            - { name: tomas, text: "Manda tú primero. Págame 5 por el nodo. Así quedan gotas en su punta, y esas sí pueden correr hacia ti." }
           payment: { from: tu, to: tomas, amount: 5 }
           path: [tu, nodo, tomas]
           hops: [5, 5]
         retry:
           hops: [5, 5]
-          text: "—Ahora sí. Lo que mandaste hizo sitio para lo que te llega."
+          text: "Ahora sí. Lo que mandaste hizo sitio para lo que te llega."
         hint: Toca Recibir. Si no cabe, traza un camino de tu círculo al de Tomás por el nodo, y toca Pagar.
 
       # Nivel D: partir el pago (MPP). Va el último: usa todo lo anterior (rutas de varios tramos y
@@ -473,7 +475,7 @@ minigames:
         title: Partir el pago
         mode: split
         say:
-          - { name: tomas, text: "—La última. Imagina que Yosvany cobrara en sats, que ya es mucho imaginar. Págale 5. Vive al otro lado del barrio." }
+          - { name: tomas, text: "La última. Imagina que Yosvany cobrara en sats, que ya es mucho imaginar. Págale 5. Vive al otro lado del barrio." }
         layout: { tu: [2, 11], nodo: [2, 6], tomas: [2, 1], yosvany: [7, 1], mayra: [7, 6] }
         channels:
           - { nodes: [tu, nodo], water: { tu: 6, nodo: 0 } }
@@ -488,27 +490,27 @@ minigames:
             valid: false
             fails_at: 3
             fits: 3
-            text: "—De mi casa a la de Yosvany solo tengo 3 en mi punta. Por aquí caben 3, no 5."
+            text: "De mi casa a la de Yosvany solo tengo 3 en mi punta. Por aquí caben 3, no 5."
           - path: [tu, nodo, mayra, yosvany]
             hops: [5, 5, 5]
             valid: false
             fails_at: 2
             fits: 2
-            text: "—Hacia Mayra, el nodo solo tiene 2 en su punta. Por aquí caben 2, no 5."
+            text: "Hacia Mayra, el nodo solo tiene 2 en su punta. Por aquí caben 2, no 5."
         split:
           say:
-            - { name: tomas, text: "—Ningún camino aguanta 5 entero. Pasa cuando el pago es grande para los canales. Entonces la wallet lo parte sola y lo manda por varios caminos. Aquí lo haces tú." }
-            - { name: tomas, text: "—Mira el botón. Ahora dice Mandar. Manda por aquí lo que cabe. Luego traza otro camino para el resto." }
-          held: "—Esas gotas esperan en el camino. Yosvany no cobra nada hasta que lleguen las 5. Ahora, otro camino."
-          full: "—Por ahí ya no cabe más. Traza otro camino."
-          done: "—Ya estaban las 5, y Yosvany las cobró todas a la vez. Si faltara una, no cobraría ninguna, y volverían todas a ti."
+            - { name: tomas, text: "Ningún camino aguanta 5 entero. Pasa cuando el pago es grande para los canales. Entonces la wallet lo parte sola y lo manda por varios caminos. Aquí lo haces tú." }
+            - { name: tomas, text: "Mira el botón. Ahora dice Mandar. Manda por aquí lo que cabe. Luego traza otro camino para el resto." }
+          held: "Esas gotas esperan en el camino. Yosvany no cobra nada hasta que lleguen las 5. Ahora, otro camino."
+          full: "Por ahí ya no cabe más. Traza otro camino."
+          done: "Ya estaban las 5, y Yosvany las cobró todas a la vez. Si faltara una, no cobraría ninguna, y volverían todas a ti."
           # Pista tras el primer fallo (sustituye a `hint`): cómo se manda una parte.
           hint: Toca Mandar para mandar lo que cabe por este camino. Luego traza otro camino hasta Yosvany y toca Mandar otra vez.
         hint: Traza un camino hasta Yosvany, círculo a círculo, y toca Pagar.
     # Decidido el 9 dic 2026: en el dibujo nadie cobra por pasar; se dice que en la realidad sí.
     finish:
       name: tomas
-      text: "—En el dibujo nadie cobra por pasar. En la calle de verdad, quien pasa un pago suele cobrar una comisión pequeña."
+      text: "En el dibujo nadie cobra por pasar. En la calle de verdad, quien pasa un pago suele cobrar una comisión pequeña."
 
 scenes:
 
@@ -618,7 +620,7 @@ scenes:
         text: "¿Y cómo se los mandarías?"
       - id: c1
         choices:
-          - text: "Por la cadena no me conviene. La comisión no baja aunque el pago sea pequeño, y hay que esperar un bloque."
+          - text: "Por la cadena hay que pagar comisión y esperar un bloque."
             goto: p1a
           - text: "Por la cadena, que es al momento y no cuesta nada."
             goto: p1b
@@ -626,7 +628,7 @@ scenes:
             goto: p1c
       - id: p1a
         speaker: player
-        text: "Por la cadena no me conviene. La comisión no baja aunque el pago sea pequeño, y hay que esperar un bloque."
+        text: "Por la cadena hay que pagar comisión y esperar un bloque."
       - id: p1a2
         speaker: guide
         text: Bien visto.
@@ -679,7 +681,7 @@ scenes:
         hint: Vuelve al inicio con Atrás y abre Susurro.
       - id: t5
         speaker: player
-        text: Mi tía quiere ayudarme. Pero por donde siempre tarda y cobran.
+        text: Mi tía quiere ayudarme. Pero por donde siempre tarda y cobran mucho.
       - id: t6
         speaker: guide
         text: Ayer te dije que había otro camino.
@@ -705,17 +707,17 @@ scenes:
     lines:
       - id: l1
         speaker: system
-        text: "Tomás: —Las rebobino por orden de pago. Pago primero, y empiezo."
+        text: "Tomás: Las rebobino por orden de pago. Pago primero, y empiezo."
       - id: l2
         speaker: system
-        text: "Rolando: —Lo mío lo mandé por la cadena. Pone \"Pendiente\"."
+        text: "Rolando: Lo mío lo mandé por la cadena. Pone \"Pendiente\"."
       # Prepara el contraste de E4: él puso la comisión más baja; el jugador, la normal.
       - id: l3
         speaker: system
-        text: "Rolando: —Puse la comisión más baja, para ahorrar."
+        text: "Rolando: Puse la comisión más baja, para ahorrar."
       - id: l4
         speaker: system
-        text: "Tomás: —Pendiente no es pagado. Tu turbina espera."
+        text: "Tomás: Pendiente no es pagado. Tu turbina espera."
       - id: l5
         speaker: player
         thought: true
@@ -752,29 +754,29 @@ scenes:
     lines:
       - id: l1
         speaker: system
-        text: "Mercy: —Lo del ventilador, con LaChispa. Ya está."
+        text: "Mercy: Lo del ventilador, con LaChispa. Ya está."
       - id: l2
         speaker: system
-        text: "Tomás: —Llegó. Al momento. Va primero."
+        text: "Tomás: Llegó. Al momento. Va primero."
       - id: l3
         speaker: system
         text: —¿Eso fue por Lightning?
       - id: l4
         speaker: system
-        text: "Tomás: —Eso. Es otro camino, encima de la cadena."
+        text: "Tomás: Eso. Es otro camino, encima de la cadena."
       # Mercy cuenta que LaChispa es de custodia (pedido por la persona tras jugarlo, 9 dic 2026).
       # Con sus palabras, sin la palabra "custodia" (la nombra Faro en E5) y sin decir cómo
       # funciona LaChispa por dentro: quien da el servicio guarda los sats (canon/apps.yaml).
       - id: l4b
         speaker: system
-        text: "Mercy: —LaChispa es otra wallet. Cobro y pago facilito, al momento."
+        text: "Mercy: LaChispa es otra wallet. Cobro y pago facilito, al momento."
       - id: l4c
         speaker: system
-        text: "Mercy: —Eso sí, los sats no los tengo yo. Los guarda quien da el servicio."
+        text: "Mercy: Eso sí, los sats no los tengo yo. Los guarda quien da el servicio."
       - id: l4d
         speaker: system
         # Sin "Por eso": que el jugador deduzca el porqué en la P5 (decisión de la persona, 9 dic 2026).
-        text: "Mercy: —Ahí llevo lo del día a día, na' más. Lo grande, no."
+        text: "Mercy: Ahí llevo lo del día a día, na' más. Lo grande, no."
     next: s3-tia
 
   # Misma IMG-002 que s3-mercy: en una sola viñeta cabían demasiadas líneas (revisión, 9 dic 2026).
@@ -784,13 +786,13 @@ scenes:
     lines:
       - id: l5
         speaker: system
-        text: —Mi tía quiere mandarme algo desde fuera, pero por donde siempre tarda y cobran. ¿Podría por ahí?
+        text: —Mi tía quiere mandarme algo desde fuera, pero por donde siempre tarda y cobran mucho. ¿Podría por ahí?
       - id: l6
         speaker: system
-        text: "Tomás: —Si se hace una wallet con Lightning, sí."
+        text: "Tomás: Si se hace una wallet con Lightning, sí."
       - id: l7
         speaker: system
-        text: "Tomás: —Siéntate. Mientras Rolando espera, te lo enseño."
+        text: "Tomás: Siéntate. Mientras Rolando espera, te enseño cómo funciona Lightning."
     next: s3-caja
 
   # La explicación del canal pasa del minijuego a estas viñetas (decidido el 9 dic 2026). El
@@ -816,13 +818,13 @@ scenes:
         text: Tomás saca de debajo del banco una caja fuerte vieja. Pone encima dos llaves.
       - id: l2
         speaker: system
-        text: "Tomás: —Si tú y yo nos pagamos a menudo, no vamos a ir a la cadena cada vez."
+        text: "Tomás: Si tú y yo nos pagamos a menudo, no vamos a ir a la cadena cada vez."
       - id: l3
         speaker: system
-        text: "Tomás: —Mejor dejamos el dinero aquí. Dos cerraduras. Una llave es tuya y otra mía. Solo se abre con las dos."
+        text: "Tomás: Mejor dejamos el dinero aquí. Dos cerraduras. Una llave es tuya y otra mía. Solo se abre con las dos."
       - id: l4
         speaker: system
-        text: "Tomás: —Guardar ahí tu dinero es abrir el canal. Eso sí va a la cadena, una vez."
+        text: "Tomás: Guardar ahí tu dinero es abrir el canal. Eso sí va a la cadena, una vez."
     next: s3-hoja
 
   - id: s3-hoja
@@ -831,16 +833,16 @@ scenes:
     lines:
       - id: l1
         speaker: system
-        text: "Tomás: —Antes de echarle la llave, firmamos los dos una hoja que dice de quién es cada cosa. Cada uno guarda su copia."
+        text: "Tomás: Antes de echarle la llave, firmamos los dos una hoja que dice de quién es cada cosa. Cada uno guarda su copia."
       - id: l2
         speaker: system
-        text: "Tomás: —Cada pago, una hoja nueva, firmada otra vez. La vieja no se usa. Quien intente abrir la caja con ella lo pierde todo."
+        text: "Tomás: Cada pago, una hoja nueva, firmada otra vez. La vieja no se usa. Quien intente abrir la caja con ella lo pierde todo."
       - id: l3
         speaker: system
         text: —¿Y si un día tú no quieres abrir la caja?
       - id: l4
         speaker: system
-        text: "Tomás: —Tu copia ya lleva mi firma, y vale como mi llave. Con ella la abres tú, aunque tarda más."
+        text: "Tomás: Tu copia ya lleva mi firma, y vale como mi llave. Con ella la abres tú, aunque tarda más."
     next: s3-agua
 
   # IMG-011 (aceptada y colocada): el patio de la casa del jugador, cielo gris. Muro gastado,
@@ -861,13 +863,13 @@ scenes:
         text: "Pienso en mi patio, en los cubos en fila, todos vacíos. Y la turbina, negra."
       - id: l2
         speaker: system
-        text: "Tomás: —Sin corriente, no sube el agua de nadie. Como en todo el barrio."
+        text: "Tomás: Sin corriente, no sube el agua de nadie. Como en todo el barrio."
       - id: l3
         speaker: system
-        text: "Tomás: —Imagina que lo de la caja es agua, en cubos."
+        text: "Tomás: Imagina que lo de la caja es agua, en cubos."
       - id: l4
         speaker: system
-        text: "Tomás: —Hay cubos de muchos tamaños. El tamaño es lo que cabe en el canal."
+        text: "Tomás: Hay cubos de muchos tamaños. El tamaño es lo que cabe en el canal."
     next: s3-cubos
 
   # Datos y textos: minigames.cubos (fondo IMG-005, el banco de Tomás; caja fuerte IMG-008 y
@@ -890,14 +892,14 @@ scenes:
     lines:
       - id: l1
         speaker: system
-        text: "Tomás: —Actualiza tu Naranjita. La nueva trae Lightning."
+        text: "Tomás: Actualiza tu Naranjita. La nueva trae Lightning."
       - id: l2
         speaker: system
-        text: "Tomás: —Abre un canal con el nodo de Naranjita. Yo tengo uno con él, y tu pago me llega por ahí."
+        text: "Tomás: Abre un canal con el nodo de Naranjita. Yo tengo uno con él, y tu pago me llega por ahí."
       # La factura, antes de que el jugador cree una (spec §6).
       - id: l3
         speaker: system
-        text: "Tomás: —Y para cobrar, haces una factura. Dice cuánto y a quién. Sirve una vez."
+        text: "Tomás: Y para cobrar, haces una factura. Dice cuánto y a quién. Sirve una vez."
         objective: Abre un canal en Naranjita
     next: s4-abrir
 
@@ -992,13 +994,13 @@ scenes:
         text: Un rato después, en el taller.
       - id: l2
         speaker: system
-        text: "Rolando: —Lo mío, todavía pendiente."
+        text: "Rolando: Lo mío, todavía pendiente."
       - id: l3
         speaker: system
         text: "—Mira, mi canal ya entró en un bloque. Puse la comisión normal."
       - id: l4
         speaker: system
-        text: "Rolando: —Y yo, la más baja. Lo barato sale caro."
+        text: "Rolando: Y yo, la más baja. Lo barato sale caro."
     next: s4-factura
 
   # La tía, lista, insiste en pagar la turbina (revisión #1: por eso el jugador le pide antes de
@@ -1096,7 +1098,7 @@ scenes:
         text: —Tomás, te pago yo, por mi canal.
       - id: l2
         speaker: system
-        text: "Tomás: —Pues aquí tienes mi factura."
+        text: "Tomás: Pues aquí tienes mi factura."
         # Comisión 0: hoy el nodo de Naranjita no cobra por pasar pagos.
         invoice: { amount: 8000, note: Rebobinar turbina, from: Tomás, fee: 0, screen: [0.273, 0.166, 0.174, 0.195] }
     next: s4-pagar
@@ -1135,7 +1137,7 @@ scenes:
     lines:
       - id: l1
         speaker: system
-        text: "Tomás: —Llegó. Tu turbina va detrás del ventilador de Mercy."
+        text: "Tomás: Llegó. Tu turbina va detrás del ventilador de Mercy."
         objective: Recibe lo de tu tía
     next: s4-remesa
 
@@ -1347,7 +1349,7 @@ scenes:
         text: Porque así paga menos comisión.
       - id: p5c2
         speaker: guide
-        text: La comisión no cambia por llevar poco o mucho.
+        text: Lo que guardes en LaChispa no cambia la comisión.
       - id: p5x
         speaker: guide
         text: Se los guarda quien le da el servicio.
@@ -1396,7 +1398,7 @@ scenes:
       # El pendiente de Rolando se cierra.
       - id: l4
         speaker: system
-        text: "Rolando, desde la cerca: —La mía también. Mi pago entró en un bloque a media tarde."
+        text: "Rolando, desde la cerca: La mía también. Mi pago entró en un bloque a media tarde."
       - id: l5
         speaker: player
         thought: true

@@ -93,6 +93,12 @@ class MaranonState {
 
   void add(String mint, List<int> t) => tokens[mint] = [...of(mint), ...t];
 
+  /// ¿Están todas las fichas [t] en [mint]?
+  bool has(String mint, List<int> t) {
+    final rest = [...of(mint)];
+    return t.every(rest.remove);
+  }
+
   /// Quita [t] de las fichas de [mint]. False (y no quita nada) si falta alguna.
   bool take(String mint, List<int> t) {
     final rest = [...of(mint)];

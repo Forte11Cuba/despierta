@@ -1,0 +1,137 @@
+# Guion de prueba del validador: campos del capítulo 7 mal puestos (script.md §2.10–§2.16, §6, §7.4,
+# §12.14 y §12.15). Cada error de aquí lo espera tools/tests/run.
+chapter: 99
+id: prueba-capitulo-7
+title: Prueba
+state:
+  tentado: 0
+phone:
+  installed: [teveotodus, settings, browser, messages, apklisto]
+  store:
+    - { app: mostron, publisher: Equipo, text: Una app., website: mostron.kvola }
+    - { app: naranjita, text: Otra app., website: noexiste.kvola }
+  contacts:
+    - { name: Marta, sign: marta }
+    - { name: Falsa, copy_of: Nadie }
+    - { name: Rara, number: "12345678" }
+    - { name: Suelta }
+  web:
+    pages:
+      - url: mostron.kvola
+        title: Mostrón
+        blocks:
+          - { heading: Mostrón }
+          - { link: { to: mostron.kvola, text: Aquí } }
+      - url: github.com.kvola
+        title: Copia
+        blocks:
+          - { seal: { label: Sello, value: KDMQ } }
+          - { fields: { count: 30, think: [] } }
+          - { heading: A, text: B }
+      - url: https://otra.kvola
+        title: Otra
+        blocks: [ { button: Ir } ]
+tuzona:
+  loading: 1
+  my_card: "0000 0000 0000 4821"
+  my_bank: Banco Único
+  movements:
+    - { day: antier, time: "10:00", amount: -50, label: Algo, op: "TZ000000001" }
+    - { day: ayer, time: "10:00", amount: -50, to_card: "0000 0000 0000 2093", op: "TZ000000002" }
+    - { day: ayer, time: "11:00", amount: -50, income: true, op: "TZ000000003" }
+minigames:
+  anzuelos:
+    type: hooks
+    chat: { app: tuzona, name: Daylin }
+    labels: { intro: Marca., next: Seguir }
+    need: 3
+    innocent: Normal.
+    messages:
+      - line: s1/d1
+        spans:
+          - { text: "Hola. ", plain: true, hook: rush }
+          - { text: "Págame.", hook: robar }
+      - line: s1/nada
+        spans: [ { text: "x" } ]
+    choices:
+      - { text: Pagar }
+      - { text: Entrar, browse: mostron.kvola }
+    mark_agent: Nadie
+    hints: { choose: Piensa. }
+  sello:
+    type: apk_check
+    guide: { id: pedrito, name: Pedrito, sign: kiko }
+    file: { name: X.apk, size: 1 MB, origin: bluetooth, from: Marta, publisher: null, seal: KDMPBHAF }
+    official: { page: mostron.kvola }
+    store_app: naranjita
+    test_phone:
+      app_name: X
+      requests: [ { id: sms, text: "¿SMS?", odd: true } ]
+      normal: Bien.
+    need: 2
+    steps:
+      - tap: { field: publisher }
+      - test_phone: true
+      - finish: true
+      - delete_file: true
+    hints: { tap: Toca. }
+scenes:
+  - id: s1
+    kind: phone
+    app: teveotodus
+    next: s2
+    lines:
+      - id: d1
+        speaker: agent
+        notify: teveotodus
+        text: "Págame a la 1234 5678 9012 3456 o llama al 55123456."
+      - id: x1
+        speaker: agent
+        notify: messages
+        from: Banco
+        text: Hola.
+      - id: f1
+        speaker: agent
+        from: Marta
+        forwarded: { from: Soporte, avatar: noexiste }
+        link: mostron.kvola
+        text: Sin enlace.
+      - id: j1
+        joined: { group: Grupo, number: "123", via: qr }
+        text: Hola.
+      - id: k1
+        call: { with: Marta }
+        speaker: system
+        text: Hola.
+      - id: r1
+        speaker: agent
+        from: Marta
+        receipt: { card: "0000 0000 0000 4281", bank: Banco, from_name: X, from_card: "0000 0000 0000 6390", time_offset_min: 5, op: "TZ000000009" }
+        text: Mira.
+      - id: b1
+        await: { block: Nadie }
+        hint: Bloquea.
+      - id: b2
+        await: { call: Marta }
+        hint: Llama.
+  - id: s2
+    kind: phone
+    app: home
+    lines:
+      - id: b1
+        bluetooth: { from: Nadie, file: { name: X.apk } }
+        await: { bluetooth: reject }
+        hint: Acepta.
+      - id: h1
+        await: hang_up
+        hint: Cuelga.
+      - id: p1
+        await: { settings: wifi }
+        hint: Ajustes.
+      - id: w1
+        await: { browser: nada.kvola }
+        hint: Mira.
+      - id: m1
+        await: { app: mostron, screen: orders }
+        hint: Abre.
+    next: end

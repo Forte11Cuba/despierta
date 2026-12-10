@@ -658,7 +658,7 @@ class _MovementRow extends StatelessWidget {
         onTap: onTap,
         leading: const Icon(Icons.south_west, color: DColors.orange),
         title: Text(
-          '${UiStrings.njReceived} · ${UiStrings.sats(m.sats)}',
+          UiStrings.keepUnit('${UiStrings.njReceived} · ${UiStrings.sats(m.sats)}'),
           style: const TextStyle(color: NjColors.text, fontSize: 15),
         ),
         subtitle: block == null

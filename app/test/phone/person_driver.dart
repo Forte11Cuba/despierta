@@ -43,10 +43,14 @@ Future<GameController> bootAt(WidgetTester tester, String start) async {
   return c;
 }
 
+/// Para el recorrido de pantallas (`screen_tour_test.dart`): se llama al final de cada [wait].
+Future<void> Function()? afterWait;
+
 Future<void> wait(WidgetTester tester, [int ms = 400]) async {
   for (var i = 0; i < ms ~/ 100; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
+  if (afterWait case final f?) await f();
 }
 
 bool has(String key) => find.byKey(ValueKey(key)).evaluate().isNotEmpty;

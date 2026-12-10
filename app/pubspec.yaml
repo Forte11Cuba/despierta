@@ -43,6 +43,7 @@ flutter:
     - assets/content/chapters/04-the-lightning/    # Guion aprobado el 9 dic 2026
     - assets/content/chapters/05-the-blackout/     # Guion aprobado el 9 dic 2026
     - assets/content/chapters/06-the-plaza/        # Guion aprobado el 9 dic 2026
+    - assets/content/chapters/07-the-hook/         # Registrado para probarlo seguido; guion en borrador
     - assets/images/00-prologue/
     - assets/images/01-melting-money/
     - assets/images/02-everyones-ledger/
@@ -50,6 +51,8 @@ flutter:
     - assets/images/04-the-lightning/
     - assets/images/05-the-blackout/
     - assets/images/06-the-plaza/
+    - assets/images/07-the-hook/
+    - assets/images/09-the-lighthouse/
     - assets/images/kit/
     - assets/icons/
     - assets/fonts/PatrickHand-OFL.txt   # La OFL pide distribuir la licencia con la fuente

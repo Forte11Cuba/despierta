@@ -24,7 +24,7 @@ Es el día siguiente al capítulo 2. Faro cerró con *"Mañana, algo que no se d
 
 **El mes se hereda** (`salto`), como en los capítulos 1 y 2. Solo cambia el indicador. No hay frases distintas por mes.
 
-**Regla de ritmo:** la del Prólogo. Nada avanza solo por tiempo; el minijuego no tiene cronómetro. Las únicas esperas son de interfaz: instalar, y "Buscando tus movimientos…" al recuperar (unos 2 s, sección 7).
+**Regla de ritmo:** la del Prólogo. La historia no avanza sola por tiempo, salvo los mensajes de un chat a la vista (pausa de lectura; un toque la acorta); el minijuego no tiene cronómetro. Las únicas esperas son de interfaz: instalar, y "Buscando tus movimientos…" al recuperar (unos 2 s, sección 7).
 
 **Inmersión** (como en `tone.md`): nadie nombra el juego, el Simulador ni la práctica. La pérdida es de verdad dentro de la historia. Naranjita › Ajustes › Acerca de y el manual cuentan que los sats no tienen valor real y que las palabras son solo para el juego.
 
@@ -40,7 +40,7 @@ Al terminar el capítulo, el jugador:
 2. **Distingue semilla, clave privada y dirección:** de la semilla (12 palabras) salen las claves privadas, y de ellas, las direcciones. La dirección se puede dar (sirve para recibir); la semilla no se da nunca (sirve para gastar). *Se comprueba:* P1 y la conversación de E3; repaso en el manual.
 3. **Sabe qué pasa si pierde la semilla:** si pierde el teléfono y no tiene las 12 palabras, pierde sus sats para siempre; nadie se los devuelve (ni la app, ni quien se los mandó). *Se comprueba:* lo vive en E1–E2 y acierta P2.
 4. **Hace una copia de seguridad correcta:** 12 palabras, **en papel, en orden y numeradas**, sin foto, sin captura, sin nube y sin enviarlas por ningún chat; **comprueba la copia** leyendo de la hoja; la guarda **lejos del teléfono**, en un sitio seco que solo él o ella conoce. *Se comprueba:* completa el minijuego "La hoja" (sección 5), incluida la comprobación y el lugar donde la guarda.
-5. **No da ninguna palabra a nadie:** nadie legítimo pide la semilla, ni una palabra (ni el soporte, ni un técnico, ni Faro). Una app solo la pide en tu propio teléfono, para recuperar tu wallet. *Se comprueba:* la decisión de "Solo la palabra 3" (sección 6) y P4. Pregunta 3 del diagnóstico en la prueba final.
+5. **No da ninguna palabra a nadie:** nadie legítimo pide la semilla, ni una palabra (ni el soporte, ni un técnico, ni Faro). Una app solo la pide en tu propio teléfono, para recuperar tu wallet. *Se comprueba:* la decisión de "Solo la palabra 3" (sección 6) y P4.
 6. **Sabe qué hacer si alguien ve sus palabras:** esa wallet ya no es solo suya; hay que hacer una wallet nueva y pasar todo a ella. *Se comprueba:* P5. (Prepara el último reto del juego sin contarlo.)
 7. **Recupera una wallet con sus 12 palabras** y comprueba que es la misma (vuelven sus sats). *Se comprueba:* completa el reto de la sección 7.4.
 8. **Sabe que se prueba con poco antes de meter más.** *Se comprueba:* lo vive en E6 (1 000 sats primero); repaso en el manual.
@@ -55,7 +55,7 @@ Al terminar el capítulo, el jugador:
 |---|---|
 | `player` | Respuestas elegidas en los chats y pensamientos (`thought: true`). Nunca se dibuja. |
 | `guide` | **Faro**, en Susurro: E1 (antes de la caída), E3 (tras reinstalar Susurro), E4 (después de la copia), E5 (tras el falso soporte), E6 y E7. |
-| `system` | Narración de viñetas y avisos. En viñetas, las voces con raya y nombre (*"Dayana: —…"*), como en el capítulo 2. Con `from`, los vecinos en TeVeoTodus. |
+| `system` | Narración de viñetas y avisos. En viñetas, las voces con su nombre delante, sin raya (*"Dayana: …"*), como en el capítulo 2. Con `from`, los vecinos en TeVeoTodus. |
 | `agent` | **El falso "Soporte Naranjita"** en TeVeoTodus, con `from: Soporte Naranjita` (pregunta 6). |
 
 **Dayana** (nueva, **propuesta como guía local**, pregunta 1): arregla teléfonos en el portal de la esquina. Ha visto a mucha gente llorar por lo que perdió con un teléfono: fotos, contactos y, cada vez más, sats. Habla claro y corto, sin sermones. **Nunca pide las palabras** y lo dice: es la primera persona del juego que modela esa regla. Solo sale en las viñetas de E2, con `system` y raya, así que **no hace falta añadirla al canon**. Seña (pregunta 1): un **destornillador de precisión** (objeto) y una **pulsera antiestática con su cable enrollado** (mano). No se le ve la cara de frente.
@@ -86,7 +86,7 @@ E6 Recuperar: Faro manda 1 000 sats → borrar la wallet → recuperarla con la 
 E7 Cierre → gancho del capítulo 4 → "Fin del capítulo 3" → portada del capítulo 4 (IMG-006)
 ```
 
-Duración orientativa (revisada el 9 de diciembre de 2026; el 10 de diciembre, +0:10 por la ventana de E2): E1 2:00 · E2 1:55 · E3 2:45 · E4 3:45 (minijuego 2:45) · E5 1:45 · E6 3:30–4:00 · E7 0:45. **Total ≈ 16:25–16:55.** La rama en que el jugador da la palabra 3 suma unos 2:00 (rehacer la copia, versión corta, sección 6.3).
+Duración orientativa (revisada el 9 de diciembre de 2026; el 10 de diciembre, la ventana de E2 entró y salió, decisión 19): E1 2:00 · E2 1:45 · E3 2:45 · E4 3:45 (minijuego 2:45) · E5 1:45 · E6 3:30–4:00 · E7 0:45. **Total ≈ 16:15–16:45.** La rama en que el jugador da la palabra 3 suma unos 2:00 (rehacer la copia, versión corta, sección 6.3).
 
 **Sin recortes por tiempo** (decisión de la persona, 9 de diciembre de 2026): la duración es solo una referencia. (Antes había un orden de recorte si las pruebas pasaban de 17 minutos; ya no se aplica.)
 
@@ -100,7 +100,7 @@ No hay derrota ni bucle. El minijuego no se pierde. La pérdida de los 21 000 sa
 2. Jugador: *"¿Papel? En esta casa no hay ni una hoja."*
 3. Faro: *"Consigue una. Hoy toca algo que no se da nunca."* · *"Y eso no se guarda en el teléfono."*
 4. Jugador: *"Mayra tiene cuadernos. Voy y vengo."* · Faro: *"Te espero."* Objetivo: **Pídele una hoja a Mayra**.
-5. **Viñeta IMG-001** (`system`): *"Otra vez sin corriente. Y llovió toda la tarde."* · *"Mayra: —¿Una hoja? Toma dos, por si acaso."* · *"Mayra: —Y el lápiz me lo devuelves, que es el único."* (La segunda hoja solo hace falta en la rama de 6.3.)
+5. **Viñeta IMG-001** (`system`): *"Otra vez sin corriente. Y llovió toda la tarde."* · *"Mayra: ¿Una hoja? Toma dos, por si acaso."* · *"Mayra: Y el lápiz me lo devuelves, que es el único."* (La segunda hoja solo hace falta en la rama de 6.3.)
 6. **La caída**, en el teléfono: escena `phone` en la pantalla de inicio (7:32), con la linterna encendida (icono en la barra de estado). Pensamiento: *"Una mano para la linterna. La otra, para la hoja."* Banner de Faro (sin `await`): *"¿Ya?"* Al tocar para seguir: **efecto `crack`** (sección 13, punto 1): la pantalla se inclina, se raja, parpadea y se apaga. Sin texto.
 7. **Viñeta `02-everyones-ledger/IMG-005`** (la portada, ahora como escena): *"La acera rota. El charco."* · *"Recoges la hoja y el lápiz. El teléfono no enciende."*
 8. **Pantalla negra** (`title_card`, sin imagen): *"Esa noche, ni lámpara ni teléfono."* (Callback del capítulo 2: la lámpara ya no es del jugador.)
@@ -109,16 +109,16 @@ No hay derrota ni bucle. El minijuego no se pierde. La pérdida de los 21 000 sa
 
 ### 4.2 E2 — El taller
 
-**Viñeta IMG-002:** el taller de Dayana por la mañana, con el teléfono abierto sobre el mostrador. Sin indicador. Todo con `system` y raya; las frases del jugador, también con raya (*"—…"*, sin nombre), como respuesta en la viñeta.
+**Viñeta IMG-002:** el taller de Dayana por la mañana, con el teléfono abierto sobre el mostrador. Sin indicador. Todo con `system`. Las voces llevan su nombre delante, sin raya; las frases del jugador van con raya (*"—…"*), porque no llevan nombre, como respuesta en la viñeta.
 
-1. *"Por la mañana, camino del taller."* · *"Mayra, desde su portal: —¿Y esa cara?"* · *"—Se me cayó el teléfono anoche. Voy al taller."* · *"Mayra: —¡Ay, con el aguacero! ¿Y mi lápiz?"* · *"—Sano y salvo. Te lo devuelvo cuando termine una cosa."* · **viñeta IMG-007** (`s2-ventana`, decisión 19): *"Por el camino, una ventana abierta. Dentro, nadie."* · pensamiento: *"Aquí había gente que decía lo que pensaba."* (El lápiz se devuelve al final del capítulo, cuando ya no hace falta: sale en la mesa del minijuego y en la copia corta de 6.3.) (Así sabe Mayra lo del teléfono, y lo cuenta en E3.) · *"El taller de la esquina."*
-2. *"Dayana: —Le entró agua y se partió la placa. Este no enciende más."*
-3. *"—¿Y lo que tenía dentro?"* · *"Dayana: —¿Hiciste salva de algo?"* (en Cuba, "salva" es la copia de seguridad; pregunta 10) · *"—No."*
-4. *"Dayana: —¿Tenías alguna wallet?"* · *"—Naranjita. Con 21 000 sats."* · *"Dayana: —¿Anotaste las 12 palabras?"* · *"—¿Qué palabras?"*
-5. *"Dayana: —Entonces esos sats ya no los mueve nadie. Lo siento."*
-6. *"Dayana: —Aquí viene gente así cada semana. Algunos tenían las palabras en una foto. En el mismo teléfono roto."*
-7. *"Dayana: —Y si un técnico te pide las palabras para «arreglarte» la wallet, vete de ahí. Yo no las pido nunca."*
-8. *"Dayana: —¿Tienes otro teléfono?"* · *"—El viejo. En la gaveta."* · *"Dayana: —Tráelo y te paso la línea."*
+1. *"Por la mañana, camino del taller."* · *"Mayra, desde su portal: ¿Y esa cara?"* · *"—Se me cayó el teléfono anoche. Voy al taller."* · *"Mayra: ¡Ay, con el aguacero! ¿Y mi lápiz?"* · *"—Sano y salvo. Te lo devuelvo cuando termine una cosa."* (El lápiz se devuelve al final del capítulo, cuando ya no hace falta: sale en la mesa del minijuego y en la copia corta de 6.3.) (Así sabe Mayra lo del teléfono, y lo cuenta en E3.) · *"El taller de la esquina."*
+2. *"Dayana: Le entró agua y se partió la placa. Este no enciende más."*
+3. *"—¿Y lo que tenía dentro?"* · *"Dayana: ¿Hiciste salva de algo?"* (en Cuba, "salva" es la copia de seguridad; pregunta 10) · *"—No."*
+4. *"Dayana: ¿Tenías alguna wallet?"* · *"—Naranjita. Con 21 000 sats."* · *"Dayana: ¿Anotaste las 12 palabras?"* · *"—¿Qué palabras?"*
+5. *"Dayana: Entonces esos sats ya no los mueve nadie. Lo siento."*
+6. *"Dayana: Aquí viene gente así cada semana. Algunos tenían las palabras en una foto. En el mismo teléfono roto."*
+7. *"Dayana: Y si un técnico te pide las palabras para "arreglarte" la wallet, vete de ahí. Yo no las pido nunca."*
+8. *"Dayana: ¿Tienes otro teléfono?"* · *"—El viejo. En la gaveta."* · *"Dayana: Tráelo y te paso la línea."*
 9. *"Una hora después. El teléfono viejo enciende. La batería, regular."*
 
 ### 4.3 E3 — El teléfono viejo
@@ -177,8 +177,8 @@ Susurro (12:15, 22 %), con el indicador.
 1. Faro: *"Ayer perdiste 21 000 sats."* · *"Hoy sabes lo que valen 12 palabras."*
 2. Faro: *"Una wallet es tuya si las palabras son tuyas. Solo tuyas."*
 3. Banner de TeVeoTodus, *Tía Carmen*, la tía que vive fuera (sin `await`): *"Quisiera mandarte algo, pero por las vías de siempre tarda semanas y se queda un pedazo por el camino."* (gancho del capítulo 4: la remesa; la familia no sabe nada de Bitcoin, decidido el 9 de diciembre de 2026; sin cifras ni promesas)
-4. Jugador a Faro: *"Mi tía Carmen quiere mandarme algo desde fuera, pero por donde siempre tarda y cobran. ¿Y con Bitcoin? ¿Hay que esperar un bloque cada vez?"* · Faro: *"Para eso hay otro camino. Más rápido. Mañana."*
-5. Pensamiento: *"Y el lápiz, a devolvérselo a Mayra. Ya no me hace falta."* (cambio del 9 de diciembre de 2026: antes iba en E4, y el lápiz seguía en la mesa del minijuego) · *"Este teléfono no aguanta nada. Pero la hoja, sí."* · *"Si algún día cambio de wallet, lo mejor es que la nueva me dé palabras nuevas, y pasar ahí los sats."* · *"Aunque con estas 12 también podría recuperarlos en otra wallet compatible."* · *"Las que sean, a un papel. Y a un sitio que solo sepa yo."* (decisión de la persona, 9 de diciembre de 2026, §16.18: la lección para la vida real, sin "de verdad" ni mención del juego) Objetivo oculto (`objective: null`).
+4. Jugador a Faro: *"Mi tía Carmen quiere mandarme algo desde fuera, pero por donde siempre tarda y cobran mucho. ¿Y con Bitcoin? ¿Hay que esperar un bloque cada vez?"* · Faro: *"Para eso hay otro camino. Más rápido. Mañana."*
+5. Pensamiento: *"Y el lápiz, a devolvérselo a Mayra. Ya no me hace falta."* (cambio del 9 de diciembre de 2026: antes iba en E4, y el lápiz seguía en la mesa del minijuego) · *"Este teléfono no aguanta nada. Pero la hoja, sí."* · *"Si algún día cambio de wallet, lo mejor es que la nueva me dé palabras nuevas, y pasar ahí los sats."* · *"Aunque con estas 12 también podría recuperarlos en otra wallet que use 12 palabras."* · *"Las que sean, a un papel. Y a un sitio que solo sepa yo."* (decisión de la persona, 9 de diciembre de 2026, §16.18: la lección para la vida real, sin "de verdad" ni mención del juego) Objetivo oculto (`objective: null`).
 6. **"Fin del capítulo 3"** (`title_card`) → **portada del capítulo 4**: IMG-006 con *"Capítulo 4: El rayo"*. `next: end`.
 
 ### 4.8 Objetivos visibles
@@ -260,7 +260,7 @@ Susurro (12:15, 22 %), con el indicador.
 
 **Qué enseña:** nadie legítimo te pide la semilla, ni una palabra; los estafadores leen los grupos y van a por quien acaba de perder algo, con promesas de recuperarlo. Diferencia clave: **una app pide las palabras solo en tu propio teléfono, para recuperar tu wallet, y no salen de ahí; una persona no tiene por qué verlas nunca.**
 
-**No copia la pregunta 3 del diagnóstico:** allí el falso soporte pide la palabra "para verificar tu cuenta"; aquí ofrece **recuperar los sats perdidos**. Es otra variante de la misma estafa, para que el jugador generalice.
+Aquí el falso soporte ofrece **recuperar los sats perdidos**, una variante de la estafa distinta de la clásica "para verificar tu cuenta", para que el jugador generalice.
 
 ### 6.1 El mensaje
 
@@ -275,7 +275,7 @@ Susurro (12:15, 22 %), con el indicador.
 7. **Se niegue o dude, rebaja la petición:** *"Bueno, solo la palabra 3, para verificar."* · pensamiento: *"¿De doce a una? Naranjita dijo que nadie me las pediría nunca."*
 8. **Segunda decisión:** **Mandársela** · **Tampoco. Ni una.** · **Preguntarle a Faro**
 
-Así se ven las dos formas de la estafa: pedirlo todo y, si no cuela, pedir "solo una". No copia la pregunta 3 del diagnóstico: allí no hay primera petición de las 12 ni oferta de recuperar sats.
+Así se ven las dos formas de la estafa: pedirlo todo y, si no cuela, pedir "solo una".
 
 ### 6.2 Ramas
 
@@ -380,19 +380,19 @@ Desde que termina "La hoja", en las pantallas **Comprueba tu copia** y **Recuper
   - **Naranjita:** se borra todo (versión, semilla, dirección, saldo y movimientos). **La semilla vieja no se guarda en ningún sitio**: el motor la borra de verdad.
   - **Aspecto:** otro fondo de pantalla (un gris más viejo) y la barra de estado igual. La batería baja más deprisa entre escenas (lo ponen los `battery` del guion: 38, 35, 31, 28, 22).
   - **Se conserva:** nombre y género, variables, el indicador "Tu dinero" (los pesos están en el banco), los avatares-seña de los vecinos.
-- **Los datos del juego no se tocan nunca:** las respuestas del diagnóstico, el progreso, los capítulos jugados y las opciones de accesibilidad no son "del teléfono de la historia" y no se borran. Si el diagnóstico quedó aplazado en Ajustes, sigue pendiente en el teléfono viejo.
+- **Los datos del juego no se tocan nunca:** las respuestas de la prueba, el progreso, los capítulos jugados y las opciones de accesibilidad no son "del teléfono de la historia" y no se borran.
 - **Herencia al capítulo 4:** el teléfono viejo, con Susurro (Faro) y Naranjita 1.2 (semilla nueva, 10 000 sats, copia comprobada), y la variable `palabra3`.
 
 ## 9. Preguntas de Faro (comprobación dentro de la historia)
 
-No hay escena `quiz` ni `questions.yaml` en este capítulo: la prueba final ya mide el capítulo 3 con la pregunta 3 del diagnóstico. Las comprobaciones son **decisiones en el chat** (`choices`), sin nota y sin guardar nada, como en los capítulos 1 y 2. Si el jugador falla, Faro corrige en una frase y sigue. El lugar donde se guarda la hoja se comprueba dentro del minijuego (5.3, paso 18), no aquí.
+No hay escena `quiz` ni `questions.yaml` en este capítulo, y el juego ya no tiene prueba final (decisión de la persona, 10 de diciembre de 2026). Las comprobaciones son **decisiones en el chat** (`choices`), sin nota y sin guardar nada, como en los capítulos 1 y 2. Si el jugador falla, Faro corrige en una frase y sigue. El lugar donde se guarda la hoja se comprueba dentro del minijuego (5.3, paso 18), no aquí.
 
 | # | Cuándo | Pregunta de Faro | Opciones (✔ = correcta) | Si falla |
 |---|---|---|---|---|
 | P1 | E3 | *"¿Se fueron? ¿Adónde?"* | Siguen en la cadena; el teléfono tenía la llave para moverlos ✔ · Estaban dentro del teléfono y se rompieron con él · Están en las computadoras de Naranjita | *"No estaban en el teléfono, ni en Naranjita. Están en la cadena, en su bloque."* · *"El teléfono tenía la llave."* |
 | P2 | E3 | *"¿Y ahora quién te los puede devolver?"* | Nadie: sin las 12 palabras, nadie puede moverlos ✔ · Equipo Naranjita, si les escribo · Tú, que me los mandaste | Naranjita: *"Naranjita nunca tuvo tus palabras. Solo estaban en tu teléfono."* · Faro: *"Yo no puedo deshacer un pago. Nadie puede."* |
 | P4 | E5 | *"Naranjita también te pidió palabras para comprobar la copia. ¿Qué diferencia hay?"* | Naranjita las comprobó en mi teléfono. No se las mandé a nadie ✔ · Ninguna: si es de Naranjita, se le dan · Que una sola palabra no sirve de nada | *"Tus palabras solo se escriben en tu propia wallet, para comprobar la copia o recuperarla."* · *"Nunca se le dan a una persona. Ni una."* |
-| P5 | E5 | *"¿Y si un día alguien llega a ver tus 12 palabras?"* | Se lo puede llevar todo. Hay que pasarlo a otra wallet ✔ (Faro: *"Eso, y enseguida. Mejor en un teléfono limpio."* · *"Y la hoja vieja se destruye."*) · Nada, mientras no tenga mi teléfono · Cambio el PIN del teléfono y ya | *"Las palabras son la wallet. Con ellas, cualquiera la abre en su teléfono, sin el tuyo."* · *"Lo que se hace es crear otra wallet, mejor en un teléfono limpio, y pasar todo enseguida. Y la hoja vieja se destruye."* · *"Para pasar hace falta enviar. Eso viene más adelante."* |
+| P5 | E5 | *"¿Y si un día alguien llega a ver tus 12 palabras?"* | Se lo puede llevar todo. Hay que pasarlo a otra wallet ✔ (Faro: *"Eso, y enseguida. Mejor en un teléfono limpio, sin apps raras."* · *"Y la hoja vieja se destruye."*) · Nada, mientras no tenga mi teléfono · Cambio el PIN del teléfono y ya | *"Las palabras son la wallet. Con ellas, cualquiera la abre en su teléfono, sin el tuyo."* · *"Lo que se hace es crear otra wallet, mejor en un teléfono limpio, sin apps raras, y pasar todo enseguida. Y la hoja vieja se destruye."* · *"Para pasar hace falta enviar. Eso viene más adelante."* |
 
 - **Respuesta correcta:** Faro contesta corto (*"Eso."*, *"Exacto."*) y sigue.
 - **El orden de las opciones** varía entre preguntas (en la tabla, la ✔ va primero solo por legibilidad).
@@ -435,7 +435,7 @@ Reglas de siempre: ilustración plana o cómic, contorno negro limpio, primera p
 | IMG-004 *(prescindible)* | Minijuego "La hoja" · fondo | **La mesita del cuarto, vista desde arriba**, de día: madera gris parduzca gastada (o un hule gastado encima), vacía: sin objetos, sin manos. Luz **gris y fría de día de lluvia** desde un lado (la ventana fuera del encuadre). Centro con poco detalle. 9:16, 720×1280. Si no se hace, el motor usa `kit/mesa-noche` aclarada. | Ninguno |
 | IMG-005 *(kit)* | Minijuego "La hoja" · piezas | **Lámina "la copia"**, cenital, sobre fondo transparente: **el teléfono viejo** visto desde arriba, pantalla negra y vacía (el motor dibuja dentro) (`telefono-viejo`); **una funda de teléfono** vacía y abierta (`funda`); **un libro viejo cerrado**, tapa gastada sin título (`libro`); **una bolsita de nailon transparente con cierre**, vacía (`bolsita`); **la hoja doblada en cuatro** (`hoja-doblada`). Misma escala y luz que `pagina` y `lapiz` del kit, que se reutilizan. Sin letras. | Ninguno |
 | IMG-006 | E7 · portada del capítulo 4 ("El rayo") | De noche, con tormenta, en la cuadra a oscuras: **un rayo imponente y naranja cae sobre el transformador** de un poste de la esquina, con un chispazo en el transformador; la lluvia, las casas bajas y los cables, apenas iluminados por el destello. No se ve a nadie. Parte de abajo con poco detalle (va el título). Decidido el 9 de diciembre de 2026: es el momento con el que empieza el capítulo 4 (allí se reutiliza como escena). | El rayo |
-| IMG-007 | E2 · la ventana (`s2-ventana`) | De mañana, luz gris clara, en primera persona desde la acera. Una ventana de reja abierta en la fachada gastada de una casa de barrio. Dentro, un cuarto pequeño y vacío: paredes desconchadas, **una pizarra de pared borrada** (manchas de tiza, sin letras ni dibujos), **una silla** de madera y **un escritorio** sencillo, vacíos. Sobre el escritorio o en el suelo, **un ventilador azul** de mesa o de pie, con la cabeza girada a un lado y **las aspas quietas**, bien visibles; distinto del ventilador del cuarto del jugador (otro modelo, azul). Nadie dentro ni en la acera. Sin texto, letreros ni símbolos. Placeholder hasta que llegue. | Ninguno |
+| ~~IMG-007~~ | *(pasa al capítulo 9)* | Decisión 19: la viñeta de la ventana se mueve a `09-the-lighthouse/IMG-007` (spec 09, §4.3). El capítulo 3 ya no tiene IMG-007. | — |
 
 **Reutilizada (sin encargo):** `02-everyones-ledger/IMG-005` (la portada del capítulo 3) como viñeta de la caída en E1. Requiere imágenes de otro capítulo (esquema §8.0), que ya existe.
 
@@ -449,7 +449,7 @@ Reglas de siempre: ilustración plana o cómic, contorno negro limpio, primera p
 
 ## 13. Cambios necesarios en el esquema
 
-Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin personajes nuevos en el canon:** Dayana y Mayra hablan con `system` y raya; el falso soporte usa `agent`, que ya existe.
+Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin personajes nuevos en el canon:** Dayana y Mayra hablan con `system` y su nombre delante; el falso soporte usa `agent`, que ya existe.
 
 1. **Efecto `crack`** (línea, solo en escenas `phone`): la pantalla se inclina, se raja, parpadea y se apaga. No espera toque ni tiempo más allá de su animación (≈ 1,5 s). Con animaciones reducidas: corte directo a negro. Lint: solo en `phone`; aviso si la escena sigue con más líneas después (el teléfono ya no funciona).
 2. **Teléfono nuevo (`new_phone`, línea):** `new_phone: { installed: [teveotodus, tuzona, apklisto, settings], look: old }`. Hace lo descrito en la sección 8. Se aplica como `receive` (antes del `text`). Lint: una sola vez por capítulo; apps válidas, sin `lockscreen` ni `home`; `look` vale `old` (de momento, el único); la escena lleva `skippable: false`; después de ella, `await: {app: X}` con X fuera de la lista avisa salvo que se instale antes. Tras `new_phone`, `phone.chats` vuelve a rellenar los chats de ambiente que falten.
@@ -479,12 +479,12 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 **Duración y flujo**
 - [ ] Se mide cuánto tarda una persona que lee a ritmo normal (tres personas, Android de gama baja), sin contar la rama de la palabra 3; la estimación es de 16–17 minutos (referencia; no es un límite).
 - [ ] Empieza la tarde del día siguiente al capítulo 2 y sigue a la mañana siguiente, en el mismo mes, con el indicador en E1, E3 y E7.
-- [ ] Nada avanza solo por tiempo; el minijuego no tiene cronómetro.
+- [ ] La historia solo avanza sola en un chat a la vista (pausa de lectura; un toque la acorta); el minijuego no tiene cronómetro.
 - [ ] El panel de objetivos sigue el orden de §4.8. Cada acción que espera el guion tiene pista, también dentro del minijuego.
 
 **La pérdida**
 - [ ] El teléfono se rompe siempre, haga lo que haga el jugador; la escena no se puede saltar.
-- [ ] Tras `new_phone`, no quedan Susurro, Naranjita ni mensajes; los datos del juego (diagnóstico, progreso, accesibilidad) siguen intactos.
+- [ ] Tras `new_phone`, no quedan Susurro, Naranjita ni mensajes; los datos del juego (respuestas, progreso, accesibilidad) siguen intactos.
 - [ ] La semilla vieja no se puede recuperar de ninguna forma dentro del juego.
 - [ ] Nadie dice que los 21 000 sats "desaparecieron": siguen en la cadena y nadie puede moverlos.
 
@@ -499,7 +499,6 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 - [ ] El falso soporte llega por TeVeoTodus, después del mensaje público de Mayra, sin enlaces.
 - [ ] Las tres opciones llevan a Faro; Faro dice que nadie legítimo pide las palabras, ni una, y que nadie recupera sats perdidos.
 - [ ] Si el jugador da la palabra, el globo muestra su palabra real, Faro no le riñe, explica que una sola no basta para entrar y le hace crear una wallet nueva con una copia nueva.
-- [ ] No se copia el enunciado de la pregunta 3 del diagnóstico.
 
 **Naranjita 1.2 y recuperar**
 - [ ] Se instala desde Apklisto (Equipo Naranjita, Versión 1.2, Novedades); la bienvenida ofrece Crear y Recuperar.
@@ -562,5 +561,5 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 15. **Recuperar: ¿teclado con sugerencias o elegir entre cuatro?** **Recomendación:** teclado con sugerencias de la lista BIP-39, como en las wallets reales; la versión mínima, cuatro opciones por casilla. **Decidido:** se sigue la recomendación.
 16. **El avatar del falso soporte** reutiliza el icono de Naranjita Max: una naranja copiada, casi igual a la buena. Enseña que un avatar se copia fácil, pero mete en un chat una imagen naranja que no es Bitcoin (el naranja es solo para Bitcoin) y adelanta el regreso de Naranjita Max del capítulo 7. Alternativas: un avatar gris con una naranja dibujada a trazo (copia torpe, sin naranja), o el avatar genérico. **Recomendación:** el icono de Naranjita Max, porque es exactamente lo que hace un estafador y ya es "la copia" para el jugador. **Decidido:** el icono de Naranjita Max.
 17. **El brillo naranja en la hoja en blanco de IMG-001.** La portada del capítulo 3 ya lo tiene en el borde del papel. Anticipa que esa hoja será la copia de la semilla, pero cuando Mayra la entrega todavía no tiene nada de Bitcoin, y en el minijuego el naranja llega solo cuando la copia queda comprobada. **Recomendación:** quitarlo de IMG-001 (sin naranja) y dejar que el primer naranja de la hoja sea el de la copia comprobada; la portada reutilizada en E1 ya lo insinúa. **Decidido:** sin brillo naranja en IMG-001.
-18. **El último pensamiento de E7.** La versión anterior (*"El día que tenga una wallet de verdad…"*) rompía la inmersión. **Decidido (9 de diciembre de 2026, por la persona):** tres globos (revisión del guion del capítulo 4: la primera frase, partida en dos). *"Si algún día cambio de wallet, lo mejor es que la nueva me dé palabras nuevas, y pasar ahí los sats."* · *"Aunque con estas 12 también podría recuperarlos en otra wallet compatible."* · *"Las que sean, a un papel. Y a un sitio que solo sepa yo."* Va primero lo recomendable (semilla nueva y mover los sats) para no animar a reutilizar una semilla que haya podido verse; cargar las 12 palabras en otra wallet compatible es la otra opción, y es exacta.
-19. **La ventana de E2** (decidido por la persona, 10 de diciembre de 2026): escena nueva `s2-ventana` entre `s2-camino` y `s2-taller`, con la viñeta IMG-007 (§12): *"Por el camino, una ventana abierta. Dentro, nadie."* · pensamiento: *"Aquí había gente que decía lo que pensaba."* Sin explicación en pantalla ni en el manual. Hay corriente (el taller de Dayana trabaja con su lámpara). +0:10. Motor, opcional: mover la cabeza del ventilador con una pieza del kit superpuesta (`props`, esquema §8.6); sin ella, la imagen fija vale.
+18. **El último pensamiento de E7.** La versión anterior (*"El día que tenga una wallet de verdad…"*) rompía la inmersión. **Decidido (9 de diciembre de 2026, por la persona):** tres globos (revisión del guion del capítulo 4: la primera frase, partida en dos). *"Si algún día cambio de wallet, lo mejor es que la nueva me dé palabras nuevas, y pasar ahí los sats."* · *"Aunque con estas 12 también podría recuperarlos en otra wallet que use 12 palabras."* · *"Las que sean, a un papel. Y a un sitio que solo sepa yo."* Va primero lo recomendable (semilla nueva y mover los sats) para no animar a reutilizar una semilla que haya podido verse; cargar las 12 palabras en otra wallet compatible es la otra opción, y es exacta.
+19. **La ventana de E2** (decidido por la persona, 10 de diciembre de 2026): primero entró como escena `s2-ventana` entre `s2-camino` y `s2-taller`, con la viñeta IMG-007. **El mismo día se movió** al capítulo 9, al empezar E3, la última mañana (spec 09, §4.3, imagen `09-the-lighthouse/IMG-007`). El capítulo 3 queda como estaba: `s2-camino` lleva directo a `s2-taller`.

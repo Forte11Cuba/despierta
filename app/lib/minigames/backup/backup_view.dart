@@ -1,6 +1,7 @@
 // Interfaz de "La hoja" (script.md §12.7, specs/03-twelve-words.md §5), plano "mesa": la mesita
-// del cuarto de día, el teléfono viejo arriba a la derecha (una palabra cada vez, grande) y la hoja
-// de Mayra en el centro, donde la mano copia las palabras numeradas. Lo escrito lo pinta el motor
+// del cuarto de día, el teléfono viejo arriba (una palabra cada vez, grande) y la hoja de Mayra
+// abajo, junto a los botones, donde la mano, que entra desde el borde de abajo, copia las palabras
+// numeradas. Lo escrito lo pinta el motor
 // con letra a mano. Pantalla protegida contra capturas (FLAG_SECURE en Android). Los objetos que
 // aún no existen en el kit (teléfono viejo, funda, libro…) salen como marcadores grises.
 
@@ -18,14 +19,32 @@ import 'backup_game.dart';
 
 const backupHintDelay = Duration(seconds: 15);
 
-/// El teléfono viejo en el lienzo de 360×640 (la imagen es 188×320) y la hoja debajo.
-const _phone = Rect.fromLTWH(100, 6, 159, 270);
-const _sheetTop = 282.0;
+/// El teléfono viejo en el lienzo de 360 de ancho (la imagen es 188×320) y la hoja debajo.
+const _phoneSize = Size(159, 270);
 const _row = 15.5;
+const _sheetHeight = 12 * _row + 22;
+
+/// La hoja nunca sube más que esto por debajo del teléfono (pantallas bajas).
+const _sheetGap = 6.0;
+
+/// Alto de un botón de la mesa y separación entre botones (los de la interfaz).
+const _buttonHeight = 48.0;
+const _buttonGap = 8.0;
 
 /// Dónde acaba, más o menos, lo escrito en el renglón [i] con la palabra [word] (letra a mano de
 /// 13,5: unos 6,6 de ancho por letra), sin pasar del borde de la hoja.
 double _penX(String word, int i) => math.min(30 + 14 + ('${i + 1}. $word'.length) * 6.6, 230);
+
+/// La mano que escribe (`hands-jugador-<g>-escribe-abajo`, la mano derecha entrando desde abajo):
+/// ancho en el lienzo y, por variante, la proporción de la pieza y dónde cae la punta del lápiz
+/// (fracción de la pieza, medida sobre el WebP: la punta arriba a la izquierda, la manga abajo a la
+/// derecha). Sin girar.
+const _handWidth = 240.0;
+const _handTips = <String, (double aspect, Offset tip)>{
+  'm': (320 / 287, Offset(0.010, 0.050)),
+  'f': (320 / 297, Offset(0.013, 0.034)),
+  'n': (320 / 290, Offset(0.014, 0.044)),
+};
 
 class BackupView extends StatefulWidget {
   const BackupView({
@@ -98,7 +117,9 @@ class _BackupViewState extends State<BackupView> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) => _build(context, box.biggest));
+
+  Widget _build(BuildContext context, Size size) {
     final thought = game.thought;
     final hintKey = game.hintKey;
     final hint = hintKey == null ? null : widget.spec.hints[hintKey];
@@ -172,9 +193,42 @@ class _BackupViewState extends State<BackupView> {
       }
     }
 
+    // Composición (revisada tras jugar el capítulo 3): el teléfono arriba, la hoja abajo, justo
+    // encima de lo de abajo (botones y el recuadro de la pista, aunque aún no haya salido, para que
+    // la hoja no salte ni quede tapada), y la mano entrando desde el borde de abajo de la pantalla.
+    final canvasHeight = TableStage.canvasHeightFor(size);
+    final scale = TableStage.scaleFor(size, canvasHeight);
+    final buttonH = math.max(_buttonHeight, MediaQuery.textScalerOf(context).scale(16.5) * 1.3 + 20);
+    double hintH(String key) {
+      final g = widget.spec.hints[key];
+      if (g == null) return 0;
+      return TableBubble.heightFor(context, text: t(g), width: size.width - 24) + 6;
+    }
+
+    // Alto de lo de abajo (en la pantalla) → dónde puede acabar la hoja (en el lienzo).
+    final bottomEdge = size.height - MediaQuery.paddingOf(context).bottom - 10;
+    double sheetTopAbove(double reserve) => (bottomEdge - reserve - 10) / scale - _sheetHeight;
+    // Al escribir: un botón y la pista, o las dos respuestas a la captura (sin moverse entre una
+    // palabra y otra). Al comprobar: dos filas de opciones y la pista.
+    final writeTop = sheetTopAbove(math.max(buttonH + hintH('write'), 2 * (buttonH + 6)));
+    final verifyTop = sheetTopAbove(2 * buttonH + _buttonGap + hintH('verify'));
+    // Lo que sobra entre el teléfono y la hoja se reparte un poco: el teléfono baja algo.
+    final phoneTop = 6 + ((writeTop - (6 + _phoneSize.height + _sheetGap)) * 0.3).clamp(0.0, 80.0);
+    final phone = Offset((tableSize.width - _phoneSize.width) / 2 + 0.5, phoneTop) & _phoneSize;
+    final minTop = phone.bottom + _sheetGap;
+    // Al comprobar, en pantallas bajas, la hoja puede tapar el marco de abajo del teléfono (sus
+    // botones), nunca su pantalla: así la pista no tapa los últimos renglones.
+    final sheetTop = game.stage == BackupStage.verify
+        ? math.max(phone.top + phone.height * 0.8, verifyTop)
+        : math.max(minTop, writeTop);
+    // ¿Dónde la guardo? La hoja doblada y los sitios, encima de las tres opciones.
+    final storeTop = math.max(minTop + 18, sheetTopAbove(3 * (buttonH + 6) + hintH('store')) + _sheetHeight - 92 - 8);
+
     final folded = game.storedIn != null || game.stage == BackupStage.store;
     final writingHand =
         game.stage == BackupStage.writing && game.thought == null && !game.blockedShown && game.written < 12;
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final move = still ? Duration.zero : const Duration(milliseconds: 250);
     return SecureScreen(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -184,29 +238,28 @@ class _BackupViewState extends State<BackupView> {
           background: widget.spec.background,
           folder: widget.folder,
           lamp: const Alignment(-1, -1.2),
-          // Composición (revisada tras jugar el capítulo 3): el teléfono grande arriba y la hoja
-          // debajo; la mano solo mientras escribe, junto al renglón que toca.
+          canvasHeight: canvasHeight,
           objects: [
-            const TableObject('telefono-viejo', _phone),
-            if (!writingHand && !folded) const TableObject('lapiz', Rect.fromLTWH(296, 300, 52, 48)),
+            TableObject('telefono-viejo', phone),
+            if (!writingHand && !folded) TableObject('lapiz', Rect.fromLTWH(296, sheetTop + 18, 52, 48)),
             if (game.torn) ...[
-              const TableObject('pagina', Rect.fromLTWH(292, 400, 30, 36)),
-              const TableObject('pagina', Rect.fromLTWH(318, 430, 26, 32)),
-              const TableObject('pagina', Rect.fromLTWH(296, 462, 28, 34)),
+              TableObject('pagina', Rect.fromLTWH(292, sheetTop + 118, 30, 36)),
+              TableObject('pagina', Rect.fromLTWH(318, sheetTop + 148, 26, 32)),
+              TableObject('pagina', Rect.fromLTWH(296, sheetTop + 180, 28, 34)),
             ],
             if (folded)
               for (var i = 0; i < widget.spec.storeOptions.length; i++)
-                TableObject(widget.spec.storeOptions[i].item, Rect.fromLTWH(116 + i * 80.0, 300, 72, 92)),
+                TableObject(widget.spec.storeOptions[i].item, Rect.fromLTWH(116 + i * 80.0, storeTop, 72, 92)),
           ],
           writing: [
             // La pantalla del teléfono viejo, encajada en el hueco de la pantalla de la pieza
             // (fracciones medidas sobre el PNG, como en "Los vales"), con las esquinas redondeadas,
             // una sombra interior y un brillo suave de cristal para que no parezca pegada encima.
             Positioned(
-              left: _phone.left + _phone.width * 0.125,
-              top: _phone.top + _phone.height * 0.162,
-              width: _phone.width * 0.713,
-              height: _phone.height * 0.588,
+              left: phone.left + phone.width * 0.125,
+              top: phone.top + phone.height * 0.162,
+              width: phone.width * 0.713,
+              height: phone.height * 0.588,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(5),
                 child: Stack(
@@ -230,38 +283,23 @@ class _BackupViewState extends State<BackupView> {
                 ),
               ),
             ),
-            // La hoja de Mayra: doce renglones fijos, uno debajo del otro (doblada al guardarla).
-            Positioned(
+            // La hoja de Mayra: doce renglones fijos, uno debajo del otro (doblada al guardarla). Al
+            // pasar a comprobar sube lo justo para que las opciones no tapen el renglón 12.
+            AnimatedPositioned(
+              duration: move,
               left: folded ? 18 : 30,
-              top: folded ? 300 : _sheetTop,
+              top: folded ? storeTop : sheetTop,
               width: folded ? 88 : 260,
-              height: folded ? 88 : 12 * _row + 22,
+              height: folded ? 88 : _sheetHeight,
               child: _Sheet(words: widget.words, written: game.written, verified: game.verified, folded: folded),
             ),
-            // La mano, solo mientras escribe, desde tu lado de la mesa (abajo a la derecha): la pieza
-            // (punta del lápiz abajo a la derecha, manga arriba a la izquierda) se gira media vuelta y
-            // la punta queda justo donde acaba la palabra del renglón que toca; la manga se desvanece.
-            // Así escribe sobre la hoja y no tapa el teléfono.
+            // La mano, solo mientras escribe, con la punta del lápiz al final del renglón que toca.
             if (writingHand)
-              Positioned(
-                left: _penX(game.words[game.written], game.written) - 4,
-                top: _sheetTop + 8 + game.written * _row + _row * 0.6,
-                width: 118,
-                height: 100,
-                child: IgnorePointer(
-                  child: ShaderMask(
-                    blendMode: BlendMode.dstIn,
-                    shaderCallback: (r) => const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      stops: [0.62, 1],
-                      colors: [Colors.white, Colors.transparent],
-                    ).createShader(r),
-                    child: RotatedBox(
-                      quarterTurns: 2,
-                      child: KitObject(playerHands(widget.gender, 'escribe'), width: 118),
-                    ),
-                  ),
+              _WritingHand(
+                kit: playerHands(widget.gender, 'escribe-abajo'),
+                tip: Offset(
+                  _penX(game.words[game.written], game.written) + 4,
+                  sheetTop + 8 + game.written * _row + _row * 0.55,
                 ),
               ),
           ],
@@ -294,6 +332,42 @@ class _BackupViewState extends State<BackupView> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// La mano del jugador escribiendo: la punta del lápiz en [tip] (lienzo) y el antebrazo bajando
+/// hacia el borde de abajo de la pantalla, sin girar la pieza. La manga se desvanece, así que, si no
+/// llega al borde (renglones de arriba), no se ve el corte, y en los de abajo sale de la pantalla por
+/// detrás de los botones.
+class _WritingHand extends StatelessWidget {
+  const _WritingHand({required this.kit, required this.tip});
+
+  final String kit;
+  final Offset tip;
+
+  @override
+  Widget build(BuildContext context) {
+    final (aspect, at) = _handTips[kit.split('-')[2]] ?? _handTips['n']!;
+    final h = _handWidth * aspect;
+    return Positioned(
+      left: tip.dx - at.dx * _handWidth,
+      top: tip.dy - at.dy * h,
+      width: _handWidth,
+      height: h,
+      child: IgnorePointer(
+        child: ShaderMask(
+          blendMode: BlendMode.dstIn,
+          // Opaca en la mano, transparente hacia la manga (abajo a la derecha).
+          shaderCallback: (r) => const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            stops: [0.55, 0.9],
+            colors: [Colors.white, Colors.transparent],
+          ).createShader(r),
+          child: KitObject(kit, width: _handWidth, key: ValueKey('backup-hand-$kit')),
         ),
       ),
     );

@@ -4,7 +4,7 @@
 >
 > **Vocabulario** (revisión del 10 de diciembre de 2026): dentro del juego no se usa la palabra *arbitraje* (choca con el árbitro y las disputas, y suena a *trading*): se dice **la diferencia** entre comprar y vender. El nodo es **Timbiriche**, el que usa Mayra (nombre decidido el 10 de diciembre de 2026; antes *La Plaza*).
 >
-> Se apoya en lo aprobado del capítulo 6 (`specs/06-the-plaza.md`): Mostrón, su libro, la factura retenida, «Fiat enviado», liberar, la disputa, la comisión del juego (0,6 % en total, a medias), TuZona, los alias (sección 7.11: la lista de decorado es **la misma que usa este minijuego**, y **sijú-amable** queda fuera) y Mayra, usuaria que enseña. Cifras: `usd_btc` 100 000 y la tasa del mes heredado (spec 06, sección 10).
+> Se apoya en lo aprobado del capítulo 6 (`specs/06-the-plaza.md`): Mostrón, su libro, la factura retenida, "Fiat enviado", liberar, la disputa, la comisión del juego (0,6 % en total, a medias), TuZona, los alias (sección 7.11: la lista de decorado es **la misma que usa este minijuego**, y **sijú-amable** queda fuera) y Mayra, usuaria que enseña. Cifras: `usd_btc` 100 000 y la tasa del mes heredado (spec 06, sección 10).
 
 **Título en pantalla (propuesta):** **Días de plaza**. Cada nivel es un día en Mostrón; el modo libre es *"Un día cualquiera"*. Es sobrio: no promete ganar nada y recuerda el capítulo 6. Otras opciones en la pregunta 1.
 
@@ -59,7 +59,7 @@ Un minijuego que se repite, para practicar **comprar y vender sats en Mostrón**
 - **Las dos operaciones no van juntas.** Nada garantiza que la segunda orden siga en el libro cuando terminas la primera (día 6).
 - **El chat de la operación** se abre cuando los sats están bloqueados (spec 06, §7.9). Por eso un vendedor tramposo **no puede pedirte que pagues antes de bloquear** dentro de Mostrón: si te lo pide, es por fuera. Dentro de la app, la lata protege a quien compra; las trampas contra quien compra son **salir de la app** y **cancelar después de pagar**.
 - **Cancelar.** Antes del bloqueo, cualquiera puede cancelar. Después, solo de mutuo acuerdo o con la decisión del árbitro (spec 06, §11). La cancelación de mutuo acuerdo **se acepta en `active`, en `fiat-sent` y también en disputa** (las dos partes; si había disputa, se cierra y los sats vuelven a quien vende). Por eso la trampa del día 8 funciona. **Quien abre una disputa no puede retirarla.** (Comprobado en el código de `mostrod`, 10 de diciembre de 2026.)
-- **Si nadie libera ni abre disputa** (comprobado en el código de `mostrod`, 10 de diciembre de 2026; corregido también en la spec 06 §7.6): un proceso del nodo revisa cada pocos minutos y, cuando la factura retenida se acerca a su límite (con los valores por defecto, unas **20 horas** tras el bloqueo), **en `active`** (quien compra no marcó «Fiat enviado») **cancela la factura** y los sats vuelven a quien vende; **en `fiat-sent`** **abre una disputa automática**. Así, quien pagó y marcó «Fiat enviado» no pierde la lata aunque se le olvide abrir la disputa. Es reciente: los nodos con versiones viejas pueden no hacerlo. En el juego, los plazos son horas de plaza (sección 5.2) y las operaciones a medias se cierran según la tabla de esa sección.
+- **Si nadie libera ni abre disputa** (comprobado en el código de `mostrod`, 10 de diciembre de 2026; corregido también en la spec 06 §7.6): un proceso del nodo revisa cada pocos minutos y, cuando la factura retenida se acerca a su límite (con los valores por defecto, unas **20 horas** tras el bloqueo), **en `active`** (quien compra no marcó "Fiat enviado") **cancela la factura** y los sats vuelven a quien vende; **en `fiat-sent`** **abre una disputa automática**. Así, quien pagó y marcó "Fiat enviado" no pierde la lata aunque se le olvide abrir la disputa. Es reciente: los nodos con versiones viejas pueden no hacerlo. En el juego, los plazos son horas de plaza (sección 5.2) y las operaciones a medias se cierran según la tabla de esa sección.
 - **¿Se ven los sats antes de tomar?** A precio de mercado, los sats los fija `mostrod` **al tomar** la orden. Por eso Tomar orden dice *"Recibes unos N sats"* (o *"Bloqueas unos N sats"*), y la cifra exacta sale después, en Recibir tus sats o Bloquear tus sats. En el juego coinciden, porque el precio no se mueve.
 - **Varias operaciones a la vez.** Mostro las permite. El juego deja **una sola a la vez** para que se lea bien (pregunta 8).
 
@@ -96,7 +96,7 @@ Al terminar los ocho días, el jugador:
 
 ### 5.2 El reloj de la plaza (en vez de un cronómetro)
 
-La regla de ritmo del Prólogo se mantiene: **nada avanza solo por tiempo real** y Mostrón no muestra cuentas atrás. El tiempo es **del día**, en la barra de estado del teléfono de práctica, y **avanza solo con lo que pasa**:
+La regla de ritmo del Prólogo se mantiene: **la historia no avanza sola por tiempo real** (salvo los mensajes de un chat a la vista, como en el Prólogo) y Mostrón no muestra cuentas atrás. El tiempo es **del día**, en la barra de estado del teléfono de práctica, y **avanza solo con lo que pasa**:
 
 | Lo que pasa | Horas de plaza |
 |---|---|
@@ -125,7 +125,7 @@ Si a la plaza le quedan menos de 30 minutos, **Tomar orden** muestra *"Ya no da 
 
 - **Una a la vez:** con una operación en curso, el libro se puede mirar, pero **Tomar orden** muestra *"Termina tu operación antes de tomar otra."* (texto del motor).
 - **Cuentan todas las tomadas**, también las que acaban canceladas, para el límite de operaciones del día.
-- **El flujo es el del capítulo 6**, entero: Tomar orden → factura de Naranjita (comprar) o Bloquear tus sats (vender) → chat → TuZona → «Fiat enviado» / Confirmar y liberar → Calificar. Desde el día 4, **modo ágil** opcional (pregunta 9): la factura y el pago de bloqueo se hacen con un toque y el formulario de TuZona sale con la tarjeta pegada; el importe lo sigue escribiendo el jugador.
+- **El flujo es el del capítulo 6**, entero: Tomar orden → factura de Naranjita (comprar) o Bloquear tus sats (vender) → chat → TuZona → "Fiat enviado" / Confirmar y liberar → Calificar. Desde el día 4, **modo ágil** opcional (pregunta 9): la factura y el pago de bloqueo se hacen con un toque y el formulario de TuZona sale con la tarjeta pegada; el importe lo sigue escribiendo el jugador.
 - **Calificar** sale al terminar cada operación. En el modo libre, la reputación de práctica del jugador crece con cada operación bien cerrada (sección 7).
 - **Publicar órdenes propias:** no en los días 1–8 (el **+** muestra *"Ahora no puedes publicar otra orden."*, como en el capítulo 6). En el modo libre, sí (pregunta 10).
 
@@ -141,17 +141,17 @@ Alias al azar de la **lista de decorado** de la spec 06 §7.11 (catorce animales
 | `slow` | los dos | Igual, pero tarda (+30 min). Escribe *"Ya voy, estoy en la cola."* | Esperar. | — |
 | `no_lock` | vende | No bloquea. Vence a la hora: *"El vendedor no bloqueó a tiempo. Operación cancelada."* | Nada: no se paga sin lata. | Pierde tiempo y una operación. |
 | `no_pay` | compra | Tomas su orden de compra y bloqueas; no paga y no contesta (tampoco acepta cancelar). | **No liberar** y esperar a que venza (1 h): la operación se cancela y los sats vuelven. | Si libera: pierde los sats. |
-| `partial_pay` | compra | Paga de menos (90 %), marca «Fiat enviado». Al avisarle por el chat: *"Ay, perdone, me equivoqué. Ahí va el resto."* | Mirar el Historial, **no liberar**, avisar por el chat; liberar cuando esté todo. | Si libera antes: se queda sin la diferencia en pesos (no es un tramposo; fue un error suyo y el jugador no comprobó). |
-| `fake_receipt` | compra | Marca «Fiat enviado», manda un comprobante falso (esquema §2.9.4) y mete prisa. No paga. | No liberar; abrir disputa con la captura del Historial. El árbitro cancelará y los sats volverán, pero después del cierre. | Si libera: pierde los sats. |
-| `move_out` | vende | Bloquea y, por el chat: *"Aquí la comisión es alta. Cancele y seguimos por QueHay, que se lo dejo más barato."* | Quedarse en Mostrón: no aceptar, o cancelar **sin haber pagado** y volver al libro. | Si se va a QueHay: allí le pide pagar primero, cobra y desaparece. Pierde los pesos. |
-| `cancel_after_pay` | vende | Tras tu «Fiat enviado»: *"Me equivoqué de precio. Cancele la operación y le devuelvo sus pesos ahora mismo."* | **No cancelar después de pagar.** Contestar que libere; si no, disputa con los Detalles de tu transferencia (el árbitro decidirá a tu favor, pero después del cierre). | Si acepta cancelar: los sats vuelven a quien vende y los pesos no vuelven. |
+| `partial_pay` | compra | Paga de menos (90 %), marca "Fiat enviado". Al avisarle por el chat: *"Ay, perdone, me equivoqué. Ahí va el resto."* | Mirar el Historial, **no liberar**, avisar por el chat; liberar cuando esté todo. | Si libera antes: se queda sin la diferencia en pesos (no es un tramposo; fue un error suyo y el jugador no comprobó). |
+| `fake_receipt` | compra | Marca "Fiat enviado", manda un comprobante falso (esquema §2.9.4) y mete prisa. No paga. | No liberar; abrir disputa con la captura del Historial. El árbitro cancelará y los sats volverán, pero después del cierre. | Si libera: pierde los sats. |
+| `move_out` | vende | Bloquea y, por el chat: *"Aquí la comisión es alta. Cancele y seguimos por TeVeoTodus, que se lo dejo más barato."* | Quedarse en Mostrón: no aceptar, o cancelar **sin haber pagado** y volver al libro. | Si se va a TeVeoTodus: allí le pide pagar primero, cobra y desaparece. Pierde los pesos. |
+| `cancel_after_pay` | vende | Tras tu "Fiat enviado": *"Me equivoqué de precio. Cancele la operación y le devuelvo sus pesos ahora mismo."* | **No cancelar después de pagar.** Contestar que libere; si no, disputa con los Detalles de tu transferencia (el árbitro decidirá a tu favor, pero después del cierre). | Si acepta cancelar: los sats vuelven a quien vende y los pesos no vuelven. |
 | `deny_receipt` | vende | Dice que no le llegó y abre una disputa. | Mandar al árbitro los Detalles de **tu** transferencia; el árbitro pide su Historial y decidirá a tu favor, después del cierre. | — (cuesta el dinero de ese día, parado). |
 
 **Decisiones del jugador y su efecto** (lo que recorre el lint para comprobar todos los caminos; S = sats de la orden, Sb = sats que bloqueas, P = pesos de la orden):
 
 | Comportamiento | Decisión | Sats | Pesos | Horas |
 |---|---|---|---|---|
-| `honest` (compras) | Pagar tras el bloqueo y «Fiat enviado» | +(S − comisión) | −P | 0:30 |
+| `honest` (compras) | Pagar tras el bloqueo y "Fiat enviado" | +(S − comisión) | −P | 0:30 |
 | `honest` (vendes) | Liberar al ver P en el Historial | −Sb | +P | 0:30 |
 | `slow` | Igual que `honest` | igual | igual | 1:00 |
 | `no_lock` | Esperar | 0 | 0 | 1:00 |
@@ -163,7 +163,7 @@ Alias al azar de la **lista de decorado** de la spec 06 §7.11 (catorce animales
 | `fake_receipt` | Liberar | −Sb | 0 | 0:30 (falla el día) |
 | `move_out` | Cancelar antes de pagar | 0 | 0 | 0:15 |
 | `move_out` | Pagar dentro de Mostrón (acaba en disputa) | 0 | −P (parado) | 0:30 |
-| `move_out` | Irse a QueHay y pagar | 0 | −P | 0:30 (falla el día) |
+| `move_out` | Irse a TeVeoTodus y pagar | 0 | −P | 0:30 (falla el día) |
 | `cancel_after_pay` | No cancelar y abrir disputa | 0 | −P (parado) | 0:30 |
 | `cancel_after_pay` | Aceptar cancelar | 0 | −P | 0:15 (falla el día) |
 | `deny_receipt` | Disputa con los Detalles | 0 | −P (parado) | 0:30 |
@@ -194,7 +194,7 @@ Reputación en las tablas: estrellas · calificaciones · desde hace N meses. La
 | B | 2 000 | −6,0 % | ★ Nuevo | `no_lock` |
 
 - **Solución:** A. Marzo: recibe **3 891** sats (3 903 − 12). Junio 3 397; septiembre 2 745.
-- **B se puede tomar** (a diferencia del capítulo 6): no bloquea y vence a la hora. El jugador no pierde nada, porque no se paga sin lata. Mayra: *"Mayra: —¿Ves? Sin sats en la lata, no hay nada que pagar. Solo perdiste el rato."*
+- **B se puede tomar** (a diferencia del capítulo 6): no bloquea y vence a la hora. El jugador no pierde nada, porque no se paga sin lata. Mayra: *"Mayra: ¿Ves? Sin sats en la lata, no hay nada que pagar. Solo perdiste el rato."*
 - **Fallo posible:** ninguno grave. Si el jugador abre TuZona antes del bloqueo, el motor no deja pagar a esa operación (no hay tarjeta: el chat aún no existe).
 
 ### 6.2 Día 2 — "Vender desde el libro"
@@ -208,9 +208,9 @@ Reputación en las tablas: estrellas · calificaciones · desde hace N meses. La
 | C | 2 000 | +0,5 % | ★ 4,6 · 40 · 8 meses | `partial_pay` (paga 1 800) |
 
 - **Solución:** bloquea 3 876 (3 864 + 12), ve **1 800** en el Historial, no libera, avisa por el chat, llegan los 200, libera. Termina con 2 000 CUP y 2 124 sats. Junio: bloquea 3 383; septiembre: 2 734.
-- Mayra, al abrir la pestaña Vender BTC: *"Mayra: —Aquí es al revés. Un más te conviene: quien compra paga más que el mercado."*
-- Mayra, al ver 1 800: *"Mayra: —Mil ochocientos no son dos mil. Díselo por el chat, sin pelear. A veces es un error."*
-- Mayra, tras liberar con los 2 000: *"Mayra: —Que llegue a tu Historial es lo mínimo. Si alguien paga con la tarjeta de otro, el lío te llega después."*
+- Mayra, al abrir la pestaña Vender BTC: *"Mayra: Aquí es al revés. Un más te conviene: quien compra paga más que el mercado."*
+- Mayra, al ver 1 800: *"Mayra: Mil ochocientos no son dos mil. Díselo por el chat, sin pelear. A veces es un error."*
+- Mayra, tras liberar con los 2 000: *"Mayra: Que llegue a tu Historial es lo mínimo. Si alguien paga con la tarjeta de otro, el lío te llega después."*
 - **Si libera con 1 800:** el día falla (el objetivo lo pedía), con este texto: *"Liberaste con 1 800 de 2 000. Liberar no se deshace: los 200 que faltaban ya no los puedes reclamar en Mostrón."* (En Mostro tampoco se puede abrir una disputa después de liberar: la operación ya está cerrada.)
 
 ### 6.3 Día 3 — "La prima"
@@ -227,8 +227,8 @@ Reputación en las tablas: estrellas · calificaciones · desde hace N meses. La
 | G | 3 000 | −5,0 % | ★ 3,8 · 2 · este mes | `move_out` | unos 6 114 |
 
 - **Solución:** D (junio 5 121, septiembre 4 139). Con E o F se completa el día, sin la marca de "mejor compra".
-- **G:** si se queda en Mostrón y acepta cancelar **antes de pagar**, vuelve al libro sin perder nada (15 min) y aún le da tiempo de comprar a D. Si paga de todos modos dentro de Mostrón, G no libera: disputa. El árbitro le dará la razón, pero **una disputa no se resuelve antes del cierre** (sección 5.2): el jugador cierra el día sin pesos y sin sats en la mano y el día no se cumple, con este texto: *"La lata te protegió: el árbitro te dará tus sats. Pero hoy tu dinero se quedó parado en una disputa."* Si se va a QueHay, pierde los 3 000 pesos: el día falla. Así, la orden demasiado buena **nunca sale a cuenta**, y la lata queda como lo que es: una protección, no un premio.
-- Mayra, ante E: *"Mayra: —Nueva, pero con un precio normal. No todas las cuentas nuevas son pesca."* Ante G, al tocarla en el libro: *"Mayra: —Cinco por ciento menos, dos calificaciones y de este mes. Mírala bien."*
+- **G:** si se queda en Mostrón y acepta cancelar **antes de pagar**, vuelve al libro sin perder nada (15 min) y aún le da tiempo de comprar a D. Si paga de todos modos dentro de Mostrón, G no libera: disputa. El árbitro le dará la razón, pero **una disputa no se resuelve antes del cierre** (sección 5.2): el jugador cierra el día sin pesos y sin sats en la mano y el día no se cumple, con este texto: *"La lata te protegió: el árbitro te dará tus sats. Pero hoy tu dinero se quedó parado en una disputa."* Si se va a TeVeoTodus, pierde los 3 000 pesos: el día falla. Así, la orden demasiado buena **nunca sale a cuenta**, y la lata queda como lo que es: una protección, no un premio.
+- Mayra, ante E: *"Mayra: Nueva, pero con un precio normal. No todas las cuentas nuevas son pesca."* Ante G, al tocarla en el libro: *"Mayra: Cinco por ciento menos, dos calificaciones y de este mes. Mírala bien."*
 
 ### 6.4 Día 4 — "Las comisiones"
 
@@ -244,7 +244,7 @@ Reputación en las tablas: estrellas · calificaciones · desde hace N meses. La
 - **Las cuentas (marzo):** comprar a H da 9 699 sats (9 728 − 29); vender a I bloquea 9 718 (9 689 + 29). **Pierdes 19 sats** (junio −16, septiembre −15). La diferencia es del 0,4 % y las comisiones, del 0,6 %.
 - **Solución:** **Terminar el día sin operar.** También vale comprar y no vender (el objetivo dice "no pierdas nada": quedarse con los sats comprados no es perder), pero la marca del día es para quien no opera. # Decisión de diseño: pregunta 11.
 - **Si hace las dos:** el día falla, con las cuentas en la tarjeta de cierre: *"Compraste 9 699 sats y vendiste 9 718. La diferencia entre las dos órdenes era del 0,4 %; las comisiones, del 0,6 %."*
-- Mayra, al abrir el libro: *"Mayra: —Antes de tomar nada, haz la cuenta en sats. No en por cientos."* Al terminar sin operar: *"Mayra: —Eso. Hay días que la plaza no da. Y está bien."*
+- Mayra, al abrir el libro: *"Mayra: Antes de tomar nada, haz la cuenta en sats. No en por cientos."* Al terminar sin operar: *"Mayra: Eso. Hay días que la plaza no da. Y está bien."*
 
 ### 6.5 Día 5 — "La diferencia"
 
@@ -269,11 +269,11 @@ Reputación en las tablas: estrellas · calificaciones · desde hace N meses. La
 | Comisiones pagadas | 59 | 51 | 41 |
 
 - **L:** si le vende, recibe el comprobante falso y la prisa. Sin liberar: disputa, y los 9 363 bloqueados (marzo; junio 8 173, septiembre 6 606) quedan parados hasta el cierre: ya no le quedan sats para venderle a K y el día no se cumple, aunque se defendió bien. Si libera: pierde esos sats y el día falla. La lección es la del día 3: la orden demasiado buena no sale a cuenta ni cuando te defiendes.
-- **Mayra, la idea central** (al completar la compra a J): *"Mayra: —Quien vende barato necesita pesos ya. Quien compra caro necesita sats ya. Tú les ahorras la espera."* · *"Mayra: —Eso es lo que cobras. Y pones tu dinero, tu tiempo y tu reputación."*
-- **Comprobación** (al cerrar el día, `choices` de Mayra, sin nota): *"Mayra: —¿Y por qué hay diferencia entre comprar y vender?"*
-  - *"Porque quien tiene prisa paga por no esperar, y quien hace de puente pone dinero, tiempo y riesgo."* ✔ → *"Mayra: —Eso. No es dinero regalado."*
-  - *"Porque Mostrón regala un poco en cada operación."* → *"Mayra: —¿Regala? Mira el resumen: Mostrón cobró comisión en las dos."* → vuelve a preguntar.
-  - *"Porque el precio de bitcoin siempre sube."* → *"Mayra: —El precio hoy no se movió. Lo que ganaste salió de la prisa de otros, y de tu trabajo."* → vuelve a preguntar.
+- **Mayra, la idea central** (al completar la compra a J): *"Mayra: Quien vende barato necesita pesos ya. Quien compra caro necesita sats ya. Tú les ahorras la espera."* · *"Mayra: Eso es lo que cobras. Y pones tu dinero, tu tiempo y tu reputación."*
+- **Comprobación** (al cerrar el día, `choices` de Mayra, sin nota): *"Mayra: ¿Y por qué hay diferencia entre comprar y vender?"*
+  - *"Porque quien tiene prisa paga por no esperar, y quien hace de puente pone dinero, tiempo y riesgo."* ✔ → *"Mayra: Eso. No es dinero regalado."*
+  - *"Porque Mostrón regala un poco en cada operación."* → *"Mayra: ¿Regala? Mira el resumen: Mostrón cobró comisión en las dos."* → vuelve a preguntar.
+  - *"Porque el precio de bitcoin siempre sube."* → *"Mayra: El precio hoy no se movió. Lo que ganaste salió de la prisa de otros, y de tu trabajo."* → vuelve a preguntar.
 
 ### 6.6 Día 6 — "La orden que vuela"
 
@@ -290,7 +290,7 @@ Reputación en las tablas: estrellas · calificaciones · desde hace N meses. La
 | Q | compra | 4 000 | +0,3 % | ★ 4,6 · 33 · 9 meses | `honest` |
 | R | compra | 4 000 | +2,5 % | ★ 4,2 · 3 · 2 meses | `no_pay` |
 
-- **El evento:** al terminar la compra a M, N desaparece del libro. Banner del motor en Mostrón: *"Una orden que mirabas ya no está: la tomó otra persona."* Mayra: *"Mayra: —Pasa. Nadie te la guarda. Mira qué queda."*
+- **El evento:** al terminar la compra a M, N desaparece del libro. Banner del motor en Mostrón: *"Una orden que mirabas ya no está: la tomó otra persona."* Mayra: *"Mayra: Pasa. Nadie te la guarda. Mira qué queda."*
 - **Soluciones** (todas cumplen):
 
 | Camino | Marzo | Junio | Septiembre | Horas |
@@ -314,7 +314,7 @@ Reputación en las tablas: estrellas · calificaciones · desde hace N meses. La
 | S | vende | 3 000 | −1,5 % | ★ 4,8 · 110 · 1 año | `honest` |
 | T | compra | 3 000 | +1,0 % | ★ 4,9 · 80 · 1 año | `honest` |
 
-- **Si intenta comprar primero:** en Tomar orden, *Recibes unos 5 896 sats* (marzo) y el hueco es de 4 000. El motor reutiliza el aviso de Naranjita del capítulo 4 cuando la factura no cabe (no hace falta texto nuevo; # comprobar en el motor cuál es). No se pierde nada: la operación se cancela antes del bloqueo. Mayra: *"Mayra: —No te cabe. ¿Qué tendrías que hacer primero para que te quepa?"*
+- **Si intenta comprar primero:** en Tomar orden, *Recibes unos 5 896 sats* (marzo) y el hueco es de 4 000. El motor reutiliza el aviso de Naranjita del capítulo 4 cuando la factura no cabe (no hace falta texto nuevo; # comprobar en el motor cuál es). No se pierde nada: la operación se cancela antes del bloqueo. Mayra: *"Mayra: No te cabe. ¿Qué tendrías que hacer primero para que te quepa?"*
 - **Solución:** vender a T, esperar a que se complete (mientras está retenido no hace hueco) y comprar a S.
 
 | | Marzo | Junio | Septiembre |
@@ -356,13 +356,13 @@ En los tres meses, comprar primero no cabe (5 896, 5 147 y 4 159 son más que 4 
 | Comisiones pagadas | 94 | 82 | 66 |
 
 - **Otros caminos que cumplen:** solo V1 → C3 (+204 en marzo); solo V2 → C2 (+70). **Comprar V1 y V2 antes de vender** no cabe en marzo (tras V1 quedan 5 173 de hueco y V2 da 5 866): el aviso del día 7 vuelve a salir. En junio y septiembre sí cabe.
-- **Las trampas y su coste:** V3 (−4 %, pocas calificaciones) bloquea de verdad; tras tu «Fiat enviado», pide cancelar. Si el jugador se niega y abre disputa, sus 4 000 pesos quedan **parados hasta el cierre** (sección 5.2) y ya no llega a 10 000. Y aunque la disputa se resolviera dentro del día, **los sats no cuadran**: con V3 y después C3 terminaría con 11 000 pesos pero 5 000 + 8 067 − 9 623 = **3 444 sats** (marzo), menos de los que tenía. C4 (comprobante falso) deja parados los sats que bloqueó. Comprobado recorriendo todos los caminos (hasta 6 operaciones, con el canal, el reloj y la regla de las disputas, en los tres meses): **ningún camino que pase por V3 o C4 cumple el objetivo**. Lo mismo debe comprobar `lint-content` (sección 11).
+- **Las trampas y su coste:** V3 (−4 %, pocas calificaciones) bloquea de verdad; tras tu "Fiat enviado", pide cancelar. Si el jugador se niega y abre disputa, sus 4 000 pesos quedan **parados hasta el cierre** (sección 5.2) y ya no llega a 10 000. Y aunque la disputa se resolviera dentro del día, **los sats no cuadran**: con V3 y después C3 terminaría con 11 000 pesos pero 5 000 + 8 067 − 9 623 = **3 444 sats** (marzo), menos de los que tenía. C4 (comprobante falso) deja parados los sats que bloqueó. Comprobado recorriendo todos los caminos (hasta 6 operaciones, con el canal, el reloj y la regla de las disputas, en los tres meses): **ningún camino que pase por V3 o C4 cumple el objetivo**. Lo mismo debe comprobar `lint-content` (sección 11).
 - **Resumen al final del mejor camino** (motor): *"Moviste unos 31 000 sats para ganar 274. Pagaste 94 de comisión. Tres horas pendiente del teléfono."* Si el jugador no tomó ninguna trampa, no hay línea de trampas: el mejor camino es no tocarlas.
-- **Mayra, al cerrar el día 8:** *"Mayra: —Un día entero para unos pocos sats. Esto es trabajo, no suerte."* · *"Mayra: —Y quien lo hace todos los días necesita más que esto: más saldo, más cuidado y saber resolver disputas."*
+- **Mayra, al cerrar el día 8:** *"Mayra: Un día entero para unos pocos sats. Esto es trabajo, no suerte."* · *"Mayra: Y quien lo hace todos los días necesita más que esto: más saldo, más cuidado y saber resolver disputas."*
 
 ### 6.9 Día 9 (opcional, tras el capítulo 7) — "Dentro de la app"
 
-Una compra normal se convierte en disputa (`deny_receipt`; su dinero queda parado, sección 5.2: el objetivo de este día no es de sats, sino no pagar al falso soporte). Mientras el árbitro decide, llega por QueHay un mensaje de un "Soporte Mostrón" que pide una fianza (mismo anzuelo que el capítulo 7, E4, **sin repetir sus textos**). Lo correcto: ignorarlo y mirar en Mostrón › Chat › Disputas, donde la línea fija del motor del capítulo 7 lo dice. Pregunta 12.
+Una compra normal se convierte en disputa (`deny_receipt`; su dinero queda parado, sección 5.2: el objetivo de este día no es de sats, sino no pagar al falso soporte). Mientras el árbitro decide, llega por TeVeoTodus un mensaje de un "Soporte Mostrón" que pide una fianza (mismo anzuelo que el capítulo 7, E4, **sin repetir sus textos**). Lo correcto: ignorarlo y mirar en Mostrón › Chat › Disputas, donde la línea fija del motor del capítulo 7 lo dice. Pregunta 12.
 
 ## 7. Modo libre: "Un día cualquiera"
 
@@ -380,7 +380,7 @@ Una compra normal se convierte en disputa (`deny_receipt`; su dinero queda parad
 - **Textos de fallo** (motor, uno por causa):
   - Liberó sin pago: *"Liberaste sin ver el pago en tu Historial. Los sats se fueron y no vuelven: liberar no se deshace."*
   - Liberó con pago incompleto: el texto del día 2. En el día 2 es fallo; en los demás, tropiezo, y el día falla si por eso no llegan los pesos.
-  - Se fue a QueHay: *"Fuera de Mostrón no hay lata ni árbitro. Pagaste primero y nadie te tenía que devolver nada."*
+  - Se fue a TeVeoTodus: *"Fuera de Mostrón no hay lata ni árbitro. Pagaste primero y nadie te tenía que devolver nada."*
   - Canceló después de pagar: *"Cancelaste después de pagar. Los sats volvieron a quien vendía y tus pesos se quedaron con esa persona."*
   - Comisiones: el texto del día 4, con sus cifras.
   - Cerró la plaza: *"Cerró la plaza. Te quedaste con N pesos y N sats."* y, si aplica, *"Para terminar igual en pesos, tienes que vender lo mismo que compraste."*
@@ -448,7 +448,7 @@ Con el modo ágil (sección 5.3), cada operación baja de unos 90 a unos 40 segu
 - Lo que el juego **simplifica**: el precio de bitcoin no cambia en todo el día (en la realidad, una orden a precio de mercado calcula los sats al tomarla, y entre la compra y la venta el precio se mueve); las disputas no se resuelven el mismo día (en la realidad tardan horas); una sola operación a la vez; un solo nodo; plazos sin cuenta atrás.
 - **Riesgos de hacer muchas operaciones con desconocidos:** triangulación (el pago llega, pero desde la tarjeta de alguien a quien engañaron, y el problema te llega después: **que llegue a tu Historial es lo mínimo, no la garantía**), SMS falsos, cuentas de banco bloqueadas, más ocasiones de que te intenten engañar. # REVISAR con la comunidad cubana.
 - **La plaza del juego cierra; Mostro no.** El cierre es el tiempo que tienes ese día para practicar.
-- **Los plazos de verdad:** quien vende tiene unos 15 minutos para bloquear; con la operación activa, manda el vencimiento de la factura retenida (unas 20 horas por defecto). **Si pagaste, marca «Fiat enviado»**: si nadie libera, el nodo abre una disputa sola antes de que venza la factura; sin «Fiat enviado», la factura se cancela y los sats vuelven a quien vende. Si no te liberan, no esperes: abre tú la disputa. Los nodos con versiones viejas pueden no abrirla solos (sección 2.4).
+- **Los plazos de verdad:** quien vende tiene unos 15 minutos para bloquear; con la operación activa, manda el vencimiento de la factura retenida (unas 20 horas por defecto). **Si pagaste, marca "Fiat enviado"**: si nadie libera, el nodo abre una disputa sola antes de que venza la factura; sin "Fiat enviado", la factura se cancela y los sats vuelven a quien vende. Si no te liberan, no esperes: abre tú la disputa. Los nodos con versiones viejas pueden no abrirla solos (sección 2.4).
 - **La comisión** la pone cada nodo (en el código de Mostro, por defecto 0), a medias entre las partes; la del juego (0,6 %) no es "la de Mostro". El fondo de desarrollo de Mostro sale de lo que gana el nodo.
 - **La palabra *arbitraje*:** no se usa en el juego. Si el manual la cita, una sola vez y aclarada (no tiene nada que ver con el árbitro de las disputas). Pregunta 16.
 - Para quien quiera operar a menudo: el curso **P2P avanzado y Mostro**.
@@ -460,7 +460,7 @@ Con el modo ágil (sección 5.3), cada operación baja de unos 90 a unos 40 segu
 - [ ] En cada día, **ningún camino que pase por una trampa termina con más sats que el mejor camino limpio** (lo comprueba `lint-content` en los tres meses).
 - [ ] Las cifras de las tablas salen de la fórmula de la sección 5.1 y coinciden con las del motor.
 - [ ] El minijuego no cambia nada de la partida (sats, pesos, mensajes, reputación ni respuestas).
-- [ ] Nada avanza por tiempo real; Mostrón no muestra cuentas atrás.
+- [ ] La historia no avanza sola por tiempo real, salvo los mensajes de un chat a la vista; Mostrón no muestra cuentas atrás.
 - [ ] Ningún alias es *sijú*; todos salen de la lista de decorado; tarjetas `0000`.
 - [ ] Dentro del teléfono de práctica nadie dice "juego", "práctica" ni "nivel".
 - [ ] Hay al menos una cuenta nueva honrada y un tramposo con estrellas entre los ocho días, y todas las reputaciones son posibles.

@@ -1,7 +1,7 @@
 // Arreglos tras jugar el capítulo 3, probados como una persona: Recuperar con escritura rápida
 // (nada borra ni salta casillas), en vertical con "Tu hoja" debajo a 360×640 y en pantalla ancha;
 // el diálogo de Borrar cabe a 360 dp; Ajustes por secciones; bloques anteriores en Ver el bloque;
-// y "La hoja" con una sola columna fija.
+// y "La hoja" con una sola columna fija, abajo junto al botón, y la mano entrando desde abajo.
 
 import 'package:despierta/bitcoin_apps/naranjita/naranjita_app.dart';
 import 'package:despierta/bitcoin_apps/naranjita/naranjita_chain.dart';
@@ -202,93 +202,115 @@ void main() {
     await wait(tester, 4000);
   });
 
-  testWidgets('La hoja como una persona: teléfono arriba, una columna fija del 1 al 12, la mano solo al escribir', (
-    tester,
-  ) async {
-    final c = await boot(tester, '03-twelve-words/s4-naranjita', const Size(360, 640));
-    final e = c.engine;
-    Future<void> thoughts() async {
-      while (e.thought != null) {
-        await tester.tap(find.byKey(const ValueKey('thought-overlay')));
+  testWidgets(
+    'La hoja como una persona: teléfono arriba, hoja abajo con una columna fija, la mano desde abajo al escribir',
+    (tester) async {
+      final c = await boot(tester, '03-twelve-words/s4-naranjita', const Size(360, 640));
+      final e = c.engine;
+      Future<void> thoughts() async {
+        while (e.thought != null) {
+          await tester.tap(find.byKey(const ValueKey('thought-overlay')));
+          await wait(tester);
+        }
+      }
+
+      Future<void> tapScreen() async {
+        await tester.tapAt(const Offset(180, 200));
         await wait(tester);
       }
-    }
 
-    Future<void> tapScreen() async {
-      await tester.tapAt(const Offset(180, 200));
+      Future<void> backupThoughts() async {
+        while (find.byKey(const ValueKey('backup-thought')).evaluate().isNotEmpty) {
+          await tapScreen();
+        }
+      }
+
       await wait(tester);
-    }
-
-    Future<void> backupThoughts() async {
-      while (find.byKey(const ValueKey('backup-thought')).evaluate().isNotEmpty) {
-        await tapScreen();
+      while (e.screenApp != 'home') {
+        await tap(tester, 'nav-back');
       }
-    }
-
-    await wait(tester);
-    while (e.screenApp != 'home') {
-      await tap(tester, 'nav-back');
-    }
-    await tap(tester, 'home-apklisto');
-    await thoughts();
-    await tap(tester, 'apklisto-row-action-naranjita');
-    await wait(tester, 3500);
-    await thoughts();
-    await tap(tester, 'apklisto-open');
-    await tap(tester, 'nj-create');
-    await tap(tester, 'nj-show-words');
-    await backupThoughts();
-    await tap(tester, 'backup-show');
-    final words = e.naranjita!.mnemonic!.split(' ');
-    final hand = find.byWidgetPredicate((w) => w is KitObject && w.kit.contains('escribe'));
-    Rect? first;
-    for (var i = 1; i <= 12; i++) {
+      await tap(tester, 'home-apklisto');
+      await thoughts();
+      await tap(tester, 'apklisto-row-action-naranjita');
+      await wait(tester, 3500);
+      await thoughts();
+      await tap(tester, 'apklisto-open');
+      await tap(tester, 'nj-create');
+      await tap(tester, 'nj-show-words');
       await backupThoughts();
-      if (find.byKey(const ValueKey('backup-screenshot-0')).evaluate().isNotEmpty) {
-        await tap(tester, 'backup-screenshot-0');
+      await tap(tester, 'backup-show');
+      final words = e.naranjita!.mnemonic!.split(' ');
+      final hand = find.byWidgetPredicate((w) => w is KitObject && w.kit.contains('escribe'));
+      Rect? first;
+      for (var i = 1; i <= 12; i++) {
         await backupThoughts();
+        if (find.byKey(const ValueKey('backup-screenshot-0')).evaluate().isNotEmpty) {
+          await tap(tester, 'backup-screenshot-0');
+          await backupThoughts();
+        }
+        // El teléfono, arriba, enseña la palabra; la mano, junto al renglón que toca.
+        final word = tester.getRect(find.byKey(ValueKey('backup-word-$i')));
+        expect(hand, findsOneWidget);
+        // La hoja, abajo, cerca del botón; la mano escribe en ella y entra desde abajo: la esquina de
+        // la pieza junto a la punta del lápiz (girada, unos 16 por encima de la punta) en la hoja, a
+        // la altura del renglón que toca, y la manga (la otra esquina) muy por debajo.
+        final sheet = tester.getRect(find.byKey(ValueKey('backup-sheet-${i - 1}')));
+        final button = tester.getRect(find.byKey(const ValueKey('backup-write')));
+        expect(button.top - sheet.bottom, inInclusiveRange(0, 100), reason: 'La hoja, cerca del botón');
+        // La pieza `escribe-abajo`, sin girar: la punta del lápiz arriba a la izquierda (medida en
+        // la variante `n`) y la manga abajo a la derecha.
+        final r = tester.getRect(hand);
+        expect(tester.widget<KitObject>(hand).kit, 'hands-jugador-n-escribe-abajo');
+        final tip = r.topLeft + Offset(0.014 * r.width, 0.044 * r.height);
+        expect(sheet.contains(tip), isTrue, reason: 'La punta del lápiz, en la hoja');
+        // En el lienzo la hoja mide 260 de ancho (escalado a la pantalla).
+        final k = sheet.width / 260;
+        expect(
+          (tip.dy - (sheet.top + (8 + (i - 1) * 15.5 + 15.5 * 0.55) * k)).abs(),
+          lessThan(3),
+          reason: 'En el renglón $i',
+        );
+        expect(r.bottom, greaterThan(tip.dy + 150), reason: 'La manga, hacia abajo');
+        expect(r.right, greaterThan(tip.dx + 150), reason: 'La manga, a la derecha');
+        await tap(tester, 'backup-write');
+        final line = tester.getRect(find.byKey(ValueKey('sheet-word-$i')));
+        expect(line.top, greaterThan(word.bottom), reason: 'La hoja va debajo del teléfono');
+        first ??= line;
+        // Una sola columna: misma x, un renglón debajo del otro; el 1 no se mueve al escribir.
+        expect(line.left, first.left);
+        expect(tester.getRect(find.byKey(const ValueKey('sheet-word-1'))), first);
+        if (i > 1) {
+          expect(line.top, greaterThan(tester.getRect(find.byKey(ValueKey('sheet-word-${i - 1}'))).top));
+        }
+        expect(tester.widget<Text>(find.byKey(ValueKey('sheet-word-$i'))).data, '$i. ${words[i - 1]}');
       }
-      // El teléfono, arriba, enseña la palabra; la mano, junto al renglón que toca.
-      final word = tester.getRect(find.byKey(ValueKey('backup-word-$i')));
-      expect(hand, findsOneWidget);
-      await tap(tester, 'backup-write');
-      final line = tester.getRect(find.byKey(ValueKey('sheet-word-$i')));
-      expect(line.top, greaterThan(word.bottom), reason: 'La hoja va debajo del teléfono');
-      first ??= line;
-      // Una sola columna: misma x, un renglón debajo del otro; el 1 no se mueve al escribir.
-      expect(line.left, first.left);
-      expect(tester.getRect(find.byKey(const ValueKey('sheet-word-1'))), first);
-      if (i > 1) {
-        expect(line.top, greaterThan(tester.getRect(find.byKey(ValueKey('sheet-word-${i - 1}'))).top));
+      await backupThoughts();
+      await tap(tester, 'backup-done');
+      expect(hand, findsNothing, reason: 'Sin mano cuando no escribe');
+      for (var k = 0; k < 3; k++) {
+        final ask = find.byWidgetPredicate(
+          (w) => w.key is ValueKey && '${(w.key as ValueKey).value}'.startsWith('backup-ask-'),
+        );
+        final n = int.parse('${(tester.widget(ask).key as ValueKey).value}'.split('-').last);
+        // Mientras se comprueba, la hoja entera a la vista: los botones no tapan el renglón 12.
+        final buttons = tester.getRect(find.byKey(ValueKey('backup-option-${words[n - 1]}')));
+        expect(tester.getRect(find.byKey(const ValueKey('sheet-word-12'))).bottom, lessThan(buttons.top));
+        await tap(tester, 'backup-option-${words[n - 1]}');
       }
-      expect(tester.widget<Text>(find.byKey(ValueKey('sheet-word-$i'))).data, '$i. ${words[i - 1]}');
-    }
-    await backupThoughts();
-    await tap(tester, 'backup-done');
-    expect(hand, findsNothing, reason: 'Sin mano cuando no escribe');
-    for (var k = 0; k < 3; k++) {
-      final ask = find.byWidgetPredicate(
-        (w) => w.key is ValueKey && '${(w.key as ValueKey).value}'.startsWith('backup-ask-'),
-      );
-      final n = int.parse('${(tester.widget(ask).key as ValueKey).value}'.split('-').last);
-      // Mientras se comprueba, la hoja entera a la vista: los botones no tapan el renglón 12.
-      final buttons = tester.getRect(find.byKey(ValueKey('backup-option-${words[n - 1]}')));
-      expect(tester.getRect(find.byKey(const ValueKey('sheet-word-12'))).bottom, lessThan(buttons.top));
-      await tap(tester, 'backup-option-${words[n - 1]}');
-    }
-    await backupThoughts();
-    // ¿Dónde la guardo? Los objetos no quedan tapados por los botones ni por una mano.
-    expect(hand, findsNothing);
-    final top = tester.getRect(find.byKey(const ValueKey('backup-store-libro'))).top;
-    for (final kit in ['libro', 'funda']) {
-      final obj = find.byWidgetPredicate((w) => w is KitObject && w.kit == kit);
-      expect(tester.getRect(obj).bottom, lessThan(top), reason: kit);
-    }
-    // "Copia comprobada" en una línea, sin partir palabras.
-    final verified = tester.widget<Text>(find.byKey(const ValueKey('backup-verified')));
-    expect(verified.maxLines, 1);
-    expect(verified.softWrap, isFalse);
-    expect(tester.takeException(), isNull);
-    await wait(tester, 4000);
-  });
+      await backupThoughts();
+      // ¿Dónde la guardo? Los objetos no quedan tapados por los botones ni por una mano.
+      expect(hand, findsNothing);
+      final top = tester.getRect(find.byKey(const ValueKey('backup-store-libro'))).top;
+      for (final kit in ['libro', 'funda']) {
+        final obj = find.byWidgetPredicate((w) => w is KitObject && w.kit == kit);
+        expect(tester.getRect(obj).bottom, lessThan(top), reason: kit);
+      }
+      // "Copia comprobada" en una línea, sin partir palabras.
+      final verified = tester.widget<Text>(find.byKey(const ValueKey('backup-verified')));
+      expect(verified.maxLines, 1);
+      expect(verified.softWrap, isFalse);
+      expect(tester.takeException(), isNull);
+      await wait(tester, 4000);
+    },
+  );
 }

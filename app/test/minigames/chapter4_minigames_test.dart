@@ -205,6 +205,71 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+    for (final anim in [false, true]) {
+      testWidgets('las libretas tachan el reparto anterior y apuntan el nuevo debajo'
+          '${anim ? ', con animaciones' : ', sin animaciones'}', (tester) async {
+        _small(tester);
+        var done = false;
+        await tester.pumpWidget(
+          _phone(
+            ChannelView(spec: cubos, text: _t, onComplete: () => done = true, gender: 'f'),
+            reduce: !anim,
+          ),
+        );
+        bool has(String k) => find.byKey(ValueKey(k)).hitTestable().evaluate().isNotEmpty;
+        bool shown(String k) => find.byKey(ValueKey(k)).evaluate().isNotEmpty;
+        // ¿Está tachado el renglón [row] de la libreta de [id]?
+        bool struck(String id, int row) {
+          final paint = find.descendant(
+            of: find.byKey(ValueKey('channel-copy-$id-row-$row')),
+            matching: find.byType(CustomPaint),
+          );
+          return (tester.widget(paint.first) as CustomPaint).foregroundPainter != null;
+        }
+
+        var checked = false;
+        for (var i = 0; i < 120 && !done; i++) {
+          expect(tester.takeException(), isNull);
+          if (has('channel-close') && !checked) {
+            // Tres repartos: 10/0, 7/3 (pagas 3) y 9/1 (Tomás paga 2); los dos primeros, tachados.
+            for (final id in ['tu', 'tomas']) {
+              expect(struck(id, 0) && struck(id, 1), isTrue, reason: '$id: los anteriores, tachados');
+              expect(struck(id, 2), isFalse, reason: '$id: el último, sin tachar');
+              expect(shown('channel-copy-$id-9-1'), isTrue);
+              expect(shown('channel-copy-$id-row-3'), isFalse);
+            }
+            checked = true;
+          }
+          final key = [
+            'channel-open',
+            'channel-bucket-10',
+            'channel-next',
+            'channel-pay',
+            'channel-option-0',
+            'channel-close',
+            'channel-finish',
+          ].where(has).firstOrNull;
+          if (key == 'channel-pay' && shown('channel-copy-tu-10-0')) {
+            // El primer pago: con animaciones reducidas, el tachón está ya en el siguiente cuadro.
+            await tester.tap(find.byKey(const ValueKey('channel-pay')).hitTestable().first);
+            await tester.pump();
+            expect(shown('channel-copy-tu-7-3') && shown('channel-copy-tomas-7-3'), isTrue);
+            if (anim) {
+              // Con animaciones, el tachón cruza y luego se escribe el nuevo.
+              expect(struck('tu', 0), isFalse);
+              await tester.pump(const Duration(milliseconds: 1000));
+            }
+            expect(struck('tu', 0) && struck('tomas', 0), isTrue);
+            expect(struck('tu', 1), isFalse);
+          } else if (key != null) {
+            await tester.tap(find.byKey(ValueKey(key)).hitTestable().first);
+          }
+          await tester.pump(const Duration(milliseconds: 700));
+        }
+        expect(checked, isTrue);
+        expect(done, isTrue);
+      });
+    }
   });
 
   group('La ruta', () {
@@ -508,9 +573,21 @@ void main() {
           final c = tester.getCenter(find.byKey(ValueKey('route-node-$id')));
           final r = RoutePlan.pipeHouse(tester.getSize(find.byType(TablePaper))) * (node.big ? RoutePlan.bigScale : 1);
           final house = Rect.fromCircle(center: c, radius: r);
-          expect(paper.deflate(2).contains(house.topLeft) && paper.deflate(2).contains(house.bottomRight), isTrue,
-              reason: '${lv.id}: la casa de $id, entera');
+          expect(
+            paper.deflate(2).contains(house.topLeft) && paper.deflate(2).contains(house.bottomRight),
+            isTrue,
+            reason: '${lv.id}: la casa de $id, entera',
+          );
           rects['house-$id'] = house;
+          // El nombre también se toca, en 48 × 48 dp; la casa queda encima de los nombres.
+          final hit = tester.getSize(find.byKey(ValueKey('route-name-hit-$id')));
+          expect(hit.width >= 48 && hit.height >= 48, isTrue, reason: '${lv.id}: nombre de $id, $hit');
+          final top = tester.hitTestOnBinding(c).path.map((e) => e.target).whereType<RenderObject>();
+          expect(
+            top.contains(tester.renderObject(find.byKey(ValueKey('route-node-$id')))),
+            isTrue,
+            reason: '${lv.id}: el centro de la casa de $id es de la casa',
+          );
         }
         if (lv.split) {
           final tag = tester.getRect(find.byKey(const ValueKey('route-part-tag')));
