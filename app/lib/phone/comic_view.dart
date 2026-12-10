@@ -1,7 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../bitcoin_apps/maranon/voucher_view.dart';
 import '../bitcoin_apps/naranjita/address_view.dart' show QrView;
+import '../bitcoin_apps/naranjita/lightning/ln_screens.dart' show InvoiceFace;
+import 'screen_quad.dart';
 import '../engine/model.dart';
 import 'effects.dart';
 import 'game_controller.dart';
@@ -12,6 +16,52 @@ import 'game_controller.dart';
 String imageAssetPath(String folder, String id) {
   if (id.contains('/')) return 'assets/images/$id.webp';
   return folder.isEmpty ? 'assets/images/$id.webp' : 'assets/images/$folder/$id.webp';
+}
+
+/// ¿Es una variante por género de una imagen del guion (`…/IMG-NNN-m.webp`, `-f`, `-n`)?
+final _variantRe = RegExp(r'^assets/images/(?:.+/)?IMG-\d{3}-[mfn]\.webp$');
+
+/// De todos los assets empaquetados, las variantes por género de las imágenes del guion.
+Set<String> imageVariantsOf(Iterable<String> assets) => {
+  for (final a in assets)
+    if (_variantRe.hasMatch(a)) a,
+};
+
+/// Ruta del WebP que se muestra para una imagen del guion, según el género del jugador (script.md
+/// §8.0): si existe `IMG-NNN-<género>.webp`, esa; si no, `IMG-NNN-n.webp`; si no hay variantes,
+/// `IMG-NNN.webp`. Las tres variantes comparten encuadre (`screen`/`screen_corners` valen igual).
+/// [variants] son las variantes empaquetadas ([imageVariantsOf]); sin ellas, la imagen base.
+String sceneImageAsset(String folder, String id, {Gender gender = Gender.n, Set<String> variants = const {}}) {
+  final base = imageAssetPath(folder, id);
+  if (variants.isEmpty) return base;
+  final stem = base.substring(0, base.length - '.webp'.length);
+  for (final g in {gender, Gender.n}) {
+    final v = '$stem-${g.name}.webp';
+    if (variants.contains(v)) return v;
+  }
+  return base;
+}
+
+/// Género del jugador y variantes de imagen empaquetadas, para que [SceneImage] (y lo que lee el
+/// tamaño de la viñeta) elija la variante. Va encima del navegador, así llega a todas las rutas.
+/// Sin este ámbito (tests sueltos), se usa la imagen base.
+class SceneImageScope extends InheritedWidget {
+  const SceneImageScope({super.key, required this.gender, required this.variants, required super.child});
+
+  final Gender gender;
+  final Set<String> variants;
+
+  static SceneImageScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SceneImageScope>();
+
+  /// Ruta de la imagen [id] de [folder] para el jugador de este contexto.
+  static String assetOf(BuildContext context, String folder, String id) {
+    final s = maybeOf(context);
+    return s == null ? imageAssetPath(folder, id) : sceneImageAsset(folder, id, gender: s.gender, variants: s.variants);
+  }
+
+  @override
+  bool updateShouldNotify(SceneImageScope old) => gender != old.gender || !identical(variants, old.variants);
 }
 
 class SceneImage extends StatelessWidget {
@@ -29,7 +79,7 @@ class SceneImage extends StatelessWidget {
       builder: (context, c) {
         final px = (c.maxWidth * MediaQuery.devicePixelRatioOf(context)).round();
         return Image.asset(
-          imageAssetPath(folder, id),
+          SceneImageScope.assetOf(context, folder, id),
           fit: BoxFit.cover,
           width: c.maxWidth,
           height: c.maxHeight,
@@ -79,25 +129,43 @@ class _ComicViewState extends State<ComicView> {
     if (scene.effect == 'grayscale') {
       image = ColorFiltered(colorFilter: saturation(grayscaleSaturation(e.salto)), child: image);
     }
-    // Línea `invoice` (script.md §2.5): el QR de la factura sobre la pantalla en blanco del dibujo.
+    // Línea `invoice` (script.md §2.5): la factura de Naranjita (cabecera, importe, nota y QR) en
+    // la pantalla del teléfono del dibujo, en perspectiva si hay `screen_corners`.
     // Línea `voucher` (script.md §8.4): el vale de papel con su QR falso sobre la viñeta.
+    final asset = SceneImageScope.assetOf(context, e.chapter.folder, scene.image ?? '');
     final voucher = e.comicVoucher;
     if (voucher != null) {
       image = InvoiceOnImage(
         image: image,
-        asset: imageAssetPath(e.chapter.folder, scene.image ?? ''),
+        asset: asset,
         code: voucher.token,
         screen: voucher.screen,
-        builder: (side) => VoucherPaper(key: const ValueKey('comic-voucher'), voucher: voucher, size: side),
+        corners: voucher.corners,
+        builder: (s) => Center(
+          child: VoucherPaper(
+            key: const ValueKey('comic-voucher'),
+            voucher: voucher,
+            width: VoucherPaper.widthToFit(s),
+          ),
+        ),
+        card: (box) => VoucherCard(voucher: voucher, box: box),
       );
     }
     final invoice = e.comicInvoice;
+    final invoiceLine = e.currentLine?.invoice;
     if (invoice != null) {
+      Widget face(Size s) => SizedBox.fromSize(
+        size: s,
+        child: InvoiceFace(code: invoice.code, sats: invoice.sats, note: invoice.note),
+      );
       image = InvoiceOnImage(
         image: image,
-        asset: imageAssetPath(e.chapter.folder, scene.image ?? ''),
-        code: invoice,
-        screen: e.currentLine?.invoice?.screen,
+        asset: asset,
+        code: invoice.code,
+        screen: invoiceLine?.screen,
+        corners: invoiceLine?.corners,
+        builder: face,
+        card: (box) => InvoiceCard(box: box, child: face),
       );
     }
     final caption = e.caption;
@@ -475,9 +543,11 @@ class EndView extends StatelessWidget {
   }
 }
 
-/// El QR de una factura dibujado sobre una viñeta: en [screen] (`[x, y, ancho, alto]`, fracciones de
-/// la imagen) o, sin él, en una tarjeta centrada. La imagen va con `BoxFit.cover`, así que el motor
-/// lee su tamaño para colocar el QR donde está la pantalla del dibujo.
+/// Lo que el motor dibuja sobre la pantalla (o el papel) de una viñeta: con [corners]
+/// (`screen_corners`, 8 fracciones de la imagen), deformado en perspectiva hasta esas 4 esquinas y
+/// recortado con esquinas redondeadas; con [screen] (`[x, y, ancho, alto]`), en ese rectángulo; sin
+/// ninguno, [card] (por defecto, una tarjeta centrada). La imagen va con `BoxFit.cover`, así que el
+/// motor lee su tamaño para colocarlo donde está la pantalla del dibujo.
 class InvoiceOnImage extends StatefulWidget {
   const InvoiceOnImage({
     super.key,
@@ -485,16 +555,23 @@ class InvoiceOnImage extends StatefulWidget {
     required this.asset,
     required this.code,
     this.screen,
+    this.corners,
     this.builder,
+    this.card,
   });
 
-  /// Lo que se dibuja en la pantalla (por defecto, el QR de [code]); recibe el lado.
-  final Widget Function(double side)? builder;
+  /// Lo que se dibuja en la pantalla, al tamaño que recibe (por defecto, el QR de [code], cuadrado y
+  /// centrado).
+  final Widget Function(Size size)? builder;
+
+  /// Sin [screen] ni [corners]: lo que va sobre la viñeta, que recibe su tamaño.
+  final Widget Function(Size box)? card;
 
   final Widget image;
   final String asset;
   final String code;
   final List<double>? screen;
+  final List<double>? corners;
 
   @override
   State<InvoiceOnImage> createState() => _InvoiceOnImageState();
@@ -507,10 +584,12 @@ class _InvoiceOnImageState extends State<InvoiceOnImage> {
     if (mounted) setState(() => _size = Size(info.image.width.toDouble(), info.image.height.toDouble()));
   }, onError: (_, _) {});
 
+  bool get _placed => widget.screen?.length == 4 || cornersFrom(widget.corners) != null;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_stream == null && widget.screen != null) {
+    if (_stream == null && _placed) {
       _stream = AssetImage(widget.asset).resolve(createLocalImageConfiguration(context))..addListener(_listener);
     }
   }
@@ -521,48 +600,83 @@ class _InvoiceOnImageState extends State<InvoiceOnImage> {
     super.dispose();
   }
 
+  Widget _content(Size s) {
+    final b = widget.builder;
+    if (b != null) return b(s);
+    final side = s.shortestSide;
+    return Center(
+      child: ColoredBox(
+        key: const ValueKey('comic-invoice-qr'),
+        color: Colors.white,
+        child: QrView(widget.code.toUpperCase(), size: side),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, box) {
-        final sc = widget.screen;
         final img = _size;
-        Rect rect;
-        if (sc != null && sc.length == 4 && img != null && img.width > 0) {
-          // BoxFit.cover: la imagen se escala hasta cubrir y se centra.
-          final k = [box.maxWidth / img.width, box.maxHeight / img.height].reduce((a, b) => a > b ? a : b);
-          final dx = (box.maxWidth - img.width * k) / 2, dy = (box.maxHeight - img.height * k) / 2;
-          rect = Rect.fromLTWH(
-            dx + sc[0] * img.width * k,
-            dy + sc[1] * img.height * k,
-            sc[2] * img.width * k,
-            sc[3] * img.height * k,
+        final fit = img != null && img.width > 0 && img.height > 0 ? coverFit(box.biggest, img) : null;
+        final corners = cornersFrom(widget.corners);
+        final sc = widget.screen;
+        final Widget over;
+        if (fit != null && corners != null) {
+          over = QuadScreen(
+            key: const ValueKey('comic-screen-quad'),
+            corners: [for (final c in corners) fit(c)],
+            builder: _content,
           );
+        } else if (fit != null && sc != null && sc.length == 4) {
+          final rect = Rect.fromPoints(fit(Offset(sc[0], sc[1])), fit(Offset(sc[0] + sc[2], sc[1] + sc[3])));
+          over = Positioned.fromRect(rect: rect, child: _content(rect.size));
+        } else if (widget.card != null) {
+          over = Positioned.fill(child: widget.card!(box.biggest));
         } else {
           final side = box.maxWidth * 0.5;
-          rect = Rect.fromCenter(center: box.biggest.center(Offset.zero), width: side, height: side);
+          final rect = Rect.fromCenter(center: box.biggest.center(Offset.zero), width: side, height: side);
+          over = Positioned.fromRect(rect: rect, child: _content(rect.size));
         }
-        final side = rect.shortestSide;
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            widget.image,
-            Positioned(
-              left: rect.center.dx - side / 2,
-              top: rect.center.dy - side / 2,
-              width: side,
-              height: side,
-              child:
-                  widget.builder?.call(side) ??
-                  ColoredBox(
-                    key: const ValueKey('comic-invoice-qr'),
-                    color: Colors.white,
-                    child: QrView(widget.code.toUpperCase(), size: side),
-                  ),
-            ),
-          ],
-        );
+        return Stack(fit: StackFit.expand, children: [widget.image, over]);
       },
+    );
+  }
+}
+
+/// Con `BoxFit.cover`, dónde cae en una caja de tamaño [box] un punto de la imagen de tamaño [img]
+/// dado en fracciones (la imagen se escala hasta cubrir y se centra).
+Offset Function(Offset fraction) coverFit(Size box, Size img) {
+  final k = math.max(box.width / img.width, box.height / img.height);
+  final dx = (box.width - img.width * k) / 2, dy = (box.height - img.height * k) / 2;
+  return (f) => Offset(dx + f.dx * img.width * k, dy + f.dy * img.height * k);
+}
+
+/// La factura en una viñeta sin `screen`: el teléfono de quien cobra, en vertical y centrado, con su
+/// pantalla de Naranjita.
+class InvoiceCard extends StatelessWidget {
+  const InvoiceCard({super.key, required this.box, required this.child});
+
+  final Size box;
+  final Widget Function(Size size) child;
+
+  @override
+  Widget build(BuildContext context) {
+    // Proporción de una pantalla de teléfono (9 × 16), sin pasar del 60 % del ancho ni del 62 % del alto.
+    final w = math.min(box.width * 0.6, box.height * 0.62 * 9 / 16);
+    final s = Size(w, w * 16 / 9);
+    return Align(
+      alignment: const Alignment(0, -0.35),
+      child: Container(
+        key: const ValueKey('comic-invoice-card'),
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1B1E21),
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 10, offset: Offset(0, 4))],
+        ),
+        child: ClipRRect(borderRadius: BorderRadius.circular(12), child: child(s)),
+      ),
     );
   }
 }

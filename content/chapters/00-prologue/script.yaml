@@ -26,7 +26,7 @@ phone:
     teveotodus:
       - { name: Grupo del barrio, preview: "¿A alguien le llegó la corriente?", sender: Mayra }
       - { name: Compra y venta del barrio, preview: Vendo ventilador recargable. Poco uso., sender: Mercy }
-      - { name: Familia, preview: Avísame cuando tengas corriente. }
+      - { name: Tía Carmen, preview: Avísame cuando tengas corriente. }
       - { name: Canal oficial, preview: "📢 ¡Ya puedes pagar la electricidad desde tu teléfono! 💡 Más cómodo, sin colas. Leer más" }
 
 # --- Indicador "Tu dinero" (spec §5) --------------------------------------------
@@ -62,8 +62,8 @@ salary:
     rate:
       value: 515
       unit: CUP por 1 USD
-      source: elTOQUE, TRMI (en el juego, elTope). Interpolado entre 500 (10 feb 2026) y 545 (13 may 2026)
-      date: "marzo de 2026 (interpolado)"   # REVISAR: dato exacto de elTOQUE
+      source: "Valor de referencia del juego (elTope, ficticio). Nota histórica: se inspiró en la TRMI de elTOQUE, interpolada entre 500 (10 feb 2026) y 545 (13 may 2026)"
+      date: "marzo de 2026"   # Valores de referencia del juego: no dependen de datos reales (decidido el 9 dic 2026)
     huevo:
       value: 127
       unit: CUP la unidad
@@ -540,16 +540,17 @@ scenes:
       # Número inventado e imposible: NO pasa la verificación de Luhn, así que no puede
       # coincidir con ninguna tarjeta real. Es el mismo que `transfer.card` de s3-tuzona,
       # j1-tuzona y j2-tuzona: si se cambia aquí, se cambia allí.
-      # Luhn de 9204 9598 1234 5679:
+      # Todas las tarjetas del juego son `0000 0000 0000` + cuatro cifras distintas por persona
+      # (decidido el 9 de diciembre de 2026; ninguna tarjeta real empieza por 0000).
+      # Luhn de 0000 0000 0000 3742:
       #   Se duplica una cifra sí y otra no, empezando por la primera de la izquierda
-      #   (16 cifras): 9 0 9 9 1 3 5 7 → 18 0 18 18 2 6 10 14 → (restando 9 si pasa de 9)
-      #   9 0 9 9 2 6 1 5 = 41.
-      #   Las otras cifras: 2 4 5 8 2 4 6 9 = 40.
-      #   Total: 41 + 40 = 81. 81 mod 10 = 1 ≠ 0 → no es un número de tarjeta válido.
+      #   (16 cifras): 0 0 0 0 0 0 3 4 → 0 0 0 0 0 0 6 8 = 14.
+      #   Las otras cifras: 0 0 0 0 0 0 7 2 = 9.
+      #   Total: 14 + 9 = 23. 23 mod 10 = 3 ≠ 0 → no es un número de tarjeta válido.
       - id: l6
         speaker: system
         from: Yunior
-        text: "9204 9598 1234 5679"
+        text: "0000 0000 0000 3742"
         goto: l9
       - id: l7
         speaker: player
@@ -579,7 +580,7 @@ scenes:
       to: Yunior
       amount: 3450
       note: Paquete de pollo
-      card: "9204 9598 1234 5679"      # NO pasa Luhn (cálculo en s3-yunior/l6)
+      card: "0000 0000 0000 3742"      # NO pasa Luhn (cálculo en s3-yunior/l6)
       card_error: Tarjeta no válida. Revisa el número.
       friends: [Yunior]
     lines:
@@ -597,7 +598,7 @@ scenes:
         hint:
           home: Toca Transferir.
           transfer: Elige A un amigo o A una tarjeta.
-          card: "La tarjeta de Yunior está en su chat. Si no la tienes, vuelve con la flecha y elige A un amigo."
+          card: "Escribe aquí la tarjeta de Yunior o pégala con Pegar: está en su chat. Si no la tienes, vuelve con la flecha y elige A un amigo."
           friends: Toca a Yunior.
           form: Revisa los datos y toca ACEPTAR.
       - id: l3
@@ -962,7 +963,7 @@ scenes:
       to: Yunior
       amount: 4900
       note: Paquete de pollo
-      card: "9204 9598 1234 5679"      # La misma tarjeta de Yunior (s3-yunior/l6). NO pasa Luhn.
+      card: "0000 0000 0000 3742"      # La misma tarjeta de Yunior (s3-yunior/l6). NO pasa Luhn.
       card_error: Tarjeta no válida. Revisa el número.
       friends: [Yunior]
     lines:
@@ -977,7 +978,7 @@ scenes:
         hint:
           home: Toca Transferir.
           transfer: Elige A un amigo o A una tarjeta.
-          card: "La tarjeta de Yunior está en su chat. Si no la tienes, vuelve con la flecha y elige A un amigo."
+          card: "Escribe aquí la tarjeta de Yunior o pégala con Pegar: está en su chat. Si no la tienes, vuelve con la flecha y elige A un amigo."
           friends: Toca a Yunior.
           form: Revisa los datos y toca ACEPTAR.
       - id: l3
@@ -1082,7 +1083,7 @@ scenes:
       to: Yunior
       amount: 6500
       note: Paquete de pollo
-      card: "9204 9598 1234 5679"      # La misma tarjeta de Yunior (s3-yunior/l6). NO pasa Luhn.
+      card: "0000 0000 0000 3742"      # La misma tarjeta de Yunior (s3-yunior/l6). NO pasa Luhn.
       card_error: Tarjeta no válida. Revisa el número.
       friends: [Yunior]
     lines:
@@ -1097,7 +1098,7 @@ scenes:
         hint:
           home: Toca Transferir.
           transfer: Elige A un amigo o A una tarjeta.
-          card: "La tarjeta de Yunior está en su chat. Si no la tienes, vuelve con la flecha y elige A un amigo."
+          card: "Escribe aquí la tarjeta de Yunior o pégala con Pegar: está en su chat. Si no la tienes, vuelve con la flecha y elige A un amigo."
           friends: Toca a Yunior.
           form: Revisa los datos y toca ACEPTAR.
       - id: l3

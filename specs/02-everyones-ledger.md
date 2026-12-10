@@ -16,7 +16,7 @@ Es el día siguiente al capítulo 1. Faro dejó dos preguntas abiertas: *¿por q
 6. Apklisto avisa: **Naranjita 1.1**. La actualizas, abres tu movimiento de 21 000 sats y lo **ves dentro de su bloque**, con muchos bloques encima. Llega uno nuevo mientras miras.
 7. **Faro cierra:** le cuentas lo que viste. Ahora sí sabes quién lleva la cuenta: todos.
 
-**Duración:** 16–17 minutos (aceptado por la persona el 9 de diciembre de 2026, por encima del objetivo general de 10–15: el capítulo tiene dos minijuegos y una app nueva). Ver §4.
+**Duración:** unos 16–17 minutos (ver §4). **La duración es solo una referencia** (decidido por la persona el 9 de diciembre de 2026, para todos los capítulos): no hay máximo y no se recorta nada por tiempo.
 
 **El mes se hereda** del Prólogo, como en el capítulo 1 (`salto`): solo cambia el indicador "Tu dinero". No hay frases distintas por mes.
 
@@ -82,7 +82,7 @@ E6 Apklisto: actualizar Naranjita 1.1 → tu pago en su bloque → llega un bloq
 E7 Cierre: el jugador le cuenta a Faro lo del bloque → P4, P5 → "Fin del capítulo 2" → portada del capítulo 3 (IMG-005)
 ```
 
-Duración orientativa (revisada el 9 de diciembre de 2026): E1 1:15 · E2 0:45 + minijuego 1 2:45 · E3 1:00 · E4 minijuego 2 4:45 · E5 2:00 · E6 2:30 · E7 1:15. Total ≈ 16:15, dentro de los 16–17 minutos aceptados. Si las pruebas con personas pasan de 17, se recorta en este orden: (1) la viñeta IMG-004 (E5 empieza en la pantalla de bloqueo); (2) el pago de Mayra al jugador (5.3, paso 4); (3) **solo como último recurso**, la ronda en la que gana el jugador (6.3, paso 10), porque sin ella no hay página 5 y el sello no rompe ninguna página de encima (revisión del guion, 9 de diciembre de 2026). Ahora no se recorta nada. **El sello (6.4) no se recorta:** es lo que explica la "cadena". Si algún día se quita la ronda del jugador, el sello de la 4 cambia igual y ninguna página se marca en rojo; por eso los textos hablan de "las de encima".
+Duración orientativa (revisada el 9 de diciembre de 2026): E1 1:15 · E2 0:45 + minijuego 1 2:45 · E3 1:00 · E4 minijuego 2 4:45 · E5 2:00 · E6 2:30 · E7 1:15. Total ≈ 16:15, como referencia. No se recorta nada por tiempo (decisión de la persona, 9 de diciembre de 2026). La ronda en la que gana el jugador (6.3, paso 10) es necesaria: sin ella no hay página 5 y el sello no rompe ninguna página de encima. **El sello (6.4) tampoco se quita:** es lo que explica la "cadena". Si algún día se quita la ronda del jugador, el sello de la 4 cambia igual y ninguna página se marca en rojo; por eso los textos hablan de "las de encima".
 
 No hay derrota ni bucle. Los minijuegos no se pierden.
 
@@ -304,7 +304,7 @@ Si el jugador toca **Copiar la página** en el paso 8: *"Mira el premio. ¿Qué 
 - **Pistas** (una por botón): *"Toca Tirar."* · *"Toca Comprobar."* · *"Mira la lista: si todo tiene ✓, copia la página."* · *"Hay un ✗: mira el premio. Rechaza la página."* · *"Elige lo que crees que va a pasar."* · *"Toca Pasar páginas."* · *"Toca Terminar."*
 - **Accesibilidad:** con animaciones reducidas, los dados aparecen sin rodar y la barra se llena sin animación.
 - **Duración:** 4:30–4:45, unos 22 toques.
-- **Versión mínima viable:** ronda 1 (pasos 1–6), la página tramposa (7–9) sin la ronda que gana el jugador (es el último recorte posible del capítulo, §4: sin ella el sello no rompe ninguna página de encima), el sello (11–12, imprescindible) y el halving (13–16) con la tabla sin animar. Dados como cuadrados con puntos; sellos como cuatro círculos de colores.
+- **Versión mínima viable:** ronda 1 (pasos 1–6), la página tramposa (7–9) con la ronda que gana el jugador (10: sin ella el sello no rompe ninguna página de encima; solo caería si el motor no llega, nunca por tiempo), el sello (11–12, imprescindible) y el halving (13–16) con la tabla sin animar. Dados como cuadrados con puntos; sellos como cuatro círculos de colores.
 
 > **Exactitud (REVISAR en el manual):** (1) en Bitcoin vale la cadena con más trabajo acumulado; dos mineros pueden ganar a la vez y la red se queda con la rama que crece; el juego no lo muestra. (2) Un minero con mucha potencia gana más a menudo; los dados lo igualan. (3) Rehacer bloques "más rápido que todos juntos" es una simplificación del ataque del 51 %. (4) Lo que se comprueba de verdad es mucho más (firmas, formato, tamaño); el juego enseña tres cosas: trabajo, fondos y premio.
 
@@ -390,7 +390,7 @@ Reglas de siempre: ilustración plana o cómic, primera persona, el protagonista
 
 **Sin reutilizadas.** `01-melting-money/IMG-005` es solo la portada del capítulo 2 (ya se ve al final del capítulo 1): no sirve para E2 porque muestra un bombillo encendido en apagón, una cara visible y un cuaderno central que sugiere un libro maestro.
 
-**Prescindibles si hace falta recortar:** IMG-003 (el minijuego 2 puede usar también IMG-002 de fondo) e IMG-004 (E5 puede empezar directamente en la pantalla de bloqueo con un pensamiento).
+**Prescindibles si una imagen no llega:** IMG-003 (el minijuego 2 puede usar también IMG-002 de fondo) e IMG-004 (E5 puede empezar directamente en la pantalla de bloqueo con un pensamiento).
 
 **Lo que no se encarga (lo hace el motor):** los cuadernos y sus líneas, los dados, las páginas y sus sellos, la barra de puntos, las pantallas de Naranjita 1.1 y su vista de bloques.
 
@@ -420,7 +420,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 ## 14. Criterios de aceptación
 
 **Duración y flujo**
-- [ ] Una persona que lee a ritmo normal termina el capítulo en unos 16–17 minutos (tres personas, Android de gama baja).
+- [ ] Se mide cuánto tarda una persona que lee a ritmo normal (tres personas, Android de gama baja); la estimación es de 16–17 minutos (referencia; no es un límite).
 - [ ] Empieza el día siguiente al capítulo 1, en el mismo mes, con el indicador de ese mes en E1 y E7.
 - [ ] Nada avanza solo por tiempo; los minijuegos no tienen cronómetro; el bloque nuevo llega con un toque.
 - [ ] El panel de objetivos sigue el orden de §4.8.
@@ -479,8 +479,8 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 1. Título: **"El libro de todos"** (archivo `specs/02-everyones-ledger.md`; portada del capítulo 1, `curriculum.md`, `game-design.md` y la nota de `forbidden-terms.yaml` actualizados).
 2. **Faro guía el capítulo** por Susurro; no hay guía local. Teresa desaparece: el portal es de Rolando, "los cuadernos" son un invento de Mayra y las explicaciones las da Faro en las pausas (E3) y después (E5, E7). Faro sigue sabiendo solo lo que el jugador le cuenta.
 3. Yosvany se queda con ese nombre.
-4. Duración: 16–17 minutos, aceptada.
-5. Revisión del 9 de diciembre de 2026 aplicada: viñeta nueva para E2, cuarta regla de los dados, "Si está confirmado, está en un bloque", nuevo orden de recorte y los menores.
+4. Duración: 16–17 minutos, aceptada. (Desde el 9 de diciembre de 2026, la duración es solo una referencia en todos los capítulos.)
+5. Revisión del 9 de diciembre de 2026 aplicada: viñeta nueva para E2, cuarta regla de los dados, "Si está confirmado, está en un bloque", nuevo orden de recorte (sustituido el 9 de diciembre de 2026: no se recorta nada por tiempo) y los menores.
 6. Tras jugar (9 de diciembre de 2026): los cuadernos son una necesidad (sin efectivo y sin TuZona, las cuentas del barrio se llevan a mano), no un juego de Mayra. Se queda la unidad "puntos"; el premio no lo paga nadie: son puntos nuevos con regla (Yosvany lo pregunta en la ronda 1).
 
 **Resueltas con la aprobación (9 de diciembre de 2026):** se siguen las recomendaciones.

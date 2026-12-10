@@ -7,11 +7,13 @@ import 'package:flutter/services.dart';
 
 import '../engine/debug_start.dart';
 import '../engine/game_state.dart';
+import '../engine/glossary.dart';
 import '../engine/loader.dart';
 import '../engine/model.dart';
 import '../engine/storage/save_store.dart';
 import '../bitcoin_apps/naranjita/wallet/naranjita_wallet.dart';
 import '../engine/story_engine.dart';
+import 'comic_view.dart' show imageVariantsOf;
 import 'ui_strings.dart';
 
 const _contentRoot = 'assets/content';
@@ -27,12 +29,20 @@ const knownChapterFolders = [
   '03-twelve-words',
   '04-the-lightning',
   '05-the-blackout',
+  '06-the-plaza',
 ];
 
 /// Une el motor con la interfaz: reparte los eventos de animación, guarda la partida y pasa de
 /// un capítulo al siguiente (script.md §13).
 class GameController extends ChangeNotifier {
-  GameController(this.chapters, StoryEngine engine, this.store, {this.characters = const {}}) {
+  GameController(
+    this.chapters,
+    StoryEngine engine,
+    this.store, {
+    this.characters = const {},
+    this.imageVariants = const {},
+    this.glossary = Glossary.empty,
+  }) {
     _attach(engine);
   }
 
@@ -40,6 +50,13 @@ class GameController extends ChangeNotifier {
   final List<Chapter> chapters;
   final SaveStore store;
   final Map<String, String> characters;
+
+  /// Variantes por género de las imágenes del guion que van en el APK (`IMG-NNN-m.webp`…,
+  /// script.md §8.0). Vacío si no se pudo leer el manifiesto: entonces, la imagen base.
+  final Set<String> imageVariants;
+
+  /// El glosario del canon para el diccionario "Palabras" de Mis notas (T-050).
+  final Glossary glossary;
 
   late StoryEngine engine;
   late HudController hud;
@@ -87,6 +104,11 @@ class GameController extends ChangeNotifier {
     final characters = parseCharacters(await b.loadString('$_contentRoot/canon/characters.yaml'));
     final chapters = <Chapter>[];
     final assets = await _assetList(b);
+    // Sin glosario (un APK viejo o un test con otro bundle), Mis notas no muestra Palabras.
+    var glossary = Glossary.empty;
+    try {
+      glossary = Glossary.parse(await b.loadString('$_contentRoot/canon/glossary.yaml'), assets: assets);
+    } catch (_) {}
     for (final f in folders ?? chapterFolders(assets)) {
       final dir = '$_contentRoot/chapters/$f';
       // No todos los capítulos tienen preguntas. Sin manifiesto, se prueba a leerlas.
@@ -145,6 +167,8 @@ class GameController extends ChangeNotifier {
       _newEngine(chapter, saved, records, characters, s, chapters),
       s,
       characters: characters,
+      imageVariants: imageVariantsOf(assets ?? const {}),
+      glossary: glossary,
     )..noticeSeen = noticeSeen;
     c.engine.start();
     return c;
@@ -319,7 +343,7 @@ class GameController extends ChangeNotifier {
       _loadingTimer = null;
       return;
     }
-    _loadingTimer ??= Timer(StoryEngine.loadingTime, () {
+    _loadingTimer ??= Timer(engine.loadingDuration, () {
       _loadingTimer = null;
       engine.loadingDone();
     });
@@ -448,4 +472,9 @@ extension NotebookPages on GameController {
       NotebookSheet(UiStrings.chapterTitle(e.chapter.number, e.chapter.title), e.notebookPage),
     ];
   }
+
+  /// Fichas del diccionario "Palabras" ya aprendidas: las de capítulos anteriores y, en este, las
+  /// de las escenas vistas y la actual.
+  List<GlossaryEntry> get learnedWords =>
+      glossary.learned(engine.chapter.number, {...engine.state.seen, engine.state.sceneId});
 }

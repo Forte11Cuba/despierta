@@ -440,7 +440,7 @@ class _Bubble extends StatelessWidget {
   final String? mintUrl;
   final VoidCallback? onMintLink;
   final bool guideLink;
-  final ({String id, String token, int amount, List<double>? screen})? voucher;
+  final VoucherDrawing? voucher;
 
   final ChatMessage m;
   final ChatStyle style;
@@ -551,7 +551,12 @@ class _Bubble extends StatelessWidget {
                             alignment: Alignment.center,
                             children: [
                               KitPhoto(item: m.photo!, surface: m.surface, owner: mine ? 'yo' : owner),
-                              VoucherPaper(key: ValueKey('photo-voucher-${voucher!.id}'), voucher: voucher!, size: 120),
+                              VoucherPaper(
+                                key: ValueKey('photo-voucher-${voucher!.id}'),
+                                voucher: voucher!,
+                                width: 150,
+                                shadow: true,
+                              ),
                             ],
                           ),
                   ),

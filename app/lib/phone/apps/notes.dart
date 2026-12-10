@@ -4,10 +4,12 @@ import '../app_icons.dart';
 import '../game_controller.dart';
 import '../ui_strings.dart';
 import 'settings.dart' show openLaterQuiz;
+import 'words.dart';
 
 /// "Mis notas": la misma lista que la libreta, con el aspecto de una app de notas del teléfono.
 /// Cada objetivo cumplido lleva ✅ delante; el actual, nada. Abrirla no hace avanzar la historia.
 /// Si quedó un diagnóstico para luego, sale arriba y se retoma desde aquí (T-024).
+/// Cuando ya se ha aprendido alguna palabra, "Palabras" abre el diccionario (T-050).
 class NotesApp extends StatelessWidget {
   const NotesApp({super.key, required this.c});
 
@@ -15,6 +17,11 @@ class NotesApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final e = c.engine;
+    final words = c.learnedWords;
+    if (e.notesWords && words.isNotEmpty) {
+      return WordsPage(words: words, gender: e.gender, onBack: () => e.showNotesWords(false));
+    }
     final pages = c.notebookPages.reversed.toList(); // El capítulo actual, arriba.
     final quiz = c.pendingDiagnostic;
     return Material(
@@ -47,6 +54,27 @@ class NotesApp extends StatelessWidget {
                 ),
                 trailing: const Icon(Icons.chevron_right, color: Color(0xFF6B6B6B)),
                 onTap: () => openLaterQuiz(context, c, quiz),
+              ),
+            ),
+          ],
+          if (words.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Card(
+              color: Colors.white,
+              elevation: 0,
+              child: ListTile(
+                key: const ValueKey('notes-words'),
+                leading: const Icon(Icons.menu_book_outlined, color: Color(0xFF6B6B6B)),
+                title: const Text(
+                  UiStrings.words,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF1A1A1A)),
+                ),
+                subtitle: Text(
+                  UiStrings.wordsCount(words.length),
+                  style: const TextStyle(fontSize: 14, color: Color(0xFF6B6B6B)),
+                ),
+                trailing: const Icon(Icons.chevron_right, color: Color(0xFF6B6B6B)),
+                onTap: () => e.showNotesWords(true),
               ),
             ),
           ],

@@ -15,6 +15,8 @@ import '../minigames/vouchers/vouchers_game.dart';
 import '../minigames/route/route_game.dart';
 import '../minigames/dice/dice_game.dart';
 import '../minigames/ledger/ledger_game.dart';
+import '../minigames/escrow/escrow_game.dart';
+import '../minigames/dispute/dispute_game.dart';
 import 'card.dart';
 import 'model.dart';
 
@@ -52,8 +54,10 @@ Chapter parseChapter(String scriptYaml, {String? questionsYaml, Set<String>? spe
   final scenes = <Scene>[for (final s in (doc['scenes'] as List).cast<Map>()) _parseScene(s, errors)];
 
   final minigames = <String, Object>{};
+  final minigameHintSigns = <String, String>{};
   for (final e in ((doc['minigames'] as Map?) ?? {}).entries) {
     final m = e.value as Map;
+    if (m['hint_sign'] != null) minigameHintSigns['${e.key}'] = '${m['hint_sign']}';
     try {
       switch (m['type']) {
         case 'barter':
@@ -74,6 +78,10 @@ Chapter parseChapter(String scriptYaml, {String? questionsYaml, Set<String>? spe
           minigames['${e.key}'] = BlackoutSpec.parse(m);
         case 'vouchers':
           minigames['${e.key}'] = VouchersSpec.parse(m);
+        case 'escrow':
+          minigames['${e.key}'] = EscrowSpec.parse(m);
+        case 'dispute':
+          minigames['${e.key}'] = DisputeSpec.parse(m);
         default:
           errors.add('minigames/${e.key}: type no válido: ${m['type']}');
       }
@@ -95,6 +103,10 @@ Chapter parseChapter(String scriptYaml, {String? questionsYaml, Set<String>? spe
     inherit: [for (final v in (doc['inherit'] as List? ?? const [])) '$v'],
     naranjita: doc['naranjita'] == null ? null : _parseNaranjita(doc['naranjita'] as Map),
     maranon: doc['maranon'] == null ? null : _parseMaranon(doc['maranon'] as Map),
+    mostron: doc['mostron'] == null ? null : _parseMostron(doc['mostron'] as Map),
+    tuzona: doc['tuzona'] == null ? null : _parseTuzona(doc['tuzona'] as Map),
+    hintSign: doc['hint_sign']?.toString(),
+    minigameHintSigns: minigameHintSigns,
     minigames: minigames,
   );
   _validate(chapter, speakers, errors);
@@ -137,7 +149,12 @@ Scene _parseScene(Map s, List<String> errors) {
             note: tr['note']?.toString(),
             card: tr['card'] == null ? null : cardDigits('${tr['card']}'),
             cardError: tr['card_error']?.toString(),
+            amountError: tr['amount_error']?.toString(),
             friends: tr['friends'] == null ? null : [for (final f in tr['friends'] as List) '$f'],
+            order: tr['order']?.toString(),
+            bank: tr['bank']?.toString(),
+            op: tr['op']?.toString(),
+            mobile: tr['mobile']?.toString(),
           ),
     lines: [for (final l in ((s['lines'] as List?) ?? const []).cast<Map>()) _parseLine(id, l, errors)],
   );
@@ -177,6 +194,7 @@ Line _parseLine(String sceneId, Map l, List<String> errors) {
     title: l['title'] as String?,
     hint: screens == null ? _gtext(rawHint) : null,
     hintScreens: screens,
+    hintSign: l['hint_sign']?.toString(),
     options: opts == null ? const {} : {for (final g in Gender.values) g: opts[g.name]?.toString() ?? ''},
     hasObjective: l.containsKey('objective'),
     objective: _gtext(l['objective']),
@@ -200,22 +218,54 @@ Line _parseLine(String sceneId, Map l, List<String> errors) {
     voucher: switch (l['voucher']) {
       final Map v => VoucherLine(
         '${v['id']}',
-        screen: (v['screen'] as List?)?.map((x) => (x as num).toDouble()).toList(),
+        screen: _fractions(v['screen']),
+        corners: _fractions(v['screen_corners']),
       ),
       final String v => VoucherLine(v),
       _ => null,
     },
     mintDown: l['mint_down']?.toString(),
+    aside: l['aside']?.toString(),
+    trade: l['trade']?.toString(),
+    counterpartMarks: l['counterpart_marks']?.toString(),
+    receipt: switch (l['receipt']) {
+      final Map r => ReceiptSpec(
+        card: cardDigits('${r['card']}'),
+        bank: '${r['bank'] ?? ''}',
+        fromName: '${r['from_name'] ?? ''}',
+        fromCard: cardDigits('${r['from_card'] ?? ''}'),
+        timeOffsetMin: (r['time_offset_min'] as num?)?.toInt() ?? 0,
+        op: '${r['op'] ?? ''}',
+      ),
+      _ => null,
+    },
+    tuzonaIncome: _tzMove(l['tuzona_income']),
+    tuzonaOutgoing: _tzMove(l['tuzona_outgoing']),
   );
 }
+
+TzLineMove? _tzMove(Object? raw) => raw is Map
+    ? TzLineMove(
+        order: '${raw['order']}',
+        op: '${raw['op'] ?? ''}',
+        toCard: raw['to_card'] == null ? null : cardDigits('${raw['to_card']}'),
+        bank: raw['bank']?.toString(),
+        note: raw['note']?.toString(),
+        mobile: raw['mobile']?.toString(),
+      )
+    : null;
 
 InvoiceLine _parseInvoice(Map i) => InvoiceLine(
   amount: (i['amount'] as num).toInt(),
   note: '${i['note'] ?? ''}',
   from: '${i['from'] ?? ''}',
   fee: (i['fee'] as num?)?.toInt() ?? 0,
-  screen: (i['screen'] as List?)?.map((x) => (x as num).toDouble()).toList(),
+  screen: _fractions(i['screen']),
+  corners: _fractions(i['screen_corners']),
 );
+
+/// `screen` (`[x, y, ancho, alto]`) o `screen_corners` (`[x0, y0, … x3, y3]`): fracciones de la imagen.
+List<double>? _fractions(Object? v) => (v as List?)?.map((x) => (x as num).toDouble()).toList();
 
 Object _lnAwait(String key, Map v) {
   final sug = (v['suggest'] as Map?) ?? const {};
@@ -249,6 +299,9 @@ AwaitSpec? _parseAwait(String sceneId, String lineId, Object raw, List<String> e
     if (key == 'update') return AwaitSpec(AwaitKind.update, '${raw['update']}');
     if (key == 'barter') return AwaitSpec(AwaitKind.barter, '${raw['barter']}');
     if (key == 'add_mint') return AwaitSpec(AwaitKind.addMint, '${raw['add_mint']}');
+    if (key == 'open_order') return AwaitSpec(AwaitKind.openOrder, '${raw[key]}');
+    if (key == 'take_order') return AwaitSpec(AwaitKind.takeOrder, '${raw[key]}');
+    if (key == 'create_order') return AwaitSpec(AwaitKind.createOrder, '${raw[key]}');
     if (key == 'mint_tokens' && raw[key] is Map) {
       final v = raw[key] as Map;
       return AwaitSpec(
@@ -302,6 +355,9 @@ const _awaitWithValue = {
   AwaitKind.mintTokens,
   AwaitKind.meltQuote,
   AwaitKind.melt,
+  AwaitKind.openOrder,
+  AwaitKind.takeOrder,
+  AwaitKind.createOrder,
 };
 
 NaranjitaSpec _parseNaranjita(Map n) => NaranjitaSpec(
@@ -319,10 +375,94 @@ NaranjitaSpec _parseNaranjita(Map n) => NaranjitaSpec(
   lnFeeNote: _gtext((n['lightning'] as Map?)?['fee_note']),
   fallbackVerified: (n['fallback'] as Map?)?['verified'] == true,
   fallbackChannel: ((n['fallback'] as Map?)?['channel'] as num?)?.toInt(),
+  fallbackLocal: ((n['fallback'] as Map?)?['local'] as num?)?.toInt(),
+  hold: switch (n['hold']) {
+    final Map h => HoldTexts(
+      pending: _gtext(h['pending']) ?? const GText.plain(''),
+      paid: _gtext(h['paid']) ?? const GText.plain(''),
+      canceled: _gtext(h['canceled']) ?? const GText.plain(''),
+      balance: _gtext(h['balance']) ?? const GText.plain(''),
+    ),
+    _ => null,
+  },
+);
+
+MostronOrder _parseOrder(Map o, {required bool mine}) {
+  final taker = o['taker'] as Map?;
+  return MostronOrder(
+    id: '${o['id']}',
+    side: '${o['side'] ?? 'sell'}',
+    method: '${o['method'] ?? ''}',
+    mine: mine,
+    cup: {
+      for (final e in ((o['cup'] as Map?) ?? const {}).entries)
+        '${e.key}': e.value is List
+            ? [for (final v in e.value as List) (v as num).toInt()]
+            : [(e.value as num).toInt()],
+    },
+    fixedSats: (o['fixed_sats'] as num?)?.toInt(),
+    premium: o['premium'] as num?,
+    min: (o['min'] as num?)?.toInt(),
+    max: (o['max'] as num?)?.toInt(),
+    rating: o['rating'] as num?,
+    reviews: (o['reviews'] as num?)?.toInt(),
+    sinceMonths: (o['since_months'] as num?)?.toInt(),
+    isNew: o['new'] == true,
+    takeable: o['takeable'] == true,
+    alias: o['alias']?.toString(),
+    card: o['card'] == null ? null : cardDigits('${o['card']}'),
+    refuse: [
+      for (final r in ((o['refuse'] as List?) ?? const []).cast<Map>())
+        AsideLine('${r['aside'] ?? ''}', _gtext(r['text']) ?? const GText.plain('')),
+    ],
+    prefill: o['prefill']?.toString(),
+    cancelThought: _gtext(o['cancel_thought']),
+    cancelSet: _ints(o['cancel_set']),
+    takerAlias: taker?['alias']?.toString(),
+    takerRating: taker?['rating'] as num?,
+    rate: o['rate'] != false,
+  );
+}
+
+MostronSpec _parseMostron(Map m) {
+  final price = (m['price'] as Map?) ?? const {};
+  final locked = (m['locked_thoughts'] as Map?) ?? const {};
+  return MostronSpec(
+    version: '${m['version'] ?? '1.0'}',
+    node: '${m['node'] ?? ''}',
+    feePct: (m['fee_pct'] as num?) ?? 0,
+    usdBtc: (price['usd_btc'] as num?)?.toInt() ?? 0,
+    priceDate: '${price['date'] ?? ''}',
+    welcome: [for (final w in (m['welcome'] as List? ?? const [])) _gtext(w)!],
+    nodeNote: _gtext(m['node_note']),
+    lockNote: _gtext(m['lock_note']),
+    lockedCancel: _gtext(locked['cancel']),
+    lockedDispute: _gtext(locked['dispute']),
+    orders: [for (final o in ((m['orders'] as List?) ?? const []).cast<Map>()) _parseOrder(o, mine: false)],
+    myOrders: [for (final o in ((m['my_orders'] as List?) ?? const []).cast<Map>()) _parseOrder(o, mine: true)],
+  );
+}
+
+TuzonaSpec _parseTuzona(Map t) => TuzonaSpec(
+  loading: (t['loading'] as num?)?.toInt(),
+  myCard: t['my_card'] == null ? null : cardDigits('${t['my_card']}'),
+  myBank: t['my_bank']?.toString(),
+  movements: [
+    for (final x in ((t['movements'] as List?) ?? const []).cast<Map>())
+      TzMovementSpec(
+        day: '${x['day'] ?? 'hoy'}',
+        time: '${x['time'] ?? '0:00'}',
+        amount: (x['amount'] as num).toInt(),
+        label: '${x['label'] ?? ''}',
+        op: '${x['op'] ?? ''}',
+      ),
+  ],
 );
 
 MaranonSpec _parseMaranon(Map m) => MaranonSpec(
   version: '${m['version']}',
+  fallbackMint: (m['fallback'] as Map?)?['mint']?.toString(),
+  fallbackTokens: [for (final t in ((m['fallback'] as Map?)?['tokens'] as List? ?? const [])) (t as num).toInt()],
   mints: [
     for (final x in ((m['mints'] as List?) ?? const []).cast<Map>())
       MintSpec('${x['id']}', '${x['name']}', '${x['url']}', [for (final u in (x['units'] as List? ?? const [])) '$u']),
@@ -501,6 +641,14 @@ void _validate(Chapter ch, Set<String>? speakers, List<String> errors) {
       }
       if (a?.kind == AwaitKind.update && !ch.phone.store.any((i) => i.app == a!.value && i.version != null)) {
         errors.add('$lw: ${a!.value} no está en phone.store con version');
+      }
+      if ((a?.kind == AwaitKind.openOrder || a?.kind == AwaitKind.takeOrder || a?.kind == AwaitKind.createOrder) &&
+          ch.mostron?.order(a!.value) == null) {
+        errors.add('$lw: ${a!.value} no es una orden de mostron');
+      }
+      if ((l.trade != null || l.tuzonaIncome != null || l.tuzonaOutgoing != null) &&
+          ch.mostron?.order(l.trade ?? l.tuzonaIncome?.order ?? l.tuzonaOutgoing!.order) == null) {
+        errors.add('$lw: orden desconocida');
       }
       if (a?.kind == AwaitKind.uninstall && ch.phone.copy(a!.value!) == null) {
         errors.add('$lw: ${a.value} no es una copia de phone.store');

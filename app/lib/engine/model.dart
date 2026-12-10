@@ -95,6 +95,17 @@ enum AwaitKind {
   mintTokens,
   meltQuote,
   melt,
+  // Capítulo 6: Mostrón y TuZona que funciona (script.md §6).
+  openOrder,
+  takeOrder,
+  submitInvoice,
+  fiatSent,
+  rate,
+  createOrder,
+  lock,
+  release,
+  releaseAttempt,
+  tuzonaMovements,
 }
 
 /// Nombre de cada acción en el guion (script.md §6).
@@ -115,6 +126,25 @@ const awaitNames = {
   AwaitKind.addMint: 'add_mint',
   AwaitKind.mintTokens: 'mint_tokens',
   AwaitKind.meltQuote: 'melt_quote',
+  AwaitKind.openOrder: 'open_order',
+  AwaitKind.takeOrder: 'take_order',
+  AwaitKind.submitInvoice: 'submit_invoice',
+  AwaitKind.fiatSent: 'fiat_sent',
+  AwaitKind.createOrder: 'create_order',
+  AwaitKind.releaseAttempt: 'release_attempt',
+  AwaitKind.tuzonaMovements: 'tuzona_movements',
+};
+
+/// Acciones del jugador que se hacen dentro de Mostrón (script.md §6).
+const mostronAwaits = {
+  AwaitKind.openOrder,
+  AwaitKind.takeOrder,
+  AwaitKind.submitInvoice,
+  AwaitKind.fiatSent,
+  AwaitKind.rate,
+  AwaitKind.createOrder,
+  AwaitKind.release,
+  AwaitKind.releaseAttempt,
 };
 
 /// `await: {open_channel: …}` (script.md §6): importe sugerido, las tres comisiones de la cadena,
@@ -197,9 +227,19 @@ class VoucherSpec {
 
 /// Bloque `maranon` (script.md §2.8).
 class MaranonSpec {
-  const MaranonSpec({required this.version, this.mints = const [], this.vouchers = const []});
+  const MaranonSpec({
+    required this.version,
+    this.mints = const [],
+    this.vouchers = const [],
+    this.fallbackMint,
+    this.fallbackTokens = const [],
+  });
 
   final String version;
+
+  /// `fallback` (script.md §2.9.6): capítulo jugado suelto, Marañón con esa mint y esas fichas.
+  final String? fallbackMint;
+  final List<int> fallbackTokens;
   final List<MintSpec> mints;
   final List<VoucherSpec> vouchers;
 
@@ -209,15 +249,26 @@ class MaranonSpec {
 
 /// `voucher` de una línea (script.md §7.2 y §8.4): el vale y, en una viñeta, dónde se dibuja.
 class VoucherLine {
-  const VoucherLine(this.id, {this.screen});
+  const VoucherLine(this.id, {this.screen, this.corners});
 
   final String id;
   final List<double>? screen;
+
+  /// `screen_corners`: las 4 esquinas de la pantalla o el papel del dibujo, en perspectiva (8
+  /// fracciones de la imagen). Si está, manda sobre [screen].
+  final List<double>? corners;
 }
 
 /// Línea `invoice` (script.md §2.5): la factura de otra persona.
 class InvoiceLine {
-  const InvoiceLine({required this.amount, required this.note, required this.from, this.fee = 0, this.screen});
+  const InvoiceLine({
+    required this.amount,
+    required this.note,
+    required this.from,
+    this.fee = 0,
+    this.screen,
+    this.corners,
+  });
 
   final int amount;
   final String note;
@@ -226,6 +277,9 @@ class InvoiceLine {
 
   /// Dónde está la pantalla del teléfono en la viñeta: `[x, y, ancho, alto]`, fracciones.
   final List<double>? screen;
+
+  /// `screen_corners`, como en [VoucherLine.corners].
+  final List<double>? corners;
 }
 
 /// `new_phone` (script.md §2.6): el teléfono de la historia cambia.
@@ -280,6 +334,7 @@ class Line {
     this.title,
     this.hint,
     this.hintScreens,
+    this.hintSign,
     this.options = const {},
     this.hasObjective = false,
     this.objective,
@@ -298,7 +353,23 @@ class Line {
     this.mintDown,
     this.receiveLnFail,
     this.invoice,
+    this.aside,
+    this.trade,
+    this.counterpartMarks,
+    this.receipt,
+    this.tuzonaIncome,
+    this.tuzonaOutgoing,
   });
+
+  /// Capítulo 6: la seña de quien está al lado (`aside`, script.md §7.3), la operación de Mostrón
+  /// de la línea (`trade`), lo que hace la otra parte (`counterpart_marks`, §2.9.3), la foto de un
+  /// comprobante (`receipt`, §2.9.4) y los movimientos de TuZona hechos fuera de cámara (§2.3.1).
+  final String? aside;
+  final String? trade;
+  final String? counterpartMarks;
+  final ReceiptSpec? receipt;
+  final TzLineMove? tuzonaIncome;
+  final TzLineMove? tuzonaOutgoing;
 
   final String id;
   final String? speaker;
@@ -325,6 +396,9 @@ class Line {
   /// Con `await: pay`, una pista por pantalla de TuZona (`home`, `transfer`, `card`, `friends`,
   /// `form`). Si la hay, [hint] es null.
   final Map<String, GText>? hintScreens;
+
+  /// `hint_sign` de la línea (script.md §6.1): otra seña para su pista, o `none` (sin seña).
+  final String? hintSign;
 
   /// La línea lleva `objective` (script.md §10). Con [objective] null, oculta el panel.
   final bool hasObjective;
@@ -392,7 +466,26 @@ class Overlays {
 /// Datos de la transferencia de TuZona (`transfer` en una escena `tuzona`, script.md §2.3).
 /// Rellenan el formulario. Todos opcionales.
 class TransferSpec {
-  const TransferSpec({this.to, this.amount, this.note, this.card, this.cardError, this.friends});
+  const TransferSpec({
+    this.to,
+    this.amount,
+    this.note,
+    this.card,
+    this.cardError,
+    this.amountError,
+    this.friends,
+    this.order,
+    this.bank,
+    this.op,
+    this.mobile,
+  });
+
+  /// Capítulo 6 (script.md §2.3.1): el importe sale de esta orden de Mostrón; el banco de la
+  /// tarjeta de destino, el No.Operación y el móvil a confirmar (opcional).
+  final String? order;
+  final String? bank;
+  final String? op;
+  final String? mobile;
 
   final String? to;
   final String? amount;
@@ -404,7 +497,10 @@ class TransferSpec {
   /// Aviso cuando el número escrito no coincide con [card].
   final String? cardError;
 
-  /// Nombres de "A un amigo". Sin lista, "A un amigo" abre directamente el formulario.
+  /// Aviso del importe escrito que no coincide (`amount_error`, opcional; sin él, el del motor).
+  final String? amountError;
+
+  /// Nombres de "A un amigo". Sin lista, "A un amigo" sale vacía (contactos guardados, §2.3).
   final List<String>? friends;
 }
 
@@ -598,11 +694,22 @@ class NaranjitaSpec {
     this.lnFeeNote,
     this.fallbackVerified = false,
     this.fallbackChannel,
+    this.fallbackLocal,
+    this.hold,
   });
+
+  /// `fallback.local` (capítulo 6): lo que queda de tu lado del canal al jugar suelto.
+  final int? fallbackLocal;
+
+  /// `hold` (capítulo 6, script.md §2.5): textos de los pagos retenidos.
+  final HoldTexts? hold;
 
   /// 1.3, `lightning` (script.md §2.5): con quién se abre el canal, el aviso bajo una factura que
   /// no cabe y la nota bajo una comisión 0.
   final String? lnPeer;
+
+  /// `lightning.no_room`: ya no se muestra (sin tarjeta "Sin cobrar", 9 dic 2026). Se sigue
+  /// leyendo porque el esquema lo pide.
   final GText? lnNoRoom;
   final GText? lnFeeNote;
 
@@ -695,6 +802,10 @@ class Chapter {
     this.inherit = const [],
     this.naranjita,
     this.maranon,
+    this.mostron,
+    this.tuzona,
+    this.hintSign,
+    this.minigameHintSigns = const {},
     this.minigames = const {},
   }) : sceneIndex = {for (final s in scenes) s.id: s};
 
@@ -713,6 +824,17 @@ class Chapter {
 
   /// Bloque `maranon` (script.md §2.8).
   final MaranonSpec? maranon;
+
+  /// Bloque `mostron` (script.md §2.9) y `tuzona` (§2.3.1), capítulo 6.
+  final MostronSpec? mostron;
+  final TuzonaSpec? tuzona;
+
+  /// `hint_sign` (script.md §6.1): la seña de quien da las pistas del capítulo (la maestra; en el
+  /// capítulo 6, Mayra). El globo de pista y el "?" la llevan, también en los minijuegos.
+  final String? hintSign;
+
+  /// `hint_sign` del bloque de cada minijuego (id → seña o `none`), si lo lleva.
+  final Map<String, String> minigameHintSigns;
 
   /// `naranjita.version` (script.md §2.5).
   String? get naranjitaVersion => naranjita?.version;
@@ -775,4 +897,209 @@ class QuizSet {
   final GText done;
   final bool showResults;
   final List<Question> questions;
+}
+
+// --- Capítulo 6: Mostrón y TuZona que funciona ----------------------------------------
+
+/// `naranjita.hold`: los textos de un pago retenido (script.md §2.5).
+class HoldTexts {
+  const HoldTexts({required this.pending, required this.paid, required this.canceled, required this.balance});
+
+  final GText pending;
+  final GText paid;
+  final GText canceled;
+  final GText balance;
+}
+
+/// Una línea `aside` de `refuse` (script.md §2.9.1 y §7.3).
+class AsideLine {
+  const AsideLine(this.sign, this.text);
+
+  final String sign;
+  final GText text;
+}
+
+/// Una orden de Mostrón: del libro (`orders`) o del jugador (`my_orders`), script.md §2.9.1.
+class MostronOrder {
+  const MostronOrder({
+    required this.id,
+    required this.side,
+    required this.method,
+    required this.cup,
+    this.mine = false,
+    this.fixedSats,
+    this.premium,
+    this.min,
+    this.max,
+    this.rating,
+    this.reviews,
+    this.sinceMonths,
+    this.isNew = false,
+    this.takeable = false,
+    this.alias,
+    this.card,
+    this.refuse = const [],
+    this.prefill,
+    this.cancelThought,
+    this.cancelSet = const {},
+    this.takerAlias,
+    this.takerRating,
+    this.rate = true,
+  });
+
+  final String id;
+
+  /// `sell` o `buy`, visto desde quien publica la orden.
+  final String side;
+  final String method;
+
+  /// Pesos por mes (`2026-03` → `[770]` o `[480, 1450]` si hay rango).
+  final Map<String, List<int>> cup;
+
+  /// De `my_orders`.
+  final bool mine;
+  final int? fixedSats;
+  final num? premium;
+  final int? min;
+  final int? max;
+  final num? rating;
+  final int? reviews;
+  final int? sinceMonths;
+  final bool isNew;
+  final bool takeable;
+  final String? alias;
+
+  /// Solo cifras.
+  final String? card;
+  final List<AsideLine> refuse;
+  final String? prefill;
+  final GText? cancelThought;
+  final Map<String, int> cancelSet;
+  final String? takerAlias;
+  final num? takerRating;
+  final bool rate;
+
+  /// El alias de la otra parte en la operación de esta orden.
+  String? get counterpartAlias => mine ? takerAlias : alias;
+
+  /// Pesos del mes [month] (`2026-03`); si falta, los del primer mes.
+  List<int> cupAt(String? month) => cup[month] ?? cup.values.firstOrNull ?? const [0];
+}
+
+/// Bloque `mostron` (script.md §2.9.1).
+class MostronSpec {
+  MostronSpec({
+    required this.version,
+    required this.node,
+    required this.feePct,
+    required this.usdBtc,
+    this.priceDate = '',
+    this.welcome = const [],
+    this.nodeNote,
+    this.lockNote,
+    this.lockedCancel,
+    this.lockedDispute,
+    this.orders = const [],
+    this.myOrders = const [],
+  });
+
+  final String version;
+  final String node;
+  final num feePct;
+  final int usdBtc;
+  final String priceDate;
+  final List<GText> welcome;
+  final GText? nodeNote;
+  final GText? lockNote;
+
+  /// `locked_thoughts`: sin ellos, Cancelar y Abrir disputa no salen con los sats bloqueados.
+  final GText? lockedCancel;
+  final GText? lockedDispute;
+  final List<MostronOrder> orders;
+  final List<MostronOrder> myOrders;
+
+  MostronOrder? order(String? id) =>
+      orders.where((o) => o.id == id).firstOrNull ?? myOrders.where((o) => o.id == id).firstOrNull;
+
+  /// Media comisión del nodo (script.md §2.9.5): redondeo a la unidad, mitades hacia arriba.
+  int halfFee(int sats) => (sats * feePct / 200).round();
+}
+
+/// Un movimiento fijo de `tuzona.movements`.
+class TzMovementSpec {
+  const TzMovementSpec({
+    required this.day,
+    required this.time,
+    required this.amount,
+    required this.label,
+    required this.op,
+  });
+
+  final String day;
+  final String time;
+  final int amount;
+  final String label;
+  final String op;
+}
+
+/// Bloque `tuzona` (script.md §2.3.1).
+class TuzonaSpec {
+  const TuzonaSpec({this.loading, this.myCard, this.myBank, this.movements = const []});
+
+  /// Segundos de la ruedita; con él, la transferencia sale bien.
+  final int? loading;
+
+  /// Solo cifras.
+  final String? myCard;
+  final String? myBank;
+  final List<TzMovementSpec> movements;
+}
+
+/// `receipt` de una línea (script.md §2.9.4): la captura del comprobante de la otra parte.
+class ReceiptSpec {
+  const ReceiptSpec({
+    required this.card,
+    required this.bank,
+    required this.fromName,
+    required this.fromCard,
+    required this.timeOffsetMin,
+    required this.op,
+  });
+
+  final String card;
+  final String bank;
+  final String fromName;
+  final String fromCard;
+  final int timeOffsetMin;
+  final String op;
+
+  Map<String, Object?> toJson() => {
+    'card': card,
+    'bank': bank,
+    'from_name': fromName,
+    'from_card': fromCard,
+    'offset': timeOffsetMin,
+    'op': op,
+  };
+
+  static ReceiptSpec fromJson(Map j) => ReceiptSpec(
+    card: '${j['card']}',
+    bank: '${j['bank']}',
+    fromName: '${j['from_name']}',
+    fromCard: '${j['from_card']}',
+    timeOffsetMin: (j['offset'] as num?)?.toInt() ?? 0,
+    op: '${j['op']}',
+  );
+}
+
+/// `tuzona_income` y `tuzona_outgoing` (script.md §2.3.1).
+class TzLineMove {
+  const TzLineMove({required this.order, required this.op, this.toCard, this.bank, this.note, this.mobile});
+
+  final String order;
+  final String op;
+  final String? toCard;
+  final String? bank;
+  final String? note;
+  final String? mobile;
 }

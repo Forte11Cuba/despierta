@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 
 import '../../phone/app_icons.dart';
 import '../../phone/guide_ring.dart';
+import '../../phone/phone_navigator.dart';
 import '../../phone/secure_screen.dart';
 import '../../phone/theme.dart';
 import '../../phone/ui_strings.dart';
@@ -609,7 +610,7 @@ Future<bool> confirmWipe(BuildContext context) async {
   Future<bool> ask(String text, String yes, String key) async {
     // Cabe a 360 dp: ancho máximo de 300, el texto con desplazamiento y los botones uno debajo
     // del otro (el peligroso arriba, en rojo apagado; Cancelar debajo).
-    final r = await showDialog<bool>(
+    final r = await showPhoneDialog<bool>(
       context: context,
       builder: (ctx) => Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),

@@ -1,8 +1,11 @@
-// "Dos cubos" (script.md §12.8, specs/04-the-lightning.md §5): un canal de Lightning como dos
-// cubos unidos por un tubo. Datos del guion y avance por pasos. El agua la lleva el motor (abrir:
-// de tu jarra a tu cubo; pasar: de un cubo al otro; cerrar: cada cubo a su jarra); las cifras
-// escritas del guion (`channel`, `hands`) las comprueba `tools/lint-content`. Si un pago cabe lo
-// decide el motor mirando el agua. No se pierde nunca. Dart puro; la interfaz, en channel_view.dart.
+// "Dos cubos" (script.md §12.8, specs/04-the-lightning.md §5): un canal de Lightning en tres
+// momentos. La caja fuerte de dos llaves (abrir: tus monedas entran en la caja y los dos firman la
+// hoja del reparto), los cubos de tamaños (`water`: el tamaño del cubo es la capacidad del canal) y
+// dos cubos unidos por un tubo (pagar: el agua pasa de un cubo al otro y se firma una hoja nueva;
+// cerrar: la caja se abre con las dos llaves y cada uno se lleva lo suyo). Lo lleva el motor; las
+// cifras escritas del guion (`channel`, `hands`, `pick`) las comprueba `tools/lint-content`. Si un
+// pago cabe lo decide el motor mirando el agua. No se pierde nunca. Dart puro; la interfaz, en
+// channel_view.dart.
 
 import '../../engine/model.dart';
 import '../ledger/ledger_game.dart' show LedgerSay;
@@ -10,7 +13,7 @@ import '../ledger/ledger_game.dart' show LedgerSay;
 /// Id del jugador en `start`, `pay` y `say`.
 const channelYou = 'tu';
 
-enum ChannelStepKind { say, open, pay, ask, close, finish }
+enum ChannelStepKind { say, open, water, pay, ask, close, finish }
 
 class ChannelOption {
   const ChannelOption(this.text, {this.correct = false});
@@ -31,6 +34,8 @@ class ChannelStep {
     this.ask,
     this.options = const [],
     this.wrong,
+    this.sizes = const [],
+    this.pick = 0,
   });
 
   final ChannelStepKind kind;
@@ -48,6 +53,10 @@ class ChannelStep {
   final List<ChannelOption> options;
   final GText? wrong;
 
+  /// `water`: los tamaños de los cubos (litros, de menor a mayor) y el que es el del canal.
+  final List<int> sizes;
+  final int pick;
+
   static ChannelStep parse(Map m) {
     final key = m.keys.single as String;
     final v = m[key];
@@ -57,6 +66,14 @@ class ChannelStep {
       case 'open':
         final o = v as Map;
         return ChannelStep(ChannelStepKind.open, amount: (o['amount'] as num).toInt(), line: gtextOf(o['line']));
+      case 'water':
+        final w = v as Map;
+        return ChannelStep(
+          ChannelStepKind.water,
+          sizes: [for (final x in w['sizes'] as List) (x as num).toInt()],
+          pick: (w['pick'] as num).toInt(),
+          wrong: gtextOf(w['wrong']),
+        );
       case 'pay':
         final p = v as Map;
         return ChannelStep(
@@ -122,20 +139,34 @@ class ChannelSpec {
   }
 }
 
-/// La partida: en qué paso va, el agua de jarras y cubos y lo escrito en la libreta.
+/// La partida: en qué paso va, las monedas de cada uno, el agua de los cubos, la hoja firmada y lo
+/// escrito en "La cadena".
 class ChannelGame {
   ChannelGame(this.spec) : jars = Map.of(spec.start);
 
   final ChannelSpec spec;
   int step = 0;
 
-  /// Agua fuera del canal (las jarras).
+  /// Monedas fuera del canal (junto a la mano de cada uno).
   final Map<String, int> jars;
 
-  /// Agua de cada cubo. Null antes de abrir y después de cerrar.
+  /// Lo que hay en la caja: el agua de cada cubo. Null antes de abrir y después de cerrar.
   Map<String, int>? cubes;
 
-  /// Líneas escritas en la libreta (`open.line`, `close.line`).
+  /// La última hoja del reparto, firmada por los dos (null antes de abrir). Cada uno tiene copia.
+  Map<String, int>? sheet;
+
+  /// Hojas firmadas hasta ahora (la primera al abrir; una más en cada pago).
+  int sheets = 0;
+
+  /// El cubo elegido en `water` (litros) y su posición en `sizes` (para la pieza `kit/cubo-N`).
+  int? picked;
+  int pickedIndex = 0;
+
+  /// Ya se cerró el canal: la caja vuelve y se abre.
+  bool closed = false;
+
+  /// Líneas escritas en "La cadena" (`open.line`, `close.line`).
   final List<GText> chainLines = [];
 
   /// Lo que dice alguien por un fallo (`refuse`, `wrong`): sale en su globo hasta el siguiente toque.
@@ -156,7 +187,11 @@ class ChannelGame {
     final s = current;
     if (s == null || feedback != null) return false;
     return switch (s.kind) {
-      ChannelStepKind.open || ChannelStepKind.close || ChannelStepKind.finish || ChannelStepKind.ask => true,
+      ChannelStepKind.open ||
+      ChannelStepKind.water ||
+      ChannelStepKind.close ||
+      ChannelStepKind.finish ||
+      ChannelStepKind.ask => true,
       ChannelStepKind.pay => s.from == channelYou,
       ChannelStepKind.say => false,
     };
@@ -165,6 +200,7 @@ class ChannelGame {
   /// Clave de `hints` del paso.
   String? get hintKey => switch (current?.kind) {
     ChannelStepKind.open => 'open',
+    ChannelStepKind.water => 'pick',
     ChannelStepKind.pay => 'pay',
     ChannelStepKind.ask => 'ask',
     ChannelStepKind.close => 'close',
@@ -200,9 +236,28 @@ class ChannelGame {
     final amount = s!.amount.clamp(0, jars[channelYou] ?? 0);
     jars[channelYou] = (jars[channelYou] ?? 0) - amount;
     cubes = {channelYou: amount, spec.otherId: 0};
+    sheet = Map.of(cubes!);
+    sheets = 1;
     total = amount;
     if (s.line != null) chainLines.add(s.line!);
     _next();
+  }
+
+  /// `water`: tocar el cubo de [size] litros. Devuelve si era el del canal; si no, `other` dice
+  /// `wrong` y se vuelve a tocar.
+  bool pickBucket(int size) {
+    final s = current;
+    if (s?.kind != ChannelStepKind.water) return false;
+    if (size != s!.pick) {
+      feedback = LedgerSay(spec.otherId, s.wrong ?? const GText.plain(''));
+      return false;
+    }
+    feedback = null;
+    picked = size;
+    final i = s.sizes.indexOf(size);
+    pickedIndex = i < 0 ? 0 : i;
+    _next();
+    return true;
   }
 
   /// **Pasar** (el jugador paga).
@@ -219,6 +274,9 @@ class ChannelGame {
     }
     cubes![s.from!] = cubes![s.from!]! - s.amount;
     cubes![s.to!] = (cubes![s.to!] ?? 0) + s.amount;
+    // Una hoja nueva, firmada otra vez por los dos; la anterior se retira.
+    sheet = Map.of(cubes!);
+    sheets++;
     _next();
   }
 
@@ -242,6 +300,7 @@ class ChannelGame {
       jars[e.key] = (jars[e.key] ?? 0) + e.value;
     }
     cubes = null;
+    closed = true;
     if (s!.line != null) chainLines.add(s.line!);
     _next();
   }
@@ -263,6 +322,8 @@ class ChannelGame {
           tap();
         case ChannelStepKind.open:
           open();
+        case ChannelStepKind.water:
+          pickBucket(s.pick);
         case ChannelStepKind.pay:
           if (s.from == channelYou) {
             pay();

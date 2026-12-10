@@ -36,7 +36,7 @@ void _playMaranonMinigame(StoryEngine e) {
   final mg = e.minigame;
   final m = e.maranon!;
   if (mg is BlackoutSpec) {
-    final g = BlackoutGame(mg, tokens: m.of(mg.mint), paper: m.paper);
+    final g = BlackoutGame(mg, tokens: e.blackoutTokens(mg), paper: m.paper);
     var guard = 0;
     while (!g.finished && guard++ < 500) {
       if (g.talk.isNotEmpty || g.reply != null) {
@@ -197,21 +197,35 @@ void main() {
     final a = fakeCashuToken('vale-yunior', 'https://mint.laesquina.invalid', 500);
     expect(a, startsWith('cashuB'));
     expect(a, fakeCashuToken('vale-yunior', 'https://mint.laesquina.invalid', 500));
-    expect(a, isNot(fakeCashuToken('vale-mercy', 'https://mint.laesquina.invalid', 500)));
+    expect(a, isNot(fakeCashuToken('vale-vuelto', 'https://mint.laesquina.invalid', 500)));
     final bytes = base64Url.decode(base64Url.normalize(a.substring(6)));
     expect(utf8.decode(bytes, allowMalformed: true), contains('mint.laesquina.invalid'));
     expect(bytes.first, 0xa3, reason: 'Un mapa CBOR de tres claves (m, u, t), como un token V4');
   });
 
   test('fichas: exactas, o la suma más pequeña que pasa (sin datos no se parten)', () {
-    final m = MaranonState()..add('x', [512, 256, 128, 64, 32, 8, 1024, 256, 128, 64, 16, 8, 4]);
-    expect(m.exact('x', 1000), [512, 256, 128, 64, 32, 8]);
-    m.take('x', [512, 256, 128, 64, 32, 8]);
-    expect(m.exact('x', 500), isNull);
-    expect(m.smallestOver('x', 500), 1024);
+    // Las de la carga de 2 500 (las que daría ElCaju): el carbón (1 000) no sale exacto.
+    final m = MaranonState()..add('x', [2048, 256, 128, 64, 4]);
     expect(powersOfTwo(2500), [2048, 256, 128, 64, 4]);
+    expect(m.exact('x', 1000), isNull);
+    expect(m.smallestOver('x', 1000), 2048);
+    expect(m.suggest('x', 1000), [2048]);
+    // Se da la de 2 048 y Yunior devuelve 512 + 32 + 4 (y el vale): el café (500) tampoco sale.
+    m
+      ..take('x', [2048])
+      ..add('x', [512, 32, 4]);
+    expect(m.exact('x', 500), isNull);
+    expect(m.smallestOver('x', 500), 512);
+    expect(m.suggest('x', 500), [512]);
+    // Con fichas que suman justo, las exactas.
+    expect(m.suggest('x', 36), [32, 4]);
+    expect(m.suggest('x', 5000), isNull);
+    m
+      ..take('x', [512])
+      ..add('x', [8, 4]);
+    expect(m.balance('x'), 500);
     final back = MaranonState.fromJson(jsonDecode(jsonEncode(m.toJson())) as Map);
-    expect(back.balance('x'), 1500);
+    expect(back.balance('x'), 500);
   });
 
   test('sin datos: try_pay; Apklisto no instala; guardar y cargar conserva el estado', () {
@@ -225,6 +239,24 @@ void main() {
     expect(saved.offline, isTrue);
     e.naranjitaTryPay();
     expect(e.awaits(AwaitKind.tryPay), isFalse);
+  });
+
+  test('"La cuadra" con fichas de antes (partida guardada): empieza con las de la carga, no se atasca', () {
+    final chapters = [loadChapter1(), loadChapter2(), loadChapter3(), loadChapter4(), loadChapter5()];
+    final ch5 = chapters.last;
+    final st = debugStateAt(chapters, ch5, 's3-cuadra')!;
+    final e = StoryEngine(chapter: ch5, state: st)..start();
+    final mg = e.minigame! as BlackoutSpec;
+    expect(e.blackoutTokens(mg), [2048, 256, 128, 64, 4]);
+    expect(BlackoutGame.fits(mg, [2048, 256, 128, 64, 4]), isTrue);
+    // Las de antes del cambio (2 500 en otras fichas): sin la de 2 048 no sale el carbón.
+    st.maranon!.tokens['la-esquina'] = [1024, 1024, 256, 128, 64, 4];
+    expect(BlackoutGame.fits(mg, st.maranon!.of('la-esquina')), isFalse);
+    final fixed = e.blackoutTokens(mg);
+    expect(fixed, [2048, 256, 128, 64, 4]);
+    _playMaranonMinigame(e);
+    expect(e.maranon!.of('la-esquina'), [256, 128, 64, 4, 32, 4, 8, 4]);
+    expect(e.maranon!.paper, {'vale-vuelto'});
   });
 
   test('START en mitad del capítulo 5: fichas, vales, datos y canal como los habría dejado el jugador', () {

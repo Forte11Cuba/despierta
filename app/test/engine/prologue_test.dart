@@ -787,7 +787,7 @@ void main() {
     Bot(e, pick: follow).run(until: (e) => e.currentLine?.id == 'l4' && e.scene.id == 's1-telefono');
     e.goBack();
     e.goBack();
-    final familia = e.conversations('teveotodus').firstWhere((c) => c.name == 'Familia');
+    final familia = e.conversations('teveotodus').firstWhere((c) => c.name == 'Tía Carmen');
     e.openApp('apklisto'); // Mirar: Apklisto no es la app que espera el guion.
     e.goBack();
     e.openApp('settings');

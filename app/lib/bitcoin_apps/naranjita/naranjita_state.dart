@@ -21,6 +21,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
+import '../../engine/model.dart' show compareVersions;
 import 'lightning/invoice.dart';
 import 'lightning/ln_state.dart';
 import 'naranjita_chain.dart';
@@ -291,7 +292,15 @@ class NaranjitaState {
 
   /// Una factura de otra persona ([from]: "Tomás"), para escanearla o pegarla (línea `invoice`).
   /// [fee]: lo que costaría pagarla (0: subsidiado por el nodo de Naranjita).
-  LnInvoice addInvoiceFrom(String from, int sats, String note, {int fee = 0, int? day, String? clock}) {
+  LnInvoice addInvoiceFrom(
+    String from,
+    int sats,
+    String note, {
+    int fee = 0,
+    int? day,
+    String? clock,
+    bool hold = false,
+  }) {
     final n = _nextSeq();
     final at = gameMinutes(day, clock);
     final inv = LnInvoice(
@@ -302,6 +311,7 @@ class NaranjitaState {
       seq: n,
       from: from,
       fee: fee,
+      hold: hold,
     );
     lightning.invoices.add(inv);
     return inv;
@@ -314,7 +324,8 @@ class NaranjitaState {
     if (err != null) return err;
     final inv = lightning.find(raw)!;
     final c = lightning.channel!;
-    c.local -= inv.sats + inv.fee;
+    // Factura retenida: el pago queda pendiente y el cubo no baja hasta que se libera.
+    if (!inv.hold) c.local -= inv.sats + inv.fee;
     inv.paid = true;
     lightning.payments.add(
       LnPayment(
@@ -327,9 +338,20 @@ class NaranjitaState {
         day: day,
         clock: clock,
         seq: _nextSeq(),
+        hold: inv.hold ? LnHold.held : null,
       ),
     );
     return null;
+  }
+
+  /// El pago retenido de la factura [code]: se libera (`paid`: sale del canal) o se cancela
+  /// (`canceled`: no salió). False si no hay un pago retenido de esa factura.
+  bool settleHold(String code, {required bool paid}) {
+    final p = lightning.payments.where((x) => x.invoice == normalizeInvoice(code) && x.held).firstOrNull;
+    if (p == null) return false;
+    p.hold = paid ? LnHold.paid : LnHold.canceled;
+    if (paid) lightning.channel!.local -= p.sats + p.fee;
+    return true;
   }
 
   /// Alguien paga la factura del jugador [raw]: entra de tu lado si hay hueco. Si no cabe, queda
@@ -399,16 +421,16 @@ class NaranjitaState {
     syncChain();
   }
 
-  bool get _blocks => !version.startsWith('1.0');
+  bool get _blocks => compareVersions(version, '1.1') >= 0;
 
   /// `receive`: un movimiento entrante a la dirección actual. En la 1.2, la dirección siguiente
   /// queda para el próximo pago (devuelve true si hay que derivarla).
   bool receive(int sats, {int? day, String? clock}) {
-    final ln = version.compareTo('1.3') >= 0;
+    final ln = compareVersions(version, '1.3') >= 0;
     movements.add(
       NaranjitaMovement(sats, day: day, clock: clock, addressIndex: addressIndex, seq: ln ? _nextSeq() : null),
     );
-    if (version.compareTo('1.2') >= 0) {
+    if (compareVersions(version, '1.2') >= 0) {
       addressIndex++;
       address = null;
       return true;
@@ -483,7 +505,7 @@ class NaranjitaState {
       ..addAll([for (final x in ledger[p] ?? const <NaranjitaMovement>[]) x.copy()]);
     lightning = lnLedger[p]?.copy() ?? LightningState();
     syncChain();
-    addressIndex = version.compareTo('1.2') >= 0 ? movements.where((m) => !m.isChannelOpen).length : 0;
+    addressIndex = compareVersions(version, '1.2') >= 0 ? movements.where((m) => !m.isChannelOpen).length : 0;
     verified = p == backupPrint;
     return RestoreResult.ok;
   }

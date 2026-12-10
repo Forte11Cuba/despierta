@@ -7,6 +7,7 @@
 
 import 'package:despierta/engine/model.dart';
 import 'package:despierta/phone/game_controller.dart';
+import 'package:despierta/minigames/table/table_stage.dart' show TableButton;
 import 'package:despierta/phone/ui_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,11 +37,19 @@ Future<void> playCuadra(WidgetTester tester, GameController c) async {
     expect(tester.takeException(), isNull);
     if (find.text('—Trae carbón primero, que el fogón se me apaga.').evaluate().isNotEmpty) sawNotYet = true;
     if (has('bo-other-phone')) sawHappy = true;
-    if (has('bo-pass')) {
-      expect(find.text(UiStrings.mrOfflineWarning), findsOneWidget);
-      await tapKey(tester, 'bo-pass');
+    if (has('bo-send')) {
+      // Marañón › Enviar › Fichas (Lightning, en gris: sin conexión).
+      await tapKey(tester, 'bo-send');
+      expect(tester.widget<TableButton>(find.byKey(const ValueKey('bo-send-ln'))).onPressed, isNull);
+      await tapKey(tester, 'bo-send-tokens');
     } else if (has('bo-give')) {
-      expect(find.text(UiStrings.mrNoExact(500, 1024)), findsOneWidget);
+      expect(find.text(UiStrings.mrOfflineOnlyOwn), findsOneWidget);
+      expect(find.text(UiStrings.mrOfflineWarning), findsOneWidget);
+      final yunior = find.text(UiStrings.mrNoExact(1000, 2048)).evaluate().isNotEmpty;
+      final mercy = find.text(UiStrings.mrNoExact(500, 512)).evaluate().isNotEmpty;
+      expect(yunior || mercy, isTrue);
+      expect(has(yunior ? 'mr-token-marked-2048' : 'mr-token-marked-512'), isTrue);
+      expect(find.text('Dar ${UiStrings.groupThousands(yunior ? 2048 : 512)}'), findsOneWidget);
       sawGive = true;
       await tapKey(tester, 'bo-give');
     } else if (has('bo-option-0')) {
@@ -60,7 +69,7 @@ Future<void> playVales(WidgetTester tester, GameController c) async {
     expect(tester.takeException(), isNull);
     if (!scanned && has('vo-hint') && !has('vo-question') && !has('vo-option-0')) {
       scanned = true;
-      await tapKey(tester, 'vo-voucher-vale-mercy');
+      await tapKey(tester, 'vo-voucher-vale-vuelto');
       expect(find.text(UiStrings.mrChecking('La Esquina')), findsOneWidget);
       await wait(tester, 1200);
       expect(find.textContaining(UiStrings.mrRedeemed(500)), findsOneWidget);
@@ -107,7 +116,8 @@ void main() {
     await until(tester, c, () => e.awaits(AwaitKind.tryPay));
     expect(e.offline, isTrue);
     expect(has('status-offline'), isTrue);
-    await tapKey(tester, 'nj-pay');
+    await tapKey(tester, 'nj-send');
+    await tapKey(tester, 'nj-send-ln');
     expect(find.text(UiStrings.offlineLightning), findsOneWidget);
     await tapKey(tester, 'nj-offline-close');
     expect(e.awaits(AwaitKind.tryPay), isFalse);
@@ -131,14 +141,16 @@ void main() {
 
     // Cargar 2 500.
     await until(tester, c, () => e.awaits(AwaitKind.mintTokens));
-    await tapKey(tester, 'mr-load');
+    await tapKey(tester, 'mr-receive');
+    await tapKey(tester, 'mr-receive-ln');
     await tester.enterText(find.byKey(const ValueKey('mr-load-amount')), '2');
     await wait(tester);
     await tapKey(tester, 'mr-load-amount-suggest');
     await tapKey(tester, 'mr-create');
     await tapKey(tester, 'mr-copy');
     await until(tester, c, () => e.awaits(AwaitKind.pasteInvoice));
-    await tapKey(tester, 'nj-pay');
+    await tapKey(tester, 'nj-send');
+    await tapKey(tester, 'nj-send-ln');
     await tapKey(tester, 'nj-paste');
     await tapKey(tester, 'nj-paste-continue');
     expect(find.byKey(const ValueKey('nj-summary-fee-0')), findsOneWidget);
@@ -163,7 +175,7 @@ void main() {
     await playCuadra(tester, c);
     expect(e.scene.id, 's4-datos');
     expect(e.maranon!.balance('la-esquina'), 500);
-    expect(e.maranon!.paper, {'vale-mercy'});
+    expect(e.maranon!.paper, {'vale-vuelto'});
 
     // E4: vuelven los datos; el mensaje a Mercy sale solo.
     await until(tester, c, () => !e.offline);
@@ -174,11 +186,13 @@ void main() {
 
     // Pasar 500 a Naranjita: 498 + 2.
     await until(tester, c, () => e.awaits(AwaitKind.meltQuote));
-    await tapKey(tester, 'mr-melt');
+    await tapKey(tester, 'mr-send');
+    await tapKey(tester, 'mr-send-ln');
+    // Pegar factura y Escanear, siempre a la vista; el importe, opcional, encima.
+    expect(has('mr-paste') && has('mr-ln-scan'), isTrue);
     await tester.enterText(find.byKey(const ValueKey('mr-melt-amount')), '5');
     await wait(tester);
     await tapKey(tester, 'mr-melt-amount-suggest');
-    await tapKey(tester, 'mr-quote');
     expect(find.text(UiStrings.mrQuote(500, 2)), findsOneWidget);
     await until(tester, c, () => e.awaits(AwaitKind.createInvoice));
     await tapKey(tester, 'naranjita-receive');
@@ -189,10 +203,11 @@ void main() {
     await tapKey(tester, 'nj-create-invoice');
     await tapKey(tester, 'nj-copy-invoice');
     await until(tester, c, () => e.awaits(AwaitKind.melt));
-    await tapKey(tester, 'mr-melt');
+    await tapKey(tester, 'mr-send');
+    await tapKey(tester, 'mr-send-ln');
     await tapKey(tester, 'mr-paste');
     expect(find.text(UiStrings.mrMeltSummary(498, 2, 500)), findsOneWidget);
-    await tapKey(tester, 'mr-pass');
+    await tapKey(tester, 'mr-pay-ln');
     expect(has('mr-paying'), isTrue);
     await wait(tester, 1200);
     expect(e.maranon!.balance('la-esquina'), 500);

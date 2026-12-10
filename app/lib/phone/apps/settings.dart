@@ -6,7 +6,7 @@ import '../../engine/model.dart';
 import '../../engine/quiz.dart';
 import '../app_icons.dart';
 import '../game_controller.dart';
-import '../phone_shell.dart' show PhoneFrame;
+import '../phone_navigator.dart';
 import '../quiz_view.dart';
 import '../theme.dart';
 import '../ui_strings.dart';
@@ -85,7 +85,7 @@ class SettingsApp extends StatelessWidget {
               icon: const Icon(Icons.skip_next),
               label: const Text('debug: ir a escena…'),
               onPressed: () async {
-                final id = await showDialog<String>(
+                final id = await showPhoneDialog<String>(
                   context: context,
                   builder: (ctx) => SimpleDialog(
                     title: Text(e.chapter.folder),
@@ -109,7 +109,8 @@ class SettingsApp extends StatelessWidget {
   }
 }
 
-/// Abre el diagnóstico aplazado (desde Ajustes, "Mis notas" o la libreta).
+/// Abre el diagnóstico aplazado (desde Ajustes, "Mis notas" o la libreta), en el navegador del
+/// teléfono (PhoneNavigator).
 Future<void> openLaterQuiz(BuildContext context, GameController c, QuizSet set) => Navigator.of(context).push(
   MaterialPageRoute<void>(
     builder: (_) => LaterQuiz(c: c, set: set),
@@ -135,26 +136,25 @@ class _LaterQuizState extends State<LaterQuiz> {
   Widget build(BuildContext context) {
     final e = widget.c.engine;
     final s = session;
-    return PhoneFrame(
-      child: Scaffold(
-        backgroundColor: const Color(0xFF2E3236),
-        body: SafeArea(
-          child: QuizView(
-            set: widget.set,
-            text: e.text,
-            session: s,
-            stage: s == null ? QuizStage.intro : (s.finished ? QuizStage.done : QuizStage.question),
-            onStart: () {
-              widget.c.glitch.fire(e.salto);
-              setState(() => session = QuizSession(widget.set, QuizRecord(takenInChapter: e.chapter.number)));
-            },
-            onLater: () => Navigator.pop(context),
-            onAnswer: (id) {
-              setState(() => s!.answer(id));
-              if (s!.finished) widget.c.saveQuiz(s.record, widget.set.id);
-            },
-            onDone: () => Navigator.pop(context),
-          ),
+    // Se abre en el navegador del teléfono (PhoneNavigator): ya está dentro de su marco.
+    return Scaffold(
+      backgroundColor: const Color(0xFF2E3236),
+      body: SafeArea(
+        child: QuizView(
+          set: widget.set,
+          text: e.text,
+          session: s,
+          stage: s == null ? QuizStage.intro : (s.finished ? QuizStage.done : QuizStage.question),
+          onStart: () {
+            widget.c.glitch.fire(e.salto);
+            setState(() => session = QuizSession(widget.set, QuizRecord(takenInChapter: e.chapter.number)));
+          },
+          onLater: () => Navigator.pop(context),
+          onAnswer: (id) {
+            setState(() => s!.answer(id));
+            if (s!.finished) widget.c.saveQuiz(s.record, widget.set.id);
+          },
+          onDone: () => Navigator.pop(context),
         ),
       ),
     );

@@ -4,6 +4,7 @@ import '../../engine/model.dart';
 import '../../engine/story_engine.dart';
 import '../app_icons.dart';
 import '../guide_ring.dart';
+import '../phone_navigator.dart';
 import '../ui_strings.dart';
 
 /// Pantalla de inicio, como en Android: los iconos de las apps instaladas en cuadrícula.
@@ -71,9 +72,11 @@ class HomeScreen extends StatelessWidget {
 
 /// Confirmación de **Desinstalar** (inicio y ficha de Apklisto, script.md §2.1).
 Future<void> confirmUninstall(BuildContext context, StoryEngine engine, String app) async {
-  final ok = await showDialog<bool>(
+  final ok = await showPhoneDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      scrollable: true,
       content: Text(UiStrings.uninstallQuestion(appLabel(engine, app))),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: const Text(UiStrings.cancel)),

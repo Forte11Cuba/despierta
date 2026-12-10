@@ -16,11 +16,15 @@ characters:
       Voz anónima e hilo de toda la historia. Nunca enseña la cara ni dice su nombre real;
       su foto de perfil es un faro naranja. Mensajes cortos, algo de misterio y humor seco;
       hace preguntas en lugar de dar respuestas. Nunca habla de sí en masculino ni en femenino.
-      Presenta a la guía local de los capítulos que la tengan; en el capítulo 1 guía Faro (personajes por definir en cada spec).
+      Presenta a la guía local de los capítulos que la tengan hasta el capítulo 5; en el capítulo 1 guía Faro (personajes por definir en cada spec).
+      Se va retirando (decisión de la persona, 9 de diciembre de 2026): en el capítulo 6 no aparece y el jugador
+      aprende con el barrio y explica lo aprendido. Propuesta, pendiente de decidir con las specs 07 y 08:
+      en el capítulo 7, solo en E1; en el 8, una sola línea al final; en el 9 vuelve para despedirse
+      ("Ya no me necesitas.") y después solo hay silencio.
 
   - id: tuzona
     name: TuZona
-    notes: App de banco ficticia. Solo muestra mensajes del sistema (errores, cargas infinitas).
+    notes: App de banco ficticia. Solo muestra mensajes del sistema (saldo, errores, cargas infinitas). En el capítulo 6 funciona, lenta.
 
   - id: system
     name: Sistema
@@ -28,8 +32,20 @@ characters:
 
   - id: agent
     name: Agente
-    notes: Estafadores de Los Agentes. Siempre marcados como parte del juego.
+    notes: Estafadores (Los Agentes). En el guion siempre `agent` con `from`; sus números, tarjetas y enlaces no existen fuera del juego (números 00, tarjetas 0000, enlaces .invalid). Dentro de la historia no llevan etiqueta; los marca el jugador con el anzuelo. El manual los presenta como personajes.
 
   - id: counterpart
     name: Contraparte
     notes: Contrapartes de Mostrón (el Mostro del juego) en La plaza. Cada escena puede darles un alias.
+
+# Quien no es `speaker` (vecinos y familia) habla con `system` y `from` (o `sender` en un grupo),
+# así que no va en esta lista. La familia del jugador (decidido el 9 de diciembre de 2026):
+#   - Tía Carmen: vive fuera de Cuba (sin decir dónde). Su chat de TeVeoTodus se llama "Tía Carmen"
+#     (antes "Familia"). Escribe desde el Prólogo (ambiente), manda los sats por Lightning en el
+#     capítulo 4, pide la venta para la abuela en el capítulo 6 y repone los 5 000 sats en el 7. Trata al
+#     jugador de "mi niño" / "mi niña" / "mi cielo".
+#   - Tía Marta: vive en el barrio, en Cuba, cerca de la abuela. Está en el Grupo del barrio
+#     (`sender: Tía Marta`), con foto de perfil. Presume en el grupo en el capítulo 6; en el 7, la
+#     tía falsa usa su foto y la llaman para comprobar ("Estoy en la cola del pan"). Trata al
+#     jugador de "mi amor"; la falsa, de "mi niño" / "mi niña" / "mi cielo" (pista).
+#   - La abuela: no sale ni habla. Recibe los pesos en el capítulo 6 (Banco Unánime).

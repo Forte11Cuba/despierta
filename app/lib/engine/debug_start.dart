@@ -5,6 +5,9 @@
 // Dart puro.
 
 import '../bitcoin_apps/maranon/maranon_state.dart';
+import '../bitcoin_apps/mostron/mostron_state.dart';
+import '../minigames/dispute/dispute_game.dart';
+import 'tuzona_state.dart';
 import '../bitcoin_apps/naranjita/naranjita_chain.dart';
 import '../minigames/blackout/blackout_game.dart';
 import '../minigames/vouchers/vouchers_game.dart';
@@ -34,6 +37,10 @@ GameState? debugStateAt(List<Chapter> chapters, Chapter target, String sceneId, 
   final chain = SimChain();
   var faro = false;
   String? look;
+  // Capítulo 6: Mostrón, el Historial de TuZona y el momento del indicador.
+  MostronState? ms;
+  TuzonaState? tz;
+  String? moment;
 
   // Lo que hace un capítulo (o el trozo jugado del de destino): instalar, recibir, confirmar…
   String? clockNow;
@@ -58,6 +65,12 @@ GameState? debugStateAt(List<Chapter> chapters, Chapter target, String sceneId, 
           }
         }
       }
+      if (mg is DisputeSpec) {
+        final t = ms?.trade(mg.trade);
+        final cancel = !mg.steps.any((x) => x.kind == DisputeStepKind.result && x.result == 'settle');
+        if (t?.holdCode != null) wallet?.settleHold(t!.holdCode!, paid: !cancel);
+        t?.status = cancel ? TradeStatus.canceledByAdmin : TradeStatus.settledByAdmin;
+      }
       if (mg is VouchersSpec && mr != null) {
         for (final st in mg.steps.where((x) => x.kind == VouchersStepKind.scan)) {
           mr!.add(mg.mint, ch.maranon?.voucher(st.voucher!)?.tokens ?? const []);
@@ -66,6 +79,20 @@ GameState? debugStateAt(List<Chapter> chapters, Chapter target, String sceneId, 
       }
       for (final l in s.lines) {
         final a = l.awaitSpec;
+        if (ch == target) {
+          final vars = GameState.startVars(target, const {});
+          if (l.salary != null && (l.condition == null || l.condition!.eval(vars))) moment = l.salary;
+          _mostronLine(
+            ch,
+            s,
+            l,
+            wallet,
+            () => ms ??= MostronState(welcomed: true),
+            () => tz ??= TuzonaState(),
+            clockNow,
+            moment,
+          );
+        }
         if (l.network != null) offline = l.network == 'offline';
         if (a?.kind == AwaitKind.install && a!.value == 'maranon') {
           mr ??= MaranonState(version: ch.maranon?.version ?? '1.0');
@@ -191,8 +218,98 @@ GameState? debugStateAt(List<Chapter> chapters, Chapter target, String sceneId, 
     phoneLook: look,
     maranon: mr,
     offline: offline,
+    mostron: ms,
+    tuzona: tz,
+    momentId: moment,
     storeOpen: target.scenes
         .take(at)
         .any((s) => s.lines.any((l) => l.awaitSpec?.kind == AwaitKind.install || l.notify == 'apklisto')),
   );
+}
+
+/// Capítulo 6: lo que harían el jugador y la otra parte en Mostrón y en TuZona con la línea [l].
+void _mostronLine(
+  Chapter ch,
+  Scene s,
+  Line l,
+  NaranjitaState? w,
+  MostronState Function() ms,
+  TuzonaState Function() tz,
+  String? clock,
+  String? moment,
+) {
+  final spec = ch.mostron;
+  final a = l.awaitSpec;
+  final month = moment == null || moment.length < 7 ? ch.salary?.moments.firstOrNull?.id : moment.substring(0, 7);
+  int cup(String id) => spec?.order(id)?.cupAt(month).firstOrNull ?? 0;
+  if (a?.kind == AwaitKind.install && a!.value == 'mostron') ms();
+  if (spec == null) return;
+  final latest = ms().ordered.firstOrNull;
+  switch (a?.kind) {
+    case AwaitKind.takeOrder:
+      ms().open(a!.value!, buy: true, status: TradeStatus.waitingBuyerInvoice);
+    case AwaitKind.submitInvoice:
+      latest?.status = TradeStatus.waitingPayment;
+    case AwaitKind.fiatSent:
+      latest?.status = TradeStatus.fiatSent;
+    case AwaitKind.rate:
+      latest?.stars = 5;
+    case AwaitKind.createOrder:
+      ms().open(a!.value!, buy: false, status: TradeStatus.pending);
+    case AwaitKind.lock:
+      if (latest?.holdCode != null) w?.payInvoice(latest!.holdCode!, day: ch.number, clock: clock);
+      latest?.status = TradeStatus.active;
+    case AwaitKind.release:
+      if (latest?.holdCode != null) w?.settleHold(latest!.holdCode!, paid: true);
+      latest?.status = TradeStatus.success;
+    case AwaitKind.pay when s.transfer?.order != null && ch.tuzona?.loading != null:
+      final t = s.transfer!;
+      tz().entries.add(
+        TzEntry(
+          amount: -cup(t.order!),
+          op: t.op ?? '',
+          time: clockTo24(clock ?? '0:00'),
+          card: t.card,
+          bank: t.bank,
+          note: t.note ?? '',
+        ),
+      );
+    default:
+      break;
+  }
+  final id = l.trade;
+  if (id != null && l.counterpartMarks != null) {
+    final t = ms().trade(id);
+    switch (l.counterpartMarks) {
+      case 'take':
+        final tr = t ?? ms().open(id, buy: false, status: TradeStatus.pending);
+        tr.status = TradeStatus.waitingPayment;
+        final sats = spec.order(id)?.fixedSats ?? 0;
+        tr.holdCode = w
+            ?.addInvoiceFrom('Mostrón', sats + spec.halfFee(sats), 'Mostrón', day: ch.number, clock: clock, hold: true)
+            .code;
+      case 'lock':
+        (t ?? ms().open(id, buy: true, status: TradeStatus.active)).status = TradeStatus.active;
+      case 'fiat_sent':
+        t?.status = TradeStatus.fiatSent;
+      case 'release':
+        t?.status = TradeStatus.success;
+      case 'dispute':
+        t?.status = TradeStatus.dispute;
+    }
+  }
+  for (final (m, incoming) in [(l.tuzonaIncome, true), (l.tuzonaOutgoing, false)]) {
+    if (m == null) continue;
+    final c = cup(m.order);
+    tz().entries.add(
+      TzEntry(
+        amount: incoming ? c : -c,
+        op: m.op,
+        time: clockTo24(clock ?? '0:00'),
+        card: m.toCard,
+        bank: m.bank,
+        note: m.note ?? '',
+      ),
+    );
+  }
 }

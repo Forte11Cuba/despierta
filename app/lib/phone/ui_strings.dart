@@ -53,16 +53,21 @@ abstract final class UiStrings {
   static const tzFriendFormTitle = 'Transferir a un amigo'; // Si se entra por "A un amigo".
   static const tzCardNumber = 'No. Tarjeta';
   static const tzAmount = 'Importe';
-  static const tzRecipientPhone = 'Móvil del destinatario';
+  // Móvil a confirmar: opcional y vacío, como en EnZona; el motor no inventa ningún móvil
+  // (script.md §2.3, decidido el 9 dic 2026).
+  static const tzRecipientPhone = 'Móvil a confirmar';
+  static const tzOptional = '(opcional)';
   static const tzDescription = 'Descripción (opcional)';
   static const tzFromCard = 'Tarjeta de origen'; // Etiqueta del selector de tarjeta
   // Números de tarjeta ficticios del motor, de 16 cifras. El formulario los muestra completos
   // (script.md §2.3, cambio del 8 dic 2026); un test comprueba que **ninguno pasa Luhn**.
-  static const tzMyCardNumber = '9226013579844417'; // Tarjeta propia del selector
+  // Formato `0000 0000 0000 NNNN` (script.md §2.3, 9 dic 2026). La del jugador, si el guion no
+  // trae `tuzona.my_card`, y su banco.
+  static const tzMyCardNumber = '0000000000004821';
+  static const tzMyBank = 'Banco Único';
   // Datos ficticios fijos del destinatario: el formulario nunca tiene campos vacíos
   // (revisión de TuZona, 8 dic 2026). La tarjeta, solo si el guion no trae `transfer.card`.
-  static const tzRecipientCardNumber = '9218472630915108';
-  static const tzRecipientPhoneValue = '5•••••84';
+  static const tzRecipientCardNumber = '0000000000008264';
   static const tzAccept = 'ACEPTAR';
   static const tzUnavailable = 'Servicio no disponible.'; // script.md §2.3: servicios que no son Transferir
 
@@ -72,6 +77,7 @@ abstract final class UiStrings {
   static const send = 'Enviar'; // script.md §6 (`send`)
   static const copied = 'Copiado'; // Aviso breve tras copiar un mensaje con pulsación larga
   static const hintButton = 'Pista'; // Nombre accesible del botón "?" de las pistas (script.md §6.1)
+  static const tableNext = 'Seguir'; // Nombre accesible del botón de flecha que pasa un globo en la mesa. REVISAR
 
   // Pistas genéricas del botón "?", siempre visible en las escenas del teléfono (pedido por la
   // persona tras jugar el capítulo 1, 9 dic 2026). REVISAR con el director.
@@ -84,17 +90,38 @@ abstract final class UiStrings {
   static const hintGoHome = 'Vuelve al inicio para seguir.';
   static const hintGoBack = 'Vuelve atrás para seguir.'; // app sin nombre conocido (no debería pasar)
 
-  /// Movimientos ficticios de "Recientes": banco inventado, tarjeta (se muestra enmascarada, sin
-  /// Luhn válido) e importe. Sin fechas: TuZona sale en marzo, junio y septiembre de 2026.
+  /// Movimientos de decorado de "Recientes": banco (los tres del mismo dueño, `tone.md`), tarjeta
+  /// (`0000 0000 0000 NNNN`, cuatro últimas que no usa ningún guion; revisión del cap. 6, problema
+  /// 2), importe en CUP y si fue ayer.
   static const tzRecents = [
-    ('Banco del Malecón', '9205118473602093', '-450 CUP'),
-    ('Banco La Ceiba', '9227640315887781', '-1200 CUP'),
-    ('Caja Vecinal', '9240377162093350', '-280 CUP'),
-    ('Banco del Malecón', '9213806654439012', '-2000 CUP'),
+    ('Banco Unido', '0000000000005309', -450, true),
+    ('Banco Unánime', '0000000000002251', -1200, true),
+    ('Banco Único', '0000000000006639', -280, true),
   ];
 
   /// Todos los números de tarjeta ficticios del motor (para el test de Luhn).
   static List<String> get tzFakeCards => [tzMyCardNumber, tzRecipientCardNumber, for (final r in tzRecents) r.$2];
+
+  // TuZona que funciona, como EnZona (script.md §2.3.1; referencia de la persona, 9 dic 2026).
+  static const tzDone = 'Transferencia realizada.';
+  static const tzConfirmed = 'Transferencia confirmada';
+  static const tzReceived = 'Transferencia recibida';
+  static const tzDetailsTitle = 'Detalles de la transferencia';
+  static const tzOp = 'No.Operación';
+  static const tzDateTime = 'Fecha y hora';
+  static const tzFromAccount = 'Cuenta de origen';
+  static const tzToCardLabel = 'Tarjeta de destino';
+  static const tzToBankLabel = 'Banco de destino';
+  static const tzConcept = 'Concepto';
+  static const tzEmpty = '—'; // Móvil a confirmar sin poner, en los Detalles
+  // Revisión del cap. 6 (la persona, 9 dic 2026): el formulario lo rellena el jugador.
+  static const tzAmountMismatch = 'Ese importe no coincide. Mira la cifra exacta en Mostrón.'; // Esquema §2.3
+  static const tzCardMissing = 'Escribe o pega el número de tarjeta.'; // REVISAR
+  static const tzAmountMissing = 'Escribe el importe.'; // REVISAR
+  // "A un amigo" sin amigos guardados (esquema §2.3).
+  static const tzNoFriends = 'Todavía no tienes amigos guardados.';
+  static String tzBankShort(String bank, String digits) =>
+      '$bank(${digits.length >= 4 ? digits.substring(digits.length - 4) : digits})';
 
   // Naranjita 1.0: textos del motor, como los de TuZona (specs/01-melting-money.md §7.1 y §7.4).
   // La banda "Simulador: estos sats no tienen valor real." se quitó el 9 dic 2026: lo cuenta
@@ -218,7 +245,7 @@ abstract final class UiStrings {
   // nodo de Naranjita; el cubo de agua). Todos REVISAR con el director: el guion del capítulo 4
   // aún se está escribiendo y puede fijar otros.
   static const njLightning = 'Lightning'; // REVISAR
-  static const njOnChain = 'En la cadena'; // REVISAR: el saldo on-chain en el inicio
+  static const njOnChain = 'On-chain'; // spec 04 §7.2 y §16.40: el saldo de la cadena en el inicio
   static const njCanSend = 'Puedes enviar'; // REVISAR: el agua del cubo
   static const njCanReceive = 'Puedes recibir'; // REVISAR: lo vacío del cubo
   static const njNode = 'el nodo de Naranjita'; // spec §6 y §7.6
@@ -236,20 +263,27 @@ abstract final class UiStrings {
   /// Bajo "Puedes recibir" (script.md §2.5): "(lo tiene el nodo de Naranjita)".
   static String njHeldBy(String peer) =>
       '(lo tiene el ${peer.isEmpty ? peer : peer[0].toLowerCase() + peer.substring(1)})';
-  static const njUnpaid = 'Sin cobrar'; // script.md §2.5
   static const njLnBackup = 'Tus 12 palabras recuperan también tu saldo de Lightning.'; // script.md §2.5
   static String njOpenFeeOf(int fee) => 'comisión ${groupThousands(fee)}'; // script.md §2.5
   static String njOpenAvailable(int n) => 'Tienes ${sats(n)} en la cadena'; // REVISAR
+  // Abrir canal tras jugar el capítulo 4 (9 dic 2026: la persona no sabía qué importe poner).
+  static const njOpenAmountHelp = 'Los sats de la cadena que pasan al canal. La comisión sale de ahí.'; // REVISAR
+  static String njOpenAll(String n) => 'Todo: $n'; // REVISAR (botón: todo lo de la cadena)
+  static const njChannelWillHaveEmpty = '—'; // Sin importe todavía. REVISAR
   static const njOpenFee = 'Comisión de la cadena'; // REVISAR
   static const njCapacity = 'Capacidad del canal'; // REVISAR
   static const njAllYourSide = 'Todo de tu lado: puedes enviar, aún no puedes recibir.'; // REVISAR
   static const njChannelOpen = 'Canal abierto'; // REVISAR
   static const njChannels = 'Canales'; // spec §7.6
-  static const njPay = 'Pagar'; // spec §7.4
-  static const njByChain = 'Por la cadena'; // spec §7.2
-  static const njByLightning = 'Por Lightning'; // spec §7.2
-  static const njByChainSub = 'Con tu dirección. Tarda un bloque.'; // REVISAR
-  static const njByLightningSub = 'Con una factura. Llega al momento.'; // REVISAR
+  static const njPay = 'Pagar'; // spec §7.4: solo el confirmar del Resumen (§16.40)
+  static const njSend = 'Enviar'; // spec 04 §16.40: el botón del inicio (antes "Pagar")
+  static const njSendLater = 'Llega en una versión próxima.'; // spec 04 §7.2: Enviar › On-chain, en gris
+  static const njReceiveLnTitle = 'Recibir por Lightning'; // spec 04 §16.40: título de Recibir › Lightning
+  static const njSendLnTitle = 'Enviar por Lightning'; // spec 04 §16.40: título de Enviar › Lightning
+  static const njByChain = 'On-chain'; // spec 04 §16.40
+  static const njByLightning = 'Lightning'; // spec 04 §16.40
+  static const njByChainSub = 'Por la cadena, con tu dirección. Tarda al menos un bloque.'; // spec 04 §16.40
+  static const njByLightningSub = 'Con una factura. Llega al momento.'; // spec 04 §16.40
   static const njAmount = 'Importe (sats)'; // REVISAR
   static const njNote = 'Nota'; // spec §7.2
   static const njCreateInvoice = 'Crear factura'; // spec §7.2
@@ -301,11 +335,26 @@ abstract final class UiStrings {
       'La mint guarda los sats de tus fichas. Si la mint desaparece, tus fichas no valen nada. '
       'Guarda aquí solo lo que vayas a gastar.'; // spec §7.2
   static const mrUnits = {'sat': 'sats', 'usd': 'dólares'}; // spec §7.2
-  static const mrLoad = 'Cargar'; // spec §7.2
-  static const mrPay = 'Pagar'; // spec §7.2
-  static const mrPayOffline = 'Pagar sin conexión'; // spec §7.2
+  static const mrReceive = 'Recibir'; // spec §7.2.3
+  static const mrSend = 'Enviar'; // spec §7.2.3
   static const mrScan = 'Escanear'; // spec §7.2
-  static const mrMelt = 'Pasar a una wallet'; // spec §7.2
+  static const mrViaTokens = 'Fichas'; // spec §7.2.4–5
+  static const mrViaLightning = 'Lightning'; // spec §7.2.4–5 (siempre segundo, como en Naranjita)
+  static const mrReceiveTokensSub = 'Pega o escanea fichas o un vale.'; // spec §7.2.4
+  static const mrReceiveLnSub = 'Carga fichas con una factura.'; // spec §7.2.4
+  static const mrSendTokensSub = 'Paga con un QR, también sin conexión.'; // spec §7.2.5
+  static const mrSendLnSub = 'Paga una factura con tus fichas.'; // spec §7.2.5
+  static const mrNoConnection = 'Sin conexión'; // spec §7.2.6
+  static const mrActiveMint = 'Mint activa'; // spec §7.2.8
+  static const mrInTokens = 'En fichas'; // spec §7.2.3
+  static const mrYourTokensLabel = 'Tus fichas:'; // spec §7.2.4
+  static String mrYourTokens(List<int> tokens) =>
+      '$mrYourTokensLabel ${tokens.map(groupThousands).join(' · ')}'; // spec §7.2.4
+  static const mrOfflineOnlyOwn = 'Sin conexión. Solo puedes dar fichas que ya tienes.'; // spec §7.2.5
+  static const mrMeltAsk = '¿Cuánto quieres pasar a tu wallet?'; // spec §7.2.5
+  static const mrPayLn = 'Pagar'; // spec §7.2.5
+  static String mrSendTokensTitle(int sats) => 'Enviar fichas · ${UiStrings.sats(sats)}'; // spec §7.2.5
+  static const mrPaste = 'Pegar'; // spec §7.2.4
   static const mrFootnote = 'Los sats de tus fichas los guarda la mint hasta que los pasas a tu wallet.'; // spec §7.2
   static String mrBalance(String mint, int sats) => '$mint · ${UiStrings.sats(sats)}'; // spec §7.2
   static const mrAmount = 'Importe (sats)'; // REVISAR
@@ -317,18 +366,14 @@ abstract final class UiStrings {
       'pide ${groupThousands(amount - fee)}.'; // schema §6
   static const mrPasteInvoice = 'Pegar factura'; // spec §7.2
   static String mrMeltSummary(int amount, int fee, int out) =>
-      '${UiStrings.sats(amount)} · comisión ${groupThousands(fee)} · salen ${groupThousands(out)} en fichas'; // schema §6
-  static const mrPass = 'Pasar'; // spec §7.2
+      '${UiStrings.sats(amount)} · Comisión: ${groupThousands(fee)} · Salen ${groupThousands(out)} en fichas'; // spec §7.2.5
   static const mrPaying = 'Pagando por Lightning…'; // schema §6
   static const mrPaid = 'Pagado'; // schema §6
   static String mrNoExact(int amount, int give) =>
       'No tienes fichas para ${groupThousands(amount)} exactos. Puedes dar ${groupThousands(give)}.'; // spec §7.2
-  static const mrOfflineWarning =
-      'Sin conexión. Le pasas fichas que ya tienes: quien las recibe no puede saber si ya se gastaron '
-      'hasta tener datos.'; // spec §7.2
+  static const mrOfflineWarning = 'Quien las recibe no puede saber si ya se gastaron hasta tener datos.'; // spec §7.2.5
   static String mrChecking(String mint) => 'Comprobando con $mint…'; // spec §7.2
   static String mrRedeemed(int sats) => '${groupThousands(sats)} sats canjeados.'; // schema §12.11
-  static const mrRedeemedLoose = 'Canjeadas.'; // spec §7.2
   static const mrSpent = 'Esta ficha ya se gastó.'; // spec §7.2
   static const mrStored = 'Guardada. Sin datos no se puede saber si ya se gastó.'; // spec §7.2
   static String mrNoConnect(String mint) => 'No se puede conectar con $mint.'; // spec §7.4
@@ -339,6 +384,15 @@ abstract final class UiStrings {
   static const mrAbout =
       'Marañón es una wallet del juego Despierta. Sus sats son del Simulador y no tienen valor real.'; // spec §7.2 (REVISAR)
   static const mrFinish = 'Terminar'; // REVISAR (botón de los vales, como en los otros minijuegos)
+
+  /// Importe impreso en un vale de papel: "500 sats" (encargo IMG-009). REVISAR
+  static String voucherAmount(int n) => sats(n);
+
+  /// Nombre accesible de un vale de papel. REVISAR
+  static String voucherLabel(String mint, int n) => 'Vale de $mint: ${sats(n)}';
+
+  /// La factura cobrada, en el teléfono de quien cobra (viñeta del capítulo 4, encargo IMG-013). REVISAR
+  static String njInvoiceReceived(int n) => 'Recibidos ${sats(n)}';
 
   /// "Bloque 2 345", título de un bloque en Ver el bloque.
   static String njBlockTitle(int n) => '$njBlock ${groupThousands(n)}';
@@ -373,6 +427,13 @@ abstract final class UiStrings {
   // La libreta de objetivos y "Mis notas". Pedidos por el director (8 dic 2026).
   static const notebook = 'La libreta';
 
+  // El diccionario "Palabras" de Mis notas (T-050, decidido por la persona el 9 dic 2026). Las
+  // fichas salen de content/canon/glossary.yaml; aquí solo los textos de la pantalla.
+  static const words = 'Palabras';
+  static String wordsCount(int n) => n == 1 ? '1 palabra' : '$n palabras';
+  static const wordsSearch = 'Buscar una palabra';
+  static String wordsNone(String q) => 'Ninguna palabra con «$q».';
+
   // Aviso y créditos FUERA del teléfono simulado (decisión de la persona, 9 dic 2026): para quien
   // recibe el APK de mano en mano. Nunca dentro de las apps (regla de inmersión).
   static const outsideNotice =
@@ -387,6 +448,191 @@ abstract final class UiStrings {
   /// Título de cada página: "Prólogo: Despierta", "Capítulo 1: El dinero que se derrite".
   static String chapterTitle(int number, String title) => number == 0 ? 'Prólogo: $title' : 'Capítulo $number: $title';
 
+  // Mostrón 1.0 (specs/06-the-plaza.md §7.2–§7.9, script.md §2.9): etiquetas cortas como las de la
+  // app real de Mostro (capturas del 9 dic 2026, con permiso de su equipo para el diseño) y frases
+  // de la spec. Vocabulario del canon: sats, wallet, árbitro.
+  static const moStart = 'Empezar';
+  static const moTagline = 'Compra y vende sats entre personas.';
+  static const moBook = 'Libro';
+  static const moTrades = 'Operaciones';
+  static const moChat = 'Chat';
+  // Pestañas del libro como en Mostro (decisión de la persona, 9 dic 2026; esquema §2.9).
+  static const moBuySats = 'Comprar BTC';
+  static const moSellSats = 'Vender BTC';
+  static String moOrdersCount(int n) => n == 1 ? '1 orden' : '$n órdenes';
+  static String moAgo(int min) => 'hace $min min';
+  static const moMarketPrice = 'Precio de mercado';
+  static const moPremium = 'prima';
+  static String moFixed(int sats) => 'Monto fijo · por ${groupThousands(sats)} sats';
+  static String moPct(num p) =>
+      '${p > 0
+          ? '+'
+          : p < 0
+          ? '−'
+          : ''}${p.abs().toStringAsFixed(1).replaceAll('.', ',')} %';
+
+  /// La nota sin la estrella: la estrella la pinta el icono de Material (`star_rounded`).
+  static String moStars(num r) => r.toStringAsFixed(1).replaceAll('.', ',');
+  static String moReviews(int n) => n == 1 ? '1 calificación' : '$n calificaciones';
+  static String moSince(String monthYear) => 'desde $monthYear';
+  static const moNew = 'Nuevo';
+  static const moNoReviews = 'sin calificaciones';
+  static const moMonths = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
+  static const moCreateOrder = 'Crear orden';
+  // "+" fuera de `create_order`: el formulario funciona, pero la orden no se publica (esquema §2.9,
+  // "propuesta"). REVISAR
+  static const moPublishNotNow = 'Ahora no puedes publicar una orden.';
+  static const moYouBuy = 'Compras sats';
+  static const moYouSell = 'Vendes sats';
+  static const moYouPay = 'Pagas';
+  static const moYouGet = 'Recibes';
+  static const moYouGive = 'Entregas';
+  static const moPayWith = 'Pagas con';
+  static const moPaidWith = 'Te pagan con';
+  static const moSeller = 'Vendedor';
+  static const moBuyer = 'Comprador';
+  static const moTakeNote = 'Al tomarla, quien vende bloquea los sats. Solo pagas cuando estén bloqueados.';
+  static const moTake = 'Tomar orden';
+  static const moReceiveTitle = 'Recibir tus sats';
+  static String moReceive(int sats, int fee) =>
+      'Vas a recibir ${groupThousands(sats)} sats (${groupThousands(sats + fee)} menos $fee de comisión). '
+      'Pega una factura por ese importe.';
+  static const moPasteHere = 'PEGA TU FACTURA AQUÍ';
+  static const moPaste = 'Pegar';
+  static String moInvoiceOk(int sats) => '✓ Factura válida · ${groupThousands(sats)} sats';
+  static const moSendInvoice = 'Enviar factura';
+  static const moCancelTrade = 'Cancelar operación';
+  static const moWaitSellerLock = 'Esperando a que quien vende bloquee los sats…';
+  static const moNoChatYet = 'Todavía no hay chat: se abre cuando los sats estén bloqueados.';
+  static String moSendFiat(String cup) => 'Envía $cup a quien vende';
+  static const moLockedBuy = 'Los sats están bloqueados. Ya puedes enviar el pago.';
+  static const moFiatSent = 'Fiat enviado'; // Como en Mostro (esquema §6, `fiat_sent`)
+  static const moWaitRelease = 'Esperando a que quien vende libere tus sats.';
+  static const moCompleted = 'Operación completada.';
+  // Calificar (esquema §6, `rate`).
+  static String moRateTitle(String alias) => 'Califica a $alias';
+  static const moRateWhy = 'Tu calificación se suma a su reputación: así otras personas saben con quién tratan.';
+  static const moSendRating = 'Enviar calificación';
+  static String moRated(String alias, int n) => 'Calificaste a $alias con $n';
+  static const moSell = 'Vender';
+  static const moBuy = 'Comprar';
+  static const moFixedSats = 'Monto fijo en sats';
+  static String moYouReceive(String cup) => 'Recibes $cup';
+  static const moMethod = 'Método de pago';
+  static const moPublish = 'Publicar orden';
+  static const moYourSellOrder = 'Tu orden de venta';
+  static const moWaitTaker = 'Esperando a que alguien tome tu orden.';
+  static const moWaitBuyerInvoice = 'Esperando la factura de quien compra…';
+  static const moLockTitle = 'Bloquear tus sats';
+  static const moToPay = 'A pagar';
+  static String moFeeIncluded(int fee) => 'Incluye $fee sats de comisión.';
+  static const moLockNote = 'Los sats quedan retenidos: no salen de tu wallet hasta que confirmes el pago.';
+  static const moOpenWallet = 'Abrir en mi wallet';
+  static String moWaitBuyerFiat(String cup) => 'Esperando a que quien compra envíe $cup.';
+  static const moPassData = 'Pásale tus datos de TuZona por el chat.';
+  static const moLockedSell = 'Tus sats están bloqueados.';
+  static String moConfirmFiat(String cup) => 'Confirma que recibiste $cup.';
+  static const moCheckBank = 'Revisa tu cuenta de TuZona antes de liberar. Liberar no se puede deshacer.';
+  static const moRelease = 'Confirmar y liberar sats';
+  static const moReleaseTitle = '¿Liberar los sats?';
+  static const moReleaseBody = 'No se puede deshacer. Libera solo si el dinero ya está en tu cuenta.';
+  static const moReleaseYes = 'Sí, liberar';
+  static const moBackBtn = 'Volver';
+  static const moReleasing = 'Liberando…';
+  static const moCancel = 'Cancelar';
+  static const moOpenDispute = 'Abrir disputa';
+  static const moCancelTitle = '¿Cancelar operación?';
+  static const moCancelBody = 'La operación aún no ha comenzado: se cancela sin que la otra parte lo acepte.';
+  static const moCancelYes = 'Sí, cancelar';
+  static const moCancelLockedBody = 'Los sats ya están bloqueados: para cancelar, la otra parte tiene que aceptarlo.';
+  // Como la app real ("¿Seguro que quieres abrir una disputa?…"), con árbitro. REVISAR con el director.
+  static const moDisputeTitle = '¿Abrir una disputa?';
+  static const moDisputeBody =
+      'Un árbitro del nodo decidirá a quién van los sats bloqueados. Una vez abierta, la disputa no se puede retirar.';
+  static const moYes = 'Sí';
+  static const moNo = 'No';
+  // La espera de la disputa (`labels.waiting`, script.md §12.13), si el guion no la trae.
+  static const moWaitArbiter = 'Esperando a que se asigne un árbitro.';
+  static const moInDispute = 'Los sats siguen bloqueados. Un árbitro revisará el caso.';
+  static const moCanceledAdmin = 'Cancelada por el árbitro';
+  static const moDisputeWon = 'Disputa resuelta a tu favor.';
+  static const moSatsStay = 'Tus sats siguen en tu wallet.';
+  static String moMarked(String alias) => '$alias marcó: Fiat enviado.';
+  static const moYourTrade = 'Tu operación';
+  static const moNeedAction = 'Requieren tu acción';
+  static const moInProgress = 'En curso';
+  static const moClosed = 'Cerradas';
+  static const moMessages = 'Mensajes';
+  static const moDisputes = 'Disputas';
+  static const moWriteHint = 'Escribe un mensaje…';
+  static const moChatEmpty =
+      'Aún no hay chats. Cada operación tiene el suyo, y se abre cuando los sats están bloqueados.';
+  static const moViewTrade = 'Ver operación';
+  static String moChatWith(String alias) => 'Estás chateando con $alias';
+  static String moBuyingCtx(int sats) => 'Le compras ${groupThousands(sats)} sats';
+  static String moSellingCtx(int sats) => 'Le vendes ${groupThousands(sats)} sats';
+  static const moNode = 'Nodo';
+  static const moAbout = 'Acerca de';
+  static const moAboutText =
+      'Mostrón es una app del juego Despierta que imita a Mostro, una app real de código abierto para '
+      'comprar y vender bitcoin entre personas, con permiso de su equipo. No usa su código ni sus dibujos. '
+      'Sus sats son del Simulador y no tienen valor real.'; // spec §7.9 (texto del motor)
+  static const moVersion = 'Versión 1.0';
+  // Chips de estado (spec §7.5).
+  static const moChipYourTurn = 'TE TOCA';
+  static const moChipWaiting = 'ESPERANDO';
+  static const moChipActive = 'ACTIVA';
+  static const moChipDispute = 'DISPUTA';
+  static const moChipClosed = 'CERRADA';
+  // Verbos de "Requieren tu acción" (spec §7.5).
+  static const moVerbInvoice = 'Agregar factura';
+  static const moVerbLock = 'Bloquear sats';
+  static const moVerbPay = 'Enviar pago';
+  static const moVerbRelease = 'Liberar sats';
+  static const moVerbRate = 'Calificar';
+  // Estados en pantalla (spec §7.5).
+  static const moStatus = {
+    'pending': 'Publicada',
+    'waiting-buyer-invoice': 'Esperando factura',
+    'waiting-payment': 'Esperando bloqueo',
+    'active': 'Activa',
+    'fiat-sent': 'Pago enviado',
+    'settled-hold-invoice': 'Pago en camino',
+    'success': 'Completada',
+    'canceled': 'Cancelada',
+    'cooperatively-canceled': 'Cancelada de mutuo acuerdo',
+    'canceled-by-admin': 'Cancelada por el árbitro',
+    'settled-by-admin': 'Resuelta por el árbitro',
+    'dispute': 'En disputa',
+    'expired': 'Expirada',
+  };
+  // Línea de tiempo (spec §7.5).
+  static const moStepsBuy = [
+    'Orden tomada',
+    'Quien vende bloquea los sats',
+    'Envías el pago',
+    'Quien vende libera tus sats',
+    'Recibes tus sats',
+    'Calificas',
+  ];
+  static const moStepsSell = [
+    'Orden tomada',
+    'Bloqueas los sats',
+    'Quien compra envía el pago',
+    'Confirmas y liberas',
+    'Calificas',
+  ];
+  // Los alias (spec §7.11, decidido el 9 dic 2026).
+  static const moAliasLine = 'Mostrón pone este nombre al azar en cada operación. No es el nombre de nadie.';
+  static const moAliasTitle = 'Sobre este nombre';
+  static const moAliasBody =
+      'Este nombre lo genera Mostrón automáticamente para esta operación. No es el nombre de nadie ni dice '
+      'quién es: en la siguiente, la misma persona tendrá otro. Lo que sí la acompaña es su reputación: '
+      'mírala para saber con quién tratas.';
+  static const moArbiter = 'Árbitro';
+  static const moAttach = 'Adjuntar';
+  static const moSendMsg = 'Enviar';
+
   static const appNames = {
     'teveotodus': 'TeVeoTodus',
     'quehay': 'QueHay',
@@ -396,6 +642,7 @@ abstract final class UiStrings {
     'settings': settings,
     'naranjita': 'Naranjita',
     'maranon': 'Marañón',
+    'mostron': 'Mostrón', // specs/06-the-plaza.md §7
     'notes': 'Mis notas', // Pedido por el director (8 dic 2026): la libreta de objetivos
   };
 }

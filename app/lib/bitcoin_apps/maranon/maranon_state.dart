@@ -17,6 +17,18 @@ List<int> powersOfTwo(int amount) => [
     if (amount >> b & 1 == 1) 1 << b,
 ];
 
+/// Un vale de papel listo para dibujar: su token falso `cashuB…` (nunca uno real), su cifra, el
+/// nombre de su mint y, en una viñeta, dónde va (`screen` o `screen_corners`, fracciones de la
+/// imagen).
+typedef VoucherDrawing = ({
+  String id,
+  String token,
+  int amount,
+  String mint,
+  List<double>? screen,
+  List<double>? corners,
+});
+
 /// Una factura de la mint (Cargar) a la espera de que la pague Naranjita: las fichas que llegan.
 class MintBill {
   const MintBill(this.mint, this.tokens);
@@ -98,6 +110,28 @@ class MaranonState {
     }
     final over = sums.where((s) => s > amount).toList()..sort();
     return over.firstOrNull;
+  }
+
+  /// Las fichas de [mint] que Marañón sugiere dar por [amount] sin conexión (sin datos no se
+  /// pueden partir): las que suman justo [amount] o, si no hay, las de menor suma que pasa de él
+  /// (con menos fichas si hay empate). Null si no llegan.
+  List<int>? suggest(String mint, int amount) => suggestFrom(of(mint), amount);
+
+  static List<int>? suggestFrom(List<int> have, int amount) {
+    final exact = _subsetFor(have, amount);
+    if (exact != null) return exact;
+    final sorted = [...have]..sort((a, b) => b.compareTo(a));
+    // Suma → las fichas que la dan (las de menos fichas).
+    final best = <int, List<int>>{0: []};
+    for (final t in sorted) {
+      for (final e in best.entries.toList()) {
+        final sum = e.key + t, pick = [...e.value, t];
+        final old = best[sum];
+        if (old == null || pick.length < old.length) best[sum] = pick;
+      }
+    }
+    final over = best.keys.where((s) => s > amount).toList()..sort();
+    return over.isEmpty ? null : best[over.first];
   }
 
   static List<int>? _subsetFor(List<int> have, int amount) {

@@ -11,7 +11,7 @@ A la mañana siguiente de seguir la luz, la corriente volvió de madrugada y el 
 3. Faro te pregunta si existiría un dinero que nadie puede imprimir a su antojo. Aparece por primera vez la palabra **Bitcoin**, explicada en pocas frases y sin promesas.
 4. **Primeros sats:** instalas **Naranjita** desde Apklisto (búscala tú, mira quién la publica), copias tu dirección, la compruebas, se la pasas a Faro y recibes **21 000 sats**. Son del Simulador y no tienen valor real, pero **eso no lo dice ningún personaje** (decidido el 8 de diciembre de 2026, por inmersión): lo dicen **Naranjita › Ajustes › Acerca de** y el manual. La semilla se crea en el teléfono al instalar Naranjita, pero en este capítulo no se muestra ni se nombra.
 
-**Duración:** 15–16 minutos (revisada el 9 de diciembre de 2026, con el trueque en el teléfono; ver §4). Pasa del objetivo general de 10–15: el trueque por chats pide leer más.
+**Duración:** unos 15–16 minutos (revisada el 9 de diciembre de 2026, con el trueque en el teléfono; ver §4). **La duración es solo una referencia** (decidido por la persona el 9 de diciembre de 2026, para todos los capítulos): no hay máximo y no se recorta nada por tiempo.
 
 **El mes depende del Prólogo.** El capítulo pasa al día siguiente de seguir la luz, en el mismo mes: **marzo**, **junio** o **septiembre de 2026**, con su precio del dólar y lo que alcanza a comprar tu dinero (sección 8). El indicador "Tu dinero" sigue.
 
@@ -83,7 +83,7 @@ E6 Naranjita: instalar (Apklisto, con la copia) → Recibir → pegar y comproba
 E7 Cierre: Faro, "Fin del capítulo 1", portada del capítulo 2 (IMG-005)
 ```
 
-Duración orientativa (revisada el 9 de diciembre de 2026, con el trueque en el teléfono): E1 1:30 · E2 4:00 · E3 1:45 · E4 3:15 · E5 1:15 · E6 3:30 · E7 0:30. Total ≈ 15:45 (15–16 minutos); con la trampa de Mercy, unos 17. Ya se quitaron las frases repetidas (*"Y si encima llega menos comida, el precio salta más."* en la respuesta de E4 y *"Cada semana, cada uno trae lo mismo."* en la subasta). Si las pruebas con personas pasan de 16, se recorta después la viñeta IMG-004.
+Duración orientativa (revisada el 9 de diciembre de 2026, con el trueque en el teléfono): E1 1:30 · E2 4:00 · E3 1:45 · E4 3:15 · E5 1:15 · E6 3:30 · E7 0:30. Total ≈ 15:45 (15–16 minutos); con la trampa de Mercy, unos 17. Ya se quitaron las frases repetidas (*"Y si encima llega menos comida, el precio salta más."* en la respuesta de E4 y *"Cada semana, cada uno trae lo mismo."* en la subasta).
 
 No hay derrota ni bucle en este capítulo. Los minijuegos no se pierden: se repiten por dentro si hace falta (secciones 5 y 6).
 
@@ -499,7 +499,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`.
 ## 14. Criterios de aceptación
 
 **Duración y flujo**
-- [ ] Una persona que lee a ritmo normal termina el capítulo en 15–16 minutos (tres personas, Android de gama baja).
+- [ ] Se mide cuánto tarda una persona que lee a ritmo normal (tres personas, Android de gama baja); la estimación es de 15–16 minutos (referencia; no es un límite).
 - [ ] El capítulo empieza en el mes en que se siguió la luz, con el indicador de ese mes, y Faro y Yunior dicen las frases de ese mes (sección 8).
 - [ ] Nada avanza solo por tiempo; los minijuegos no tienen cronómetro.
 - [ ] El panel de objetivos sigue el orden de §4.8 y nunca tapa el indicador, las tarjetas ni los recuadros.

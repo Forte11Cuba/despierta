@@ -21,8 +21,10 @@ const handwriting = 'Handwriting';
 /// Abre la libreta en la página del capítulo actual. Si hay una página nueva desde la última vez,
 /// pasa la hoja desde la anterior.
 Future<void> openNotebook(BuildContext context, GameController c) {
+  // Dentro del marco del teléfono (PhoneNavigator), como sus avisos.
   return showGeneralDialog<void>(
     context: context,
+    useRootNavigator: false,
     barrierDismissible: true,
     barrierLabel: UiStrings.notebook,
     barrierColor: const Color(0x99000000),

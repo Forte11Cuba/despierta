@@ -32,12 +32,14 @@ flutter:
     # assets/content es un enlace simbólico a ../../content (ver README.md).
     # Solo se empaquetan los archivos que lee la app, no el esquema ni los ejemplos.
     - assets/content/canon/characters.yaml
+    - assets/content/canon/glossary.yaml   # Diccionario "Palabras" de Mis notas (T-050)
     - assets/content/chapters/00-prologue/
     - assets/content/chapters/01-melting-money/
     - assets/content/chapters/02-everyones-ledger/   # Registrado para probarlo seguido; guion aún sin aprobar
     - assets/content/chapters/03-twelve-words/     # Registrado para probarlo seguido; guion en revisión
     - assets/content/chapters/04-the-lightning/    # Guion aprobado el 9 dic 2026
     - assets/content/chapters/05-the-blackout/     # Guion aprobado el 9 dic 2026
+    - assets/content/chapters/06-the-plaza/        # Guion aprobado el 9 dic 2026
     - assets/images/00-prologue/
     - assets/images/01-melting-money/
     - assets/images/02-everyones-ledger/

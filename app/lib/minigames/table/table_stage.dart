@@ -11,6 +11,8 @@
 // Las capas 3 y 4 comparten el lienzo de 360×640, alineado arriba: en un teléfono de 360×640 dp la
 // escala es 1, y en pantallas más altas la interfaz de abajo gana sitio. Sin dependencias nuevas.
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -53,14 +55,30 @@ final tableKit = <String>{
   for (final who in ['rolando', 'mayra', 'yosvany'])
     for (final pose in ['apoyadas', 'senala', 'escribe', 'tira']) 'hands-$who-$pose',
   for (final pose in ['apoyadas', 'senala', 'escribe', 'lupa']) 'hands-mercy-$pose',
-  // Capítulo 4: Tomás, su libreta (la cadena de "Dos cubos") y su seña.
+  // Capítulo 4: Tomás, su libreta, su seña y "Dos cubos": la caja fuerte de dos cerraduras, las dos
+  // llaves (IMG-008) y los cubos de tamaños, vacíos y llenos (IMG-009).
   'libreta-tomas',
+  for (final o in ['caja-abierta', 'caja-cerrada', 'llave-1', 'llave-2']) o,
+  for (var i = 1; i <= 4; i++) ...['cubo-$i', 'cubo-$i-lleno'],
   'sign-tomas',
   for (final pose in ['apoyadas', 'senala', 'sujeta', 'entrega', 'recibe']) 'hands-tomas-$pose',
-  // Capítulo 5: los vales, el carbón, la cafetera, el teléfono de los vecinos y la seña de Kiko.
+  // Capítulo 5: los vales, el carbón, la cafetera, el teléfono de los vecinos y la seña de Pedrito (el archivo se llama `sign-kiko`).
   for (final o in ['vale', 'vale-doblado', 'vale-arrugado', 'carbon', 'cafetera', 'telefono-vecino', 'sign-kiko']) o,
   for (final pose in ['entrega', 'recibe', 'sujeta']) 'hands-mercy-$pose',
   for (final pose in ['entrega', 'recibe', 'sujeta']) 'hands-rolando-$pose',
+  // Capítulo 6: "La lata con candado" (IMG-004 y las manos de Mayra con la llave, IMG-005).
+  for (final o in [
+    'lata-cerrada',
+    'lata-abierta',
+    'candado',
+    'candado-abierto',
+    'llave',
+    'frijol-1',
+    'frijol-2',
+    'frijol-3',
+  ])
+    o,
+  for (final pose in ['llave', 'entrega', 'recibe']) 'hands-mayra-$pose',
 };
 
 /// Manos del jugador en una postura (`apoyadas`, `senala`, `escribe`, `tira`, `sujeta`, `ofrece`),
@@ -113,11 +131,14 @@ TextStyle hand(double size, {Color color = TableInk.ink, TextDecoration? decorat
 
 /// Un objeto del kit en el lienzo: [rect] en coordenadas lógicas (0–360, 0–640).
 class TableObject {
-  const TableObject(this.kit, this.rect, {this.key});
+  const TableObject(this.kit, this.rect, {this.key, this.flipX = false});
 
   final String kit;
   final Rect rect;
   final Key? key;
+
+  /// Espejo horizontal: una pieza con la manga a la izquierda entra por el borde derecho.
+  final bool flipX;
 }
 
 class TableStage extends StatelessWidget {
@@ -127,7 +148,9 @@ class TableStage extends StatelessWidget {
     this.background,
     this.folder = '',
     this.lamp = const Alignment(-0.85, -0.75),
+    this.backgroundDim = const Color(0xB3000000),
     this.objects = const [],
+    this.bottom = const [],
     required this.writing,
     required this.ui,
   });
@@ -139,9 +162,18 @@ class TableStage extends StatelessWidget {
   final String? background;
   final String folder;
 
+  /// Cuánto se oscurece [background] (negro con alfa). "Dos cubos", de día: como mucho un 40 %.
+  final Color backgroundDim;
+
   /// Dónde está la lámpara: centro del halo.
   final Alignment lamp;
   final List<TableObject> objects;
+
+  /// Lo que entra por el borde de abajo de la pantalla (las manos del jugador): un segundo lienzo
+  /// de 360×640, con la misma escala, pero alineado abajo. En pantallas más altas que 9:16 el
+  /// lienzo principal no llega al borde, y lo que debe salir de él (la manga) quedaría flotando.
+  /// Se pinta debajo de los objetos y de lo escrito. Ver [PlayerHandsAtEdge].
+  final List<Widget> bottom;
 
   /// Lo escrito por el motor, con `Positioned` en coordenadas del lienzo.
   final List<Widget> writing;
@@ -166,10 +198,22 @@ class TableStage extends StatelessWidget {
             )
           else if (background != null)
             ColorFiltered(
-              colorFilter: const ColorFilter.mode(Color(0xB3000000), BlendMode.darken),
+              colorFilter: ColorFilter.mode(backgroundDim, BlendMode.darken),
               child: SceneImage(background!, folder: folder),
             ),
           RepaintBoundary(child: CustomPaint(painter: _HaloPainter(lamp))),
+          if (bottom.isNotEmpty)
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: FittedBox(
+                fit: BoxFit.contain,
+                alignment: Alignment.bottomCenter,
+                child: SizedBox.fromSize(
+                  size: tableSize,
+                  child: Stack(clipBehavior: Clip.none, children: bottom),
+                ),
+              ),
+            ),
           Align(
             alignment: Alignment.topCenter,
             child: FittedBox(
@@ -183,7 +227,13 @@ class TableStage extends StatelessWidget {
                     for (final o in objects)
                       Positioned.fromRect(
                         rect: o.rect,
-                        child: KitObject(o.kit, key: o.key, width: o.rect.width),
+                        child: o.flipX
+                            ? Transform.flip(
+                                key: o.key,
+                                flipX: true,
+                                child: KitObject(o.kit, width: o.rect.width),
+                              )
+                            : KitObject(o.kit, key: o.key, width: o.rect.width),
                       ),
                     ...writing,
                   ],
@@ -198,12 +248,41 @@ class TableStage extends StatelessWidget {
   }
 }
 
+/// Las manos del jugador entrando por el borde de abajo, para [TableStage.bottom]: la pieza del kit
+/// tiene la manga arriba (como las de los vecinos), así que se gira media vuelta, y baja [sink]
+/// unidades más allá del borde para que el margen transparente de la pieza y el corte de la manga
+/// no se vean. [left] y [width] en unidades del lienzo (0–360); el alto sale de la pieza.
+class PlayerHandsAtEdge extends StatelessWidget {
+  const PlayerHandsAtEdge(this.kit, {super.key, required this.left, required this.width, this.sink = 14});
+
+  final String kit;
+  final double left;
+  final double width;
+  final double sink;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+    left: left,
+    width: width,
+    bottom: -sink,
+    child: IgnorePointer(
+      child: Transform.rotate(
+        angle: math.pi,
+        child: KitObject(kit, width: width, fit: BoxFit.fitWidth),
+      ),
+    ),
+  );
+}
+
 /// Un objeto del kit: su imagen si ya existe; si no, un marcador gris (con su id solo en
 /// depuración: no es texto del juego).
 class KitObject extends StatelessWidget {
-  const KitObject(this.kit, {super.key, this.width = 120, this.fit = BoxFit.contain});
+  const KitObject(this.kit, {super.key, this.width = 120, this.fit = BoxFit.contain, this.tint});
 
   final String kit;
+
+  /// Pinta la silueta de la pieza de este color (para una sombra barata, sin desenfoque).
+  final Color? tint;
 
   /// Ancho lógico, para decodificar la imagen al tamaño en que se ve (`cacheWidth`).
   final double width;
@@ -216,10 +295,12 @@ class KitObject extends StatelessWidget {
         kitAsset(kit),
         fit: fit,
         cacheWidth: (width * MediaQuery.devicePixelRatioOf(context) * 1.25).round(),
-        errorBuilder: (_, _, _) => _marker(),
+        color: tint,
+        colorBlendMode: tint == null ? null : BlendMode.srcIn,
+        errorBuilder: (_, _, _) => tint == null ? _marker() : const SizedBox.shrink(),
       );
     }
-    return _marker();
+    return tint == null ? _marker() : const SizedBox.shrink();
   }
 
   Widget _marker() {
@@ -310,43 +391,111 @@ class _GridPainter extends CustomPainter {
 
 /// Globo de un vecino (o recuadro sin nombre), con aspecto de papel.
 class TableBubble extends StatelessWidget {
-  const TableBubble({super.key, this.name, required this.text, this.align = CrossAxisAlignment.start});
+  const TableBubble({
+    super.key,
+    this.name,
+    required this.text,
+    this.align = CrossAxisAlignment.start,
+    this.more = false,
+  });
 
   final String? name;
   final String text;
   final CrossAxisAlignment align;
 
+  /// Un toque pasa al globo siguiente: se dibuja una flecha abajo (como en las viñetas).
+  final bool more;
+
+  static const _padding = EdgeInsets.fromLTRB(12, 8, 12, 9);
+  static const _border = 1.0;
+  static const _moreSize = 20.0;
+  static const _nameStyle = TextStyle(color: TableInk.faded, fontSize: 12.5, fontWeight: FontWeight.w700);
+  static TextStyle _textStyle(bool named) =>
+      TextStyle(color: TableInk.ink, fontSize: 15, height: 1.3, fontStyle: named ? FontStyle.normal : FontStyle.italic);
+
+  /// Alto del globo a [width] de ancho, con la letra y la escala de texto de [context] (para dejarle
+  /// sitio fijo antes de que salga; las mismas medidas que [build]).
+  static double heightFor(
+    BuildContext context, {
+    String? name,
+    required String text,
+    bool more = false,
+    required double width,
+  }) {
+    final base = DefaultTextStyle.of(context).style;
+    final scaler = MediaQuery.textScalerOf(context);
+    final inner = math.max(0.0, width - _padding.horizontal - 2 * _border);
+    double h(String s, TextStyle style) {
+      final tp = TextPainter(
+        text: TextSpan(text: s, style: base.merge(style)),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+      )..layout(maxWidth: inner);
+      final v = tp.height;
+      tp.dispose();
+      return v;
+    }
+
+    return _padding.vertical +
+        2 * _border +
+        (name == null ? 0 : h(name, _nameStyle)) +
+        h(text, _textStyle(name != null)) +
+        (more ? _moreSize : 0);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 9),
+      padding: _padding,
       decoration: BoxDecoration(
         color: const Color(0xFFF4F1EA),
         borderRadius: BorderRadius.circular(name == null ? 4 : 14),
-        border: Border.all(color: const Color(0xFF8B939B)),
+        border: Border.all(color: const Color(0xFF8B939B), width: _border),
       ),
       child: Column(
         crossAxisAlignment: align,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (name != null)
-            Text(
-              name!,
-              style: const TextStyle(color: TableInk.faded, fontSize: 12.5, fontWeight: FontWeight.w700),
+          if (name != null) Text(name!, style: _nameStyle),
+          Text(text, style: _textStyle(name != null)),
+          if (more)
+            const Align(
+              alignment: Alignment.centerRight,
+              child: Icon(
+                Icons.keyboard_arrow_down,
+                key: ValueKey('table-bubble-more'),
+                color: TableInk.faded,
+                size: _moreSize,
+              ),
             ),
-          Text(
-            text,
-            style: TextStyle(
-              color: TableInk.ink,
-              fontSize: 15,
-              height: 1.3,
-              fontStyle: name == null ? FontStyle.italic : FontStyle.normal,
-            ),
-          ),
         ],
       ),
     );
   }
+}
+
+/// Botón redondo con una flecha, junto a un globo: pasa al siguiente (igual que tocar la mesa, pero
+/// se ve que hay que tocar).
+class TableNextButton extends StatelessWidget {
+  const TableNextButton({super.key, required this.onPressed, required this.tooltip});
+
+  final VoidCallback onPressed;
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: Material(
+      color: const Color(0xFFE9E4D8),
+      shape: const CircleBorder(),
+      elevation: 2,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onPressed,
+        child: const SizedBox.square(dimension: 48, child: Icon(Icons.arrow_forward, color: TableInk.ink, size: 26)),
+      ),
+    ),
+  );
 }
 
 /// Botón grande de la mesa, con aspecto de papel (no naranja: el naranja es para Bitcoin).
@@ -363,6 +512,10 @@ class TableButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         backgroundColor: primary ? const Color(0xFFE9E4D8) : const Color(0xFF3A4046),
         foregroundColor: primary ? TableInk.ink : Colors.white,
+        // Desactivado, se ve igual pero apagado: con el gris de Material no se veía sobre la mesa
+        // oscura y parecía que no había botón.
+        disabledBackgroundColor: (primary ? const Color(0xFFE9E4D8) : const Color(0xFF3A4046)).withValues(alpha: 0.4),
+        disabledForegroundColor: (primary ? TableInk.ink : Colors.white).withValues(alpha: 0.55),
         minimumSize: const Size.fromHeight(48),
         padding: const EdgeInsets.symmetric(horizontal: 10),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

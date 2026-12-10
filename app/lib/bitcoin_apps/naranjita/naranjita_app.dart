@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 
 import '../../phone/app_icons.dart';
 import '../../phone/guide_ring.dart';
+import '../../phone/phone_navigator.dart';
 import '../../phone/theme.dart';
 import '../../phone/ui_strings.dart';
 import '../../engine/model.dart' show compareVersions;
@@ -47,6 +48,7 @@ enum NjPage {
   restore,
   // 1.3: Lightning.
   receiveChoice,
+  sendChoice,
   receiveLn,
   invoice,
   openChannel,
@@ -81,11 +83,15 @@ class NaranjitaApp extends StatefulWidget {
     this.mempool = false,
     this.ln,
     this.offline = false,
+    this.openPayCode,
     this.onTryPay,
   });
 
   /// Sin datos (script.md §2.7): Pagar y Recibir por Lightning dan "Sin conexión…".
   final bool offline;
+
+  /// Abre directamente el Resumen de esta factura (**Abrir en mi wallet** de Mostrón).
+  final String? openPayCode;
 
   /// Se cerró el aviso "Sin conexión…" (cumple `try_pay`).
   final VoidCallback? onTryPay;
@@ -144,6 +150,16 @@ class NaranjitaApp extends StatefulWidget {
 class _NaranjitaAppState extends State<NaranjitaApp> {
   NjPage _page = NjPage.home;
 
+  @override
+  void initState() {
+    super.initState();
+    final code = widget.openPayCode;
+    if (code != null && widget.ln != null) {
+      _payCode = code;
+      _page = NjPage.summary;
+    }
+  }
+
   /// Movimiento de los Detalles y de Ver el bloque.
   NaranjitaMovement? _movement;
 
@@ -155,11 +171,13 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
 
   /// "Sin conexión. Lightning necesita internet…" (motor); al cerrarlo, [NaranjitaApp.onTryPay].
   Future<void> _offline() async {
-    await showDialog<void>(
+    await showPhoneDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         key: const ValueKey('nj-offline'),
         backgroundColor: NjColors.card,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        scrollable: true,
         content: const Text(UiStrings.offlineLightning, style: TextStyle(color: NjColors.text, fontSize: 16)),
         actions: [
           TextButton(
@@ -195,7 +213,7 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
       guideReceive: widget.guideReceive,
       guideTx: widget.guideTx,
       onReceive: () => _go(NjPage.receiveChoice),
-      onPay: widget.offline ? _offline : () => _go(NjPage.pay),
+      onPay: () => _go(NjPage.sendChoice),
       onOpenChannel: () => _go(NjPage.openChannel),
       onSettings: () => _go(NjPage.settings),
       onMovement: (mv) {
@@ -219,6 +237,12 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
         guideChain: widget.guideCopy,
         guideLightning: a.guideReceiveLn || a.guideCreate,
       ),
+      // Sin conexión, el aviso sale al elegir Lightning (en Enviar y en Recibir), no al tocar Enviar.
+      NjPage.sendChoice => SendChoice(
+        onBack: () => _go(NjPage.home),
+        onLightning: widget.offline ? _offline : () => _go(NjPage.pay),
+        guideLightning: a.guidePay || a.guideScan,
+      ),
       NjPage.receiveLn => CreateInvoiceScreen(
         a: a,
         channel: w.channel,
@@ -237,7 +261,7 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
       ),
       NjPage.pay => PayScreen(
         a: a,
-        onBack: () => _go(NjPage.home),
+        onBack: () => _go(NjPage.sendChoice),
         onScan: () => _go(NjPage.scan),
         onCode: (code) {
           _payCode = code;
@@ -260,6 +284,11 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
         a: a,
         onBack: () => _go(NjPage.pay),
         onPaid: (p, before) {
+          // El bloqueo de Mostrón: vuelve al inicio, con el pago pendiente y retenido.
+          if (p.hold != null) {
+            _go(NjPage.home);
+            return;
+          }
           _payment = p;
           _paidBefore = before;
           _go(NjPage.paid);
@@ -373,6 +402,7 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
           },
         ),
         NjPage.receiveChoice ||
+        NjPage.sendChoice ||
         NjPage.receiveLn ||
         NjPage.invoice ||
         NjPage.openChannel ||

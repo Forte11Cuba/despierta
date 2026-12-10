@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'apps/barter_chat_view.dart' show SignAvatar;
 import 'guide_ring.dart';
 import 'theme.dart';
 import 'ui_strings.dart';
@@ -29,7 +30,11 @@ class HintLayer extends StatefulWidget {
     this.showButton = true,
     this.toggle,
     this.pulse,
+    this.sign,
   });
+
+  /// `hint_sign` (script.md §6.1): la seña de quien da la pista, en el globo y en el "?".
+  final String? sign;
 
   /// Se pone a true cuando, tras [delay] sin avanzar, el "?" late para ofrecer la pista. El globo
   /// ya no sale solo (pedido por la persona tras jugar el capítulo 3): solo al tocar el "?".
@@ -162,7 +167,7 @@ class _HintLayerState extends State<HintLayer> {
             bottom: bottom,
             child: Align(
               alignment: atTop ? Alignment.topLeft : Alignment.bottomLeft,
-              child: _Bubble(text: hint, onTap: () => _setOpen(false)),
+              child: _Bubble(text: hint, sign: widget.sign, onTap: () => _setOpen(false)),
             ),
           ),
         if (widget.showButton)
@@ -174,7 +179,7 @@ class _HintLayerState extends State<HintLayer> {
               alignment: widget.atTop ? Alignment.topRight : Alignment.bottomRight,
               child: ValueListenableBuilder<bool>(
                 valueListenable: widget.pulse ?? ValueNotifier(false),
-                builder: (_, p, _) => HelpButton(pulse: p, onTap: () => _setOpen(!_open)),
+                builder: (_, p, _) => HelpButton(pulse: p, sign: widget.sign, onTap: () => _setOpen(!_open)),
               ),
             ),
           ),
@@ -184,9 +189,10 @@ class _HintLayerState extends State<HintLayer> {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.text, required this.onTap});
+  const _Bubble({required this.text, required this.onTap, this.sign});
 
   final String text;
+  final String? sign;
   final VoidCallback onTap;
 
   @override
@@ -207,9 +213,9 @@ class _Bubble extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.only(top: 1, right: 8),
-              child: Icon(Icons.lightbulb_outline, size: 20, color: DColors.fiatSlate),
+            Padding(
+              padding: const EdgeInsets.only(top: 1, right: 8),
+              child: sign == null ? _bulb : SignAvatar(sign: sign, size: 28, fallback: _bulb),
             ),
             Flexible(
               child: Text(text, style: const TextStyle(fontSize: 15, color: DColors.fiatText, height: 1.3)),
@@ -221,11 +227,15 @@ class _Bubble extends StatelessWidget {
   }
 }
 
-/// El botón "?" de las pistas.
+const _bulb = Icon(Icons.lightbulb_outline, size: 20, color: DColors.fiatSlate);
+
+/// El botón "?" de las pistas. Con [sign] (`hint_sign`), la seña de quien da la pista, con un "?"
+/// pequeño encima.
 class HelpButton extends StatelessWidget {
-  const HelpButton({super.key, required this.onTap, this.pulse = false});
+  const HelpButton({super.key, required this.onTap, this.pulse = false, this.sign});
 
   final VoidCallback onTap;
+  final String? sign;
 
   /// El "?" late: hay una pista y el jugador lleva un rato sin avanzar.
   final bool pulse;
@@ -252,13 +262,34 @@ class HelpButton extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: const Color(0x66FFFFFF)),
             ),
-            child: const Text(
-              '?',
-              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
-            ),
+            child: sign == null
+                ? _mark
+                : Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      SignAvatar(sign: sign, size: 32, fallback: _mark),
+                      const Positioned(
+                        right: -4,
+                        bottom: -4,
+                        child: CircleAvatar(
+                          radius: 8,
+                          backgroundColor: Color(0xE630363C),
+                          child: Text(
+                            '?',
+                            style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
           ),
         ),
       ),
     );
   }
 }
+
+const _mark = Text(
+  '?',
+  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+);

@@ -78,7 +78,6 @@ class _NaranjitaLabState extends State<NaranjitaLab> {
       suggestOpen: 10000,
       fees: labFees,
       peer: 'Nodo de Naranjita',
-      noRoom: 'No cabe: tu canal está lleno de tu lado.',
       suggestAmount: 8000,
       suggestNote: 'De tu tía',
     );

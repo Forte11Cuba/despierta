@@ -25,10 +25,11 @@ NaranjitaState _wallet() => NaranjitaState(
 
 /// Naranjita 1.3 con acciones que cambian la wallet directamente (como hará el motor).
 class _Host extends StatefulWidget {
-  const _Host(this.w, {this.log});
+  const _Host(this.w, {this.log, this.offline = false});
 
   final NaranjitaState w;
   final List<String>? log;
+  final bool offline;
 
   @override
   State<_Host> createState() => _HostState();
@@ -60,12 +61,13 @@ class _HostState extends State<_Host> {
               onStart: () {},
               onCopy: (_) {},
               today: _day,
+              offline: widget.offline,
+              onTryPay: () => widget.log?.add('try_pay'),
               ln: NjLnActions(
                 openChannel: (a, f) =>
                     act('open_channel', () => w.openChannel(a, fee: _fees[f]!, day: _day, clock: _clock)),
                 fees: _fees,
                 peer: 'Nodo de Naranjita',
-                noRoom: 'No cabe: tu canal está lleno de tu lado.',
                 feeNote: 'Hoy, el nodo de Naranjita no cobra por pasar tus pagos.',
                 createInvoice: (a, n) => act('create_invoice', () => w.createInvoice(a, n, day: _day, clock: _clock)),
                 copyInvoice: (c) => act('copy', () => clipboard = c),
@@ -152,7 +154,9 @@ void main() {
     final log = <String>[];
     await tester.pumpWidget(_Host(w, log: log));
 
-    await _tap(tester, 'nj-pay');
+    await _tap(tester, 'nj-send');
+
+    await _tap(tester, 'nj-send-ln');
     await _tap(tester, 'nj-scan');
     expect(find.byKey(const ValueKey('nj-viewfinder')), findsOneWidget);
     await _tap(tester, 'nj-scan-read');
@@ -173,7 +177,8 @@ void main() {
     // Volver a pagar la misma factura: ya pagada.
     await tester.tap(find.byTooltip(UiStrings.back));
     await tester.pumpAndSettle();
-    await _tap(tester, 'nj-pay');
+    await _tap(tester, 'nj-send');
+    await _tap(tester, 'nj-send-ln');
     await _tap(tester, 'nj-scan');
     expect(find.text(UiStrings.njScanNothing), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -187,7 +192,8 @@ void main() {
     final t = w.addInvoiceFrom('Tomás', 1000, 'x', day: _day, clock: '8:50');
     w.payInvoice(t.code, day: _day, clock: '8:55');
     await tester.pumpWidget(_Host(w));
-    await _tap(tester, 'nj-pay');
+    await _tap(tester, 'nj-send');
+    await _tap(tester, 'nj-send-ln');
     await tester.enterText(find.byKey(const ValueKey('nj-paste-field')), t.code);
     await tester.pumpAndSettle();
     await _tap(tester, 'nj-paste-continue');
@@ -197,7 +203,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Recibir › Por Lightning: importe y nota sugeridos, la factura con QR y Copiar', (tester) async {
+  testWidgets('Recibir › Lightning: importe y nota sugeridos, la factura con QR y Copiar', (tester) async {
     _small(tester);
     final w = _wallet()
       ..openChannel(10000)
@@ -226,16 +232,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('"No cabe" en el inicio cuando un cobro no entra', (tester) async {
+  // Una factura que no se pudo pagar no queda en la wallet de quien cobra (quien ve el fallo es
+  // quien paga): sin tarjeta "Sin cobrar". El fallo queda solo como estado interno.
+  testWidgets('Sin tarjeta "Sin cobrar" cuando un cobro no entra', (tester) async {
     _small(tester);
     final w = _wallet()
       ..openChannel(10000)
       ..addBlocks(1);
     w.receiveLn(8000, note: 'Para la turbina', day: _day, clock: _clock);
     await tester.pumpWidget(_Host(w));
-    expect(find.byKey(const ValueKey('nj-no-room')), findsOneWidget);
-    expect(find.byKey(const ValueKey('nj-no-room-text')), findsOneWidget);
-    expect(find.text(UiStrings.njUnpaid), findsOneWidget);
+    expect(w.lightning.failed?.sats, 8000);
+    expect(find.byKey(const ValueKey('nj-no-room')), findsNothing);
+    expect(find.text('Sin cobrar'), findsNothing);
+    expect(find.byKey(const ValueKey('nj-can-receive-0')), findsOneWidget);
     // Ajustes › Canales, de solo lectura.
     await _tap(tester, 'naranjita-settings');
     expect(find.byKey(const ValueKey('nj-settings-channel')), findsOneWidget);
@@ -282,6 +291,73 @@ void main() {
         .single;
     expect(done.leftFraction, closeTo(0.3, 1e-9));
     expect(done.flowing, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('inicio On-chain, Recibir y Enviar; Enviar ofrece On-chain (en gris) y Lightning', (tester) async {
+    _small(tester);
+    final w = _wallet()
+      ..openChannel(10000)
+      ..addBlocks(1);
+    await tester.pumpWidget(_Host(w));
+    expect(find.text(UiStrings.njOnChain), findsOneWidget);
+    expect(find.text('On-chain'), findsOneWidget);
+    expect(find.text(UiStrings.njReceive), findsOneWidget);
+    expect(find.text(UiStrings.njSend), findsOneWidget);
+    expect(find.text('Pagar'), findsNothing);
+
+    await _tap(tester, 'nj-send');
+    final chain = tester.widget<ListTile>(find.byKey(const ValueKey('nj-send-chain')));
+    expect(chain.enabled, isFalse);
+    expect(chain.onTap, isNull);
+    expect(find.text(UiStrings.njSendLater), findsOneWidget);
+    expect(find.text(UiStrings.njByLightningSub), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('nj-send-chain')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('nj-send-chain')), findsOneWidget); // No va a ninguna parte.
+
+    await _tap(tester, 'nj-send-ln');
+    expect(find.text(UiStrings.njSendLnTitle), findsOneWidget);
+    expect(find.byKey(const ValueKey('nj-scan')), findsOneWidget);
+    // Atrás vuelve a la elección.
+    await tester.tap(find.byTooltip(UiStrings.back));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('nj-send-ln')), findsOneWidget);
+
+    // Recibir: las mismas dos opciones, y su título.
+    await tester.tap(find.byTooltip(UiStrings.back));
+    await tester.pumpAndSettle();
+    await _tap(tester, 'naranjita-receive');
+    expect(find.text(UiStrings.njByChainSub), findsOneWidget);
+    await _tap(tester, 'nj-receive-ln');
+    expect(find.text(UiStrings.njReceiveLnTitle), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sin conexión: el aviso sale al elegir Lightning, no al tocar Enviar; al cerrarlo, try_pay', (
+    tester,
+  ) async {
+    _small(tester);
+    final w = _wallet()
+      ..openChannel(10000)
+      ..addBlocks(1);
+    final log = <String>[];
+    await tester.pumpWidget(_Host(w, log: log, offline: true));
+    await _tap(tester, 'nj-send');
+    expect(find.text(UiStrings.offlineLightning), findsNothing);
+    await _tap(tester, 'nj-send-ln');
+    expect(find.text(UiStrings.offlineLightning), findsOneWidget);
+    await _tap(tester, 'nj-offline-close');
+    expect(find.text(UiStrings.offlineLightning), findsNothing);
+    expect(log, ['try_pay']);
+    // Recibir › Lightning, igual.
+    await tester.tap(find.byTooltip(UiStrings.back));
+    await tester.pumpAndSettle();
+    await _tap(tester, 'naranjita-receive');
+    await _tap(tester, 'nj-receive-ln');
+    expect(find.text(UiStrings.offlineLightning), findsOneWidget);
+    await _tap(tester, 'nj-offline-close');
+    expect(log, ['try_pay', 'try_pay']);
     expect(tester.takeException(), isNull);
   });
 }

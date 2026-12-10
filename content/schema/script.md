@@ -16,11 +16,11 @@ Las preguntas (diagnóstico y prueba final) tienen su propio formato: [questions
 >
 > **Capítulo 3 (9 de diciembre de 2026):** el efecto `crack` (§5), el teléfono nuevo dentro de la historia (`new_phone`, §2.6), Naranjita 1.2 (§2.5: `verify_words`, `thoughts`, `fallback.version`, la línea `seed_word` y las acciones `create_wallet`, `wipe_wallet` y `restore_wallet`, §6), el avatar de un contacto con icono de app (`phone.contacts[].icon`, §2.1.1) y el minijuego `type: backup` ("La hoja", §12.7). **Pendiente en `lint-content`:** ver "Capítulo 3" en las reglas. Hasta que se implemente, el lint da error en estos campos.
 >
-> **Capítulo 4 (9 de diciembre de 2026; rehecho el mismo día):** Naranjita 1.3 con Lightning y el canal como un cubo (§2.5: `lightning`, `fallback` con la 1.2 y `verified`, las líneas `receive_ln`, `receive_ln_fail` e `invoice`, la línea `block` que confirma la apertura del canal y las acciones `open_channel`, `create_invoice`, `scan`, `pay_invoice` y `ln_details`, §6), `paste` de una factura y en una conversación de `from` (§6) y los minijuegos `type: channel` ("Dos cubos", §12.8) y `type: route` ("La ruta", con cubos y tubos, §12.9). **Pendiente en `lint-content`:** ver "Capítulo 4" en las reglas. Hasta que se implemente, el lint da error en estos campos.
+> **Capítulo 4 (9 de diciembre de 2026; rehecho el mismo día):** Naranjita 1.3 con Lightning y el canal como un cubo (§2.5: `lightning`, `fallback` con la 1.2 y `verified`, las líneas `receive_ln`, `receive_ln_fail` e `invoice`, la línea `block` que confirma la apertura del canal y las acciones `open_channel`, `create_invoice`, `scan`, `pay_invoice` y `ln_details`, §6), `paste` de una factura y en una conversación de `from` (§6) y los minijuegos `type: channel` ("Dos cubos", con caja fuerte y cubos de tamaños, §12.8) y `type: route` ("La ruta", con nodos, dos carriles por canal, `layout` y el nivel `split` del pago dividido, §12.9). **Pendiente en `lint-content`:** ver "Capítulo 4" en las reglas. Hasta que se implemente, el lint da error en estos campos.
 >
-> **Capítulo 5 (9 de diciembre de 2026):** sin datos dentro de la historia (la línea `network`, §2.7), la wallet de fichas Marañón (app `maranon` y bloque `maranon` con mints y vales, la línea `mint_down`, §2.8), `naranjita.fallback` con la 1.3 y un canal (§2.5), el enlace de una mint en un mensaje (`mint_link`, §7.2), los vales dibujados en viñetas y fotos (`voucher`, §7.2 y §8.4), las acciones `try_pay`, `add_mint`, `mint_tokens`, `paste_invoice`, `melt_quote` y `melt` (§6) y los minijuegos `type: blackout` ("La cuadra a oscuras", §12.10) y `type: vouchers` ("Los vales", §12.11). **Pendiente en `lint-content`:** ver "Capítulo 5" en las reglas. Hasta que se implemente, el lint da error en estos campos.
+> **Capítulo 5 (9 de diciembre de 2026):** sin datos dentro de la historia (la línea `network`, §2.7), la wallet de fichas Marañón (app `maranon` y bloque `maranon` con mints y vales, la línea `mint_down`, §2.8), `naranjita.fallback` con la 1.3 y un canal (§2.5), el enlace de una mint en un mensaje (`mint_link`, §7.2), los vales dibujados en viñetas y fotos (`voucher`, §7.2 y §8.4), las acciones `try_pay`, `add_mint`, `mint_tokens`, `paste_invoice`, `melt_quote` y `melt` (§6) y los minijuegos `type: blackout` ("La cuadra a oscuras", §12.10) y `type: vouchers` ("Los vales", §12.11). Lo comprueba `lint-content` (ver "Capítulo 5" en las reglas).
 
-> **Capítulo 6 (9 de diciembre de 2026):** la app P2P **Mostrón** (app `mostron` y bloque `mostron` con el libro, las órdenes del jugador y quien las toma, §2.9), las líneas `trade`, `counterpart_marks` y `receipt` (§2.9), TuZona que funciona y sus Movimientos (bloque `tuzona`, `transfer.order`, la línea `tuzona_income`, §2.3.1), los pagos retenidos de Naranjita (`naranjita.hold`) y `naranjita.fallback.local` (§2.5), `maranon.fallback` (§2.9.6), los comentarios de quien está al lado (`aside`, §7.3), los momentos del indicador con sufijo y el placeholder `{cup:<orden>}` (§4 y Placeholders), las acciones `take_order`, `submit_invoice`, `fiat_sent`, `rate`, `create_order`, `lock`, `release`, `release_attempt` y `tuzona_movements` (§6) y los minijuegos `type: escrow` ("La lata con candado", §12.12) y `type: dispute` ("Las pruebas", §12.13). **Pendiente en `lint-content`:** ver "Capítulo 6" en las reglas. Hasta que se implemente, el lint da error en estos campos.
+> **Capítulo 6 (9 de diciembre de 2026):** la app P2P **Mostrón** (app `mostron` y bloque `mostron` con el libro, las órdenes del jugador y quien las toma, §2.9), las líneas `trade`, `counterpart_marks` y `receipt` (§2.9), TuZona que funciona y su Historial (bloque `tuzona`, `transfer.order`, las líneas `tuzona_income` y `tuzona_outgoing`, §2.3.1), los pagos retenidos de Naranjita (`naranjita.hold`) y `naranjita.fallback.local` (§2.5), `maranon.fallback` (§2.9.6), los comentarios de quien está al lado (`aside`, §7.3), los momentos del indicador con sufijo y el placeholder `{cup:<orden>}` (§4 y Placeholders), las acciones `open_order`, `take_order`, `submit_invoice`, `fiat_sent`, `rate`, `create_order`, `lock`, `release`, `release_attempt` y `tuzona_movements` (§6) y los minijuegos `type: escrow` ("La lata con candado", §12.12) y `type: dispute` ("Las pruebas", §12.13). Lo comprueba `lint-content` (9 dic 2026; ver "Capítulo 6" en las reglas).
 
 ## 1. Estructura básica
 
@@ -113,7 +113,7 @@ Para que saltar no rompa el estado, los `set:` van en escenas con `skippable: fa
 
 Valores: `lockscreen` · `home` · `apklisto` · `settings` · `messages` · `teveotodus` · `quehay` · `susurro` · `tuzona` · `map` · `notes` · `camera` · `naranjita` · `maranon` · `mostron` · `jade`.
 
-(`naranjita` sustituye a `wallet` desde el capítulo 1; ningún guion usaba `wallet`. `maranon`, la wallet de fichas del juego, sustituye a `cashu` desde el capítulo 5 (§2.8); ningún guion usaba `cashu`. **Pendiente en `lint-content`.**)
+(`naranjita` sustituye a `wallet` desde el capítulo 1; ningún guion usaba `wallet`. `maranon`, la wallet de fichas del juego, sustituye a `cashu` desde el capítulo 5 (§2.8); ningún guion usaba `cashu`.)
 
 (`mostron`, la app P2P del juego, sustituye a `mostro` desde el capítulo 6 (§2.9); ningún guion usaba `mostro`.)
 
@@ -149,7 +149,7 @@ phone:
   chats:                                                 # Chats de ambiente de cada mensajería
     teveotodus:
       - { name: Grupo del barrio, preview: "¿A alguien le llegó la corriente?", sender: Mayra }
-      - { name: Familia, preview: Avísame cuando tengas corriente. }
+      - { name: Tía Carmen, preview: Avísame cuando tengas corriente. }
 ```
 
 - `installed`: apps instaladas al empezar el capítulo. Cada capítulo declara las suyas (el capítulo 1 ya incluye `susurro`). `lockscreen` y `home` no son apps instaladas: siempre existen. **Desde el capítulo 1, `installed` es el mínimo:** el teléfono llega como lo dejó el capítulo anterior y el motor une las dos listas (§13). Sirve también para jugar el capítulo suelto.
@@ -158,7 +158,7 @@ phone:
 - `copies` (opcional): **copias** de esa app que salen en la búsqueda junto a ella. Ver "Copias en Apklisto", más abajo.
 
 - `chats`: conversaciones de ambiente por mensajería. `name` y `preview` (último mensaje) son texto simple. Se ven en la lista de chats para que la app parezca usada; no hacen avanzar la historia.
-- `sender` (opcional, texto simple): en un chat de **grupo**, quién escribió el `preview` (un nombre de barrio: Mayra, Yoandri, Mercy…). La lista lo muestra como "Mayra: ¿A alguien le llegó…?" y, dentro del chat, encima del mensaje. En chats de una persona (Familia) o canales (Canal oficial) no se pone.
+- `sender` (opcional, texto simple): en un chat de **grupo**, quién escribió el `preview` (un nombre de barrio: Mayra, Yoandri, Mercy…). La lista lo muestra como "Mayra: ¿A alguien le llegó…?" y, dentro del chat, encima del mensaje. En chats de una persona (Tía Carmen) o canales (Canal oficial) no se pone.
 - **Las apps instaladas y los contactos añadidos por alias se conservan tras `lose`**, igual que el nombre y el género (Faro sigue en Susurro, ya con su nombre). Así, tras una derrota, la versión corta de una escena no tiene que repetir la instalación ni el alias.
 
 **Instalar tarda un poco** (nota para el motor, 8 de diciembre de 2026; vale para toda app, también Susurro en el Prólogo): al tocar **Instalar**, la ficha muestra "Descargando…", una pausa, y después "Instalando…", **unos 3 segundos en total**; luego aparece **Abrir** y el icono en la pantalla de inicio. Excepción consciente a "nada avanza por tiempo", como la ruedita de TuZona: es respuesta de la interfaz. No cambia el guion.
@@ -306,26 +306,37 @@ TuZona imita una app bancaria real, con nombre, logo y colores propios. **Los te
    - **Balance** muestra el mismo saldo (pantalla simple del motor, con flecha para volver); no hace avanzar la historia.
    - Los demás iconos, también Escanear y Recibir, son **de decorado**: al tocarlos, el motor muestra un aviso breve, **"Servicio no disponible."**, y el jugador **se queda donde está** (no vuelve al inicio ni cambia de pantalla).
 2. **Transferir:** cuatro opciones: **A un amigo**, **A una cuenta**, **A una tarjeta** y **A una de mis tarjetas**.
-   - **A un amigo**: con `friends`, muestra la lista de amigos ("Transferir a un amigo"), con esos nombres. Al tocar uno, abre el formulario. Sin `friends`, abre directamente el formulario.
+   - **A un amigo**: **solo para contactos guardados** (decisión de la persona, 9 de diciembre de 2026, como en EnZona). Con `friends`, muestra la lista de amigos ("Transferir a un amigo"), con esos nombres; al tocar uno, abre el formulario. **Sin `friends`**, la lista sale **vacía**, con el texto del motor *"Todavía no tienes amigos guardados."*, y **no lleva al formulario**: se vuelve con la flecha. A alguien que no conoces (en el capítulo 6, quien te vende en Mostrón) solo se le paga por **A una tarjeta**.
    - **A una tarjeta**: con `card`, pide **escribir el número de tarjeta** ("Transferir a una tarjeta"; teclado numérico, se aceptan espacios). El motor compara solo las cifras:
      - Si coincide con `card`, el formulario sigue con el resto de datos.
-     - Si no, muestra `card_error` como aviso breve y el jugador sigue en el mismo campo para volver a intentarlo. Sin límite de intentos. En el Prólogo, cualquier tarjeta que no sea la de `card` da este error.
+     - Si no, muestra `card_error` como aviso breve y el jugador sigue en el mismo campo para volver a intentarlo. Sin límite de intentos. En el Prólogo, cualquier tarjeta que no sea la de `card` da este error. Con `transfer.order` (capítulo 6), el número va en el propio formulario (punto 3) y `card_error` sale al tocar **ACEPTAR**.
      - Sin `card`, abre directamente el formulario, como antes.
    - **A una cuenta** y **A una de mis tarjetas** son de decorado: muestran "Servicio no disponible." y el jugador se queda en Transferir.
-3. **Formulario**, con el botón **ACEPTAR**:
+3. **Formulario**, con el botón **ACEPTAR**. **Con `transfer.order` (capítulo 6) el formulario sale vacío y lo rellena el jugador** (decisión de la persona, 9 de diciembre de 2026, como en EnZona; ver "Formulario que rellena el jugador", abajo). Con `to` y `amount` (Prólogo), como hasta ahora:
    - Del bloque `transfer` de la escena, ya rellenos: **destinatario** (`to`), **importe** (`amount`) y **descripción** (`note`).
    - **Número de tarjeta del destinatario:** el que escribió el jugador; por la vía de amigos, `card`. **Completo**, con sus 16 cifras (cambio del 8 de diciembre de 2026: antes, solo los cuatro últimos). Sin `card`, uno ficticio y fijo del motor.
-   - Del motor, ficticios y fijos: **móvil del destinatario** y **tarjeta de origen** (la del jugador), también **completa**, con 16 cifras y Luhn inválido.
+   - **Tarjeta de origen** (la del jugador, `tuzona.my_card` o la de por defecto, §2.3.1), también **completa**, con 16 cifras y Luhn inválido.
+   - **Móvil a confirmar** (en el Prólogo, "Móvil del destinatario"): **opcional, como en EnZona** (decidido el 9 de diciembre de 2026). Sale **vacío**, con la indicación "(opcional)", salvo que el guion traiga `transfer.mobile`. El motor no inventa ningún móvil.
    - Al tocar **ACEPTAR** se cumple `await: pay` y empieza la ruedita (`loading`).
 4. Tras el error, **Reintentar** (`await: retry`) vuelve a lanzar la ruedita desde el mismo formulario.
 
-**Números de tarjeta: una sola regla.** Todos los números de tarjeta del juego, los del motor (tarjeta de origen, tarjetas de decorado) y los de `transfer.card`, tienen **16 cifras y Luhn inválido**: así ninguno puede coincidir con una tarjeta real. El cálculo se anota en un comentario. Prefijo decidido (8 de diciembre de 2026): 9204, siempre con Luhn inválido.
+**Formulario que rellena el jugador (`transfer.order`, capítulo 6).** "Transferir a una tarjeta", con los campos de EnZona, **vacíos**:
+- **Número de tarjeta:** con el botón **Pegar** (toma las cifras de lo copiado en el chat). Se compara con `card` al tocar **ACEPTAR**: si no coincide, sale `card_error` (en el capítulo 6, *"Ese número no coincide. Cópialo otra vez del chat de Mostrón."*), no se envía y el jugador corrige.
+- **Importe:** lo escribe el jugador (teclado numérico). Tiene que ser **exacto**: el `cup` de la orden en el mes actual. Con otro importe, al tocar **ACEPTAR** sale un aviso breve del motor, *"Ese importe no coincide. Mira la cifra exacta en Mostrón."*, **no se envía** y el jugador puede seguir escribiendo. Con **`transfer.amount_error`** (opcional, texto simple, solo con `order`), el guion pone su propio aviso en lugar del del motor.
+- **Móvil a confirmar (opcional):** vacío; el motor no inventa ninguno.
+- **Descripción (opcional):** vacía; `note` sale dentro como sugerencia en gris. Si queda vacía, la transferencia va sin concepto. El texto lo escribe el jugador y no lo comprueba el lint: el manual y Mayra dicen que nunca lleve "sats" ni "bitcoin".
+- **Tarjeta de origen:** el jugador la elige en un selector con **sus** tarjetas; solo tiene una, `tuzona.my_card` ("Banco Único (4821)").
+- Pistas (`hint`, §6.1): `transfer` lleva a **A una tarjeta**; `friends`, si entra en la lista vacía, a volver; `card` y `form`, a pegar la tarjeta y escribir el importe. En el capítulo 6: *"Pega la tarjeta de grunch-tocororo, escribe {cup:tocororo} y toca ACEPTAR."*
+
+**Números de tarjeta: una sola regla.** Todos los números de tarjeta del juego, los del motor (tarjeta de origen, tarjetas de decorado) y los de `transfer.card`, tienen **16 cifras y Luhn inválido**: así ninguno puede coincidir con una tarjeta real. El cálculo se anota en un comentario. **Formato decidido (9 de diciembre de 2026, segunda versión; sustituye al prefijo 9204 del 8 de diciembre y a `0000 XXXX XXXX 0000`):** todas las tarjetas del juego, en todos los capítulos, son **`0000 0000 0000` + cuatro cifras distintas por persona** (`0000 0000 0000 NNNN`), siempre con Luhn inválido. Ninguna tarjeta real empieza por `0000`. Como Recientes y el Historial muestran solo `Banco(últimos 4)`, las cuatro últimas distinguen a cada persona: **no se repiten** entre tarjetas distintas de un capítulo. Asignadas: el jugador `4821`, Yunior `3742` (Prólogo), Tocororo `2093`, la abuela `5086`, el comprobante falso `4281` (casi la del jugador) y `7315` (su origen). **La tarjeta del jugador** es `tuzona.my_card` (§2.3.1); en los capítulos sin bloque `tuzona`, el motor usa la misma por defecto: `0000 0000 0000 4821`.
+
+**Bancos** (decidido el 9 de diciembre de 2026; `tone.md`): tres bancos ficticios, con nombres que suenan distintos pero son del mismo dueño: **Banco Único** (el del jugador), **Banco Unido** y **Banco Unánime**. Los usan el guion (`my_bank`, `bank`) y las filas de decorado del motor.
 
 **Copiar y pegar la tarjeta** (decidido el 8 de diciembre de 2026). Solo motor; no cambia el guion:
 - En las mensajerías, una **pulsación larga** sobre un mensaje copia su texto y muestra un aviso breve, "Copiado".
 - El campo de tarjeta de "A una tarjeta" tiene un botón **Pegar**: toma lo copiado, se queda solo con las cifras y las pone en el campo. El motor lo compara igual que si se hubiera escrito.
 
-**Pista de la tarjeta y flecha interior.** Mientras se muestra la pista `hint.card` (§6.1), el motor resalta con el aro naranja la **flecha interior** de TuZona (barra de arriba), que vuelve a Transferir para elegir "A un amigo".
+**Pista de la tarjeta y flecha interior.** Mientras se muestra la pista `hint.card` (§6.1), **solo si la escena tiene `transfer.friends`**, el motor resalta con el aro naranja la **flecha interior** de TuZona (barra de arriba), que vuelve a Transferir para elegir "A un amigo". Sin `friends` (por ejemplo, en el capítulo 6) no resalta nada: no hay amigo al que volver. Al revés, **en la lista de amigos vacía** (sin `friends`), mientras se muestra `hint.friends`, resalta la flecha para volver y elegir "A una tarjeta".
 
 ```yaml
   - id: s3-tuzona
@@ -335,7 +346,7 @@ TuZona imita una app bancaria real, con nombre, logo y colores propios. **Los te
       to: Yunior            # Destinatario (texto simple)
       amount: 3450          # Importe en CUP (entero). El motor añade "CUP".
       note: Paquete de pollo   # Descripción (texto simple)
-      card: "9204 9598 1234 5679"   # Opcional. La única tarjeta que funciona. NO pasa Luhn.
+      card: "0000 0000 0000 3742"   # Opcional. La única tarjeta que funciona. NO pasa Luhn.
       card_error: Tarjeta no válida. Revisa el número.   # Obligatorio si hay `card`
       friends: [Yunior]     # Opcional. Lista de "A un amigo"
 ```
@@ -345,37 +356,50 @@ TuZona imita una app bancaria real, con nombre, logo y colores propios. **Los te
 - `amount` va **escrito**, como las cifras del indicador: si sale de un precio (por ejemplo, el del paquete de pollo por transferencia, guardado en `salary.sources.pollo`), se anota en un comentario y se cambia a mano cuando cambie el precio.
 - `card` (opcional): texto entre comillas con 16 cifras, en grupos de 4 separados por espacios. **Nunca debe pasar la verificación de Luhn**: así no puede coincidir con una tarjeta real. Se anota el cálculo en un comentario. El número tiene que aparecer en algún mensaje del capítulo (por ejemplo, el vecino lo pasa por chat): si no, el jugador no puede saberlo.
 - `card_error` (obligatorio si hay `card`): texto simple del aviso cuando el número no coincide. Corto.
-- `friends` (opcional): lista de nombres (texto simple) de "A un amigo". Debe incluir `to`. En el Prólogo es solo `[Yunior]`, y siempre está: así, aunque el jugador no tenga la tarjeta (eligió la otra vía, saltó la escena o perdió los mensajes tras `lose`), siempre hay un camino.
+- `friends` (opcional): lista de nombres (texto simple) de "A un amigo". Debe incluir `to`. **Sin `friends`**, "A un amigo" abre la lista vacía (*"Todavía no tienes amigos guardados."*) y **no lleva al formulario** (punto 2): el único camino es "A una tarjeta". En el Prólogo es solo `[Yunior]`, y siempre está: así, aunque el jugador no tenga la tarjeta (eligió la otra vía, saltó la escena o perdió los mensajes tras `lose`), siempre hay un camino.
 - Sin `transfer`, el formulario sale vacío y el jugador no puede escribir en él: el motor no inventa destinatario, importe ni descripción (sí pone siempre los datos fijos de decorado del punto 3).
 - El validador comprueba todo lo anterior y avisa si una escena tiene `transfer` sin línea `await: pay`, o una escena `tuzona` con `await: pay` sin `transfer`. Las de `card`, `card_error` y `friends` se detallan en "Reglas que comprueba `lint-content`".
 
-### 2.3.1 TuZona que funciona y sus Movimientos (`tuzona`, `transfer.order`, `tuzona_income`) — capítulo 6
+### 2.3.1 TuZona que funciona y su Historial (`tuzona`, `transfer.order`, `tuzona_income`, `tuzona_outgoing`) — capítulo 6
 
-> 9 de diciembre de 2026. **Pendiente en `lint-content`** y en el motor. Spec: `specs/06-the-plaza.md` §8.
+> 9 de diciembre de 2026. Lo comprueba `lint-content` (9 dic 2026). Spec: `specs/06-the-plaza.md` §8.
 
 En el capítulo 6, TuZona **funciona** (lenta): se paga a otra persona y se mira si ha llegado un pago. Un bloque opcional arriba del guion lo dice:
 
 ```yaml
 tuzona:
   loading: 1                          # Segundos de la ruedita tras ACEPTAR (1–5). Con él, la transferencia SALE BIEN.
-  my_card: "0000 1234 5678 4417"      # La tarjeta del jugador (16 cifras, NO pasa Luhn)
-  movements:                          # Lo que ya había en Movimientos al empezar el capítulo
-    - { day: ayer, time: "18:02", amount: -250, label: Recarga de saldo móvil, op: "TZ 7730 1182" }
+  my_card: "0000 0000 0000 4821"      # La tarjeta del jugador (0000 0000 0000 NNNN, NO pasa Luhn)
+  my_bank: Banco Único                # Banco de esa tarjeta (ficticio, §2.3)
+  movements:                          # Lo que ya había en el Historial al empezar el capítulo
+    - { day: ayer, time: "18:02", amount: -250, label: Recarga de saldo móvil, op: "TZ7730B1182" }
 ```
 
 - **Sin bloque `tuzona`**, todo sigue como en §2.3: la ruedita gira 5 s y sale el error del guion.
-- **Con `loading`**, tras **ACEPTAR** la ruedita gira esos segundos (respuesta de interfaz, ≤ 5) y sale "Transferencia realizada" (motor; el guion puede repetirlo en una línea de `speaker: tuzona`). La transferencia se añade a **Movimientos** (con la hora del teléfono, el importe en negativo, la tarjeta de destino enmascarada y un número de operación del motor). **El saldo no lo cambia el motor:** lo cambia el guion con una línea `salary:` a un momento con su `cup` (§4), justo después.
-- **`my_card`:** la tarjeta del jugador, la que sale como origen en el formulario y la que el jugador pasa por chat. 16 cifras, sin pasar Luhn.
-- **`movements`:** lista de `{day, time, amount, label, op}`. `day`: `ayer` u `hoy`; `time`: "H:MM" de 24 horas (es un dato del banco, no la barra de estado); `amount`: entero en CUP, negativo si sale; `label`: texto simple; `op`: texto simple (número de operación ficticio).
-- **Pantalla Movimientos** (motor): se abre desde un servicio nuevo del inicio, **Movimientos**, que deja de ser decorado en el capítulo 6. Lista, la más reciente arriba: fecha, hora, concepto, importe (+ en verde apagado, − en gris; nunca naranja), tarjeta enmascarada (`···· 4417`) y número de operación.
+- **Con `loading`**, tras **ACEPTAR** la ruedita gira esos segundos (respuesta de interfaz, ≤ 5) y sale "Transferencia realizada" (motor; el guion puede repetirlo en una línea de `speaker: tuzona`). La transferencia se añade a **Recientes** y al **Historial** (con la hora del teléfono, el importe en negativo, el banco y la tarjeta de destino, y un número de operación del motor). **El saldo no lo cambia el motor:** lo cambia el guion con una línea `salary:` a un momento con su `cup` (§4), justo después.
+- **`my_card`:** la tarjeta del jugador, la que sale como origen en el formulario y la que el jugador pasa por chat. `0000 0000 0000 NNNN`, sin pasar Luhn. Es la **única** fuente de la tarjeta del jugador (no se repite en `mostron`).
+- **`my_bank`** (texto simple): el banco de esa tarjeta.
+- **Sin `my_mobile`** (quitado el 9 de diciembre de 2026): el móvil a confirmar es opcional, como en EnZona; el jugador no lo da a nadie.
+- **`movements`:** lista de `{day, time, amount, label, op}`. `day`: `ayer` u `hoy`; `time`: "H:MM" de 24 horas (es un dato del banco, no la barra de estado; la pantalla la muestra como "6:02 PM"); `amount`: entero en CUP, negativo si sale; `label`: texto simple (pagos de servicios, sin tarjeta); `op`: **No.Operación** ficticio, 11 caracteres alfanuméricos sin espacios (por ejemplo, `TZ7730B1182`), inventado.
+- **Como EnZona** (referencia de la persona, 9 de diciembre de 2026; ningún dato real de sus capturas). Pantallas del motor:
+  - **Recientes**, en Transferir (debajo de A un amigo / A una cuenta / A una tarjeta / A una de mis tarjetas). Cada fila de **lo que pagas tú**: `Banco(últimos 4)` de la tarjeta de destino; debajo, en gris, `Banco(últimos 4)` de tu tarjeta de origen; el importe con dos decimales y punto ("-770.00 CUP"; + en verde apagado, − en gris, nunca naranja), la fecha `dd/mm/aaaa`, la hora "10:45 PM" y la etiqueta verde **ACEPTADA**.
+  - **Historial**, arriba a la derecha de Transferir: la misma lista con todo lo del día y de ayer, también los ingresos y los pagos de servicios. **`await: tuzona_movements`** se cumple al llegar aquí.
+  - **Los ingresos** (decidido el 9 de diciembre de 2026, como EnZona): en tu Historial, **solo la transacción**: "Transferencia recibida" (texto del motor), debajo `Banco(últimos 4)` de **tu** tarjeta, el importe con + en verde apagado, fecha, hora y ACEPTADA. **Sin nombre ni tarjeta de quien paga.** Su detalle: "Transferencia recibida", importe, fecha y hora, **No.Operación** y tu tarjeta de destino. # REVISAR con una captura real de EnZona el texto exacto de la fila de un ingreso.
+  - **Detalles de la transferencia** (de lo que pagas tú): **se abren solos justo después de "Transferencia realizada"** (decisión de la persona, 9 de diciembre de 2026, como en EnZona) y también al tocar una fila. Llevan: **logo del banco** de destino, **tarjeta de destino completa** (16 cifras en grupos de 4), **"Transferencia confirmada"**, importe, **fecha y hora**, **No.Operación** (`transfer.op`), **Móvil a confirmar** (con **"—"** si no se puso), **una fila con el titular y su banco** (la cuenta de origen: el titular que envía, el jugador, `{nombre}`, y su banco, `tuzona.my_bank`, con `(últimos 4) CUP`) y **un QR de decorado** que dibuja el motor. **Datos siempre inventados:** el QR no lleva nada que se pueda usar (como mucho, el No.Operación) y no imita el formato de ningún banco real. Se cierran con la flecha (vuelve al inicio de TuZona). El comprobante falso (`receipt`, §2.9.4) imita esta misma pantalla, también con su QR.
+  - **En tu TuZona no sale nunca el nombre de la otra parte**, ni el alias de Mostrón: al pagar, solo su número de tarjeta; al cobrar, nada de quien paga. **El nombre de quien paga solo sale en la captura de su pantalla** que te comparte (su "Transferencia confirmada", con su nombre como titular que envía): el comprobante (`receipt`, §2.9.4).
+  - La fecha de "hoy" es un día fijo del mes del indicador (el motor lo elige); "ayer", el anterior.
 
-**Números de tarjeta (capítulo 6):** los de este capítulo empiezan por **`0000`** (decidido por la persona al aprobar la spec: ninguna tarjeta real empieza así) y siguen sin pasar Luhn. En los chats se escriben **completos**; en TuZona y en los comprobantes, enmascarados.
+**Números de tarjeta:** como en todo el juego (§2.3), `0000 0000 0000 NNNN`, sin pasar Luhn. En los chats y en los Detalles se escriben **completos**; en Recientes y en el Historial, como `Banco(NNNN)`. Las cuatro últimas no se repiten entre personas, así que cada fila se distingue (el comprobante falso imita la del jugador cambiando el orden de dos de ellas: `4281` por `4821`).
 
 **`transfer.order`:** en lugar de `amount`, el id de una orden de `mostron` (§2.9). El importe es el `cup` de esa orden para el mes del momento actual del indicador (el que da `{cup:<orden>}`). Así la cifra sigue escrita en el guion, una por mes. `amount` y `order` no van juntos; uno de los dos es obligatorio.
 
-**Línea `tuzona_income: {order, from_card, op}`:** añade a Movimientos un **ingreso** de hoy, con la hora del teléfono: importe = `cup` de `order` en el mes actual, tarjeta de origen `from_card` (enmascarada en pantalla; 16 cifras, sin pasar Luhn) y número `op`. Se aplica como `receive` (antes del `text`, sin esperar toque). No cambia el saldo (lo hace una línea `salary:`).
+**Sin `to` cuando hay `order`** (decidido el 9 de diciembre de 2026): el banco no muestra el titular ni el alias de quien recibe; el formulario muestra como destinatario **su número de tarjeta** (`card`, obligatorio con `order`). Con `order` son además obligatorios **`bank`** (el banco de esa tarjeta, texto simple, para Recientes y el Historial) y **`op`** (el No.Operación de esa transferencia, 11 caracteres, inventado; así el guion lo fija y el capítulo 7 lo puede repetir). **`mobile`** es **opcional** (8 cifras que empiezan por `00`): sin él, "Móvil a confirmar" sale vacío, que es lo normal (en el capítulo 6, Mayra lo dice). **`note`** es el concepto: neutro (`Pago`); **nunca "sats" ni "bitcoin"** (error del lint), que es lo que hace que bloqueen cuentas. **`amount_error`** (opcional, texto simple): el aviso cuando el importe escrito no coincide; sin él, el del motor (§2.3, "Formulario que rellena el jugador").
 
-**`await: tuzona_movements`:** el jugador toca **Movimientos** en TuZona y llega a la lista. Sin `text`.
+**Línea `tuzona_income: {order, op}`:** añade al Historial un **ingreso** de hoy, con la hora del teléfono: importe = `cup` de `order` en el mes actual y No.Operación `op`. Sin datos de quien paga (ver "Los ingresos", arriba; `from_card` y `bank` ya no existen). Se aplica como `receive` (antes del `text`, sin esperar toque). No cambia el saldo (lo hace una línea `salary:`).
+
+**Línea `tuzona_outgoing: {order, to_card, bank, note, op, mobile?}`:** lo mismo para una **salida** que el jugador hace fuera de cámara (en el capítulo 6, los pesos a la abuela): importe en negativo = `cup` de `order`; `to_card`, `bank`, `note` y `mobile` (opcional) como en `transfer.order`. No cambia el saldo (lo hace una línea `salary:`, justo después).
+
+**`await: tuzona_movements`:** el jugador toca **Transferir** y después **Historial** en TuZona, y llega a la lista. Sin `text`.
 
 ### 2.4 Barra de estado y pantalla de bloqueo (`clock`, `battery`)
 
@@ -545,7 +569,7 @@ naranjita:
   verify_words: 3                 # Sigue siendo obligatorio desde la 1.2 (Comprobar mi copia, en Ajustes)
   lightning:
     peer: Nodo de Naranjita       # Con quién se abre el canal (texto simple)
-    no_room: "No cabe: tu canal está lleno de tu lado."     # Bajo una factura que no se puede cobrar
+    no_room: "No cabe: tu canal está lleno de tu lado."     # Opcional; sin uso en pantalla desde el 9 dic 2026
     fee_note: "Hoy, el nodo de Naranjita no cobra por pasar tus pagos. Normalmente se paga una comisión pequeña."
   fallback:
     version: "1.2"                # Capítulo suelto: instala la 1.2…
@@ -553,22 +577,22 @@ naranjita:
     verified: true                # …y la copia de seguridad marcada como comprobada
 ```
 
-- **`lightning`** (obligatorio con la 1.3 o mayor): `peer` (texto simple: el único nodo con el que se abren canales en la 1.3), `no_room` y `fee_note` (textos de pantalla; `fee_note`, opcional; sin "por ahora", que suena a oferta). No hay apertura automática de canales ni comisión de apertura: el canal lo abre el jugador (`await: {open_channel: …}`, §6).
+- **`lightning`** (obligatorio con la 1.3 o mayor): `peer` (texto simple: el único nodo con el que se abren canales en la 1.3) y `fee_note` (texto de pantalla, opcional; sin "por ahora", que suena a oferta). **`no_room`** (opcional, **sin uso en pantalla**): hasta el 9 de diciembre de 2026 salía bajo una factura que no cabía; Naranjita ya no lo muestra (ver el punto 4 de abajo). Se deja en los guiones de los capítulos 4 a 6 por si vuelve a hacer falta. No hay apertura automática de canales ni comisión de apertura: el canal lo abre el jugador (`await: {open_channel: …}`, §6).
 - **`fallback.version`** admite además `"1.2"`. **`fallback.verified`** (booleano, solo con `version` `"1.2"` o mayor): la copia queda como **comprobada** sin pasar por el minijuego `backup` (solo para jugar el capítulo suelto y para pruebas).
-- **El cubo** (motor): cada canal se dibuja como **un cubo** del tamaño del canal. El **agua** (naranja: son sats) es lo que está **de tu lado**, "Puedes enviar: N sats"; lo **vacío** es lo del otro lado, "Puedes recibir: M sats" y, debajo, en pequeño, "(lo tiene el nodo de Naranjita)": son sats del nodo, no del jugador. El tamaño del cubo no cambia: al pagar, el agua baja; al cobrar, sube, con una animación breve (con animaciones reducidas, cambia de nivel sin animar). Es la misma imagen que los minijuegos `channel` y `route` (§12.8, §12.9).
+- **El cubo** (motor): cada canal se dibuja como **un cubo** del tamaño del canal. El **agua** (**azul**, como en los minijuegos; decidido el 9 de diciembre de 2026) es lo que está **de tu lado**, "Puedes enviar: N sats"; lo **vacío** es lo del otro lado, "Puedes recibir: M sats" y, debajo, en pequeño, "(lo tiene el nodo de Naranjita)": son sats del nodo, no del jugador. El tamaño del cubo no cambia: al pagar, el agua baja; al cobrar, sube, con una animación breve (con animaciones reducidas, cambia de nivel sin animar). Es la misma imagen que el minijuego `channel` (§12.8); en `route` (§12.9), el mismo cubo visto desde arriba, como gotas.
 - **Pantallas nuevas de la 1.3** (motor; textos del motor salvo los de `lightning`):
-  1. **Inicio:** **En la cadena** (saldo) y **Lightning** (el cubo con "Puedes enviar" y "Puedes recibir"; sin canal, el cubo vacío y el botón **Abrir canal**). Botones **Recibir** y **Pagar**. Los movimientos de Lightning llevan un rayito gris y **no** dicen "En el bloque N".
+  1. **Inicio:** **On-chain** (saldo; hasta el 9 de diciembre de 2026, "En la cadena") y **Lightning** (el cubo con "Puedes enviar" y "Puedes recibir"; sin canal, el cubo vacío y el botón **Abrir canal**). Botones **Recibir** y **Enviar** (hasta el 9 de diciembre de 2026, "Pagar"; el par estándar de las wallets). En los diálogos se sigue diciendo "por la cadena". Los movimientos de Lightning llevan un rayito gris y **no** dicen "En el bloque N".
   2. **Abrir canal:** "Con: `peer`" · **Importe** (lo escribe el jugador, con autocompletado, §6) · **Comisión de la cadena**: tres opciones, **Baja · Normal · Alta** (con su cifra y "más lento" / "lo normal" / "más rápido") · "El canal tendrá: importe − comisión" · **Abrir**. Al abrir, el movimiento **Abrir canal · 9 800 sats · comisión 200 · Pendiente** y el cubo dibujado con trazo discontinuo y "Esperando un bloque". Mientras está pendiente, no se puede pagar ni cobrar por Lightning.
-  3. **Recibir:** **Por la cadena** (la dirección, como en la 1.2) o **Por Lightning**: el cubo pequeño arriba, con "Puedes recibir: N sats" a la vista; importe y nota (los escribe el jugador, §6) → **Crear factura** → QR, la factura escrita en grupos de 4 (empieza por `lnbcrt` en regtest; el motor la genera), **Copiar** y "Caduca en 1 hora.".
-  4. **Una factura que no cabe:** tras `receive_ln_fail` (abajo), la factura queda en estado **Sin cobrar** y debajo sale `lightning.no_room`. Al crearla no hay aviso propio: el cubo lleno ya se veía en Recibir (las wallets reales suelen avisar antes; lo dice el manual). La factura **sigue valiendo** hasta que caduca: si después hay hueco, se puede cobrar (`receive_ln`).
-  5. **Pagar:** **Escanear** (cámara de Naranjita) o **Pegar factura** → **Resumen**: importe, nota de la factura y **comisión** (con 0, debajo, `lightning.fee_note`) → **Pagar** → "Pagado" (animación de menos de un segundo; el agua del cubo baja).
+  3. **Recibir:** dos opciones, **On-chain** (debajo, "Por la cadena, con tu dirección. Tarda al menos un bloque."; la dirección, como en la 1.2) o **Lightning** (debajo, "Con una factura. Llega al momento."): el cubo pequeño arriba, con "Puedes recibir: N sats" a la vista; importe y nota (los escribe el jugador, §6) → **Crear factura** → QR, la factura escrita en grupos de 4 (empieza por `lnbcrt` en regtest; el motor la genera), **Copiar** y "Caduca en 1 hora.".
+  4. **Una factura que no cabe:** tras `receive_ln_fail` (abajo), **Naranjita no muestra nada**: ni tarjeta, ni estado, ni aviso. En la realidad, quien cobra no ve el fallo; lo ve quien paga (decidido el 9 de diciembre de 2026). El "no cabe" lo cuenta el guion: el mensaje de quien intentó pagar y un pensamiento del jugador. Al crearla tampoco hay aviso propio: el cubo lleno ya se veía en Recibir (las wallets reales suelen avisar antes; lo dice el manual). La factura **sigue valiendo** hasta que caduca: si después hay hueco, se puede cobrar (`receive_ln`).
+  5. **Enviar:** las mismas dos opciones que Recibir, **On-chain** y **Lightning**. **Lightning** lleva el mismo texto que en Recibir ("Con una factura. Llega al momento."). **On-chain** se ve **en gris**, solo con "Llega en una versión próxima." debajo, y no se puede tocar (enviar por la cadena llega en el capítulo 8; entonces su texto será "Por la cadena, a una dirección."). **Lightning** → **Escanear** (cámara de Naranjita) o **Pegar factura** → **Resumen**: importe, nota de la factura y **comisión** (con 0, debajo, `lightning.fee_note`) → botón **Pagar** (el confirmar del Resumen sigue siendo "Pagar") → "Pagado" (animación de menos de un segundo; el agua del cubo baja).
   6. **Detalle de un pago Lightning:** importe, comisión, nota, fecha y "Lightning: este pago no está en ningún bloque.". **Abrir canal** sí es de la cadena: "Pendiente" y, cuando entra en un bloque (línea `block`), "En el bloque N".
   7. **Ajustes de la app:** "Versión 1.3 · Recibir, ver bloques, copia de seguridad y Lightning." · **Canales** (solo lectura: el canal con `peer`, como un cubo) · lo de la 1.2 · **Acerca de**.
   8. **Copia de seguridad:** debajo del estado de la copia, "Tus 12 palabras recuperan también tu saldo de Lightning." (en Naranjita es cierto porque su nodo guarda una copia cifrada del estado de los canales; el manual explica que no todas las wallets lo hacen).
-  - Sin equivalente en dólares ni en CUP; sin Enviar por la cadena.
+  - Sin equivalente en dólares ni en CUP; Enviar › On-chain, desactivado (arriba, punto 5).
 - **Actualizar** de la 1.2 a la 1.3 no borra nada (§2.1).
 
-**`fallback` con la 1.3 y un canal** (capítulo 5, **pendiente en `lint-content`**): para jugar suelto un capítulo que empieza con el canal ya abierto.
+**`fallback` con la 1.3 y un canal** (capítulo 5): para jugar suelto un capítulo que empieza con el canal ya abierto.
 
 ```yaml
 naranjita:
@@ -587,21 +611,24 @@ naranjita:
 
 **Línea `receive_ln: <sats>`:** la última factura del jugador (`create_invoice`, §6) se cobra (también si antes tuvo un `receive_ln_fail`: la misma factura, otro intento): un movimiento entrante de Lightning, ya **Recibido** (sin Pendiente ni bloque); el agua del cubo sube. Lint: igual al `suggest.amount` del último `create_invoice` y cabe en "Puedes recibir". Se aplica como `receive` (antes del `text`, sin esperar toque); no muestra banner por sí solo (lo pone la misma línea con `notify: naranjita`).
 
-**Línea `receive_ln_fail: <sats>`:** alguien intentó pagar la última factura y **no cabe** ("Puedes recibir" es menor que el importe): la factura queda **Sin cobrar** con `lightning.no_room` debajo, y no entra nada. Lint: igual al `suggest.amount` del último `create_invoice` y **mayor** que "Puedes recibir" en ese momento. Se aplica como `receive`. El texto de la línea lo dice quien intentó pagar (en el capítulo 4, la tía por *Familia*).
+**Línea `receive_ln_fail: <sats>`:** alguien intentó pagar la última factura y **no cabe** ("Puedes recibir" es menor que el importe): no entra nada y Naranjita no muestra nada (punto 4 de arriba). Lint: igual al `suggest.amount` del último `create_invoice` y **mayor** que "Puedes recibir" en ese momento. Se aplica como `receive`. El texto de la línea lo dice quien intentó pagar (en el capítulo 4, la tía por *Tía Carmen*).
 
 ```yaml
       - id: n1
         receive_ln_fail: 8000
         speaker: system
         notify: teveotodus
-        from: Familia
+        from: Tía Carmen
         text: "Me dice que no se pudo. Que no encontró camino."
         await: notification
 ```
 
-**Línea `invoice: {amount, note, from, fee, screen}`:** la **factura de otra persona** (en el capítulo 4, la de Tomás), para que el jugador la escanee (`await: scan`).
+**Línea `invoice: {amount, note, from, fee, screen | screen_corners}`:** la **factura de otra persona** (en el capítulo 4, la de Tomás), para que el jugador la escanee (`await: scan`).
 - `amount` (entero positivo, sats), `note` (texto simple: la nota que sale en el Resumen) y `from` (texto simple: quién cobra) son obligatorios. `fee` (entero desde 0, obligatorio): la **comisión de la ruta** que muestra el Resumen. No va dentro de la factura: la calcula la wallet de quien paga; el guion la escribe para que sea fija. Con `fee: 0`, el Resumen muestra `lightning.fee_note`.
-- En una escena `comic`, el motor dibuja el **QR** sobre la pantalla en blanco de la imagen. `screen` (opcional): dónde está esa pantalla, como fracciones de la imagen `[x, y, ancho, alto]` (de 0 a 1, desde arriba a la izquierda). Sin `screen`, el QR sale en una tarjeta centrada sobre la viñeta.
+- En una escena `comic`, el motor dibuja el **QR** sobre la pantalla en blanco de la imagen. Dónde está esa pantalla (opcional, **uno de los dos**, no ambos; con los dos, error):
+  - `screen`: un rectángulo recto, como fracciones de la imagen `[x, y, ancho, alto]` (de 0 a 1, desde arriba a la izquierda). Tiene que caber dentro de la imagen (`x + ancho ≤ 1` e `y + alto ≤ 1`); si se sale, error.
+  - `screen_corners` (9 de diciembre de 2026): las **4 esquinas** de la pantalla del dibujo, para cuando está en perspectiva: `[x0, y0, x1, y1, x2, y2, x3, y3]`, 8 fracciones de la imagen (de 0 a 1), en este orden: **arriba a la izquierda, arriba a la derecha, abajo a la derecha, abajo a la izquierda** (el sentido de las agujas del reloj). Tienen que formar un **cuadrilátero convexo**. El motor deforma la factura hasta encajarla en esas 4 esquinas.
+  - Sin ninguno de los dos, el motor dibuja **el teléfono de quien cobra** (en el capítulo 4, el de Tomás), en vertical y centrado sobre la viñeta, con la factura en su pantalla. En los comentarios de los guiones y en las specs se llama así, "el teléfono de quien cobra" (no "tarjeta centrada").
 - En una mensajería, la factura sale como globo de texto (`lnbcrt…`) con su QR pequeño.
 - La línea lleva `speaker` y `text`. La factura la genera el motor (o el nodo regtest en el Modo Simulador real).
 
@@ -610,13 +637,16 @@ naranjita:
         speaker: system
         text: "Tomás: —Pues aquí tienes mi factura."
         invoice: { amount: 8000, note: Rebobinar turbina, from: Tomás, fee: 0, screen: [0.44, 0.55, 0.21, 0.21] }
+        # O, si la pantalla del dibujo está en perspectiva:
+        # invoice: { amount: 8000, note: Rebobinar turbina, from: Tomás, fee: 0,
+        #            screen_corners: [0.45, 0.54, 0.64, 0.56, 0.63, 0.77, 0.44, 0.75] }
 ```
 
 - Una escena con `open_channel`, `receive_ln`, `receive_ln_fail`, `create_invoice`, `scan` o `pay_invoice` lleva `skippable: false` (saltar no abre, no recibe ni paga).
 
 #### Naranjita 1.3: pagos retenidos y `fallback.local` — capítulo 6
 
-> 9 de diciembre de 2026. **Pendiente en `lint-content`** y en el motor. Spec: `specs/06-the-plaza.md` §7.7.
+> 9 de diciembre de 2026. Lo comprueba `lint-content` (9 dic 2026). Spec: `specs/06-the-plaza.md` §7.7.
 
 La 1.3 **no cambia de versión**: las wallets reales no necesitan nada especial para pagar una factura retenida (*hold invoice*). El guion pone los textos:
 
@@ -665,7 +695,7 @@ En el capítulo 3 el teléfono se rompe y el jugador sigue con uno viejo. La lí
 
 ### 2.7 Sin datos dentro de la historia (`network`) — capítulo 5
 
-> 9 de diciembre de 2026. **Pendiente en `lint-content`** y en el motor. Spec: `specs/05-the-blackout.md` §8.
+> 9 de diciembre de 2026. Lo comprueba `lint-content`. Spec: `specs/05-the-blackout.md` §8.
 
 En el capítulo 5 se cae la corriente del país y, horas después, los datos. La línea `network` dice si el teléfono **de la historia** tiene datos. No tiene nada que ver con la conexión del teléfono real: todo es simulado.
 
@@ -676,7 +706,7 @@ En el capítulo 5 se cae la corriente del país y, horas después, los datos. La
         text: Más tarde, en el portal de Rolando. Las antenas se quedaron sin batería. Ni datos.
 ```
 
-- **`network: offline`:** la barra de estado, sin rayitas. **Susurro** y **TeVeoTodus** (y cualquier mensajería): los mensajes del jugador se quedan con el **reloj de "sin enviar"** y no llega nada. Por eso, sin datos, el guion no pone mensajes de nadie (tampoco de Faro). **Naranjita:** Pagar y Recibir por Lightning dan "Sin conexión. Lightning necesita internet para pagar y para cobrar." (texto del motor); la cadena tampoco funciona. **Apklisto:** "Sin conexión". **Marañón** (§2.8): solo **Pagar sin conexión** y **Escanear** (guarda lo que recibe, sin saber si ya se gastó).
+- **`network: offline`:** la barra de estado, sin rayitas. **Susurro** y **TeVeoTodus** (y cualquier mensajería): los mensajes del jugador se quedan con el **reloj de "sin enviar"** y no llega nada. Por eso, sin datos, el guion no pone mensajes de nadie (tampoco de Faro). **Naranjita:** Enviar › Lightning y Recibir › Lightning dan "Sin conexión. Lightning necesita internet para pagar y para cobrar." (texto del motor). Recibir › On-chain sí muestra la dirección (se genera en el teléfono, sin datos); lo que no se ve es lo que entra, que no aparece hasta que vuelven los datos. **Apklisto:** "Sin conexión". **Marañón** (§2.8): solo **Enviar › Fichas**, **Recibir › Fichas** y **Escanear** (guardan lo que reciben, sin saber si ya se gastó); **Recibir › Lightning** y **Enviar › Lightning**, en gris con "Sin conexión".
 - **`network: online`:** vuelven las rayitas. Los mensajes pendientes del jugador **se envían solos** (doble marca) y los que llegan son los que pone el guion. Marañón **no** canjea nada solo: lo hace el jugador.
 - Se aplica como `receive` (antes del `text`, sin esperar toque). Una línea con solo `network` es válida (añadir `network` a `LINE_ACTIONS`). Vale en escenas `phone` y `comic`.
 - **Al empezar cada capítulo hay datos** (`online`): no se hereda (§13). Saltar una escena aplica su último `network` (§1). Tras `lose`, vuelve a `online`.
@@ -684,9 +714,9 @@ En el capítulo 5 se cae la corriente del país y, horas después, los datos. La
 
 ### 2.8 Marañón, la wallet de fichas (`maranon`, `mint_down`) — capítulo 5
 
-> 9 de diciembre de 2026. **Pendiente en `lint-content`** y en el motor. Spec: `specs/05-the-blackout.md` §7 y §13.
+> 9 de diciembre de 2026. Lo comprueba `lint-content`. Spec: `specs/05-the-blackout.md` §7 y §13.
 
-**Marañón** es la wallet de ecash del juego (fichas de una mint). Sigue los flujos de una wallet Cashu real (en el manual se nombran Cashu y ElCaju), con nombre, icono y diseño propios. **Es aparte de Naranjita:** se instala desde Apklisto como cualquier app (`phone.store`, `await: {install: maranon}`). Su icono es un marañón **gris claro** con su semilla: **las fichas y los vales nunca son naranjas** (son promesas de la mint, no bitcoin en tu poder). Como en Naranjita, **las pantallas y sus textos son del motor**; el guion pone la mint, los vales y las fichas.
+**Marañón** es la wallet de ecash del juego (fichas de una mint). Sigue los flujos de una wallet Cashu real (en el manual se nombran Cashu y ElCaju), con nombre, icono y diseño propios. **Es aparte de Naranjita:** se instala desde Apklisto como cualquier app (`phone.store`, `await: {install: maranon}`). Su icono va **en color** (`assets/icons/maranon.webp`, decisión de la persona del 9 de diciembre de 2026), pero **la interfaz, las fichas y los vales nunca llevan el naranja de Bitcoin** (son promesas de la mint, no bitcoin en tu poder): el chip de la mint, el saldo y las fichas, en gris; el vale impreso es una fotocopia en blanco y negro, con la mascota en grises. Como en Naranjita, **las pantallas y sus textos son del motor**; el guion pone la mint, los vales y las fichas.
 
 ```yaml
 maranon:
@@ -698,29 +728,29 @@ maranon:
       units: [sat, usd]                      # sat y/o usd ("dólares en fichas")
   vouchers:                                  # Vales de papel con QR
     - { id: vale-yunior, amount: 500, mint: la-esquina, spent_by_other: true }
-    - { id: vale-mercy, amount: 500, mint: la-esquina, spent_by_other: false, tokens: [256, 128, 64, 32, 16, 4] }
+    - { id: vale-vuelto, amount: 500, mint: la-esquina, spent_by_other: false, tokens: [256, 128, 64, 32, 16, 4] }
 ```
 
 - **`version`** (texto entre comillas): la de `phone.store`.
 - **`mints`:** las mints que existen en el capítulo. `url` siempre en un dominio `.invalid` (no existe ni puede existir). `units`: `sat` y, si la mint los da, `usd` (en la historia, "dólares en fichas"; en el manual, *stable sats*).
 - **`vouchers`:** cada vale tiene `id`, `amount` (sats), `mint` y `spent_by_other` (booleano: si alguien lo cobró antes, al escanearlo con datos sale "Esta ficha ya se gastó."). `tokens` (opcional): las fichas que da al canjearlo (potencias de 2 que suman `amount`). **El QR del vale lo dibuja el motor: un token `cashuB…` con formato válido pero falso, que no se puede canjear en ninguna mint. Nunca un token real**, ni en imágenes, ni en textos, ni en el guion. El mismo `id` dibuja siempre el mismo QR (en la viñeta, en la foto del grupo y en la mesa). Sobre papel, el motor usa el kit: `vale`, `vale-doblado`, `vale-arrugado`, y escribe la cifra a mano.
-- **Las fichas las fija el guion**, no el motor: en `mint_tokens`, en los pagos y cobros de los minijuegos, en los vales y en `melt`. Cada ficha es una **potencia de 2** (1, 2, 4… 512, 1 024…), como en Cashu. El motor lleva la cuenta de qué fichas tiene el teléfono.
+- **Las fichas las fija el guion**, no el motor: en `mint_tokens`, en los pagos y cobros de los minijuegos, en los vales y en `melt`. Cada ficha es una **potencia de 2** (1, 2, 4… 512, 1 024…), como en Cashu. Al cargar, lo realista es lo que pide una wallet como ElCaju: las menos fichas posibles (2 500 = 2 048 + 256 + 128 + 64 + 4). El motor lleva la cuenta de qué fichas tiene el teléfono.
 
-**Pantallas** (motor; textos de la spec §7.2):
+**Pantallas** (motor; textos de la spec §7.2). **Disposición como ElCaju** (9 de diciembre de 2026; ElCaju es MIT: se imita la disposición, no el logo, los recursos, los textos ni el código): todo en **Recibir** y **Enviar**, y en cada uno, **Fichas** o **Lightning**, como Naranjita (Recibir/Enviar › On-chain/Lightning). **Lightning va siempre segundo.** "Cargar" y "pasar a tu wallet" son palabras de la historia y del manual, no botones.
 1. **Bienvenida:** icono y "Marañón. Fichas de ecash." Botón **Añadir una mint**. `await: {app: maranon}` se cumple al llegar a "Añadir una mint" (desde un enlace o escaneando un QR).
-2. **Ficha de la mint:** nombre, unidades ("sats · dólares") y el aviso: "La mint guarda los sats de tus fichas. Si la mint desaparece, tus fichas no valen nada. Guarda aquí solo lo que vayas a gastar." Botón **Añadir**.
-3. **Inicio:** saldo por mint y unidad ("La Esquina · 2 500 sats"); botones **Cargar**, **Pagar** (con datos) o **Pagar sin conexión** (sin datos), **Escanear** y **Pasar a una wallet**. Línea fija abajo: "Los sats de tus fichas los guarda la mint hasta que los pasas a tu wallet."
-4. **Cargar** (`mint_tokens`, §6), **Pagar sin conexión** (en los minijuegos, §12.10), **Escanear** (en los minijuegos, §12.10 y §12.11) y **Pasar a una wallet** (`melt_quote` y `melt`, §6).
-5. **Ajustes:** mints añadidas, "Versión 1.0" y **Acerca de** (como en Naranjita: wallet del juego, sats del Simulador, sin valor real). Sin semilla en la 1.0: lo cuenta el manual.
+2. **Ficha de la mint:** nombre, unidades (las de `units`: "sats" en el capítulo 5; con `usd`, "sats · dólares") y el aviso: "La mint guarda los sats de tus fichas. Si la mint desaparece, tus fichas no valen nada. Guarda aquí solo lo que vayas a gastar." Botón **Añadir**.
+3. **Inicio:** arriba, el chip de la mint activa ("● La Esquina"; punto gris, nunca naranja) y el engranaje de Ajustes; en medio, el saldo ("2 500 sats") y debajo, pequeño, "En fichas"; abajo, la fila **Recibir · (Escanear) · Enviar**. Línea fija abajo: "Los sats de tus fichas los guarda la mint hasta que los pasas a tu wallet." Sin Historial en la 1.0.
+4. **Recibir** › **Fichas** ("Pega o escanea fichas o un vale.": canjear con datos, guardar sin datos; en los minijuegos, §12.10 y §12.11) o › **Lightning** ("Carga fichas con una factura.": **cargar**, `mint_tokens`, §6). **Enviar** › **Fichas** ("Paga con un QR, también sin conexión."; en los minijuegos, §12.10) o › **Lightning** ("Paga una factura con tus fichas.": **pasar a tu wallet**, `melt_quote` y `melt`, §6). **Escanear**: con una factura abre Enviar › Lightning; con fichas o un vale, Recibir › Fichas. Sin datos, las dos opciones de Lightning salen en gris con "Sin conexión".
+5. **Ajustes:** **Mints** (la lista, con "Mint activa" y **Añadir una mint**), "Versión 1.0" y **Acerca de** (como en Naranjita: wallet del juego, sats del Simulador, sin valor real). Sin semilla en la 1.0: lo cuenta el manual.
 
-**Línea `mint_down: <id de mint>`:** desde esa línea, la mint **no responde**: **Cargar**, **Escanear** con datos y **Pasar a una wallet** dan "No se puede conectar con La Esquina."; el saldo sigue a la vista, **en gris**, con "Mint sin respuesta". No hay botón de recuperar. Si un minijuego tiene una luz con esa `mint` (§12.10), se apaga. Se aplica como `receive` (antes del `text`); no muestra banner por sí sola (lo pone la misma línea con `notify: maranon` y su texto). La escena lleva `skippable: false`. *El capítulo 5 ya no la usa (decidido el 9 de diciembre de 2026: la mint de Kiko no desaparece); queda para capítulos posteriores.*
+**Línea `mint_down: <id de mint>`:** desde esa línea, la mint **no responde**: **Recibir › Lightning**, **Recibir › Fichas** con datos y **Enviar › Lightning** dan "No se puede conectar con La Esquina."; el saldo sigue a la vista, **en gris**, con "Mint sin respuesta". No hay botón de recuperar. Si un minijuego tiene una luz con esa `mint` (§12.10), se apaga. Se aplica como `receive` (antes del `text`); no muestra banner por sí sola (lo pone la misma línea con `notify: maranon` y su texto). La escena lleva `skippable: false`. *El capítulo 5 ya no la usa (decidido el 9 de diciembre de 2026: la mint de Pedrito no desaparece); queda para capítulos posteriores.*
 
 - Marañón (versión, mints añadidas, fichas, estado de cada mint) **se hereda** como Naranjita (§13).
 ### 2.9 Mostrón, la app P2P (`mostron`, `trade`, `counterpart_marks`, `receipt`) — capítulo 6
 
-> 9 de diciembre de 2026. **Pendiente en `lint-content`** y en el motor. Spec: `specs/06-the-plaza.md` §7.
+> 9 de diciembre de 2026. Lo comprueba `lint-content` (9 dic 2026). Spec: `specs/06-the-plaza.md` §7.
 
-**Mostrón** es la app para comprar y vender sats entre personas. Imita los flujos, la disposición, la paleta y las etiquetas cortas de **Mostro** (cliente `MostroP2P/app`, v2) **con código y dibujos propios**, con permiso de su equipo para el diseño, y **sin su mascota**. Se instala desde Apklisto (`phone.store`, `await: {install: mostron}`). Icono: `ICON-mostron` (un troll verde fuertote, dibujo propio). **Nada naranja dentro de Mostrón:** lima `#92D64F` (te toca, éxito), salmón `#FF8B8B` (vender, disputa), ámbar (espera), gris (cerrado), sobre fondo `#12161F` (spec §7.10). Como en Naranjita, **las pantallas y sus textos cortos son del motor** (spec §7.9: Libro · Operaciones · Chat, Tomar orden, Recibir tus sats, Crear orden, Bloquear tus sats, Tu operación, Chat, Disputa, Calificar, Requieren tu acción / TE TOCA…); el guion pone las órdenes, quién las toma, las líneas de cada contraparte y los textos largos.
+**Mostrón** es la app para comprar y vender sats entre personas. Imita los flujos, la disposición, la paleta y las etiquetas cortas de **Mostro** (cliente `MostroP2P/app`, v2) **con código y dibujos propios**, con permiso de su equipo para el diseño, y **sin su mascota**. Se instala desde Apklisto (`phone.store`, `await: {install: mostron}`). Icono: `ICON-mostron` (un troll verde fuertote, dibujo propio). **Nada naranja dentro de Mostrón:** lima `#92D64F` (te toca, éxito), salmón `#FF8B8B` (vender, disputa), ámbar (espera), gris (cerrado), sobre fondo `#12161F` (spec §7.10). Como en Naranjita, **las pantallas y sus textos cortos son del motor** (spec §7.9: Libro (pestañas **Comprar BTC** y **Vender BTC**, como en Mostro; decisión de la persona, 9 de diciembre de 2026) · Operaciones · Chat, Tomar orden, Recibir tus sats, Crear orden, Bloquear tus sats, Tu operación, Chat, Disputa, Calificar, Requieren tu acción / TE TOCA…); el guion pone las órdenes, quién las toma, las líneas de cada contraparte y los textos largos.
 
 #### 2.9.1 El bloque `mostron`
 
@@ -729,12 +759,12 @@ mostron:
   version: "1.0"
   node: La Plaza                    # Ajustes, solo lectura
   fee_pct: 0.6                      # Comisión total del nodo, a medias (0,3 % cada parte)
-  price: { usd_btc: 100000, date: "…" }   # Para quien revisa: de aquí salen las cifras de `cup`
-  my_card: "0000 1234 5678 4417"    # Igual que `tuzona.my_card`
-  welcome: [ … ]                    # Textos de la primera vez (pantalla de texto)
+  price: { usd_btc: 100000, date: "Cifra de referencia del juego, diciembre de 2026" }   # Única fuente de `usd_btc`
+  welcome: [ … ]                    # Textos de la primera vez (pantalla de texto; en el capítulo 6, uno solo)
   node_note: "…"                    # Línea de Ajustes › Nodo
   lock_note: La factura vence en unos minutos.   # Línea fija en Bloquear tus sats (opcional)
-  orders:                           # El libro (pestaña Comprar sats)
+  locked_thoughts: { cancel: "…", dispute: "…" }   # Opcional: con los sats bloqueados, Cancelar y Abrir disputa
+  orders:                           # El libro (pestaña Comprar BTC)
     - id: tocororo
       side: sell
       fixed_sats: 1500              # Monto fijo (sin prima) …
@@ -744,8 +774,8 @@ mostron:
       since_months: 10              # "desde {mes año}": meses antes del mes del indicador
       cup: { 2026-03: 770, 2026-06: 890, 2026-09: 1100 }
       takeable: true
-      alias: Tocororo Puntual       # Solo se ve desde que se toma
-      card: "0000 8642 1357 2093"   # La que pasa por el chat
+      alias: grunch-tocororo        # Solo se ve desde que se toma
+      card: "0000 0000 0000 2093"   # La que pasa por el chat
     - id: barata
       side: sell
       premium: -6.0                 # … o precio de mercado con prima (%)
@@ -765,15 +795,19 @@ mostron:
       cup: { 2026-03: 2580, 2026-06: 2950, 2026-09: 3650 }
       prefill: venta0               # Opcional: el formulario sale relleno como esa orden
       cancel_thought: "…"           # Opcional: pensamiento si intenta cancelar antes del bloqueo
-      taker: { alias: Sijú Amable, rating: 3.8, reviews: 2, since_months: 0, card: "…" }
+      cancel_set: { quiso_cancelar: 1 }   # Opcional: `set` que se aplica con ese pensamiento
+      taker: { alias: sijú-amable, rating: 3.8 }   # Solo alias y ★
       rate: false                   # Si al terminar sale Calificar
 ```
 
 - **`version`**: la de `phone.store`. **`fee_pct`**: número; el lint comprueba las comisiones con él (abajo).
-- **Órdenes:** `id` (minúsculas y guiones, único entre `orders` y `my_orders`), `side` (`sell` en el capítulo 6; `buy` se admite), `method` (texto simple), **o** `fixed_sats` (monto fijo, sin prima) **o** `premium` (número, %) con `min` y `max` (sats). Reputación: `rating` (1,0–5,0), `reviews` (entero ≥ 1) y `since_months` (entero ≥ 0), **o** `new: true`. `cup`: un mapa `mes → pesos` (entero, o `[mínimo, máximo]` si hay rango) con **los tres meses** del capítulo; las cifras se escriben, con la fórmula en un comentario. `takeable`: si se puede tomar (`take_order`); si no, `refuse` (lista no vacía de líneas `aside`). Con `takeable: true`, `alias` y `card` son obligatorios.
+- **Órdenes:** `id` (minúsculas y guiones, único entre `orders` y `my_orders`), `side` (`sell` en el capítulo 6; `buy` se admite), `method` (texto simple), **o** `fixed_sats` (monto fijo, sin prima) **o** `premium` (número, %) con `min` y `max` (sats). Reputación: `rating` (1,0–5,0), `reviews` (entero ≥ 1) y `since_months` (entero ≥ 0), **o** `new: true`. `cup`: un mapa `mes → pesos` (entero, o `[mínimo, máximo]` si hay rango) con **los tres meses** del capítulo; las cifras se escriben, con la fórmula en un comentario. `takeable`: si se puede tomar (`take_order`); si no, `refuse` (lista no vacía de líneas `aside`). Con `takeable: true`, `alias` y `card` son obligatorios; `mobile` es opcional (8 cifras que empiezan por `00`) y en el capítulo 6 no se usa: el móvil a confirmar es opcional, como en EnZona.
+- **El libro** (decisión de la persona, 9 de diciembre de 2026): pestañas **Comprar BTC** (las órdenes de venta, `side: sell`) y **Vender BTC** (las de compra), como en Mostro. **Una orden tomada desaparece del libro** (la del jugador y las de los demás). El botón flotante **+** (*Crear orden*) se ve en las dos pestañas y deja publicar una orden de **compra o de venta**. Fuera de un `await: create_order`, el formulario se abre y se puede rellenar, pero **Publicar orden** no publica: aviso breve del motor *"Ahora no puedes publicar otra orden."* (propuesta).
 - **El alias** sale de cada operación, como en Mostro: **no aparece en el libro**, solo en la operación, el chat y Bloquear tus sats. La tarjeta del libro: chip "CUP", "hace N min", los pesos, "Precio de mercado" con la prima o "Monto fijo · por N sats", el método y "★ 4,8 · 87 calificaciones · desde mar 2026" (o "★ Nuevo").
-- **`my_orders[].taker`**: quien la toma: `alias`, la reputación (como arriba) y `card` si va a pagar (la tarjeta de origen del ingreso).
-- **Los datos de pago no van en la orden**: solo el método. La tarjeta se pasa por el chat cuando los sats están bloqueados.
+- **`my_orders[].taker`**: quien la toma: `alias` y `rating` (sin `card`: en tu Historial, un ingreso no dice de dónde viene, §2.3.1). **Bloquear tus sats muestra solo el alias y las ★**, como en Mostro (decidido el 9 de diciembre de 2026): sin calificaciones ni "desde". Por eso `taker` no lleva `reviews` ni `since_months`.
+- **`my_orders[].cancel_thought` y `cancel_set`**: si el jugador toca **Cancelar operación** antes de bloquear y confirma, el motor no cancela: muestra el pensamiento y aplica `cancel_set` (como `set`).
+- **`locked_thoughts`** (`cancel`, `dispute`; textos de pensamiento): con los sats ya bloqueados, **Cancelar** (de mutuo acuerdo) y **Abrir disputa** muestran su hoja real; con "Sí", sale el pensamiento y no pasa nada más. Sin `locked_thoughts`, esos botones no se muestran.
+- **Los datos de pago no van en la orden**: solo el método. La tarjeta se pasa por el chat cuando los sats están bloqueados, **en un mensaje sin otras cifras** (la pulsación larga copia el mensaje entero, y Pegar toma sus cifras). El móvil a confirmar no se pasa: es opcional.
 - **Sin cuentas atrás:** el motor no muestra plazos (regla de ritmo); como mucho, `lock_note`, fija.
 - **Sin "Palabras secretas"** en la 1.0 (las cuenta el manual).
 
@@ -793,13 +827,13 @@ Línea con `trade` y `counterpart_marks`, que se aplica como `receive` (antes de
 |---|---|
 | `take` | Alguien toma la orden del jugador (`my_orders`): "Esperando la factura del comprador…" (≈ 1 s) y **Bloquear tus sats** con el alias y la reputación de `taker`. |
 | `lock` | La contraparte bloquea sus sats (compra del jugador): la operación pasa a `active`, chip **TE TOCA**, "Los sats están bloqueados. Ya puedes enviar el pago." |
-| `fiat_sent` | La contraparte marca **Ya envié el pago** (venta del jugador): chip TE TOCA, "Confirma que recibiste N CUP. Revisa tu cuenta de TuZona antes de liberar." |
+| `fiat_sent` | La contraparte marca **Fiat enviado** (venta del jugador): "{alias} marcó: Fiat enviado.", chip TE TOCA, "Confirma que recibiste N CUP. Revisa tu cuenta de TuZona antes de liberar." |
 | `release` | La contraparte libera (compra del jugador): "Operación completada." Mostrón paga la factura del jugador: va con una línea `receive_ln` en la misma línea (la comisión de ruta la paga el nodo). |
 | `dispute` | La contraparte abre una disputa: chip **DISPUTA**, "Tus sats siguen bloqueados. Un árbitro revisará el caso." El minijuego `dispute` (§12.13) la resuelve. |
 
 #### 2.9.4 El comprobante (`receipt`)
 
-`receipt: {card, time_offset_min, op}` en una línea de `speaker: counterpart` con `trade` y `text`: la contraparte manda **una foto de un comprobante de TuZona** que **dibuja el motor** ("Transferencia realizada"): el importe de la orden en el mes actual, el nombre del banco, la tarjeta de destino `card` (enmascarada), la fecha de hoy, la hora del teléfono **más** `time_offset_min` minutos y el número `op`. Es falso a propósito: lint, abajo.
+`receipt: {card, bank, from_name, from_card, time_offset_min, op}` en una línea de `speaker: counterpart` con `trade` y `text`: la contraparte manda **una foto de un comprobante de TuZona**: la captura de **su** pantalla, que **dibuja el motor** con el aspecto de **Detalles de la transferencia** (§2.3.1, "Transferencia confirmada"): el importe de la orden en el mes actual, el banco de destino `bank` (su logo y nombre), la tarjeta de destino `card` **completa** (casi la del jugador: cambia el orden de dos de las cuatro últimas), la fecha de hoy, la hora del teléfono **más** `time_offset_min` minutos, el No.Operación `op` y, como en EnZona, la **cuenta de origen con el nombre de quien paga** (`from_name`, texto simple, inventado) y `(últimos 4 de from_card) CUP`. Es el único sitio del juego donde se ve el nombre de quien paga (decidido el 9 de diciembre de 2026): en el Historial del jugador, los ingresos no lo llevan. Es falso a propósito: lint, abajo.
 
 #### 2.9.5 Las comisiones y el cubo
 
@@ -893,7 +927,7 @@ Reglas de las cifras:
 - `cup` en un momento permite que el saldo cambie. **En el Prólogo no se usa:** tu dinero es fijo (7074 CUP) para que se vea que los mismos pesos compran menos.
 - En `sources` se puede citar la fuente real (por ejemplo, el medio que publica la tasa), porque no es texto de pantalla. Además de las claves obligatorias, admite claves libres (`points`, `months`, `pollo`) para guardar los datos de partida, qué cifras son interpoladas y precios que solo usa el guion.
 
-**Momentos con sufijo** (capítulo 6, **pendiente en `lint-content`**): un id de momento puede llevar un sufijo tras el mes (`2026-03-compra`, `2026-03-venta`), en minúsculas y guiones, para cambiar el saldo (`cup`) dentro del mismo mes. Las siete primeras letras (`2026-03`) dicen el mes: lo usan `{cup:<orden>}` y `transfer.order` (§2.3.1). Un momento con sufijo lleva `cup` y sus `usd` y `units` recalculados con la regla de siempre. Sin `melt`: el saldo cambia porque el jugador paga o cobra, no porque se derrita.
+**Momentos con sufijo** (capítulo 6; lo comprueba `lint-content`, 9 dic 2026): un id de momento puede llevar un sufijo tras el mes (`2026-03-compra`, `2026-03-venta`), en minúsculas y guiones, para cambiar el saldo (`cup`) dentro del mismo mes. Las siete primeras letras (`2026-03`) dicen el mes: lo usan `{cup:<orden>}` y `transfer.order` (§2.3.1). En un capítulo con bloque `mostron`, un momento con sufijo lleva `cup` y sus `usd` y `units` recalculados con la regla de siempre. Sin `melt`: el saldo cambia porque el jugador paga o cobra, no porque se derrita. **Los momentos con sufijo del Prólogo** no llevan `cup` (tu dinero es fijo allí): el lint solo lo exige en capítulos con bloque `mostron`.
 
 ### `hud` en la escena
 
@@ -934,7 +968,7 @@ Solo cuatro:
 | `{ app: <app> }` | Toque el icono de esa app en la pantalla de inicio (si está en otra app, primero toca **Atrás** las veces que haga falta, §2.2). Abre la app. Justo después de instalarla, también vale el botón **Abrir** de Apklisto. |
 | `{ install: <app> }` | Busque esa app en Apklisto y toque **Instalar** (solo en `apklisto`). La instalación tiene una animación breve, sin esperas por tiempo; después, el icono aparece en la pantalla de inicio. |
 | `{ alias: <alias> }` | Escriba o confirme ese alias en "Añadir por alias" (solo en `susurro`) |
-| `pay` | En `tuzona`, vaya a **Transferir**, elija **A un amigo** (y al amigo) o **A una tarjeta** (y escriba la de `transfer.card`) y toque **ACEPTAR** en el formulario (§2.3) |
+| `pay` | En `tuzona`, vaya a **Transferir**, elija **A un amigo** (y al amigo, solo con `friends`) o **A una tarjeta** (y escriba o pegue la de `transfer.card`) y toque **ACEPTAR** en el formulario (§2.3). Con `transfer.order`, el formulario lo rellena el jugador y solo se cumple con la tarjeta y el importe exactos (§2.3, "Formulario que rellena el jugador"). |
 | `retry` | Toque **Reintentar** (solo en `tuzona`) |
 | `card` | Toque una tarjeta de precio (`overlays`, §8.2) |
 | `{ uninstall: <copia> }` | Desinstale esa copia (`phone.store[].copies[].id`): mantener pulsado su icono en el inicio → **Desinstalar** → confirmar, o **Desinstalar** en su ficha de Apklisto (§2.1). Solo las copias se pueden desinstalar. |
@@ -950,25 +984,26 @@ Solo cuatro:
 | `wipe_wallet` | En Ajustes de `naranjita` 1.2, complete **Borrar la wallet de este teléfono** con las dos confirmaciones (§2.5). *Capítulo 3, pendiente en `lint-content`.* |
 | `restore_wallet` | En **Recuperar una wallet**, recupere **la última semilla respaldada** en el teléfono. Otra semilla, aunque sea válida, da "Esas palabras no son de esta wallet." y no la cumple (§2.5). Mientras espera, **Crear una wallet nueva** no crea nada: muestra `naranjita.thoughts.create_while_restoring` (si existe) y vuelve a la Bienvenida. *Capítulo 3, pendiente en `lint-content`.* |
 | `{ open_channel: {suggest: {amount}, fees: {low, normal, high}, expect, other_amount, thoughts} }` | En `naranjita` 1.3, toque **Abrir canal**, **escriba** el importe (al empezar, el motor sugiere `suggest.amount`, todo el saldo de la cadena, y basta tocarlo), elija la comisión de la cadena y toque **Abrir**. `fees`: las tres cifras en sats (enteros positivos, de menor a mayor). Solo la opción `expect` (`low`, `normal` o `high`) abre el canal; con las otras sale su pensamiento de `thoughts` (textos de pantalla, opcionales) y se vuelve a elegir. Con otro importe, **Abrir** no abre nada y sale `other_amount` (opcional, pensamiento del jugador; texto de pantalla). El canal tiene `amount` − la comisión elegida, todo **de tu lado**, y queda **Pendiente** hasta la siguiente línea `block`. *Capítulo 4, pendiente en `lint-content`.* |
-| `{ create_invoice: {suggest: {amount, note}, other_amount} }` | En `naranjita` 1.3, toque **Recibir** › **Por Lightning**, **escriba** el importe y la nota, toque **Crear factura** y después **Copiar**. **Autocompletado:** al empezar a escribir en cada campo, el motor sugiere `suggest.amount` (con espacio de miles: "8 000") y `suggest.note`, y basta tocar la sugerencia. El importe tiene que ser `suggest.amount`: con otro, **Crear factura** no crea nada y sale `other_amount` (opcional, pensamiento del jugador; texto de pantalla). La nota es libre; si queda vacía, se usa `suggest.note`. La factura queda en el portapapeles del juego. *Capítulo 4, pendiente en `lint-content`.* |
-| `scan` | En `naranjita` 1.3, toque **Pagar** › **Escanear** y apunte a la última `invoice` del guion: llega al **Resumen** (importe, nota, comisión). *Capítulo 4, pendiente en `lint-content`.* |
+| `{ create_invoice: {suggest: {amount, note}, other_amount} }` | En `naranjita` 1.3, toque **Recibir** › **Lightning**, **escriba** el importe y la nota, toque **Crear factura** y después **Copiar**. **Autocompletado:** al empezar a escribir en cada campo, el motor sugiere `suggest.amount` (con espacio de miles: "8 000") y `suggest.note`, y basta tocar la sugerencia. El importe tiene que ser `suggest.amount`: con otro, **Crear factura** no crea nada y sale `other_amount` (opcional, pensamiento del jugador; texto de pantalla). La nota es libre; si queda vacía, se usa `suggest.note`. La factura queda en el portapapeles del juego. *Capítulo 4, pendiente en `lint-content`.* |
+| `scan` | En `naranjita` 1.3, toque **Enviar** › **Lightning** › **Escanear** y apunte a la última `invoice` del guion: llega al **Resumen** (importe, nota, comisión). *Capítulo 4, pendiente en `lint-content`.* |
 | `pay_invoice` | En el Resumen, toque **Pagar**. Sale "Pagado"; el agua de tu lado del cubo baja en `amount` + `fee` de la factura. *Capítulo 4, pendiente en `lint-content`.* |
 | `ln_details` | En `naranjita` 1.3, toque el último pago de Lightning y llegue a su **Detalle** ("Lightning: este pago no está en ningún bloque."). *Capítulo 4, pendiente en `lint-content`.* |
-| `try_pay` | En `naranjita` 1.3 **sin datos** (`network: offline`, §2.7), toque **Pagar**: sale "Sin conexión. Lightning necesita internet para pagar y para cobrar." (motor). Se cumple al cerrarlo. *Capítulo 5, pendiente en `lint-content`.* |
-| `{ add_mint: <id> }` | Toque el **enlace de la mint** en un mensaje con `mint_link: <id>` (§7.2), o escanee su QR desde **Añadir una mint**, y toque **Añadir** en la ficha de la mint (§2.8). *Capítulo 5, pendiente en `lint-content`.* |
-| `{ mint_tokens: {mint, suggest: {amount}, note, fee, tokens, other_amount} }` | En `maranon`, toque **Cargar**, **escriba** el importe (el motor sugiere `suggest.amount`) y toque **Crear factura** y **Copiar**: la factura de la mint queda en el portapapeles del juego. Con otro importe no se crea nada y sale `other_amount` (pensamiento, opcional). `note`: la nota de la factura (la ve el Resumen de Naranjita). `fee`: la comisión de ruta que mostrará Naranjita al pagarla. `tokens`: las fichas que llegan, que suman `amount`. **Las fichas llegan al pagar la factura** (`pay_invoice` en Naranjita): al volver a Marañón, "Fichas recibidas: N sats". *Capítulo 5, pendiente en `lint-content`.* |
-| `paste_invoice` | En `naranjita` 1.3, toque **Pagar** › **Pegar factura** con una factura en el portapapeles (la de `mint_tokens`): llega al **Resumen** (importe, nota, comisión), como `scan`. *Capítulo 5, pendiente en `lint-content`.* |
-| `{ melt_quote: {amount, fee} }` | En `maranon`, toque **Pasar a una wallet** y escriba `amount` (en fichas): sale "Para pasar 500 en fichas, la comisión será de unos 2: pide 498." (motor, con `amount`, `fee` y `amount − fee`; es una estimación: en Cashu la cotización se pide sobre una factura ya creada, NUT-05, y el manual cuenta el orden real). *Capítulo 5, pendiente en `lint-content`.* |
-| `{ melt: {amount, fee, tokens} }` | En `maranon`, toque **Pasar a una wallet** › **Pegar factura** (la del último `create_invoice` de Naranjita) → Resumen ("498 sats · comisión 2 · salen 500 en fichas") → **Pasar** → "Pagando por Lightning…" → "Pagado". `amount`: lo que llega (el de la factura); `fee`: la comisión, que sale de las fichas; `tokens`: las fichas que salen, que suman `amount + fee`. **No suma en Naranjita por sí sola:** lo hace la línea `receive_ln` siguiente, con su banner (como en el capítulo 4). *Capítulo 5, pendiente en `lint-content`.* |
-| `{ take_order: <orden> }` | En `mostron`, toque en el **Libro** la tarjeta de esa orden (de `mostron.orders`, con `takeable: true`) y después **Tomar orden** en el detalle. Las tarjetas con `takeable: false` muestran sus líneas `refuse` y vuelven al libro (§2.9). *Capítulo 6, pendiente en `lint-content`.* |
-| `submit_invoice` | En **Recibir tus sats** de `mostron`, toque **Pegar** (la factura del último `create_invoice`) y **Enviar factura**. *Capítulo 6, pendiente en `lint-content`.* |
-| `fiat_sent` | En la operación de compra, toque **Ya envié el pago**. *Capítulo 6, pendiente en `lint-content`.* |
-| `rate` | En **Calificar**, elija de 1 a 5 estrellas y toque **Enviar calificación**. Cualquier número vale. *Capítulo 6, pendiente en `lint-content`.* |
-| `{ create_order: <orden> }` | En `mostron`, toque **+**, elija **Vender**, escriba los sats (autocompletado con `fixed_sats`) y toque **Publicar orden**. El precio (*"Recibes N CUP"*) y el método los rellena el juego. Con `prefill`, el formulario sale ya relleno. *Capítulo 6, pendiente en `lint-content`.* |
-| `lock` | En **Bloquear tus sats**, toque **Abrir en mi wallet** (abre Naranjita con la factura retenida ya puesta) y **Pagar**. El pago queda como `naranjita.hold.pending`. *Capítulo 6, pendiente en `lint-content`.* |
-| `release` | En la operación de venta, toque **Confirmar y liberar sats** y **Sí, liberar** en la hoja. "Liberando…" → "Operación completada."; el pago retenido pasa a `hold.paid`. *Capítulo 6, pendiente en `lint-content`.* |
-| `release_attempt` | Lo mismo que `release`, pero **no libera**: al tocar **Sí, liberar** (o **Volver**) se cierra la hoja y se cumple. Para el intento que el guion frena con un pensamiento. *Capítulo 6, pendiente en `lint-content`.* |
-| `tuzona_movements` | En `tuzona`, toque **Movimientos** (§2.3.1). *Capítulo 6, pendiente en `lint-content`.* |
+| `try_pay` | En `naranjita` 1.3 **sin datos** (`network: offline`, §2.7), toque **Enviar** › **Lightning**: sale "Sin conexión. Lightning necesita internet para pagar y para cobrar." (motor). Se cumple al cerrarlo. *Capítulo 5.* |
+| `{ add_mint: <id> }` | Toque el **enlace de la mint** en un mensaje con `mint_link: <id>` (§7.2), o escanee su QR desde **Añadir una mint**, y toque **Añadir** en la ficha de la mint (§2.8). *Capítulo 5.* |
+| `{ mint_tokens: {mint, suggest: {amount}, note, fee, tokens, other_amount} }` | En `maranon`, toque **Recibir** › **Lightning**, **escriba** el importe (el motor sugiere `suggest.amount`) y toque **Crear factura** y **Copiar**: la factura de la mint queda en el portapapeles del juego. Con otro importe no se crea nada y sale `other_amount` (pensamiento, opcional). `note`: la nota de la factura (la ve el Resumen de Naranjita). `fee`: la comisión de ruta que mostrará Naranjita al pagarla. `tokens`: las fichas que llegan, que suman `amount`. **Las fichas llegan al pagar la factura** (`pay_invoice` en Naranjita): al volver a Marañón, "Fichas recibidas: N sats" y, debajo, en gris, "Tus fichas: 2 048 · 256 · 128 · 64 · 4" (las de `tokens`). *Capítulo 5.* |
+| `paste_invoice` | En `naranjita` 1.3, toque **Enviar** › **Lightning** › **Pegar factura** con una factura en el portapapeles (la de `mint_tokens`): llega al **Resumen** (importe, nota, comisión), como `scan`. *Capítulo 5.* |
+| `{ melt_quote: {amount, fee} }` | En `maranon`, toque **Enviar** › **Lightning** y, en "¿Cuánto quieres pasar a tu wallet?" (un campo opcional encima de **Pegar factura** y **Escanear**, que se ven siempre), escriba `amount` (en fichas): sale "Para pasar 500 en fichas, la comisión será de unos 2: pide 498." (motor, con `amount`, `fee` y `amount − fee`; es una estimación: en Cashu la cotización se pide sobre una factura ya creada, NUT-05, y el manual cuenta el orden real). *Capítulo 5.* |
+| `{ melt: {amount, fee, tokens} }` | En `maranon`, toque **Enviar** › **Lightning** › **Pegar factura** (la del último `create_invoice` de Naranjita) → Resumen ("498 sats · Comisión: 2 · Salen 500 en fichas") → **Pagar** → "Pagando por Lightning…" → "Pagado". `amount`: lo que llega (el de la factura); `fee`: la comisión, que sale de las fichas; `tokens`: las fichas que salen, que suman `amount + fee`. **No suma en Naranjita por sí sola:** lo hace la línea `receive_ln` siguiente, con su banner (como en el capítulo 4). *Capítulo 5.* |
+| `{ open_order: <orden> }` | En `mostron`, toque en el **Libro** la tarjeta de esa orden (de `mostron.orders`, con `takeable: true`) y llegue a su detalle (**Tomar orden**, sin tocar el botón). Las tarjetas con `takeable: false` muestran sus líneas `refuse` y vuelven al libro (§2.9). Así el guion puede comentar el detalle antes de tomarla. *Capítulo 6. Lo comprueba `lint-content` (9 dic 2026).* |
+| `{ take_order: <orden> }` | Con el detalle de esa orden abierto, toque **Tomar orden**. Sin `open_order` antes, vale también desde el Libro (tarjeta y botón). *Capítulo 6. Lo comprueba `lint-content` (9 dic 2026).* |
+| `submit_invoice` | En **Recibir tus sats** de `mostron`, toque **Pegar** (la factura del último `create_invoice`) y **Enviar factura**. *Capítulo 6. Lo comprueba `lint-content` (9 dic 2026).* |
+| `fiat_sent` | En la operación de compra, toque **Fiat enviado** (nombre del botón decidido por la persona, del equipo de Mostro, 9 de diciembre de 2026; antes "Ya envié el pago"). *Capítulo 6. Lo comprueba `lint-content` (9 dic 2026).* |
+| `rate` | **La app lo pide:** al llegar a esta línea, Mostrón abre **Calificar** sola: *"Operación completada"* · *"Califica a {alias}"* · *"Tu calificación se suma a su reputación: así otras personas saben con quién tratan."* · estrellas de 1 a 5 · **Enviar calificación** (apagado hasta elegir estrellas). Mientras el guion espera `rate`, no hay **Cerrar**; si el jugador sale, la operación queda en **Requieren tu acción** con TE TOCA · *Calificar*. Se cumple al elegir de 1 a 5 y tocar **Enviar calificación**; cualquier número vale. Con pista y botón "?" (§6.1). *Capítulo 6. Lo comprueba `lint-content` (9 dic 2026).* |
+| `{ create_order: <orden> }` | En `mostron`, toque **+**, elija **Vender**, escriba los sats (autocompletado con `fixed_sats`) y toque **Publicar orden**. El precio (*"Recibes N CUP"*) y el método los rellena el juego. Con `prefill`, el formulario sale ya relleno. *Capítulo 6. Lo comprueba `lint-content` (9 dic 2026).* |
+| `lock` | En **Bloquear tus sats**, toque **Abrir en mi wallet** (abre Naranjita con la factura retenida ya puesta) y **Pagar**. El pago queda como `naranjita.hold.pending`. *Capítulo 6. Lo comprueba `lint-content` (9 dic 2026).* |
+| `release` | En la operación de venta, toque **Confirmar y liberar sats** y **Sí, liberar** en la hoja. "Liberando…" → "Operación completada."; el pago retenido pasa a `hold.paid`. *Capítulo 6. Lo comprueba `lint-content` (9 dic 2026).* |
+| `release_attempt` | Lo mismo que `release`, pero **no libera**: al tocar **Sí, liberar** (o **Volver**) se cierra la hoja y se cumple. Para el intento que el guion frena con un pensamiento. *Capítulo 6. Lo comprueba `lint-content` (9 dic 2026).* |
+| `tuzona_movements` | En `tuzona`, toque **Transferir** y después **Historial** (§2.3.1). *Capítulo 6. Lo comprueba `lint-content` (9 dic 2026).* |
 
 ```yaml
       - id: l10
@@ -979,7 +1014,7 @@ Solo cuatro:
 
 **Marañón y sin datos** (capítulo 5): `try_pay`, `paste_invoice` y las de Marañón no llevan `text`; mientras esperan, el motor resalta lo que hay que tocar. **`pay_invoice` vale también después de `paste_invoice`** (paga la factura pegada: el agua de tu lado del cubo baja `amount` + `fee` de su `mint_tokens`). Orden en el capítulo: `mint_tokens` → `paste_invoice` → `pay_invoice`; `melt_quote` → `create_invoice` (con `suggest.amount` = `amount − fee`) → `melt` → línea `receive_ln`. Las que necesitan la mint (`add_mint`, `mint_tokens`, `melt_quote`, `melt`) y las de Lightning (`paste_invoice`, `pay_invoice`, `create_invoice`, `receive_ln`) necesitan `online`; `try_pay`, `offline`.
 
-**`paste` de una factura y en una conversación de `from`** (capítulo 4): `paste` vale también después de un `create_invoice` (pega la factura). **Nota para el motor:** en una factura el principio no sirve para comprobar (todas las de 8 000 en regtest empiezan por `lnbcrt80u1p`): el motor destaca **el final** (los dos últimos grupos de 4, en Naranjita y en la caja tras `paste`), y el guion pide comprobar el final. Y la conversación donde se pega es la del **último mensaje de esa app**, sea de un personaje del canon o de una conversación de `from` (en el capítulo 4, *Familia*). *Pendiente en `lint-content`.*
+**`paste` de una factura y en una conversación de `from`** (capítulo 4): `paste` vale también después de un `create_invoice` (pega la factura). **Nota para el motor:** en una factura el principio no sirve para comprobar (todas las de 8 000 en regtest empiezan por `lnbcrt80u1p`): el motor destaca **el final** (los dos últimos grupos de 4, en Naranjita y en la caja tras `paste`), y el guion pide comprobar el final. Y la conversación donde se pega es la del **último mensaje de esa app**, sea de un personaje del canon o de una conversación de `from` (en el capítulo 4, *Tía Carmen*). *Pendiente en `lint-content`.*
 
 **`install` y `uninstall` ya cumplidos pasan solos:** si al llegar a una línea `await: {install: X}` la app X ya está instalada, o a `await: {uninstall: X}` la copia X ya no está, la línea se cumple sin esperar (regla de motor, 8 de diciembre de 2026). Lo mismo con `await: {update: X}` si X ya está en la versión de `store` (9 de diciembre de 2026).
 
@@ -1031,7 +1066,13 @@ Una línea con `await` puede llevar `hint:`: un **globo de ayuda** para que el j
           form: Revisa los datos y toca ACEPTAR.
 ```
 
-- **Texto:** simple, corto, una acción. Tono de pista de juego, amable; no es la voz de Faro ni de ningún personaje. Si alguna vez necesita género, lleva bloque `m`/`f`/`n` como cualquier texto.
+- **Texto:** simple, corto, una acción. Tono de pista de juego, amable; no es la voz de Faro ni de ningún personaje, salvo con `hint_sign` (abajo). Si alguna vez necesita género, lleva bloque `m`/`f`/`n` como cualquier texto.
+- **`hint_sign: <seña>`** (arriba del guion, opcional; capítulo 6, decisión de la persona del 9 de diciembre de 2026): las pistas del capítulo, **también las de los minijuegos**, las da un personaje, la **maestra del capítulo** (en el capítulo 6, Mayra, guía local). El globo y el botón "?" llevan su seña (`kit/sign-<seña>.webp`), como los `aside` (§7.3), sin raya ni nombre: el texto sigue siendo una pista corta, en tuteo. *Pendiente en `lint-content`* (comprobará que la seña existe, como en `aside`).
+- **Pistas sin seña (`hint_sign: none`)** (revisión del 9 de diciembre de 2026): una pista que no debe dar el personaje sale **neutra**, como en los demás capítulos (sin seña, globo de juego). Se pide así:
+  - **En una línea:** `hint_sign: none` junto a su `hint` (lo admite `lint-content`).
+  - **En un minijuego:** `hint_sign: none` en su bloque de `minigames`, para todas sus pistas. *Pendiente en `lint-content`.*
+  - **Siempre neutras, sin escribir nada:** las pistas de `type: dispute` (§12.13). Quien resuelve una disputa no le sopla a una parte, y en el capítulo 6 el árbitro es la misma Mayra.
+  - **Regla de contenido:** una pista con la seña de un personaje **nunca empuja una acción arriesgada** (liberar sin haber comprobado, pagar antes del bloqueo, dar datos). Esas pistas llevan `hint_sign: none` (en el capítulo 6, `s4-tarde/x1`, el intento de liberar a Sijú).
 - **Con `await: pay`**, `hint` puede ser un mapa con una pista por pantalla de TuZona: `home` (inicio), `transfer` (las cuatro opciones), `card` (escribir el número), `friends` (lista de amigos) y `form` (formulario). El motor muestra la de la pantalla en la que está el jugador; si falta, no hay pista en esa pantalla. Con las demás acciones, `hint` es un solo texto.
 - En las escenas `setup`, `hint` sigue siendo la nota pequeña debajo del campo (§9), siempre visible. No es un globo.
 
@@ -1079,7 +1120,7 @@ Una línea con `await` puede llevar `hint:`: un **globo de ayuda** para que el j
 
 ### 7.1 Mensajes con foto (`photo`) — capítulo 1, rehecho
 
-> 9 de diciembre de 2026. **Pendiente en `lint-content`.**
+> 9 de diciembre de 2026. Lo comprueba `lint-content`.
 
 Un mensaje de chat puede llevar **una foto de un objeto** encima del texto, como una publicación de compraventa.
 
@@ -1101,7 +1142,7 @@ Un mensaje de chat puede llevar **una foto de un objeto** encima del texto, como
 
 ### 7.2 El enlace de una mint y la foto de un vale (`mint_link`, `voucher`) — capítulo 5
 
-> 9 de diciembre de 2026. **Pendiente en `lint-content`.**
+> 9 de diciembre de 2026. Lo comprueba `lint-content`.
 
 ```yaml
       - id: g1
@@ -1109,7 +1150,7 @@ Un mensaje de chat puede llevar **una foto de un objeto** encima del texto, como
         notify: teveotodus
         from: Grupo del barrio
         sender: Yunior
-        text: "Al que quiera fichas: Marañón, en Apklisto. Mint La Esquina, la de Kiko."
+        text: "Al que quiera fichas: Marañón, en Apklisto. Mint La Esquina, la de Pedrito."
         mint_link: la-esquina        # Debajo del texto, el enlace de la mint (su `url`)
 
       - id: g5
@@ -1126,9 +1167,9 @@ Un mensaje de chat puede llevar **una foto de un objeto** encima del texto, como
 
 ### 7.3 Quien está al lado (`aside`) — capítulo 6
 
-> 9 de diciembre de 2026. **Pendiente en `lint-content`.**
+> 9 de diciembre de 2026. Lo comprueba `lint-content` (9 dic 2026).
 
-Cuando un vecino está **al lado** del jugador mientras usa el teléfono (Mayra en E3 del capítulo 6, como Tomás en el capítulo 4), su comentario sale como un **globo pequeño con su seña**, abajo, por encima de la app, sin abrir ningún chat:
+Cuando un vecino está **al lado** del jugador mientras usa el teléfono (Mayra en E3 del capítulo 6, como Tomás en el capítulo 4), su comentario sale como un **globo pequeño con su seña**, abajo, **justo encima de la barra de acciones de la app** (en Mostrón, la del botón principal; decidido el 9 de diciembre de 2026), sin taparla y sin abrir ningún chat:
 
 ```yaml
       - id: b3
@@ -1153,6 +1194,7 @@ Cuando un vecino está **al lado** del jugador mientras usa el teléfono (Mayra 
 ```
 
 - Formato: `IMG-NNN` o `<carpeta>/IMG-NNN`, donde `<carpeta>` es una carpeta de `content/chapters/` (por ejemplo, `00-prologue`).
+- **Variantes por género.** Si en una viñeta salen las manos del protagonista, la imagen puede tener una versión por género, sin cambiar nada en el guion: junto a `IMG-NNN.webp` (o en su lugar) se dejan `IMG-NNN-m.webp`, `IMG-NNN-f.webp` e `IMG-NNN-n.webp` en la misma carpeta de `app/assets/images/<capítulo>/`. El motor muestra la del género del jugador; si falta, `IMG-NNN-n.webp`; si no hay ninguna variante, `IMG-NNN.webp`. Vale igual para `<carpeta>/IMG-NNN`, para las viñetas con `invoice` o `voucher` y para los fondos de los minijuegos. Las tres variantes comparten encuadre: `screen` y `screen_corners` se miden una vez y sirven para las tres. Es la misma convención que las piezas del kit `hands-jugador-<m|f|n>-…` (9 de diciembre de 2026).
 - Vale igual en escenas `comic` y en el fondo de un minijuego (§12).
 
 ### 8.1 Notas para el motor: cómo se lee una viñeta
@@ -1212,7 +1254,7 @@ Una escena `comic` con `title_card: true` y **sin `image`** es una pantalla de t
 
 ### 8.4 Un vale sobre la viñeta (`voucher`) — capítulo 5
 
-> 9 de diciembre de 2026. **Pendiente en `lint-content`.**
+> 9 de diciembre de 2026. Lo comprueba `lint-content`.
 
 ```yaml
       - id: y3
@@ -1221,7 +1263,10 @@ Una escena `comic` con `title_card: true` y **sin `image`** es una pantalla de t
         text: "Un papelito doblado. Con un cuadrito de puntos negros: un QR."
 ```
 
-- En una línea de escena `comic`, `voucher` dibuja el vale (el papel del kit, `vale`, con su QR falso y su cifra) **sobre la imagen**, en `screen`: fracciones de la imagen `[x, y, ancho, alto]` (como `invoice.screen`, §2.5). Sin `screen`, en una tarjeta centrada. Entra doblado (`vale-doblado`) y se abre con una animación breve (con animaciones reducidas, ya abierto). Se queda en la viñeta hasta que cambia la escena.
+- En una línea de escena `comic`, `voucher` dibuja el vale (el papel del kit, `vale`, con su QR falso y su cifra) **sobre la imagen**, donde diga **uno de estos dos** (no ambos; con los dos, error), igual que en `invoice` (§2.5):
+  - `screen`: fracciones de la imagen `[x, y, ancho, alto]`, dentro de la imagen.
+  - `screen_corners`: las 4 esquinas del papel en el dibujo, en perspectiva: `[x0, y0, x1, y1, x2, y2, x3, y3]`, 8 fracciones de 0 a 1 en el orden arriba a la izquierda, arriba a la derecha, abajo a la derecha, abajo a la izquierda; cuadrilátero convexo.
+  - Sin ninguno de los dos, el vale sale en una **tarjeta al 80 % del ancho** de la viñeta, centrada, **un poco girada y con sombra**, como un papel puesto encima. Entra doblado (`vale-doblado`) y se abre con una animación breve (con animaciones reducidas, ya abierto). Se queda en la viñeta hasta que cambia la escena.
 - `id`: de `maranon.vouchers`. Va en líneas con `speaker` y `text`.
 
 ## 9. Creación del personaje y pruebas
@@ -1853,9 +1898,17 @@ minigames:
 
 ### 12.8 `type: channel` ("Dos cubos") — capítulo 4
 
-> 9 de diciembre de 2026 (rehecho el mismo día: cubos de agua en lugar de frijoles). **Pendiente en `lint-content`.** Spec: `specs/04-the-lightning.md` §5.
+> 9 de diciembre de 2026 (rehecho el mismo día: cubos de agua en lugar de frijoles; **rehecho otra vez tras jugarlo**: caja fuerte de dos llaves antes de los cubos, cubos de tamaños, agua azul y "La cadena" como hoja; **ajustado tras la revisión**: la hoja del reparto es `kit/hoja-doblada`, se firma antes de cerrar la caja y se ve junto a cada mano en los cubos; la caja vuelve al cerrar; "La cadena", página de cuaderno). **Pendiente en `lint-content`:** `labels.coins`, `hints.pick` y el paso `water`. Spec: `specs/04-the-lightning.md` §5.
 
-Un canal de Lightning como **dos cubos unidos por un tubo**: el del jugador y el de otra persona. Abrir es llenar tu cubo; pagar es pasar agua por el tubo al otro cubo; cerrar es que cada uno se lleve su agua. El total de agua no cambia, y no se puede pasar más agua de la que hay en tu cubo. Una **libreta** hace de "la cadena": el motor escribe en ella solo las líneas de abrir y cerrar. Plano "mesa" (vista cenital). **Cubos, tubo y agua los dibuja el motor** (el agua, naranja: representa sats); del kit salen las manos y la libreta (`kit/libreta-tomas`). Las cifras van **escritas** paso a paso y el lint comprueba que cuadran.
+Un canal de Lightning en tres momentos, sobre la mesa de Tomás:
+
+1. **La caja fuerte** (vista `safe`, desde el principio hasta el paso `water`). Dos personas dejan su dinero en una caja con **dos cerraduras**: una llave cada uno; solo se abre con las dos (la multifirma 2 de 2 de la apertura). Guardar el dinero es **abrir el canal**. **Antes de que la caja se cierre** (o a la vez), los dos firman **una hoja** con el reparto; cada uno guarda su copia.
+2. **Los cubos de tamaños** (paso `water`). Lo que hay en la caja pasa a ser agua. Salen recipientes de varios tamaños: **el tamaño del cubo es la capacidad del canal**. El jugador toca el que corresponde.
+3. **Dos cubos unidos por un tubo** (vista `buckets`, desde el paso `water`). El del jugador y el del otro, iguales y del tamaño elegido: son lo que hay dentro de la caja. Pagar es pasar agua por el tubo y firmar una hoja nueva; cerrar es abrir la caja con las dos llaves y que cada uno se lleve su agua. El total no cambia y no se puede pasar más agua de la que hay en tu cubo.
+
+**"La cadena"** es una **página de cuaderno**, como la del capítulo 2 (papel cuadriculado y letra a mano), que dibuja el motor (sin imagen del kit), arriba de la pantalla y visible en los tres momentos, con el título `labels.chain` arriba de la página. *(Provisional, pendiente de la persona, 9 de diciembre de 2026.)* Solo recibe **dos líneas**: `open.line` al abrir (la primera renglonada) y `close.line` al cerrar (la última). **Entre las dos se dejan renglones vacíos**: los pagos de en medio no se escriben ahí. El texto nunca pisa otro dibujo.
+
+Las cifras van **escritas** paso a paso y el lint comprueba que cuadran.
 
 ```yaml
 minigames:
@@ -1865,65 +1918,78 @@ minigames:
       background: IMG-005           # Opcional (formato de §8.0): el banco de trabajo, vacío
     other: { id: tomas, name: Tomás }   # Quien está al otro lado. Sus manos, por su seña (phone.contacts)
     labels:
-      you: Tú                       # Bajo tu cubo: "Tú: 7"
-      chain: La cadena              # Título de la libreta
-      unit: litros                  # Unidad. Nunca "sats"
-      open: Abrir
+      you: "{nombre}"               # El nombre del jugador: bajo su cubo ("Ana: 7"), en la hoja y en la cadena
+      chain: La cadena              # Título de la hoja de la cadena
+      coins: monedas                # Unidad en la vista safe: "10 monedas"
+      unit: litros                  # Unidad en los cubos. Nunca "sats"
+      open: Guardar en la caja      # Botón de abrir
       pay: Pasar                    # El motor añade la cifra: "Pasar 3"
-      close: Cerrar
+      close: Cerrar el canal
       finish: Terminar
-    start: { tu: 10, tomas: 0 }     # Agua de cada uno fuera del canal (su jarra), antes de abrir
-    hints: { open: Toca Abrir., pay: Toca Pasar., ask: Mira el agua de los dos cubos., close: Toca Cerrar., finish: Toca Terminar. }
+    start: { tu: 10, tomas: 0 }     # Monedas de cada uno fuera del canal, antes de abrir
+    hints: { open: …, pick: Toca el cubo donde caben 10 litros., pay: …, ask: …, close: …, finish: … }
     steps:
-      - say: { name: tomas, text: "—Un canal es esto: dos cubos unidos por un tubo." }
+      - say: { name: tomas, text: "—Mejor dejamos el dinero en una caja fuerte…" }
       - open: { amount: 10, line: "Abrir canal: 10", channel: { tu: 10, tomas: 0 } }
+      - say: { name: tomas, text: "—Ahora imagina que las monedas son agua…" }
+      - water: { sizes: [1, 10, 20, 500], pick: 10, wrong: "—Guardamos 10. Nuestro cubo es de 10 litros." }
       - pay: { from: tu, to: tomas, amount: 3, valid: true, channel: { tu: 7, tomas: 3 } }
       - ask:
           name: tomas
-          text: "—¿Cuánta agua hay entre los dos cubos?"
-          options: [{ text: "10", correct: true }, { text: "8" }, { text: "15" }]
-          wrong: "—La misma que echaste: 10. Solo cambia de cubo."
-      - pay: { from: tu, to: tomas, amount: 6, valid: false, refuse: "—En tu cubo quedan 5. No me puedes pasar 6." }
-      - pay: { from: tomas, to: tu, amount: 4, valid: true, channel: { tu: 9, tomas: 1 } }
-      - close: { line: "Cerrar canal: 9 y 1", hands: { tu: 9, tomas: 1 } }
+          text: "—¿Cuánta agua hay en los dos cubos, sumando?"
+          options: [{ text: "10", correct: true }, { text: "7" }, { text: "13" }]
+          wrong: "—La misma que guardamos: 10. Solo cambia de cubo."
+      - pay: { from: tu, to: tomas, amount: 8, valid: false, refuse: "—En tu cubo quedan 7. No me puedes pasar 8." }
+      - pay: { from: tomas, to: tu, amount: 2, valid: true, channel: { tu: 9, tomas: 1 } }
+      - close: { line: "Cerrar canal: {nombre} 9 · Tomás 1", hands: { tu: 9, tomas: 1 } }
       - finish: true
 ```
 
-**Pantalla (vertical, vista desde arriba):** el fondo `images.background` (o una mesa plana); en el centro, **dos cubos iguales** (cada uno del tamaño del canal: el total de `open.amount`) unidos por un tubo, con el agua de cada lado y su cifra (`you` y el nombre de `other`); abajo, las manos del jugador (`hands-jugador-<m|f|n>-…`); arriba, las de `other` (`hands-<sign>-…`); a un lado, la libreta con las líneas que escribe el motor. Antes de abrir, una jarra junto a cada mano con el agua de `start`.
+**El jugador va por su nombre** (9 de diciembre de 2026): `labels.you` es `"{nombre}"`, y el motor lo usa bajo su cubo, junto a sus monedas y en la hoja del reparto ("Ana 10 · Tomás 0"); en `close.line` se escribe `{nombre}`. Los globos que le hablan de "tú" no cambian. Si el nombre pasa de 10 caracteres, en la hoja y bajo el cubo se corta con "…"; en la cadena se escribe entero.
 
-**Pasos:** cada paso es un mapa con **una** de estas claves: `say`, `open`, `pay`, `ask`, `close` o `finish`.
+**Pantalla (vertical, vista desde arriba):** el fondo `images.background` (o una mesa plana); arriba, la hoja de la cadena; abajo, las manos del jugador (`hands-jugador-<m|f|n>-…`); arriba, las de `other` (`hands-<sign>-…`). Las manos se ven enteras y con contraste sobre la mesa.
+- **Piezas del kit:** `kit/caja-cerrada`, `kit/caja-abierta`, `kit/llave-1` y `kit/llave-2` (lámina IMG-008 del capítulo 4); `kit/hoja-doblada` (pieza que ya existe, del capítulo 3); `kit/cubo-1…4` y `kit/cubo-1…4-lleno` (lámina IMG-009: 1, 10, 20 y 500 litros). Lo demás lo dibuja el motor.
+- **La hoja del reparto** es `kit/hoja-doblada`, **un papel pequeño doblado**: el motor dibuja encima **las dos firmas** y el reparto ("{nombre} 10 · Tomás 0", con el nombre del jugador). *(Provisional, pendiente de la persona.)*
+- **Vista `safe`:** en el centro, la caja (`kit/caja-abierta`; tras `open`, `kit/caja-cerrada`), con una llave junto a cada mano (`kit/llave-1` la del jugador, `kit/llave-2` la de `other`). Las monedas de `start`, junto a la mano de cada uno, las dibuja el motor: círculos **naranjas** (son sats) con su cifra y `labels.coins`.
+- **Vista `buckets`:** **dos cubos iguales** (del tamaño `pick`, con la forma de la pieza elegida) unidos por un tubo, con el agua **azul** de cada lado y su cifra (`you` y el nombre de `other`). Lo vacío se ve vacío. **Las dos copias de la hoja siguen a la vista, una junto a cada mano**, con el reparto de ese momento: en cada `pay` con `valid: true`, se reescriben las dos con el nuevo reparto y las dos firmas (la anterior se retira).
+
+**Pasos:** cada paso es un mapa con **una** de estas claves: `say`, `open`, `water`, `pay`, `ask`, `close` o `finish`.
 - `say`: `{ name, text }`, globo de `other` o del jugador (`name: tu`; el texto con raya). Avanza con un toque.
-- `open`: espera **Abrir**. La mano del jugador vierte `amount` de su jarra en su cubo; la libreta escribe `line`. `channel`: agua de cada cubo tras abrir.
-- `pay`: si `from` es el jugador, espera **Pasar** (con la cifra `amount`). Con `valid: true`, el agua corre por el tubo y los cubos quedan como dice `channel`; **la libreta no escribe nada** (no va a la cadena). Con `valid: false`, el botón tiembla, no corre nada y `other` dice `refuse`. Si `from` es `other`, sus manos inclinan su cubo tras un toque.
+- `open`: espera **`labels.open`**. Las monedas del jugador (`amount`) entran en la caja; sale la hoja (`kit/hoja-doblada`) con el reparto de `channel` y **se firma con las dos firmas antes de que la caja se cierre**; luego la caja se cierra, las dos llaves giran, la cadena escribe `line` y la hoja se desdobla en dos copias, una hacia cada mano.
+- `water`: cambia de la caja a los cubos. Las monedas de la caja se vuelven agua azul y caen en los cubos: se ve que **los cubos son lo que hay dentro de la caja**. Salen en fila los recipientes de `sizes` (litros, de menor a mayor; 3 a 5; piezas `kit/cubo-1…N`, vacías, con la cifra debajo: "10 litros"). El jugador toca uno: si es `pick`, ese se llena (`kit/cubo-N-lleno`), los demás se van y aparecen los dos cubos del canal con el agua de `open.channel`; si no, `other` dice `wrong` y se vuelve a tocar.
+- `pay`: si `from` es el jugador, espera **Pasar** (con la cifra `amount`). Con `valid: true`, el agua corre por el tubo, los cubos quedan como dice `channel` y las dos copias de la hoja se reescriben con ese reparto; **la cadena no escribe nada**. Con `valid: false`, el botón tiembla, no corre nada y `other` dice `refuse`. Si `from` es `other`, sus manos inclinan su cubo tras un toque.
 - `ask`: pregunta con botones; una sola opción `correct: true`; fallo: `wrong` y se vuelve a elegir.
-- `close`: espera **Cerrar**. Cada uno vacía su cubo en su jarra (`hands`: lo que tiene cada jarra al final) y la libreta escribe `line`.
+- `close`: espera **`labels.close`**. **La caja vuelve un momento** (`kit/caja-cerrada`, con los cubos dentro): giran las dos llaves y se abre (`kit/caja-abierta`). Cada uno vacía su cubo junto a su mano, según la última hoja (`hands`: lo que tiene cada uno al final, en monedas), y la cadena escribe `line` en su último renglón.
 - `finish`: espera **Terminar**.
 - No se pierde nunca; nada se puntúa. Con animaciones reducidas, el agua cambia de nivel sin correr.
 
 **Reglas que comprobará `lint-content`:**
-- `labels` con todas las claves del ejemplo; `other` con `id` (minúsculas, distinto de `tu`) y `name`; `start` con `tu` y el id de `other`, enteros desde 0; `hints` con `open`, `pay`, `ask`, `close` y `finish`; `images.background` opcional (formato de §8.0).
-- Cada paso con una sola clave permitida; un solo `open`, antes de cualquier `pay`; un solo `close`, después; hay un `finish` y es el último.
-- **Las cifras cuadran paso a paso:** `open.amount` ≤ el agua del jugador en `start` y `open.channel` es exactamente el resultado; en cada `pay` con `valid: true`, `from` tiene al menos `amount` en su cubo y `channel` es el resultado; con `valid: false`, `from` tiene **menos** de `amount`, lleva `refuse` y no lleva `channel`; **el total de agua no cambia** entre `open` y `close`; `close.hands` es lo de antes de abrir más el agua de su cubo. Aviso si una cifra no aparece escrita en `open.line` o `close.line`.
-- Textos que pasan por género, términos prohibidos y placeholders: `labels`, `other.name`, `hints`, `say.text`, `ask.text`, `options[].text`, `wrong`, `refuse` y `line`.
+- `labels` con todas las claves del ejemplo; `other` con `id` (minúsculas, distinto de `tu`) y `name`; `start` con `tu` y el id de `other`, enteros desde 0; `hints` con `open`, `pick`, `pay`, `ask`, `close` y `finish`; `images.background` opcional (formato de §8.0).
+- Cada paso con una sola clave permitida; un solo `open`, antes de cualquier `pay`; un solo `water`, después de `open` y antes de cualquier `pay`; un solo `close`, después; hay un `finish` y es el último.
+- **`water`:** `sizes`, lista de 3 a 5 enteros positivos, crecientes y sin repetir; `pick` está en `sizes` y es igual a `open.amount` (el total del canal); `wrong`, texto.
+- **Las cifras cuadran paso a paso:** `open.amount` ≤ lo del jugador en `start` y `open.channel` es exactamente el resultado; en cada `pay` con `valid: true`, `from` tiene al menos `amount` en su cubo y `channel` es el resultado; con `valid: false`, `from` tiene **menos** de `amount`, lleva `refuse` y no lleva `channel`; **el total de agua no cambia** entre `open` y `close`; `close.hands` es lo de antes de abrir más el agua de su cubo. Aviso si una cifra no aparece escrita en `open.line` o `close.line`.
+- Textos que pasan por género, términos prohibidos y placeholders: `labels`, `other.name`, `hints`, `say.text`, `ask.text`, `options[].text`, `wrong` (también el de `water`), `refuse` y `line`.
 
 ### 12.9 `type: route` ("La ruta") — capítulo 4
 
-> 9 de diciembre de 2026 (rehecho el mismo día: cubos y tubos; el nivel "recibir" se resuelve haciendo hueco). **Pendiente en `lint-content`.** Spec: `specs/04-the-lightning.md` §6.
+> 9 de diciembre de 2026 (rehecho el mismo día: el nivel "recibir" se resuelve haciendo hueco; **rehecho otra vez tras jugarlo: nodos y gotas**, sin cubos en la calle; **segunda vuelta tras jugarlo: dos carriles por canal, `layout`, el jugador por su nombre y el nivel `split`, el pago dividido**; **tercera vuelta tras ver el plano: plano limpio**, con rayas rectas a 90°, gotas en fila recta, carriles lejos de las casas, tu casa siempre abajo y `split.hint`). Todo lo de esta sección lo comprueba ya `lint-content` (`layout`, `mode: split`, `split`, `routes[].fits`, `labels.part` y `labels.of`, incluida la simulación del pago partido). **Cuarta vuelta (9 de diciembre de 2026):** una sola línea por canal (el carril no se dibuja) y la cifra de cada uno junto a su casa. **Quinta vuelta (9 de diciembre de 2026, solo visual):** gotas más grandes (11 dp), dos filas antes de pasar a barra y las gotas que se mueven de verdad: escalonadas, por la raya, con cifras que cuentan, el intermediario que paga con las suyas, el rebote del fallo y, en `split`, el latido de las que esperan. Spec: `specs/04-the-lightning.md` §6.
 
-El barrio dibujado a bolígrafo sobre papel cuadriculado (lo dibuja todo el motor): las casas son **nodos** con la seña de cada vecino; cada calle es un **canal**: un tubo con un cubo en cada punta, y el agua (naranja) de cada lado. El jugador traza una ruta tocando casa a casa (sin arrastrar; solo se puede tocar una casa unida por un canal a la anterior). La ruta que funciona se ilumina en naranja; el tramo donde no hay agua bastante (o no hay hueco) se marca en gris, el agua vuelve tramo a tramo a quien paga y se vuelve a intentar. Cada nivel, un concepto. **En el capítulo 4 no hay comisiones de ruta** (decidido el 9 de diciembre de 2026): el agua que mandas es la que llega; `fees` queda en el esquema para niveles posteriores.
+El barrio dibujado a bolígrafo sobre papel cuadriculado, visto desde arriba (lo dibuja todo el motor): cada casa es un **nodo**, un **círculo** con la seña de su dueño y su nombre; cada **canal** es **una sola raya** entre dos círculos, y a cada lado de ella, pegadas, las gotas de un dueño (su **carril**: una posición, no un dibujo), como una calle de doble sentido. Así se ve de un vistazo lo que cada uno puede mandar por ese canal (sus gotas) y lo que puede recibir (las del otro lado). Es el mismo cubo de "Dos cubos", visto desde arriba: tus gotas son tu agua; las del otro carril, tu hueco. El jugador traza una ruta tocando círculo a círculo (sin arrastrar; solo se puede tocar un círculo unido por un canal al anterior; el círculo tocado se marca y su raya hacia el anterior se remarca). Al pagar, **las gotas pasan por la raya** tramo a tramo al carril del otro. La ruta que funciona se ilumina en naranja; el tramo donde no hay gotas bastantes en el carril del que manda se marca en gris, las gotas vuelven tramo a tramo a quien paga y se vuelve a intentar. Cada nivel, un concepto. **En el capítulo 4 no hay comisiones de ruta** (decidido el 9 de diciembre de 2026): las gotas que mandas son las que llegan; `fees` queda en el esquema para niveles posteriores.
 
 ```yaml
 minigames:
   ruta:
     type: route
     labels:
-      you: Tú                       # Nombre de la casa del jugador
-      unit: litros
+      you: "{nombre}"               # Nombre del círculo del jugador: su nombre, nunca "Tú"
+      unit: gotas
       pay: Pagar                    # Botón tras trazar la ruta: "Pagar 3 a Tomás" (lo compone el motor)
       receive: Recibir              # Nivel `receive`: "Recibir 5"
       clear: Borrar la ruta
       next: Siguiente
       finish: Terminar
+      part: Mandar                  # Solo con `mode: split`: tras el primer fallo, el botón pasa a "Mandar 3"
+      of: de                        # Solo con `mode: split`: "3 de 5", junto a quien cobra
       # sent, arrives, fee: solo si algún nivel tiene `fees` ("Mandas 4 · Llega 3 · Comisión 1")
     nodes:
       - { id: tu, player: true }
@@ -1934,24 +2000,26 @@ minigames:
       - id: n2
         title: Un salto              # Opcional, cabecera pequeña
         say: [{ name: tomas, text: "—…" }]   # Opcional: globos antes de jugar
-        channels:                    # Los canales de este nivel y el agua de cada lado
+        layout: { tu: [4, 11], tomas: [4, 6], mayra: [4, 1] }   # Dónde va cada casa: [columna, fila]
+        channels:                    # Los canales de este nivel y las gotas de cada lado
           - { nodes: [tu, tomas], water: { tu: 6, tomas: 4 } }
           - { nodes: [tomas, mayra], water: { tomas: 4, mayra: 4 } }
         payment: { from: tu, to: mayra, amount: 3 }   # Lo que debe llegar
         # fees: { tomas: 1 }         # Opcional (no se usa en el capítulo 4)
         routes:                      # TODAS las rutas posibles (caminos simples por canales)
           - path: [tu, tomas, mayra]
-            hops: [3, 3]             # Agua que cruza cada tramo
+            hops: [3, 3]             # Gotas que cruzan cada tramo
             valid: true
             text: "—Pasó por mi casa. Tus 3 llegaron a Mayra."
         after: [{ name: tomas, text: "—…" }]   # Opcional: globos al acertar
         hint: No tienes canal con Mayra. ¿Quién sí lo tiene?
       - id: r
         mode: receive                # El jugador toca Recibir y el motor prueba la ruta
+        layout: { … }
         channels: [ … ]
         payment: { from: tia, to: tu, amount: 5 }
         routes:
-          - { path: [tia, nodo, tu], hops: [5, 5], valid: false, fails_at: 2, text: "—Tu cubo está lleno." }
+          - { path: [tia, nodo, tu], hops: [5, 5], valid: false, fails_at: 2, text: "—…todas las gotas van en tu carril. No cabe." }
         make_room:                   # Solo en `receive`: el jugador paga primero y hace hueco
           say: [{ name: tomas, text: "—Manda tú primero…" }]
           payment: { from: tu, to: tomas, amount: 5 }
@@ -1960,25 +2028,80 @@ minigames:
         retry:                       # Recibir otra vez, ya con hueco
           hops: [5, 5]
           text: "—Ahora sí."
+      - id: d
+        mode: split                  # Pago dividido: no cabe entero por ninguna ruta
+        layout: { tu: [2, 11], nodo: [2, 6], tomas: [2, 1], yosvany: [7, 1], mayra: [7, 6] }
+        channels: [ … ]
+        payment: { from: tu, to: yosvany, amount: 5 }
+        routes:                      # Todas, con el pago entero; ninguna válida
+          - { path: [tu, nodo, tomas, yosvany], hops: [5, 5, 5], valid: false, fails_at: 3, fits: 3, text: "—…Por aquí caben 3, no 5." }
+          - { path: [tu, nodo, mayra, yosvany], hops: [5, 5, 5], valid: false, fails_at: 2, fits: 2, text: "—…Por aquí caben 2, no 5." }
+        split:                       # Solo en `split`
+          say: [{ name: tomas, text: "—…la wallet parte el pago y lo manda por varios caminos." }]
+          held: "—Esas gotas esperan en el camino…"   # Tras mandar la primera parte
+          full: "—Por ahí ya no cabe más…"            # Si se traza una ruta sin sitio
+          done: "—Ya estaban las 5, y Yosvany las cobró todas a la vez…"  # Cuando llega todo
+          hint: Toca Mandar para mandar lo que cabe…  # Opcional: pista tras el primer fallo (sustituye a `hint`)
     finish: { name: tomas, text: "—…" }   # Opcional: globo final antes de Terminar
 ```
 
+**El plano (pantalla vertical).** Fondo: papel cuadriculado blanco roto con líneas azul grisáceo muy claras; trazo de bolígrafo azul oscuro (tinta), como la página del capítulo 2. La zona del plano va entre la cabecera (`title`) y los botones; los globos de Tomás salen encima, abajo, sin tapar las casas del trazo en curso.
+
+- **`layout`** (obligatorio en cada nivel): `[columna, fila]` de cada casa, enteros, columnas 0–8 y filas 0–12, sobre una rejilla que ocupa toda la zona del plano: la columna 0 y la 8, y la fila 0 y la 12, caen sobre el borde del papel (en un teléfono de 360 × 740 dp, celdas de unos 40 dp). Es el centro del círculo. Solo se dibujan las casas que salen en `layout`, y cada casa de un canal o del pago tiene que estar. La casa con `edge: true` va en una columna 0 u 8 (o fila 0 o 12) y se dibuja cortada por el borde del papel; las demás, en las columnas 1–7 y las filas 1–11, para que su nombre quepa. **Plano limpio** (tercera vuelta, 9 de diciembre de 2026):
+  - **Rayas rectas:** cada canal, horizontal o vertical, de 5 o 6 celdas. Una diagonal a 45° solo si no hay otra forma (y entonces mide al menos 4 celdas en cada eje).
+  - **Siempre en el mismo sentido:** tu casa, abajo (fila 11). Lo que pagas sube o va a la derecha, tramo a tramo; lo que te llega baja hacia ti. Quien está fuera del barrio (`edge`), en el borde de arriba.
+  - **Pocas rayas por casa:** ninguna casa con más de 3, salvo la casa grande (`big`, el nodo), que puede tener 4; siempre con 90° o más entre rayas de la misma casa (con rayas rectas, 90° o 180°).
+- **Casas:** círculo de 40 dp (`big`: 56 dp), trazo de 2 dp, fondo del papel; dentro, la seña (`kit/sign-<sign>`) o el icono (`icons/<icon>`); la del jugador, sin seña, con un punto relleno de tinta. **El nombre**, en letra a mano de 12 sp, debajo del círculo; si alguna raya sale hacia abajo (a menos de 40° de la vertical), encima; si también, al lado con más sitio. **Si no cabe en una línea** en el lado elegido (sin salirse del papel ni pisar otra casa), se parte en dos líneas (por un espacio). El jugador se nombra con `labels.you` (`{nombre}`), cortado a 10 caracteres con "…".
+- **La raya** de cada canal: 2 dp de tinta, de borde a borde de los círculos. Al tocar casas, el tramo trazado pasa a 3,5 dp.
+- **Los dos carriles.** Cada canal se dibuja con **una sola línea**, la raya; **el carril no se dibuja** (ni borde ni fondo: con los bordes, cada canal parecía dos canales; cambio del 9 de diciembre de 2026). El carril de cada uno es solo **dónde van sus gotas**: una fila paralela a la raya, con su eje a **10 dp** de ella (pegada a la línea) y, si hace falta, una **segunda fila** con su eje a **22 dp** (ver "Las gotas"). **El carril de cada uno es el de su derecha al salir de su casa** hacia la otra: en un canal A–B, el de A queda a la derecha de A→B, y el de B, al otro lado. Cada carril va de una casa a la otra, pero empieza y acaba **lejos de las casas**, a `s` de su centro: `s = max(radio + 8 dp, 14 dp / tan(θ/2) + 12 dp)`, con θ el ángulo más pequeño entre dos rayas de esa casa. Con rayas a 90° o 180°, `s` = **28 dp** (casa normal) y **36 dp** (casa grande); con una diagonal a 45°, 46 dp.
+- **Regla mínima (dp):** entre una gota o cifra de un canal y cualquier gota o cifra de **otro** canal, **12 dp o más**. Con `s` como arriba y rayas a 90° o 180° se cumple sola: en cada esquina a 90° se encuentran el **principio** de un carril (su cifra y, detrás, sus gotas) y el **final** de otro; con una fila, la gota más cercana y la cifra quedan a más de 12 dp; con dos filas, las gotas acaban 8 dp antes del final del carril (abajo) para no acercarse a la cifra de la esquina. Así, cuando una casa tiene varios canales, las filas de cada uno salen cada una por su raya y no se tocan. (Con una diagonal a 45°, la `s` de arriba no está comprobada con dos filas: si un nivel la usa, hay que comprobarlo en el motor.)
+- **Las gotas**, en el carril de su dueño, en **una fila recta**, paralela a la raya, sobre el eje del carril, **desde su casa** hacia la otra (detrás de su cifra), una por unidad: **forma de gota de 11 dp** de alto (punta arriba, bien marcada: un círculo abajo y dos lados rectos hasta la punta), rellena. El largo del carril (entre las dos `s`) menos 20 dp (sitio para la cifra, al principio) se reparte en tantas casillas como la capacidad del canal (lo de los dos lados); cada gota ocupa una.
+  - **Si la casilla mide menos de 12 dp**, **dos filas** paralelas (la segunda, más lejos de la raya, a 22 dp): ese largo menos 8 dp se reparte en la mitad de casillas (redondeando arriba), y las gotas van **en zigzag** desde la casa (la 1.ª y la 2.ª en la primera columna, una en cada fila; la 3.ª y la 4.ª en la segunda…): la primera fila lleva la que sobra.
+  - **Si ni así mide 12 dp** (canales muy grandes o rayas cortas), el carril se llena con **una barra** del mismo azul, de largo proporcional (lo de ese lado / capacidad), y las gotas no se dibujan: así escala con cualquier cifra.
+  - Con rayas de 5 celdas y celdas de 40 dp, caben en una fila hasta 10 de capacidad entre dos casas normales (9 si una es la grande) y en dos filas hasta 18. En un teléfono de 360 × 640 dp las celdas son de unos 33 dp de alto: los canales verticales de 10 del capítulo 4 van en dos filas.
+- **La cifra** de cada carril, en negrita de 13 sp, horizontal, **al principio del carril, junto a la casa de su dueño** (a `s` de su centro, en los primeros 20 dp del carril), a su lado de la raya (su borde interior a **5 dp** de la línea, para dejar sitio a las gotas en camino) y **del mismo color que sus gotas**; con 0, en gris. Siempre en el mismo sitio, tenga las gotas que tenga: las gotas empiezan detrás de ella (cambio pedido por la persona el 9 de diciembre de 2026; antes iba al final de la fila y, con un lado lleno, se juntaba con el 0 del otro: "10" y "0" se leían "100"). No se pisa con el nombre de la casa (el nombre evita los carriles) ni con la cifra de otro canal de esa casa (la regla mínima de arriba). La unidad (`unit`) no se escribe en el plano.
+- **Colores:** el agua es **azul**. Las gotas del jugador y su cifra, en el azul fuerte del agua de "Dos cubos"; las de los demás y sus cifras, en el mismo azul al 55 %, para que "lo tuyo" se distinga. **Sin un color por canal:** con rayas rectas a 90° y los carriles a `s` de las casas, cada cifra queda en su raya, junto a la casa de su dueño, y no se confunde con las de otro canal (decidido en la tercera vuelta; si en el teléfono aún se confunden, se valora un tono por canal). **La ruta que funciona:** la raya de cada tramo en **naranja** (el de Bitcoin), 3,5 dp, y un aro naranja en sus casas; las gotas siguen azules. **El tramo que falla:** la raya en **gris** (tinta al 40 %) sobre una franja gris rayada que cubre las gotas de los dos lados, y sus gotas en gris, hasta que se traza otra ruta.
+- **Al pagar** (quinta vuelta, 9 de diciembre de 2026): cada carril es como una cola con la puerta **junto a la casa de su dueño**, donde va su cifra.
+  - **Recorrido en tres tiempos:** cada gota sale por la puerta de quien manda, **se desliza hasta la raya, corre por ella en la dirección del pago y sale al otro lado**, por la puerta de quien recibe, a su sitio. La fila de quien manda se corre hacia su casa (como una cola que avanza) y la de quien recibe, un sitio hacia fuera para dejarle hueco. Con dos filas, sale de la fila que tiene más y entra en la que tiene menos: siempre quedan parejas.
+  - **Escalonadas, como un chorrito:** unos 50 ms entre gota y gota. Cada gota tarda de 0,35 a 0,6 s en su recorrido, de modo que **cada tramo dura unos 0,7–0,9 s** de la primera que sale a la última que llega (con muchas gotas, se aprietan: el tramo no pasa de 0,9 s).
+  - **Las cifras cuentan:** cada gota que sale resta 1 a la cifra de su dueño y cada una que llega suma 1 a la del otro, en ese momento.
+  - **Color gradual:** a mitad del camino, la gota pasa del azul de quien manda al de quien recibe (azul fuerte el jugador, azul al 55 % los demás).
+  - **Varios tramos, sin falsear Lightning:** el intermediario no reenvía las mismas gotas: paga con las suyas, desde su otro canal. Cuando le llega la última gota, **su círculo da un pulso breve** (un aro azul que crece y se apaga) y, unos 0,12 s después, **salen SUS gotas** por el siguiente tramo, en cadena.
+  - **Fallo:** las gotas avanzan tramo a tramo hasta la casa que no puede pasar; las del último tramo que sí aguanta **corren hasta ella, chocan con un pequeño rebote** (su círculo, un aro de tinta) **y vuelven** a su carril; en ese momento el tramo sin hueco se pone **gris rayado** (como abajo). Después **vuelven tramo a tramo** por donde vinieron, cada intermediario devolviendo las que le llegaron, con las cifras deshaciendo la cuenta. Si ni el primer tramo aguanta, rebota la casa de quien paga y no se mueve nada.
+  - Tras el pago, **cada gota queda en un carril**: en reposo no hay gotas sueltas ni sobre la raya. Al cambiar de nivel se redibuja todo. El globo del pago (`text`) sale cuando acaba la secuencia.
+  - **Rendimiento** (teléfonos de 2–3 GB): todo se dibuja en el motor sobre un solo lienzo, con una sola animación por secuencia; sin sombras ni capas.
+- **Gotas en camino** (solo en `split`): sobre la raya, **huecas** (contorno azul de 1,5 dp, fondo del papel), un poco más pequeñas (9 dp), en fila recta. Los sitios: tantos como min(capacidad del canal, `payment.amount`), repartidos a lo largo del carril (como mucho 13 dp cada uno) y centrados en él; se llenan **desde el lado de quien manda**. Su cifra, en azul claro, en el centro del carril, **por fuera de las filas de quien recibe** (sin pisar sus gotas). Si no caben a 9,5 dp o más cada una, lo que va en camino es **una barra hueca** sobre la raya (mismo contorno), de largo proporcional, con su cifra.
+  - **Mandar una parte:** como un pago, tramo a tramo y en cadena (con el pulso de cada intermediario): en cada tramo, las gotas salen escalonadas por la puerta de quien manda, se deslizan a la raya y corren hasta su sitio, donde se vuelven huecas.
+  - **Mientras esperan, laten** suavemente (opacidad y escala, un ciclo de 1,6 s; se repinta a pocos fotogramas por segundo).
+  - **Al completarse el total**, todas las gotas en camino **se rellenan** (de huecas a llenas, 0,3 s) y después **entran todas a la vez** (0,6 s) en el carril de quien recibe en cada tramo; la casa de quien cobra da su pulso. Junto a quien cobra, una etiqueta de contorno discontinuo con lo que ya espera: "3 `of` 5". **Sitio fijo, que no pise nada:** encima del nombre si el nombre va encima del círculo (o encima del círculo si el nombre va debajo); si ahí se sale del papel o pisa algo, el motor la aleja de la casa en diagonal, por orden abajo a la derecha, abajo a la izquierda, arriba a la derecha, arriba a la izquierda y luego al lado, hasta el primer sitio dentro del papel que no pise casas, nombres, rayas ni carriles. En el nivel D, Yosvany en [7, 1], con rayas a la izquierda y abajo y el nombre encima: arriba no cabe (fila 1) y abajo a la derecha no cabe en un teléfono de 360 dp (la columna 7 está a unos 55 dp del borde), así que va abajo a la izquierda, entre la raya de Tomás y la de Mayra.
+
 **Cómo se juega:**
-- **Nivel normal** (`mode: pay`, por defecto): salen los `say`; el jugador toca casas desde `payment.from` hasta `payment.to` y toca **Pagar**. El motor busca la ruta tocada en `routes`: si es `valid`, el agua corre tramo a tramo (`hops`), la ruta se ilumina en naranja y sale el globo `text`; después, `after` y **Siguiente**. Si no es válida, el agua avanza hasta el tramo `fails_at`, que se marca en gris, **vuelve tramo a tramo** a quien paga, sale `text` y la ruta se borra para volver a intentarlo.
-- **Nivel `receive`:** el jugador toca **Recibir**; el motor prueba la única ruta escrita, que falla en `fails_at` (en el último tramo: tu cubo está lleno, no hay hueco) con su `text`. Después, `make_room`: salen sus `say`, el jugador traza `path` y toca **Pagar**; el agua corre y tu cubo queda con hueco. Al tocar **Recibir** otra vez, el pago cruza con `retry.hops` y sale `retry.text`.
-- **Comisiones** (solo con `fees`): el último tramo lleva `payment.amount`; cada tramo anterior lleva lo del siguiente más la comisión del intermediario que está entre los dos (en Lightning, quien paga pone la comisión encima y quien cobra recibe el importe entero). Con `fees`, al acertar sale además "`sent` N · `arrives` M · `fee` F".
-- No se pierde nunca. Las pistas, `hint` de cada nivel (globo tras unos 15 s sin pagar, o con "?"). Con animaciones reducidas, el agua cambia de nivel sin correr.
+- **Nivel normal** (`mode: pay`, por defecto): salen los `say`; el jugador toca casas desde `payment.from` hasta `payment.to` y toca **Pagar**. El motor busca la ruta tocada en `routes`: si es `valid`, las gotas cruzan tramo a tramo (`hops`), la ruta se ilumina en naranja y sale el globo `text`; después, `after` y **Siguiente**. Si no es válida, las gotas avanzan hasta el tramo `fails_at`, que se marca en gris, **vuelven tramo a tramo** a quien paga, sale `text` y la ruta se borra para volver a intentarlo.
+- **Nivel `receive`:** el jugador toca **Recibir**; el motor prueba la única ruta escrita, que falla en `fails_at` (en el último tramo: no hay gotas en el carril del otro de tu canal, no hay hueco) con su `text`. Después, `make_room`: salen sus `say`, el jugador traza `path` y toca **Pagar**; las gotas cruzan y en tu canal quedan gotas en el carril del otro. Al tocar **Recibir** otra vez, el pago cruza con `retry.hops` y sale `retry.text`.
+- **Nivel `split` (pago dividido):**
+  1. Salen los `say`. El jugador traza una ruta y toca **Pagar** con el importe entero ("Pagar 5 a Yosvany"). Como en un nivel normal, falla en `fails_at` (gris), las gotas vuelven y sale el `text` de esa ruta ("Por aquí caben 3").
+  2. **Solo la primera vez**, salen los `split.say`. La ruta **no se borra**: el botón pasa de "Pagar 5 a Yosvany" a **`part` N** ("Mandar 3"), con un destello para que se note, y la pista pasa a ser `split.hint` (si existe). **N = min(lo que falta, gotas libres en el carril del que manda en cada tramo de la ruta)**; gotas libres = las del carril menos las que ya salieron de él y están en camino. `fits` solo se usa para el texto del fallo y para el lint.
+  3. Al tocarlo, en cada tramo salen N gotas del carril del que manda y **se quedan en camino** sobre la raya (huecas). Junto a quien cobra, "N `of` total". La primera vez sale `split.held`. La ruta se borra; las gotas en camino se quedan.
+  4. El jugador traza otra ruta. Si en ella cabe algo (N > 0, con la misma regla), el botón ya sale como **`part` N** y se repite el paso 3. Si no cabe nada (un tramo sin gotas libres), ese tramo parpadea en gris, sale `split.full` y la ruta se borra.
+  5. **Cuando lo que está en camino llega al total**, todas las gotas en camino de todos los tramos entran **a la vez** en el carril de quien recibe, las rutas usadas se iluminan en naranja y sale `split.done`. Después, `after` y **Siguiente**.
+  - Trazar una ruta antes de intentarlo entero: si en ella no cabe el total, también se ve primero el fallo del paso 1 (así se aprende dónde no cabe). Borrar la ruta (`clear`) no deshace lo que ya está en camino.
+- **Comisiones** (solo con `fees`): el último tramo lleva `payment.amount`; cada tramo anterior lleva lo del siguiente más la comisión del intermediario que está entre los dos (en Lightning, quien paga pone la comisión encima y quien cobra recibe el importe entero). Con `fees`, al acertar sale además "`sent` N · `arrives` M · `fee` F". No se combina con `split` en el capítulo 4.
+- No se pierde nunca. Las pistas, `hint` de cada nivel (globo tras unos 15 s sin pagar, o con "?"). **Con animaciones reducidas**, nada de lo anterior: las gotas cambian de carril de golpe, con las cifras finales, sin pulsos ni rebote (el tramo que falla sale ya en gris), y en `split` aparecen huecas sobre la raya sin moverse ni latir.
 
 **Reglas que comprobará `lint-content`:**
-- `labels` con `you`, `unit`, `pay`, `receive`, `clear`, `next` y `finish` (y `sent`, `arrives` y `fee` si algún nivel tiene `fees`). `nodes`: ids únicos (minúsculas), exactamente uno con `player: true`, `name` en los demás; cada uno con `sign` o `icon` como mucho (aviso si falta `kit/sign-<sign>.webp` o `icons/<icon>.webp`); `big` y `edge`, booleanos.
-- `levels`: lista no vacía, ids únicos; cada nivel con `channels` (cada uno con dos `nodes` distintos de la lista y `water` de esos dos, enteros desde 0; sin canales repetidos), `payment` (`from` y `to` de `nodes`, distintos; `amount` entero positivo), `routes` y `hint`. `fees` (opcional): ids de `nodes`, enteros desde 0. `mode`: `pay` o `receive`.
+- `labels` con `you`, `unit`, `pay`, `receive`, `clear`, `next` y `finish` (y `sent`, `arrives` y `fee` si algún nivel tiene `fees`; `part` y `of` si alguno tiene `mode: split`). `nodes`: ids únicos (minúsculas), exactamente uno con `player: true`, `name` en los demás; cada uno con `sign` o `icon` como mucho (aviso si falta `kit/sign-<sign>.webp` o `icons/<icon>.webp`); `big` y `edge`, booleanos.
+- `levels`: lista no vacía, ids únicos; cada nivel con `layout`, `channels` (cada uno con dos `nodes` distintos de la lista y `water` de esos dos, enteros desde 0; sin canales repetidos), `payment` (`from` y `to` de `nodes`, distintos; `amount` entero positivo), `routes` y `hint`. `fees` (opcional): ids de `nodes`, enteros desde 0. `mode`: `pay`, `receive` o `split`.
+- **`layout`:** claves de `nodes`, valores `[columna, fila]` enteros (0–8 y 0–12), sin dos casas en el mismo punto; están todas las casas de `channels` y de `payment`. **Error** si dos casas unidas por un canal están a menos de 5 celdas (centro a centro), si una raya no es horizontal, vertical o diagonal a 45°, si una casa tiene más de 3 rayas (4 la casa `big`), si dos rayas de la misma casa forman menos de 90°, si dos rayas se cruzan o si una raya pasa a menos de 1 celda del centro de otra casa. **Aviso** si una raya es diagonal, si mide más de 6 celdas, si una casa `edge` no está en el borde o una casa normal sí lo está, si la casa del jugador no está en la fila 11, si algún tramo de una ruta que paga el jugador (`routes` con `from` el jugador y `make_room.path`) baja o va a la izquierda, o si algún carril tendría que ser barra (ni en una fila ni en dos caben casillas de 12 dp, con celdas de 40 dp y la `s` de arriba).
 - **Rutas:** cada `path` empieza en `from`, termina en `to`, no repite casas y cada par seguido tiene canal; **están todas** las rutas posibles por los canales del nivel. `hops` tiene un número por tramo y cuadra con `fees` (sin `fees`, todos iguales a `amount`). Con `valid: true`, en cada tramo el lado que manda tiene al menos su `hops`; con `valid: false`, `fails_at` (1 = primer tramo) es **el primer** tramo donde no cabe. En `pay`, al menos una ruta válida.
 - **`receive`:** `payment.to` es el jugador; ninguna ruta es válida; `make_room` y `retry` obligatorios (y solo aquí). `make_room.payment.from` es el jugador; su `path` es una ruta válida con el agua del nivel; aplicada, la ruta de `routes` aguanta con `retry.hops`.
-- Textos que pasan por género, términos prohibidos y placeholders: `labels`, `nodes[].name`, `title`, `say[].text`, `routes[].text`, `after[].text`, `make_room.say[].text`, `retry.text`, `finish.text` y `hint`.
+- **`split`:** `payment.from` es el jugador; ninguna ruta es válida (no cabe entero por ninguna); sin `fees`; cada ruta lleva `fits`, igual a la menor cantidad de gotas en el carril del que manda a lo largo de su camino; `split` obligatorio (y solo aquí) con `say` (lista no vacía), `held`, `full` y `done`, y `hint` opcional. **El pago cabe partido, en cualquier orden:** el lint simula al jugador eligiendo rutas en todos los órdenes posibles, mandando cada vez N = min(lo que falta, gotas libres en el carril del que manda en cada tramo), y comprueba que siempre se llega a `amount` y nunca con más de 3 partes. Aviso si alguna ruta tiene `fits: 0`.
+- Textos que pasan por género, términos prohibidos y placeholders: `labels`, `nodes[].name`, `title`, `say[].text`, `routes[].text`, `after[].text`, `make_room.say[].text`, `retry.text`, `split.say[].text`, `split.held`, `split.full`, `split.done`, `split.hint`, `finish.text` y `hint`.
+
+**Exactitud del nivel `split`** (# REVISAR, simplificado a propósito): es un pago dividido (MPP). En la realidad la wallet elige sola las partes y los caminos y no ve las gotas de los canales de otros: prueba y aprende. Quien cobra no suelta el secreto hasta que han llegado todas las partes; si falta alguna, tras un plazo (un minuto o dos: BOLT 4 pide al menos 60 s; LND espera unos 120 s) las devuelve todas: o llega el pago entero, o nada. Las gotas en camino son sats apartados en cada tramo: siguen en el canal, apartados, y no son de nadie hasta que el pago se completa o vuelve.
 
 ### 12.10 `type: blackout` ("La cuadra a oscuras") — capítulo 5
 
-> 9 de diciembre de 2026. **Pendiente en `lint-content`.** Spec: `specs/05-the-blackout.md` §5.
+> 9 de diciembre de 2026. Lo comprueba `lint-content`. Spec: `specs/05-the-blackout.md` §5.
 
 Plano **"escena"**: un lugar en primera persona (en el capítulo 5, la cuadra de noche, IMG-003) que el motor oscurece casi del todo. El jugador mueve con el dedo **una linterna** (un círculo de luz blanca fría, **nunca naranja**: `CustomPainter` con degradado radial, sin desenfoque ni shaders) y toca lo que ilumina. Cada sitio tocable es una parada con sus pasos: globos, pensamientos, un pago sin conexión, un cobro. **Todo sin datos:** los pagos son de teléfono a teléfono con Marañón (§2.8).
 
@@ -1994,7 +2117,7 @@ minigames:
     labels:
       balance: En fichas                     # Arriba a la izquierda: "En fichas: 2 500 sats" (y la batería)
       bag: Tu jaba
-      give: Dar                              # "Dar 1 024", cuando no hay importe exacto
+      give: Dar                              # Botón del pago: "Dar 2 048" (también con importe exacto)
     intro: Sin luz, sin datos, y con la batería justa. Carbón y café, y a casa.   # Pensamiento al entrar
     lights:                                  # Lo que brilla solo (lo pinta el motor sobre la imagen)
       - { id: lampara, rect: [0.27, 0.38, 0.07, 0.08], color: cream }
@@ -2006,7 +2129,8 @@ minigames:
         sign: yunior                         # Opcional: su seña (globo y manos, §2.1.1)
         steps:
           - say: { name: yunior, text: "—Un saquito, 1 000 sats en fichas." }
-          - pay: { amount: 1000, tokens: [512, 256, 128, 64, 32, 8], gets: carbon }
+          - pay: { amount: 1000, give: 2048, tokens: [2048], thought: "¿2 048 por un saquito de 1 000?" }
+          - receive: { tokens: [512, 32, 4], voucher: vale-vuelto, gets: carbon }   # El vuelto
           - think: Como Yosvany con los cuadernos.
       - id: mercy
         rect: [0.78, 0.42, 0.22, 0.18]
@@ -2015,8 +2139,8 @@ minigames:
         after: yunior                        # Opcional: solo se juega después de esta parada
         not_yet: { name: mercy, text: "—Trae carbón primero, que el fogón se me apaga." }   # Si se toca antes
         steps:
-          - pay: { amount: 500, give: 1024, tokens: [1024], thought: Sin datos no se parten las fichas. }
-          - receive: { tokens: [16, 8], voucher: vale-mercy, gets: cafetera }
+          - pay: { amount: 500, give: 512, tokens: [512], thought: La de 512 que me dio Yunior. }
+          - receive: { tokens: [8, 4], gets: cafetera }
       - id: rolando
         rect: [0.23, 0.36, 0.19, 0.20]
         name: Rolando
@@ -2038,12 +2162,12 @@ minigames:
 **Pasos de cada parada** (`steps`, en orden; cada paso es un mapa con **una** de estas claves):
 - `say: {name, text}`: globo de esa persona (`name`: el `id` de una parada con `name`, o `tu` para el jugador; texto con raya). Avanza con un toque.
 - `think: <texto>`: pensamiento del jugador.
-- `pay: {amount, tokens, give, thought, gets}`: **pago sin conexión**. El teléfono sube desde abajo con Marañón (la escena, detrás y oscurecida) → **Pagar sin conexión** → `amount`. Si `tokens` suma `amount` (pago exacto), sale el aviso del motor "Sin conexión. Le pasas fichas que ya tienes: quien las recibe no puede saber si ya se gastaron hasta tener datos." → **Pasar** → QR grande → la entrega (`images.handover`: las manos del jugador según su género y las de quien cobra, con su teléfono, §12.3.1). Si no hay fichas para el importe exacto, lleva **`give`**: el motor dice "No tienes fichas para 500 exactos. Puedes dar 1 024.", sale `thought` (pensamiento, opcional) y el botón "`labels.give` 1 024"; `tokens` suma `give`. `gets` (opcional): objeto del kit que pasa a la jaba en la entrega.
-- `receive: {tokens, voucher, gets}`: **cobro sin conexión**. La entrega al revés: las manos de la otra persona dan el vale (`voucher`, id de `maranon.vouchers`, en papel: pasa a la jaba con su QR) y `gets` (objeto del kit); su teléfono pasa `tokens` y Marañón, sin datos, dice "Guardada. Sin datos no se puede saber si ya se gastó." `tokens`, `voucher` y `gets`: al menos uno.
+- `pay: {amount, tokens, give, thought, gets}`: **pago sin conexión**. El teléfono sube desde abajo con Marañón (la escena, detrás y oscurecida) → **Enviar** › **Fichas** → `amount` (ya escrito) → "Sin conexión. Solo puedes dar fichas que ya tienes." y la lista "Tus fichas: …" con las de `tokens` marcadas (borde gris claro, nunca naranja). Si `tokens` suma `amount` (pago exacto), el botón "`labels.give` `amount`". Si no hay fichas para el importe exacto, lleva **`give`**: el motor dice "No tienes fichas para 500 exactos. Puedes dar 512.", sale `thought` (pensamiento, opcional) y el botón "`labels.give` 512"; `tokens` suma `give`. Debajo, el aviso fijo: "Quien las recibe no puede saber si ya se gastaron hasta tener datos." Al tocar el botón: QR grande → la entrega (`images.handover`: las manos del jugador según su género y las de quien cobra, con su teléfono, §12.3.1). Marañón **sugiere** las fichas (en ElCaju se eligen a mano: lo cuenta el manual). `gets` (opcional): objeto del kit que pasa a la jaba en la entrega.
+- `receive: {tokens, voucher, gets}`: **cobro sin conexión**. La entrega al revés: las manos de la otra persona dan el vale (`voucher`, id de `maranon.vouchers`, en papel: pasa a la jaba con su QR) y `gets` (objeto del kit); su teléfono pasa `tokens` y Marañón (Recibir › Fichas, que el minijuego abre por el jugador), sin datos, dice "Guardada. Sin datos no se puede saber si ya se gastó." `tokens`, `voucher` y `gets`: al menos uno. Las fichas recibidas se pueden dar en una parada posterior sin canjearlas (el protocolo lo permite; ElCaju no: lo cuenta el manual).
 - `show: {mint | name, unit, amount, note}`: el teléfono de esa persona, con una pantalla dibujada por el motor. Con `mint`, su pantalla de Marañón ("100,00 USD · La Esquina"); con `name` (texto simple), la de otra app que no está en el teléfono del jugador ("100,00 HappyT · Happy Pay"), con el logo que describa la spec del capítulo (lo dibuja el motor; nunca naranja). `note` (opcional, texto de pantalla): una línea pequeña debajo ("Tu inversión se duplica cada mes"). Solo para mirar: el motor **no** lleva su saldo como una wallet.
 - `choice: {options: [{text, reply}]}`: botones; `reply` (opcional), un globo `{name, text}`. Todas las opciones valen; se sigue con el paso siguiente.
 
-**Orden entre paradas (`after`, `not_yet`)** — 9 de diciembre de 2026: `after: <id de parada>` (opcional) hace que la parada solo se juegue cuando la otra ya está hecha. Si se toca antes, sale el globo `not_yet` (`{name, text}`, obligatorio con `after`) y la parada sigue sin hacer. En el capítulo 5, Mercy va después de Yunior: si no, las fichas juntarían 500 exactos y no saldría la lección del vuelto.
+**Orden entre paradas (`after`, `not_yet`)** — 9 de diciembre de 2026: `after: <id de parada>` (opcional) hace que la parada solo se juegue cuando la otra ya está hecha. Si se toca antes, sale el globo `not_yet` (`{name, text}`, obligatorio con `after`) y la parada sigue sin hacer. En el capítulo 5, Mercy va después de Yunior: la ficha de 512 con la que se paga el café llega en el vuelto de Yunior; antes, solo se podría dar la de 2 048.
 
 **Cómo termina:** cuando las paradas de `required` están hechas y los objetos de `goal` están en la jaba, salen los pensamientos de `end` y el minijuego termina. Las paradas opcionales se pueden visitar antes; cada parada se juega **una vez** (después, al tocarla, su último globo). No se pierde nunca y no hay cronómetro: **la linterna no gasta batería por tiempo**.
 
@@ -2063,7 +2187,7 @@ minigames:
 
 ### 12.11 `type: vouchers` ("Los vales") — capítulo 5
 
-> 9 de diciembre de 2026. **Pendiente en `lint-content`.** Spec: `specs/05-the-blackout.md` §6.
+> 9 de diciembre de 2026. Lo comprueba `lint-content`. Spec: `specs/05-the-blackout.md` §6.
 
 Plano **"mesa"** (cenital, de día): canjear un vale con datos, ver cómo a otra persona no le vale el suyo, y decidir cuánto dejar en fichas. Las manos del jugador según su género; las de los vecinos (`seats`), con su seña y su teléfono (`kit/telefono-vecino`). Tu teléfono (el del jugador, con Marañón dentro, dibujado por el motor) y los vales de `table` (`kit/vale`, con su QR y su cifra) delante de tus manos. **El naranja no sale**: las fichas y los vales son grises.
 
@@ -2079,10 +2203,10 @@ minigames:
     seats:                          # Vecinos alrededor de la mesa, en orden (arriba y a los lados)
       - { id: mercy, name: Mercy, sign: mercy }
       - { id: yunior, name: Yunior, sign: yunior }
-    table: [vale-mercy]             # Vales delante de tus manos
+    table: [vale-vuelto]            # Vales delante de tus manos
     steps:
       - think: Todo el mundo canjeando a la vez.
-      - scan: { voucher: vale-mercy, check: [16, 8] }
+      - scan: { voucher: vale-vuelto, check: [32, 4, 8, 4] }
       - other_scan: { seat: mercy, voucher: vale-yunior }
       - if: "aviso_mercy == 1"
         say: { name: mercy, text: "—Y tú me avisaste. Lo leí tarde." }
@@ -2104,7 +2228,7 @@ minigames:
 
 **Pasos** (en orden; cada paso, un mapa con **una** de estas claves, más `if` opcional):
 - `think`, `say` y `choice`: como en §12.10 (`say.name`: `tu` o un id de `seats`).
-- `scan: {voucher, check}`: espera un toque en el vale. Tu teléfono lo escanea: "Comprobando con La Esquina…" (≈ 1 s, interfaz) → "500 sats canjeados." y las fichas de `maranon.vouchers[].tokens` entran en el teléfono. `check` (opcional): fichas que ya estaban en el teléfono, recibidas sin conexión, que Marañón canjea a la vez ("Canjeadas.": como el vale, se cambian por fichas nuevas, NUT-03). El vale se arruga (`kit/vale-arrugado`) y se aparta. Canjear cambia el vale por fichas nuevas que solo conoce tu wallet: ya nadie con una foto del vale puede cobrarlo.
+- `scan: {voucher, check}`: espera un toque en el vale. Tu teléfono lo escanea: "Comprobando con La Esquina…" (≈ 1 s, interfaz) → "500 sats canjeados." y las fichas de `maranon.vouchers[].tokens` entran en el teléfono. `check` (opcional): fichas que ya estaban en el teléfono, recibidas sin conexión, que Marañón canjea a la vez, **sin otro mensaje** (la pantalla dice solo "500 sats canjeados."; como el vale, se cambian por fichas nuevas, NUT-03). El vale se arruga (`kit/vale-arrugado`) y se aparta. Canjear cambia el vale por fichas nuevas que solo conoce tu wallet: ya nadie con una foto del vale puede cobrarlo.
 - `other_scan: {seat, voucher}`: el teléfono de ese vecino escanea ese vale; si el vale tiene `spent_by_other: true`, su pantalla dice "Esta ficha ya se gastó." (motor). Avanza con un toque.
 - `pass: {from, to, amount}`: un vecino le pasa fichas a otro, de teléfono a teléfono (animación breve entre sus sitios). No toca las fichas del jugador.
 - `ask: {thought, options, wrong}`: pregunta como pensamiento, con botones; **una sola** opción `correct: true`; fallo: el globo `wrong` (`{name, text}`) y se vuelve a elegir.
@@ -2121,7 +2245,7 @@ minigames:
 
 ### 12.12 `type: escrow` ("La lata con candado") — capítulo 6
 
-> 9 de diciembre de 2026. **Pendiente en `lint-content`.** Spec: `specs/06-the-plaza.md` §5.
+> 9 de diciembre de 2026. Lo comprueba `lint-content` (9 dic 2026). Spec: `specs/06-the-plaza.md` §5.
 
 Plano **"mesa"** (cenital, de día): la garantía con una lata con candado. Tus manos abajo (según tu género) con los frijoles; arriba, el sitio de `side: there` (Rolando) con sus billetes, al otro lado de **una raya de tiza** (la pinta el motor, con `labels.here` y `labels.there`); a un lado, el sitio de `side: key` (Mayra) con la llave. En medio, de tu lado, la lata y el candado (`images.kit`). **El naranja:** solo cuando la lata se abre hacia el otro lado y los frijoles le llegan (brillo tenue). Es su propia metáfora: ningún texto dice que los frijoles sean como los de otro capítulo.
 
@@ -2154,28 +2278,31 @@ minigames:
 **Pasos** (en orden; cada paso, un mapa con **una** de estas claves, más `if` opcional):
 - `say: {name, text}`: globo de `tu` (el jugador, con raya: habla en la mesa) o de un id de `seats`. `think: <texto>`: nube del jugador.
 - `choose: {options}`: botones donde **todas las opciones siguen** (no hay correcta). Cada opción: `text`, `reply` (`{name, text}`) y `play` opcional: `money_crosses` (los billetes cruzan la raya y vuelven solos) o `goods_cross` (los frijoles cruzan y vuelven).
-- `ask: {options}`: botones con **una sola** `correct: true` y su `reply`; las demás llevan `wrong` (lista de `{name, text}`) y se vuelve a elegir.
+- `ask: {options, hint}`: botones con **una sola** `correct: true` y su `reply`; las demás llevan `wrong` (lista de `{name, text}`) y se vuelve a elegir. `hint` (opcional, también en `choose`): la pista de **ese** paso; manda sobre `hints.ask` (o `hints.choose`). Útil cuando hay dos `ask` con preguntas distintas.
+- **La llave es siempre del sitio `key`** (en el capítulo 6, Mayra, la mediadora y el árbitro; decisión de la persona, 9 de diciembre de 2026): está junto a **su** mano desde el principio, y es **su** mano (pulsera de cuentas, `hands-mayra-*`, la de girar la llave) la que cierra el candado, abre hacia el otro lado y abre hacia ti. Nunca la toca otra mano. La lata no se abre sola.
 - `lock: true`: con `goods` delante de ti, espera el botón `labels.lock`: los frijoles entran en la lata, el sitio `key` cierra el candado y se queda la llave. Dentro de un `reset`, lo hace sin botón.
 - `pay_fiat: {from}`: los billetes de ese sitio cruzan la raya **directos a tu mano** (no pasan por la lata). Avanza con un toque.
-- `release: {to}`: espera el botón `labels.release`: la llave gira y la lata se abre del lado de `to`; los frijoles le llegan con el brillo naranja.
+- `release: {to}`: espera el botón `labels.release`: la mano del sitio `key` gira la llave y la lata se abre del lado de `to`; los frijoles le llegan con el brillo naranja.
 - `reset: {goods, lock}`: el sitio `key` pone `goods` frijoles nuevos delante de ti y, con `lock: true`, los cierra en la lata.
-- `cancel: true`: la llave gira hacia ti: los frijoles de la lata vuelven a tu lado.
+- `cancel: true`: la mano del sitio `key` gira la llave hacia ti: los frijoles de la lata vuelven a tu lado.
 - `finish: true`: espera **Terminar**. Es el último paso.
 
-**Reglas que comprobará `lint-content`:** `labels` con `here`, `there`, `lock` y `release`; `seats` con ids únicos (minúsculas, distintos de `tu`), `name`, `sign` (aviso si falta `kit/sign-<sign>.webp`) y `side` (`there` o `key`, uno de cada); `goods.item` y `money.item` del kit (aviso si falta el `.webp`); `images.kit` con las cinco piezas (aviso si falta alguna). Pasos: una sola clave permitida (más `if`); `release` y `cancel` solo con la lata cerrada y llena; `lock` solo con frijoles delante de ti; los contadores cuadran (los frijoles solo salen de la lata hacia uno de los dos). Un `finish` y es el último. `choose` sin `correct`; `ask` con una sola `correct`. `hints` con una pista por cada tipo de paso que espera al jugador (`choose`, `ask`, `lock`, `release`, `finish`). Textos que pasan por género, términos y placeholders: `labels`, `seats[].name`, `say.text`, `think`, `options[].text`, `reply.text`, `wrong[].text` y `hints`.
+**Reglas que comprobará `lint-content`:** `labels` con `here`, `there`, `lock` y `release`; `seats` con ids únicos (minúsculas, distintos de `tu`), `name`, `sign` (aviso si falta `kit/sign-<sign>.webp`) y `side` (`there` o `key`, uno de cada); `goods.item` y `money.item` del kit (aviso si falta el `.webp`; con `goods.item: frijol` valen también `frijol-1.webp`, `frijol-2.webp` y `frijol-3.webp`); `images.kit` con las cinco piezas (aviso si falta alguna). Pasos: una sola clave permitida (más `if`); `release` y `cancel` solo con la lata cerrada y llena; `lock` solo con frijoles delante de ti; los contadores cuadran (los frijoles solo salen de la lata hacia uno de los dos). Un `finish` y es el último. `choose` sin `correct`; `ask` con una sola `correct`. `hints` con una pista por cada tipo de paso que espera al jugador (`choose`, `ask`, `lock`, `release`, `finish`). Textos que pasan por género, términos y placeholders: `labels`, `seats[].name`, `say.text`, `think`, `options[].text`, `reply.text`, `wrong[].text` y `hints`.
 
 ### 12.13 `type: dispute` ("Las pruebas") — capítulo 6
 
-> 9 de diciembre de 2026. **Pendiente en `lint-content`.** Spec: `specs/06-the-plaza.md` §6.
+> 9 de diciembre de 2026. Lo comprueba `lint-content` (9 dic 2026). Spec: `specs/06-the-plaza.md` §6.
 
 Plano **"teléfono"**: Mostrón › **Chat** › **Disputas**, con la interfaz del motor. Es **un chat aparte entre el jugador y el árbitro** (avatar: una balanza gris del motor); la otra parte tiene el suyo y no se ve.
+
+**Árbitro con nombre (`arbiter`, capítulo 6; *pendiente en `lint-content`*, que hoy no admite la clave):** `arbiter: {name, sign}` en el bloque del minijuego. En el capítulo 6, **el árbitro es Mayra** (decisión de la persona, 9 de diciembre de 2026: el nodo La Plaza es suyo): la cabecera y los globos de `name: arbitro` muestran "Mayra" y su seña (`kit/sign-mayra.webp`) en lugar de la balanza. Los pasos siguen usando `name: arbitro` (el papel). Sin `arbiter`, el árbitro es anónimo, con la balanza. Mientras el lint no la admita, el guion la deja en un comentario y `labels.taken` nombra a Mayra.
 
 ```yaml
 minigames:
   pruebas:
     type: dispute
     trade: venta1                    # Una orden de `mostron.my_orders` en disputa
-    labels: { header: "Disputa · …", waiting: Esperando que se asigne un árbitro., taken: Un árbitro ha tomado tu disputa., attach: Adjuntar }
+    labels: { header: "Disputa · …", waiting: Esperando a que se asigne un árbitro., taken: Un árbitro ha tomado tu disputa., attach: Adjuntar }
     steps:
       - wait_arbiter: true
       - say: { name: arbitro, text: … }
@@ -2189,7 +2316,7 @@ minigames:
 
 **Pasos:**
 - `wait_arbiter: true`: `labels.waiting` (≈ 1 s de interfaz, sin poder escribir) y después `labels.taken`.
-- `say: {name: arbitro, text}`: globo del árbitro (de usted, corto). `think: <texto>`: nube del jugador.
+- `say: {name: arbitro, text}`: globo del árbitro (corto; de usted si es anónimo; con `arbiter`, con la voz de esa persona: Mayra tutea). `think: <texto>`: nube del jugador.
 - `attach: {options}`: la hoja **Adjuntar** con las opciones; **una sola** `correct: true` (se adjunta: en el chat sale su miniatura, dibujada por el motor). Las demás llevan `wrong`: `{name: arbitro, text}` (respuesta del árbitro) o `{name: tu, thought: true, text}` (el jugador se frena), y se vuelve a elegir. **Ninguna opción adjunta las palabras de la semilla:** si una opción las menciona, su `wrong` es un pensamiento del jugador.
 - `write: {text}`: el mensaje del jugador al árbitro, con autocompletado; se envía con un toque.
 - `result: cancel | settle`: el árbitro decide. `cancel`: la operación pasa a `canceled-by-admin` ("Cancelada por el árbitro", "Disputa resuelta a tu favor.", "Tus sats siguen en tu wallet."); el pago retenido pasa a `naranjita.hold.canceled` y vuelve a estar disponible. `settle`: `settled-by-admin`, los sats van a quien compra. **La orden no vuelve al libro.**
@@ -2269,7 +2396,7 @@ state:
 - **`transfer`:** solo en escenas `phone` con `app: tuzona`; es un mapa con `to`, `amount` y `note` (más `card`, `card_error` y `friends`, opcionales: ver abajo); `to` y `note`, texto simple; `amount`, entero positivo. Aviso si una escena tiene `transfer` y ninguna línea con `await: pay`, o al revés (una escena `tuzona` con `await: pay` sin `transfer`).
 
 **Tarjeta, amigos y pistas** (8 de diciembre de 2026):
-- **`transfer`** admite además `card`, `card_error` y `friends` (todos opcionales), sin otras claves.
+- **`transfer`** admite además `card`, `card_error` y `friends` (todos opcionales), sin otras claves (más las de `order` del capítulo 6, abajo).
   - `card`: texto con exactamente 16 cifras (se admiten espacios); **error si pasa la verificación de Luhn**.
   - `card_error`: texto simple; obligatorio si hay `card`; error si está sin `card`.
   - `friends`: lista no vacía de textos simples, sin repetir, que incluye `to`.
@@ -2328,39 +2455,41 @@ state:
 - **`minigames`:** `type` admite `backup` (§12.7), con sus reglas.
 
 **Capítulo 4** (9 de diciembre de 2026; rehecho el mismo día). **Pendiente en `lint-content`:** hasta que se implemente, el lint da error en estos campos.
-- **Bloque `naranjita`:** admite `lightning` (mapa con `peer` y `no_room`, obligatorios, y `fee_note`, opcional; `peer` texto simple, los otros textos de pantalla; obligatorio con `version` "1.3" o mayor; error con una versión menor). `fallback.version` admite `"1.2"`; `fallback.verified` (booleano) solo con `fallback.version` "1.2" o mayor.
+- **Bloque `naranjita`:** admite `lightning` (mapa con `peer`, obligatorio, y `no_room` y `fee_note`, opcionales; `peer` texto simple, los otros textos de pantalla; obligatorio con `version` "1.3" o mayor; error con una versión menor). `fallback.version` admite `"1.2"`; `fallback.verified` (booleano) solo con `fallback.version` "1.2" o mayor.
 - **`await` `{open_channel: {suggest: {amount}, fees: {low, normal, high}, expect, thoughts}}`** (añadir a `AWAIT_KEYED`): `suggest.amount` entero positivo, no mayor que el saldo en la cadena (`fallback.receive`, `receive` confirmados o Naranjita heredada); `fees`, tres enteros positivos crecientes, menores que `amount`; `expect` uno de `low`, `normal`, `high`; `other_amount` texto de pantalla opcional; `thoughts` con esas claves, opcionales, textos de pantalla. Solo donde la app puede ser `naranjita`, con `naranjita.version` ≥ "1.3". Aviso si no hay una línea `block` después en el capítulo (el canal se quedaría pendiente).
 - **`receive_ln`** y **`receive_ln_fail`** (líneas): enteros positivos, iguales al `suggest.amount` del último `create_invoice` antes en el capítulo (un `receive_ln` puede cobrar la misma factura que antes tuvo un `receive_ln_fail`; dos `receive_ln` seguidos sobre la misma factura, error: se paga una vez). Añadir a `LINE_ACTIONS`. Solo con `naranjita.version` ≥ "1.3". **El lint lleva la cuenta del cubo** (canal = importe − comisión `expect` de `open_channel`, todo de tu lado; `pay_invoice` resta `amount` + `fee` de tu lado; `receive_ln` suma): `receive_ln` debe caber en "Puedes recibir" y `receive_ln_fail` **no** debe caber; `pay_invoice` debe caber en "Puedes enviar". Error si se usan antes del `block` que confirma el canal.
-- **`invoice`** (línea): mapa con `amount` (entero positivo), `note` y `from` (texto simple, pasan por términos y placeholders), `fee` (entero desde 0) y `screen` opcional (cuatro números de 0 a 1). Solo en líneas con `speaker` y `text`, que no sean pensamientos. Solo con `naranjita.version` ≥ "1.3".
+- **`invoice`** (línea): mapa con `amount` (entero positivo), `note` y `from` (texto simple, pasan por términos y placeholders), `fee` (entero desde 0) y `screen` o `screen_corners` opcionales, como en `voucher` (los dos a la vez, error; `screen` que se sale de la imagen, error). Solo en líneas con `speaker` y `text`, que no sean pensamientos. Solo con `naranjita.version` ≥ "1.3".
 - **`await` `{create_invoice: {suggest: {amount, note}, other_amount}}`** (añadir a `AWAIT_KEYED`; `suggest.amount` entero positivo, `suggest.note` texto simple, `other_amount` texto de pantalla opcional) y **`scan`, `pay_invoice` y `ln_details`** (añadir a `AWAIT_SIMPLE` y a `AWAIT_NO_TEXT`): solo donde la app en pantalla puede ser `naranjita` y con `naranjita.version` ≥ "1.3". `scan` después de una línea con `invoice`; `pay_invoice` después de un `scan`; `ln_details` después de un `pay_invoice`, en el capítulo. Aviso si la escena con `open_channel`, `create_invoice`, `scan`, `pay_invoice`, `receive_ln` o `receive_ln_fail` no lleva `skippable: false`.
 - **`paste`:** vale también después de un `create_invoice` en el capítulo. Donde la app puede ser una mensajería, aunque el último mensaje de esa app sea de una conversación de `from`.
 - **`block`:** se admite en líneas de escenas `comic`. Con la 1.3 no cambia la regla (hace falta un movimiento confirmado: un `confirm`, `fallback` o Naranjita heredada).
-- **`minigames`:** `type` admite `channel` (§12.8) y `route` (§12.9), con sus reglas.
+- **`minigames`:** `type` admite `channel` (§12.8) y `route` (§12.9), con sus reglas. **Pendiente** (9 de diciembre de 2026): en `route`, `layout` en cada nivel con sus reglas de distancia, ángulo y cruce, `mode: split` (`split`, `routes[].fits` y la simulación del pago partido) y `labels.part` y `labels.of`.
+- **Rediseño de "Dos cubos" (9 de diciembre de 2026, tras jugarlo). Pendiente en `lint-content`:** en `type: channel`, `labels.coins` (obligatorio), `hints.pick` (obligatorio) y el paso `water` (`{sizes, pick, wrong}`, uno solo, entre `open` y el primer `pay`; `sizes` de 3 a 5 enteros positivos crecientes; `pick` en `sizes` e igual a `open.amount`; `wrong` pasa por género, términos y placeholders). Hasta que se implemente, el lint da tres errores en el capítulo 4.
 
-**Capítulo 5** (9 de diciembre de 2026). **Pendiente en `lint-content`:** hasta que se implemente, el lint da error en estos campos.
+**Capítulo 5** (9 de diciembre de 2026). Lo comprueba `lint-content` (desde el 9 de diciembre de 2026).
 - **`APPS`:** añadir `maranon` y quitar `cashu` (ningún guion lo usaba). Vale en `app`, `await: {app: …}`, `await: {install: …}`, `notify` y `phone.store`.
 - **`network`** (línea): `offline` u `online`. Añadir a `LINE_ACTIONS`. Alterna: error si dos líneas `network` seguidas en el capítulo tienen el mismo valor, o si la primera es `online` (el capítulo empieza con datos). Error si una acción que necesita datos (`install`, `update`, `add_mint`, `mint_tokens`, `melt_quote`, `melt`, `paste_invoice`, `pay_invoice`, `scan`, `create_invoice`, `open_channel`) o una línea `receive_ln`, `receive_ln_fail` o con `notify` de una mensajería que no sea del jugador va mientras el último `network` es `offline`. Error si `try_pay` va con `online`. Aviso si una escena con `network` se puede saltar y además lleva `set`.
 - **Bloque `maranon`:** mapa con `version` (texto), `mints` y `vouchers` (opcional), sin otras claves. Obligatorio si algo usa `maranon`. Cada mint: `id` (minúsculas y guiones, único), `name` (texto simple), `url` (error si el dominio no termina en `.invalid`) y `units` (lista no vacía de `sat` y `usd`). Cada vale: `id` único, `amount` entero positivo, `mint` de `mints`, `spent_by_other` booleano y `tokens` opcional (potencias de 2 que suman `amount`). Si `phone.store` ofrece `maranon` con `version`, coinciden. **Error si aparece algo con forma de token real** (`cashuA` o `cashuB` seguido de más de 20 caracteres) en cualquier texto o campo del guion.
 - **`naranjita.fallback`:** `version` admite `"1.3"`; `channel` (entero positivo) solo con `version` `"1.3"` o mayor; con `channel`, `receive` es opcional. Un canal heredado (capítulo anterior con `open_channel`) o de `fallback.channel` cuenta como canal abierto para `pay_invoice` y `receive_ln`, y la cuenta del cubo empieza en `channel` de tu lado.
 - **`mint_down`** (línea): id de `maranon.mints`; después de algún `mint_tokens` de esa mint. Añadir a `LINE_ACTIONS`. Después, error si un `add_mint`, `mint_tokens`, `melt_quote` o `melt` de esa mint, o un minijuego con esa `mint`, va más adelante. Aviso si la escena no lleva `skippable: false`.
-- **`mint_link`** (línea): id de `maranon.mints`; solo en líneas con `speaker` y `text` de una mensajería (con `from` o de un personaje). **`voucher`** (línea): con `photo`, un id de `maranon.vouchers`; en una escena `comic`, un mapa `{id, screen}` (`screen` opcional, cuatro números de 0 a 1). Solo en líneas con `speaker` y `text`, que no sean pensamientos.
+- **`mint_link`** (línea): id de `maranon.mints`; solo en líneas con `speaker` y `text` de una mensajería (con `from` o de un personaje). **`voucher`** (línea): con `photo`, un id de `maranon.vouchers`; en una escena `comic`, un mapa `{id, screen}` o `{id, screen_corners}` (opcionales; los dos a la vez, error; `screen`, cuatro números de 0 a 1 dentro de la imagen; `screen_corners`, ocho números de 0 a 1 que forman un cuadrilátero convexo en el sentido de las agujas del reloj desde arriba a la izquierda). Solo en líneas con `speaker` y `text`, que no sean pensamientos.
 - **`await`:** añadir `try_pay` y `paste_invoice` a `AWAIT_SIMPLE` y a `AWAIT_NO_TEXT`; `add_mint`, `mint_tokens`, `melt_quote` y `melt` a `AWAIT_KEYED` (sin `text`). `try_pay` y `paste_invoice`, donde la app puede ser `naranjita` y con `naranjita.version` ≥ "1.3"; `paste_invoice` después de un `mint_tokens`. `add_mint`: id de `maranon.mints`, después de `install: maranon` (o Marañón heredada), donde la app puede ser una mensajería o `maranon`; aviso si no hay antes en el capítulo una línea con `mint_link` de esa mint. `mint_tokens`: después de `add_mint` de su `mint`, donde la app puede ser `maranon`; `suggest.amount` entero positivo; `tokens` potencias de 2 que suman `suggest.amount`; `fee` entero desde 0; `note` texto simple; `other_amount` texto de pantalla opcional. `melt_quote`: `amount` y `fee` enteros, `fee` < `amount`. `melt`: `amount` + `fee` = la suma de `tokens`, que están en Marañón; `amount` igual al `suggest.amount` del último `create_invoice`; `fee` igual al del último `melt_quote` y `amount + fee` igual a su `amount`; la siguiente línea con efecto en Naranjita es `receive_ln` con `amount`. Aviso si la escena no lleva `skippable: false`.
 - **`pay_invoice`:** vale también después de un `paste_invoice`; resta del cubo `suggest.amount` + `fee` del `mint_tokens`, que debe caber en "Puedes enviar".
 - **`minigames`:** `type` admite `blackout` (§12.10) y `vouchers` (§12.11), con sus reglas. El lint lleva la cuenta de las fichas del jugador de un extremo a otro del capítulo (`mint_tokens`, `pay`, `receive`, `scan`, `melt`).
-- **`phone.contacts`:** sin cambios (Kiko usa `sign: kiko`).
+- **`phone.contacts`:** sin cambios (Pedrito usa `sign: kiko`).
 
-**Capítulo 6** (9 de diciembre de 2026). **Pendiente en `lint-content`:** hasta que se implemente, el lint da error en estos campos.
+**Capítulo 6** (9 de diciembre de 2026). Lo comprueba `lint-content` (9 dic 2026).
 - **`APPS`:** `mostron` sustituye a `mostro` (ya hecho en el lint). Vale en `app`, `await: {app: …}`, `await: {install: …}`, `notify` y `phone.store`.
-- **Bloque `mostron`** (§2.9): obligatorio si algo usa `mostron`. Claves `version`, `node`, `fee_pct`, `price` (`usd_btc` entero, `date` texto), `my_card`, `welcome` (lista de textos de pantalla), `node_note`, `lock_note` (opcional), `orders` y `my_orders`; sin otras. Las reglas de cada orden de §2.9.1 (ids únicos entre las dos listas; `fixed_sats` **o** `premium` con `min` < `max`; reputación **o** `new: true`; `cup` con un valor por cada mes de `salary.moments` sin sufijo; `takeable: false` con `refuse`; `takeable: true` con `alias` y `card`). **Tarjetas** (`my_card`, `card`, `taker.card`, `receipt.card`, `tuzona_income.from_card`, `tuzona.my_card`): 16 cifras en grupos de 4, que **no pasen Luhn**; en el capítulo 6, empiezan por `0000`. Aviso si `cup` no cuadra con `price.usd_btc`, la tasa del momento y la prima (redondeo a la decena).
-- **Bloque `tuzona`** (§2.3.1): `loading` (entero 1–5), `my_card` y `movements` (cada uno con `day` `ayer`/`hoy`, `time` "H:MM" de 0 a 23, `amount` entero distinto de 0, `label` y `op` texto simple). **`transfer.order`**: id de una orden con `cup`; excluye `amount`.
-- **Líneas nuevas** (añadir a `LINE_ACTIONS`): `trade` (id de orden de `mostron`; solo después de su `take_order` o su `counterpart_marks: take`; con `speaker: counterpart` o `player`, solo desde que la operación está `active`), `counterpart_marks` (`take` en `my_orders`; `lock` y `release` en `orders` tomadas; `fiat_sent` y `dispute` en `my_orders`, después de `lock`; en ese orden), `receipt` (solo con `speaker: counterpart`, `trade` y `text`; `time_offset_min` entero ≥ 1; `card` distinta de `my_card`; `op` que no está en `tuzona.movements`: **el comprobante no coincide con ningún movimiento en al menos dos campos**), `tuzona_income` (`order` con `cup`, `from_card`, `op`) y `aside` (§7.3).
-- **`await`** (añadir): `take_order` y `create_order` a `AWAIT_KEYED` (ids de `orders` con `takeable: true` y de `my_orders`); `submit_invoice` (después de un `create_invoice` cuyo `suggest.amount` = `fixed_sats` − media comisión), `fiat_sent`, `rate` (aviso si la orden tiene `rate: false`), `lock` (después de `counterpart_marks: take`; necesita `naranjita.hold`; lo retenido, `fixed_sats` + media comisión, **cabe en "Puedes enviar"**), `release`, `release_attempt` (solo con `fiat-sent`) y `tuzona_movements` a `AWAIT_SIMPLE` y `AWAIT_NO_TEXT`. Solo donde la app en pantalla puede ser `mostron` (o `naranjita` en `lock`, `tuzona` en `tuzona_movements`). Aviso si la escena no lleva `skippable: false`.
+- **Bloque `mostron`** (§2.9): obligatorio si algo usa `mostron`. Claves `version`, `node`, `fee_pct`, `price` (`usd_btc` entero, `date` texto), `welcome` (lista de textos de pantalla), `node_note`, `lock_note` (opcional), `locked_thoughts` (opcional: `cancel`, `dispute`), `orders` y `my_orders`; sin otras (`my_card` ya no: es `tuzona.my_card`). `taker`: `alias` y `rating`, sin `card`, `reviews` ni `since_months`. `cancel_set`: como `set`, con variables de `state`. Las reglas de cada orden de §2.9.1 (ids únicos entre las dos listas; `fixed_sats` **o** `premium` con `min` < `max`; reputación **o** `new: true`; `cup` con un valor por cada mes de `salary.moments` sin sufijo; `takeable: false` con `refuse`; `takeable: true` con `alias` y `card`). **Tarjetas** (`card`, `receipt.card`, `receipt.from_card`, `tuzona_outgoing.to_card`, `tuzona.my_card`, y `transfer.card` en todos los capítulos): 16 cifras en grupos de 4, que **no pasen Luhn** y que **empiecen por `0000 0000 0000`**; aviso si dos tarjetas distintas del capítulo acaban en las mismas cuatro cifras. **Móviles** (`mobile`, opcional donde se admite): 8 cifras que empiezan por `00`. Aviso si `cup` no cuadra con `price.usd_btc`, la tasa del momento y la prima (redondeo a la decena).
+- **Bloque `tuzona`** (§2.3.1): `loading` (entero 1–5), `my_card`, `my_bank` y `movements` (cada uno con `day` `ayer`/`hoy`, `time` "H:MM" de 0 a 23, `amount` entero distinto de 0, `label` texto simple y `op` de 11 caracteres alfanuméricos; `my_mobile` ya no existe: error). **`transfer.order`**: id de una orden con `cup`; excluye `amount` y `to`; exige `card`, `bank` y `op` (11 caracteres alfanuméricos, que no esté en `tuzona.movements`); `mobile`, opcional. **`transfer.amount_error`**: texto simple, opcional; error si está sin `order`; pasa por términos prohibidos y placeholders. **`transfer.note`**: error si contiene "sats", "sat" o "bitcoin" (en cualquier capítulo).
+- **Líneas nuevas** (añadir a `LINE_ACTIONS`): `trade` (id de orden de `mostron`; solo después de su `take_order` o su `counterpart_marks: take`; con `speaker: counterpart` o `player`, solo desde que la operación está `active`), `counterpart_marks` (`take` en `my_orders`; `lock` y `release` en `orders` tomadas; `fiat_sent` y `dispute` en `my_orders`, después de `lock`; en ese orden), `receipt` (solo con `speaker: counterpart`, `trade` y `text`; `card`, `bank`, `from_name` (texto simple), `from_card`, `time_offset_min` y `op`, todos obligatorios; `time_offset_min` entero ≥ 1; `card` distinta de `my_card`; `op` que no está en `tuzona.movements`: **el comprobante no coincide con ningún movimiento en al menos dos campos**), `tuzona_income` (`order` con `cup` y `op`; sin otras claves), `tuzona_outgoing` (`order` con `cup`, `to_card`, `bank`, `note`, `op` y `mobile` opcional) y `aside` (§7.3).
+- **`await`** (añadir): `open_order`, `take_order` y `create_order` a `AWAIT_KEYED` (ids de `orders` con `takeable: true` y de `my_orders`; `take_order` después de su `open_order` si lo hay); `submit_invoice` (después de un `create_invoice` cuyo `suggest.amount` = `fixed_sats` − media comisión), `fiat_sent`, `rate` (aviso si la orden tiene `rate: false`), `lock` (después de `counterpart_marks: take`; necesita `naranjita.hold`; lo retenido, `fixed_sats` + media comisión, **cabe en "Puedes enviar"**), `release`, `release_attempt` (solo con `fiat-sent`) y `tuzona_movements` a `AWAIT_SIMPLE` y `AWAIT_NO_TEXT`. Solo donde la app en pantalla puede ser `mostron` (o `naranjita` en `lock`, `tuzona` en `tuzona_movements`). Aviso si la escena no lleva `skippable: false`.
 - **La cuenta del cubo** (§2.9.5): `lock` resta de "Puedes enviar" sin mover el cubo; `release` lo paga; `result: cancel` del minijuego `dispute` lo devuelve. `receive_ln` de `counterpart_marks: release` debe caber en "Puedes recibir". El lint lleva la cuenta desde `naranjita.fallback.local` (o lo heredado).
 - **Bloque `naranjita`:** admite `hold` (`pending`, `paid`, `canceled`, `balance`: textos de pantalla). `fallback.local` (entero positivo, ≤ `channel`).
 - **Bloque `maranon`:** admite `fallback` (`mint` de `mints`, `tokens` potencias de 2).
-- **Momentos con sufijo** (§4): id `AAAA-MM-<sufijo>` con `cup`; el mes (`AAAA-MM`) existe también sin sufijo.
+- **Momentos con sufijo** (§4): id `AAAA-MM-<sufijo>` con `cup`; el mes (`AAAA-MM`) existe también sin sufijo. Solo se exige `cup` en capítulos con bloque `mostron`: los momentos con sufijo del Prólogo no lo llevan (su dinero es fijo).
 - **Placeholder** `{cup:<orden>}`: id de una orden con `cup`.
-- **`minigames`:** `type` admite `escrow` (§12.12) y `dispute` (§12.13), con sus reglas.
+- **`minigames`:** `type` admite `escrow` (§12.12, con `hint` opcional en los pasos `ask` y `choose`) y `dispute` (§12.13), con sus reglas.
+- **`goods.item: frijol`** (minijuego `escrow`): el aviso de imagen del kit acepta `kit/frijol.webp` o sus variantes `kit/frijol-1.webp`, `kit/frijol-2.webp` y `kit/frijol-3.webp`.
 
 **Propuestas pendientes en lint-content** (no implementadas):
 - **Campos desconocidos** en escenas y líneas: hoy se ignoran. Propuesta: error con la lista de campos válidos, como ya se hace en `phone` y `transfer`.
@@ -2395,4 +2524,4 @@ Si una escena muestra una semilla de ejemplo, va en un campo `seed:` de la líne
 |---|---|
 | `{nombre}` | El nombre que eligió el jugador |
 | `{salario}` | **Tu dinero** (el saldo del indicador) en CUP del momento actual (`moments[].cup`, o `salary.cup` si falta o si aún no hay momento), con su moneda: por ejemplo, "7074 CUP". El nombre es histórico (antes era el salario); renombrarlo a `{saldo}` está pendiente. |
-| `{cup:<orden>}` | Los pesos de esa orden de `mostron` (`orders` o `my_orders`) en el mes del momento actual del indicador, con su moneda: "770 CUP". Con un rango, "480 – 1450 CUP". *Capítulo 6, pendiente en `lint-content`.* |
+| `{cup:<orden>}` | Los pesos de esa orden de `mostron` (`orders` o `my_orders`) en el mes del momento actual del indicador, con su moneda: "770 CUP". Con un rango, "480 – 1450 CUP". *Capítulo 6. Lo comprueba `lint-content` (9 dic 2026).* |

@@ -9,4 +9,7 @@ Minijuegos (`kind: minigame` en los guiones). Cifras y textos vienen del guion (
 - `dice/`: minar con dados (`type: dice`, capítulo 2).
 - `table/`: la mesa del portal, escenario común de los minijuegos de "mesa" (capas, lienzo de 360×640 y kit de `assets/images/kit/`).
 
-Pendientes: la_ruta, beans, mempool…
+- `channel/`: "Dos cubos" (`type: channel`, capítulo 4): caja fuerte de dos llaves, cubos de tamaños y dos cubos con agua azul.
+- `route/`: "La ruta" (`type: route`, capítulo 4): nodos (círculos), canales (rayas) y gotas junto a su dueño.
+
+Pendientes: beans, mempool…

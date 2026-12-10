@@ -202,7 +202,8 @@ class BlackoutSpec {
 
 /// Dónde va un pago o un cobro dentro de su paso.
 enum PayPhase {
-  /// El teléfono sube con Marañón: el importe, el aviso (o "no tienes fichas exactas") y el botón.
+  /// El teléfono sube con Marañón: Enviar › Fichas, el importe, tus fichas, "no tienes fichas
+  /// exactas" si hace falta, **Dar N** y el aviso.
   phone,
 
   /// El QR grande con las fichas.
@@ -213,6 +214,25 @@ enum PayPhase {
 }
 
 class BlackoutGame {
+  /// Con las fichas [tokens] se pueden hacer todos los pagos del minijuego, parada a parada (con
+  /// los vueltos de por medio). Si no (una partida guardada con las fichas de antes de que el guion
+  /// las cambiara), se empieza con las del guion para no atascarse.
+  static bool fits(BlackoutSpec spec, List<int> tokens) {
+    final have = List.of(tokens);
+    for (final spot in spec.spots) {
+      for (final s in spot.steps) {
+        if (s.kind == BlackoutStepKind.pay) {
+          for (final t in s.tokens) {
+            if (!have.remove(t)) return false;
+          }
+        } else if (s.kind == BlackoutStepKind.receive) {
+          have.addAll(s.tokens);
+        }
+      }
+    }
+    return true;
+  }
+
   BlackoutGame(this.spec, {required List<int> tokens, Set<String>? paper})
     : tokens = List.of(tokens),
       paper = {...?paper} {
@@ -334,7 +354,7 @@ class BlackoutGame {
     return s != null && s.give == null;
   }
 
-  /// **Pasar** (exacto) o **Dar N** (sin cambio): el QR grande.
+  /// Enviar › Fichas › **Dar N** (exacto o sin cambio): el QR grande.
   void pass() {
     if (current?.kind == BlackoutStepKind.pay && payPhase == PayPhase.phone) payPhase = PayPhase.qr;
   }

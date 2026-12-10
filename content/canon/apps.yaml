@@ -1,8 +1,9 @@
 # Aplicaciones: las apps del juego y sus equivalentes en la vida real.
 #
-# Dónde se muestra: FUERA del teléfono simulado. En la pantalla de créditos ("i") y al final de
-# cada manual del alumno. Nunca dentro de las apps ni en la historia (regla de inmersión de
-# tone.md). Por eso aquí sí se habla del mundo real y se nombran las apps de verdad, también
+# Dónde se muestra: FUERA del teléfono simulado. En la entrada "Apps de verdad" del menú de
+# inicio (specs/menu.md §3.6, decidido el 9 dic 2026), filtrada por el capítulo alcanzado, y al
+# final de cada manual del alumno. Nunca dentro de las apps ni en la historia (regla de inmersión
+# de tone.md). Por eso aquí sí se habla del mundo real y se nombran las apps de verdad, también
 # las que la historia parodia (toDus, EnZona, WhatsApp, Apklis, elTOQUE).
 #
 # No es una lista de recomendaciones: son las apps reales en las que se inspiró en parte cada
@@ -55,7 +56,6 @@ intro: >-
   y empieza con poco.
 
 tips:
-  - Esto no es una recomendación. Investiga tú antes de usar cualquier app.
   - Empieza con poco. Prueba recibir y enviar cantidades pequeñas antes de guardar más.
   - Todas las apps de esta lista son para Android.
   - >-
@@ -141,11 +141,11 @@ apps:
     chapter: 0
     does: >-
       El banco del teléfono. A veces no carga, a veces "Servicio no disponible". En el
-      capítulo 6, por fin funciona, y sus movimientos son la prueba de que te pagaron.
+      capítulo 6, por fin funciona, y su Historial es la prueba de que te pagaron.
     parodies: EnZona
     note: >-
       Aquí no hablamos de bancos. Lo que enseña sirve para cualquiera: un pago es lo que ves
-      en tus movimientos, no una foto de un comprobante.
+      en tu Historial, no una foto de un comprobante.
 
   - id: eltope
     name: elTope
@@ -191,8 +191,9 @@ apps:
     real_life:
       - name: Phoenix
         what: >-
-          Wallet Lightning de autocustodia, de la empresa ACINQ. Abre y amplía los canales
-          sola, así que usas Lightning sin pensar en canales. Copia con 12 palabras.
+          Wallet Lightning de autocustodia, de la empresa ACINQ. Usa un solo canal con ACINQ,
+          que abre y amplía sola cuando hace falta, así que usas Lightning sin pensar en
+          canales. Copia con 12 palabras.
         custody: self
         layer: [lightning, onchain]
         get:
@@ -200,8 +201,9 @@ apps:
           - { where: GitHub, url: "https://github.com/ACINQ/phoenix/releases" }
         note: >-
           Lo primero que recibes paga la apertura de tu canal. No empieces con una cantidad
-          tan pequeña que se la coma la comisión. Para cobrar, ten la app abierta y con datos.
-          Tus canales son siempre con ACINQ.
+          tan pequeña que se la coma la comisión. ACINQ cobra también su propia comisión al
+          enviar y al ampliar el canal: mírala en la app antes de confirmar. Para cobrar, ten
+          la app abierta y con datos. Tu canal es siempre con ACINQ.
         # REVISAR: disponibilidad en Cuba. No poner cifras de comisión sin confirmarlas.
 
       - name: LaChispa
@@ -344,12 +346,15 @@ apps:
         get:
           - { where: Web oficial, url: "https://mostro.network/app/" }
           - { where: GitHub, url: "https://github.com/MostroP2P/app/releases" }
-          # REVISAR: que MostroP2P/app sea el repositorio actual del cliente móvil (existe y
-          # publica versiones el 2026-12-08; el revisor preguntó por MostroP2P/mobile).
+          # La app se descarga directamente de las releases del proyecto en GitHub (confirmado por la
+          # persona, del equipo de Mostro, 9 dic 2026). Sin Zapstore, SHA256SUMS.txt ni versión mínima
+          # de Android: no están comprobados. La web funciona en el navegador: escribir uno mismo la
+          # dirección; sus 12 palabras son solo de la cuenta de Mostro.
         note: >-
           Mientras dura el trato, los sats de quien vende quedan retenidos en un pago pendiente.
           Quien lleva el nodo de Mostro tiene la llave de ese pago. Cuando quien vende libera,
-          el nodo cobra ese pago y le paga a quien compra: los sats pasan por él unos segundos.
+          el nodo cobra ese pago y le paga a quien compra: para quien usa la app es al momento,
+          y los sats pasan por el nodo unos segundos.
           Si hay disputa, decide el nodo. Elige un nodo de confianza.
           Necesitas una wallet Lightning que pueda dejar un pago pendiente y recibir.
-        # REVISAR: qué wallets aguantan bien un pago retenido varias horas (Phoenix, Zeus…).
+        # Decidido por la persona (9 dic 2026): no se nombran wallets reales para el pago retenido; en el juego, Naranjita.

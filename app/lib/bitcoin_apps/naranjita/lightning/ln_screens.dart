@@ -46,7 +46,6 @@ class NjLnActions {
     this.pasted,
     this.fees = const {'normal': defaultOpenFee},
     this.peer = '',
-    this.noRoom,
     this.feeNote,
     this.suggestOpen,
     this.suggestAmount,
@@ -59,7 +58,12 @@ class NjLnActions {
     this.guideScan = false,
     this.guidePayConfirm = false,
     this.guideDetails = false,
+    this.hold,
   });
+
+  /// Capítulo 6 (`naranjita.hold`, script.md §2.5): los textos de un pago retenido, ya resueltos:
+  /// `pending`, `paid`, `canceled` y `balance`.
+  final Map<String, String>? hold;
 
   /// **Abrir** con [amount] sats de la cadena y la comisión [fee] (`low`, `normal`, `high`). Null:
   /// abierto (Pendiente).
@@ -95,9 +99,7 @@ class NjLnActions {
   /// Con quién se abre el canal (`lightning.peer`).
   final String peer;
 
-  /// Bajo una factura que no se pudo cobrar (`lightning.no_room`) y bajo una comisión 0
-  /// (`lightning.fee_note`).
-  final String? noRoom;
+  /// Bajo una comisión 0 (`lightning.fee_note`).
   final String? feeNote;
 
   /// Sugerencias del autocompletado (el guion fija el importe y la nota; el jugador los escribe).
@@ -232,7 +234,22 @@ class SuggestField extends StatefulWidget {
     this.numeric = false,
     this.fieldKey,
     this.onChanged,
+    this.offerAlways = false,
+    this.helper,
+    this.accent = DColors.orange,
   });
+
+  /// El color del subrayado al escribir, del cursor y del borde de la sugerencia: el naranja de
+  /// Naranjita por defecto; Marañón lo pide en gris (sus pantallas nunca son naranjas). Con otro
+  /// color, la etiqueta flotante y la selección también lo usan (no el color del tema).
+  final Color accent;
+
+  /// La sugerencia se ofrece también con el campo vacío o con otra cifra (no solo al empezar a
+  /// escribirla): en Abrir canal, para que se vea qué importe poner sin pistas.
+  final bool offerAlways;
+
+  /// Una línea de ayuda bajo el campo.
+  final String? helper;
 
   final String label;
   final TextEditingController controller;
@@ -254,13 +271,16 @@ class _SuggestFieldState extends State<SuggestField> {
   bool get _offer {
     final s = widget.suggestion;
     final t = widget.controller.text.trim().toLowerCase();
-    if (s == null || t.isEmpty) return false;
+    if (s == null) return false;
+    if (widget.offerAlways) return s.toLowerCase() != t;
+    if (t.isEmpty) return false;
     return s.toLowerCase().startsWith(t) && s.toLowerCase() != t;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final own = widget.accent != DColors.orange;
+    final field = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TextField(
@@ -269,12 +289,16 @@ class _SuggestFieldState extends State<SuggestField> {
           keyboardType: widget.numeric ? TextInputType.number : TextInputType.text,
           inputFormatters: widget.numeric ? [FilteringTextInputFormatter.digitsOnly] : null,
           style: const TextStyle(color: NjColors.text, fontSize: 17),
-          cursorColor: DColors.orange,
+          cursorColor: widget.accent,
           decoration: InputDecoration(
             labelText: widget.label,
             labelStyle: const TextStyle(color: NjColors.muted),
+            floatingLabelStyle: own ? const TextStyle(color: NjColors.muted) : null,
+            helperText: widget.helper,
+            helperMaxLines: 3,
+            helperStyle: const TextStyle(color: NjColors.muted, fontSize: 12.5),
             enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: NjColors.muted)),
-            focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: DColors.orange, width: 2)),
+            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: widget.accent, width: 2)),
           ),
           onChanged: (_) {
             setState(() {});
@@ -287,7 +311,7 @@ class _SuggestFieldState extends State<SuggestField> {
             child: ActionChip(
               key: ValueKey('${(widget.fieldKey as ValueKey?)?.value ?? widget.label}-suggest'),
               backgroundColor: NjColors.card,
-              side: const BorderSide(color: DColors.orange),
+              side: BorderSide(color: widget.accent),
               label: Text(
                 widget.shown ?? widget.suggestion!,
                 style: const TextStyle(color: NjColors.text, fontSize: 15),
@@ -302,6 +326,15 @@ class _SuggestFieldState extends State<SuggestField> {
             ),
           ),
       ],
+    );
+    if (!own) return field;
+    return TextSelectionTheme(
+      data: TextSelectionThemeData(
+        cursorColor: widget.accent,
+        selectionColor: widget.accent.withValues(alpha: 0.35),
+        selectionHandleColor: widget.accent,
+      ),
+      child: field,
     );
   }
 }
@@ -435,8 +468,8 @@ class LnHome extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _orangeButton(
-                      'nj-pay',
-                      UiStrings.njPay,
+                      'nj-send',
+                      UiStrings.njSend,
                       icon: Icons.north_east,
                       outlined: true,
                       guide: a.guidePay || a.guideScan,
@@ -480,16 +513,28 @@ class LnHome extends StatelessWidget {
                     active: a.guideDetails && p == lastPaid,
                     shape: BoxShape.rectangle,
                     radius: 12,
-                    child: _Row(
-                      key: ValueKey('nj-ln-${p.seq}'),
-                      icon: Icons.bolt,
-                      iconColor: NjColors.muted,
-                      title: '${p.incoming ? UiStrings.njReceived : UiStrings.njPaid} · ${UiStrings.sats(p.sats)}',
-                      subtitle: p.note.isEmpty ? UiStrings.njLightning : '${UiStrings.njLightning} · ${p.note}',
-                      status: p.incoming ? UiStrings.njReceived : UiStrings.njPaid,
-                      ok: true,
-                      onTap: () => onPayment(p),
-                    ),
+                    child: p.hold != null
+                        // Pago retenido (capítulo 6): candado gris y el texto de `naranjita.hold`.
+                        ? _Row(
+                            key: ValueKey('nj-hold-${p.seq}-${p.hold}'),
+                            icon: p.held ? Icons.lock_outline : Icons.bolt,
+                            iconColor: NjColors.muted,
+                            title: '${UiStrings.sats(p.sats + p.fee)} · ${p.note}',
+                            subtitle: a.hold?[p.hold == LnHold.held ? 'pending' : p.hold!] ?? '',
+                            status: null,
+                            onTap: () => onPayment(p),
+                          )
+                        : _Row(
+                            key: ValueKey('nj-ln-${p.seq}'),
+                            icon: Icons.bolt,
+                            iconColor: NjColors.muted,
+                            title:
+                                '${p.incoming ? UiStrings.njReceived : UiStrings.njPaid} · ${UiStrings.sats(p.sats)}',
+                            subtitle: p.note.isEmpty ? UiStrings.njLightning : '${UiStrings.njLightning} · ${p.note}',
+                            status: p.incoming ? UiStrings.njReceived : UiStrings.njPaid,
+                            ok: true,
+                            onTap: () => onPayment(p),
+                          ),
                   ),
                 },
             ],
@@ -551,7 +596,8 @@ class _Row extends StatelessWidget {
 }
 
 /// La tarjeta Lightning del inicio: sin canal, el cubo vacío y **Abrir canal**; con canal, el cubo
-/// y lo que puedes enviar y recibir; si un cobro no cupo, la factura **Sin cobrar** y `no_room`.
+/// y lo que puedes enviar y recibir. Un cobro que no cupo no deja tarjeta: en la vida real, quien ve
+/// el fallo es quien paga (decidido por la persona, 9 dic 2026); aquí lo cuenta el cubo lleno.
 class LightningCard extends StatelessWidget {
   const LightningCard({super.key, required this.wallet, required this.a, required this.onOpenChannel});
 
@@ -562,7 +608,6 @@ class LightningCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = wallet.channel;
-    final failed = wallet.lightning.failed;
     return Container(
       key: const ValueKey('nj-ln-card'),
       padding: const EdgeInsets.all(14),
@@ -597,8 +642,7 @@ class LightningCard extends StatelessWidget {
               ],
             )
           else
-            ChannelSummary(channel: c, peer: a.peer),
-          if (failed != null) ...[const SizedBox(height: 12), NoRoomNotice(failed: failed, text: a.noRoom)],
+            ChannelSummary(channel: c, peer: a.peer, held: wallet.lightning.held, heldLabel: a.hold?['balance']),
         ],
       ),
     );
@@ -608,7 +652,20 @@ class LightningCard extends StatelessWidget {
 /// El cubo de un canal con "Puedes enviar" y "Puedes recibir" al lado (y, debajo, quién tiene lo
 /// del otro lado). Pendiente de su bloque: el cubo con trazo discontinuo y "Esperando un bloque".
 class ChannelSummary extends StatelessWidget {
-  const ChannelSummary({super.key, required this.channel, this.peer = '', this.fillFrom, this.bucketHeight = 84});
+  const ChannelSummary({
+    super.key,
+    required this.channel,
+    this.peer = '',
+    this.fillFrom,
+    this.bucketHeight = 84,
+    this.held = 0,
+    this.heldLabel,
+  });
+
+  /// Lo retenido por un pago a una factura retenida: "Puedes enviar" baja en esa cantidad y sale
+  /// aparte, "Retenidos: N". El cubo no cambia (script.md §2.5).
+  final int held;
+  final String? heldLabel;
 
   final LnChannel channel;
   final String peer;
@@ -639,10 +696,22 @@ class ChannelSummary extends StatelessWidget {
             children: [
               const Text(UiStrings.njCanSend, style: TextStyle(color: NjColors.muted, fontSize: 12.5)),
               Text(
-                UiStrings.sats(c.local),
-                key: ValueKey('nj-can-send-${c.local}'),
+                UiStrings.sats(c.local - held),
+                key: ValueKey('nj-can-send-${c.local - held}'),
                 style: const TextStyle(color: DColors.orange, fontSize: 19, fontWeight: FontWeight.w700),
               ),
+              if (held > 0)
+                Row(
+                  key: ValueKey('nj-held-$held'),
+                  children: [
+                    const Icon(Icons.lock_outline, size: 14, color: NjColors.muted),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${heldLabel ?? ''}: ${UiStrings.groupThousands(held)}',
+                      style: const TextStyle(color: NjColors.muted, fontSize: 12.5),
+                    ),
+                  ],
+                ),
               const SizedBox(height: 6),
               const Text(UiStrings.njCanReceive, style: TextStyle(color: NjColors.muted, fontSize: 12.5)),
               Text(
@@ -666,52 +735,6 @@ class ChannelSummary extends StatelessWidget {
       ],
     );
   }
-}
-
-/// La factura que no se pudo cobrar: **Sin cobrar** y, debajo, `lightning.no_room`.
-class NoRoomNotice extends StatelessWidget {
-  const NoRoomNotice({super.key, required this.failed, this.text});
-
-  final LnFailedReceive failed;
-  final String? text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    key: const ValueKey('nj-no-room'),
-    padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(
-      color: const Color(0x22C26A62),
-      borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: const Color(0x66D9897F)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '${UiStrings.njInvoice} · ${UiStrings.sats(failed.sats)}',
-                style: const TextStyle(color: NjColors.text, fontSize: 15),
-              ),
-            ),
-            const Text(
-              UiStrings.njUnpaid,
-              style: TextStyle(color: Color(0xFFD9897F), fontSize: 13.5, fontWeight: FontWeight.w700),
-            ),
-          ],
-        ),
-        if (text != null) ...[
-          const SizedBox(height: 4),
-          Text(
-            text!,
-            key: const ValueKey('nj-no-room-text'),
-            style: const TextStyle(color: NjColors.text, fontSize: 13.5, height: 1.35),
-          ),
-        ],
-      ],
-    ),
-  );
 }
 
 // --- Abrir canal ---
@@ -752,7 +775,10 @@ class _OpenChannelScreenState extends State<OpenChannelScreen> {
     final fees = widget.a.fees;
     final fee = fees[_fee] ?? defaultOpenFee;
     final cap = _value > fee ? _value - fee : 0;
-    final s = widget.a.suggestOpen;
+    // Lo que se sugiere: lo que espera el guion o, sin guion, todo lo de la cadena.
+    final balance = widget.wallet.balance;
+    final s = widget.a.suggestOpen ?? (balance > fee ? balance : null);
+    final empty = _amount.text.trim().isEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -779,7 +805,13 @@ class _OpenChannelScreenState extends State<OpenChannelScreen> {
                 controller: _amount,
                 numeric: true,
                 suggestion: s?.toString(),
-                shown: s == null ? null : UiStrings.groupThousands(s),
+                shown: s == null
+                    ? null
+                    : s == balance
+                    ? UiStrings.njOpenAll(UiStrings.groupThousands(s))
+                    : UiStrings.groupThousands(s),
+                offerAlways: true,
+                helper: UiStrings.njOpenAmountHelp,
                 onChanged: () => setState(() => _error = null),
               ),
               const SizedBox(height: 14),
@@ -815,8 +847,9 @@ class _OpenChannelScreenState extends State<OpenChannelScreen> {
                   Expanded(
                     child: _Field(
                       UiStrings.njChannelWillHave,
-                      UiStrings.sats(cap),
-                      valueKey: ValueKey('nj-open-cap-$cap'),
+                      // Sin importe, "—": "0 sats" parecía que el canal iba a quedar vacío.
+                      empty ? UiStrings.njChannelWillHaveEmpty : UiStrings.sats(cap),
+                      valueKey: ValueKey(empty ? 'nj-open-cap-none' : 'nj-open-cap-$cap'),
                       strong: true,
                     ),
                   ),
@@ -900,7 +933,7 @@ class _FeeOption extends StatelessWidget {
 
 // --- Recibir ---
 
-/// Recibir en la 1.3: **Por la cadena** (la dirección, como antes) o **Por Lightning**.
+/// Recibir en la 1.3: **On-chain** (la dirección, como antes) o **Lightning**.
 class ReceiveChoice extends StatelessWidget {
   const ReceiveChoice({
     super.key,
@@ -928,12 +961,34 @@ class ReceiveChoice extends StatelessWidget {
   );
 }
 
+/// Enviar en la 1.3: las mismas dos opciones que Recibir. **On-chain**, en gris y sin tocar ("Llega
+/// en una versión próxima": enviar por la cadena es del capítulo 8); **Lightning** → Escanear o Pegar.
+class SendChoice extends StatelessWidget {
+  const SendChoice({super.key, required this.onBack, required this.onLightning, this.guideLightning = false});
+
+  final VoidCallback onBack;
+  final VoidCallback onLightning;
+  final bool guideLightning;
+
+  @override
+  Widget build(BuildContext context) => _Choice(
+    title: UiStrings.njSend,
+    onBack: onBack,
+    options: [
+      ('nj-send-chain', Icons.link, UiStrings.njByChain, UiStrings.njSendLater, null, false),
+      ('nj-send-ln', Icons.bolt, UiStrings.njByLightning, UiStrings.njByLightningSub, onLightning, guideLightning),
+    ],
+  );
+}
+
 class _Choice extends StatelessWidget {
   const _Choice({required this.title, required this.onBack, required this.options});
 
   final String title;
   final VoidCallback onBack;
-  final List<(String, IconData, String, String?, VoidCallback, bool)> options;
+
+  /// Clave, icono, nombre, texto de debajo, al tocar (null: en gris, no se puede tocar) y guía.
+  final List<(String, IconData, String, String?, VoidCallback?, bool)> options;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -957,11 +1012,15 @@ class _Choice extends StatelessWidget {
                     margin: EdgeInsets.zero,
                     child: ListTile(
                       key: ValueKey(key),
+                      enabled: onTap != null,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                      leading: Icon(icon, color: DColors.orange, size: 28),
-                      title: Text(label, style: const TextStyle(color: NjColors.text, fontSize: 16)),
+                      leading: Icon(icon, color: onTap == null ? NjColors.muted : DColors.orange, size: 28),
+                      title: Text(
+                        label,
+                        style: TextStyle(color: onTap == null ? NjColors.muted : NjColors.text, fontSize: 16),
+                      ),
                       subtitle: sub == null ? null : Text(sub, style: const TextStyle(color: NjColors.muted)),
-                      trailing: const Icon(Icons.chevron_right, color: NjColors.muted),
+                      trailing: onTap == null ? null : const Icon(Icons.chevron_right, color: NjColors.muted),
                       onTap: onTap,
                     ),
                   ),
@@ -974,7 +1033,7 @@ class _Choice extends StatelessWidget {
   );
 }
 
-/// Recibir › Por Lightning: importe y nota → **Crear factura**.
+/// Recibir › Lightning: importe y nota → **Crear factura**.
 class CreateInvoiceScreen extends StatefulWidget {
   const CreateInvoiceScreen({super.key, required this.a, required this.onBack, required this.onCreated, this.channel});
 
@@ -1008,7 +1067,7 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        NjBar(title: UiStrings.njByLightning, onBack: widget.onBack),
+        NjBar(title: UiStrings.njReceiveLnTitle, onBack: widget.onBack),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
@@ -1071,6 +1130,144 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
   }
 }
 
+/// El corazón de una factura: el QR, el importe y la nota. Lo usan [InvoiceScreen] y [InvoiceFace].
+class InvoiceSummary extends StatelessWidget {
+  const InvoiceSummary({
+    super.key,
+    required this.code,
+    required this.sats,
+    this.note = '',
+    this.qrSize = 190,
+    this.qrKey,
+    this.satsKey = const ValueKey('nj-invoice-sats'),
+  });
+
+  final String code;
+  final int sats;
+  final String note;
+  final double qrSize;
+  final Key? qrKey;
+  final Key? satsKey;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Center(
+        child: ClipRRect(
+          key: qrKey,
+          borderRadius: BorderRadius.circular(8),
+          child: QrView(code.toUpperCase(), size: qrSize),
+        ),
+      ),
+      const SizedBox(height: 12),
+      Text(
+        UiStrings.sats(sats),
+        key: satsKey,
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: NjColors.text, fontSize: 22, fontWeight: FontWeight.w700),
+      ),
+      if (note.isNotEmpty)
+        Text(
+          note,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: NjColors.muted, fontSize: 14.5),
+        ),
+    ],
+  );
+}
+
+/// La factura de otra persona vista en la pantalla de su teléfono (viñeta del capítulo 4, la de
+/// Tomás): la cabecera de Naranjita, el QR, el importe y la nota; con [received], la marca de
+/// visto y "Recibidos …". Llena el tamaño que le den: se compone a un ancho fijo de diseño y se
+/// escala, para que se lea igual en cualquier pantalla del dibujo.
+class InvoiceFace extends StatelessWidget {
+  const InvoiceFace({super.key, required this.code, required this.sats, this.note = '', this.received = false});
+
+  final String code;
+  final int sats;
+  final String note;
+  final bool received;
+
+  /// Ancho de diseño (puntos lógicos antes de escalar).
+  static const designWidth = 220.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final w = c.hasBoundedWidth ? c.maxWidth : designWidth;
+        final h = c.hasBoundedHeight ? c.maxHeight : designWidth * 1.8;
+        if (w <= 0 || h <= 0) return const SizedBox.shrink();
+        final dh = h * designWidth / w;
+        final body = received
+            ? Column(
+                key: const ValueKey('nj-face-received'),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.check_circle, color: DColors.orange, size: 96),
+                  const SizedBox(height: 10),
+                  Text(
+                    UiStrings.njInvoiceReceived(sats),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: NjColors.text, fontSize: 21, fontWeight: FontWeight.w700),
+                  ),
+                ],
+              )
+            : InvoiceSummary(
+                code: code,
+                sats: sats,
+                note: note,
+                qrSize: designWidth - 36,
+                qrKey: const ValueKey('comic-invoice-qr'),
+                satsKey: const ValueKey('nj-face-sats'),
+              );
+        return ColoredBox(
+          color: NjColors.bg,
+          child: FittedBox(
+            fit: BoxFit.fill, // Misma proporción: solo escala.
+            child: SizedBox(
+              width: designWidth,
+              height: dh,
+              child: Column(
+                children: [
+                  Container(
+                    height: 42,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    color: NjColors.card,
+                    child: const Row(
+                      children: [
+                        AppIcon('naranjita', size: 22),
+                        SizedBox(width: 8),
+                        Text(
+                          UiStrings.njInvoice,
+                          style: TextStyle(color: NjColors.text, fontSize: 16, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: SizedBox(width: designWidth - 20, child: body),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// La factura creada: QR, importe, nota, el texto con el final resaltado, **Copiar** y la caducidad.
 class InvoiceScreen extends StatelessWidget {
   const InvoiceScreen({super.key, required this.invoice, required this.a, required this.onBack});
@@ -1088,25 +1285,7 @@ class InvoiceScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
           children: [
-            Center(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: QrView(invoice.code.toUpperCase(), size: 190),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              UiStrings.sats(invoice.sats),
-              key: const ValueKey('nj-invoice-sats'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: NjColors.text, fontSize: 22, fontWeight: FontWeight.w700),
-            ),
-            if (invoice.note.isNotEmpty)
-              Text(
-                invoice.note,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: NjColors.muted, fontSize: 14.5),
-              ),
+            InvoiceSummary(code: invoice.code, sats: invoice.sats, note: invoice.note),
             const SizedBox(height: 12),
             InvoiceText(invoice.code, key: const ValueKey('nj-invoice-code')),
             const SizedBox(height: 6),
@@ -1141,7 +1320,7 @@ class InvoiceScreen extends StatelessWidget {
 
 // --- Pagar ---
 
-/// Pagar: **Escanear** o **Pegar factura**.
+/// Enviar › Lightning: **Escanear** o **Pegar factura**.
 class PayScreen extends StatefulWidget {
   const PayScreen({super.key, required this.a, required this.onBack, required this.onScan, required this.onCode});
 
@@ -1167,7 +1346,7 @@ class _PayScreenState extends State<PayScreen> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      NjBar(title: UiStrings.njPay, onBack: widget.onBack),
+      NjBar(title: UiStrings.njSendLnTitle, onBack: widget.onBack),
       Expanded(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),

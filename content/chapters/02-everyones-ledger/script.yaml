@@ -92,8 +92,8 @@ salary:
     rate:
       value: 515
       unit: CUP por 1 USD
-      source: elTOQUE, TRMI (en el juego, elTope). Interpolado entre 500 (10 feb 2026) y 545 (13 may 2026)
-      date: "marzo de 2026 (interpolado)"   # REVISAR: dato exacto de elTOQUE
+      source: "Valor de referencia del juego (elTope, ficticio). Nota histórica: se inspiró en la TRMI de elTOQUE, interpolada entre 500 (10 feb 2026) y 545 (13 may 2026)"
+      date: "marzo de 2026"   # Valores de referencia del juego: no dependen de datos reales (decidido el 9 dic 2026)
     huevo:
       value: 127
       unit: CUP la unidad
@@ -194,7 +194,7 @@ minigames:
           wrong: { name: mayra, text: "—Mira cuánto tiene Mercy." }
       - say: { name: mayra, text: "—Nadie lo apunta: Mercy no tiene 50." }
       - say: { name: mercy, text: "—Era para ver quién se fijaba." }
-      # Paso 4. Recortable (spec §4, segundo en el orden de recorte).
+      # Paso 4.
       # "Tengo", no "tiene": quien paga es la propia Mayra.
       - payment:
           from: mayra
@@ -362,9 +362,8 @@ minigames:
       - say: { name: mercy, text: "—Los dados, sí. El premio, no." }
       - say: { name: rolando, text: "—Nadie copia esa página. Tiraste para nada." }
       # La tuya. Los demás la comprueban (✓ en sus cuadernos) y la copian sin botón.
-      # Recorte: solo como último recurso (spec §4, el último del orden de recorte; revisión del
-      # 9 dic 2026). Sin ella no hay página 5 y el sello no rompe ninguna página de encima
-      # (habría que quitar `tamper.broken`). Ahora no se recorta.
+      # Necesaria: sin ella no hay página 5 y el sello no rompe ninguna página de encima.
+      # No se recorta nada por tiempo (decisión de la persona, 9 dic 2026).
       - round:
           rolls: 3
           winner: tu
@@ -382,13 +381,12 @@ minigames:
       - say: { name: yosvany, text: "—¿Y si borro mi pago a Rolando de la página 4?" }
       # Animación: la línea se borra, el sello de la página 4 cambia y la 5, que guardaba el sello
       # viejo, se marca en rojo. Después de los comentarios, la página vuelve a como estaba.
-      # Los textos hablan de "las de encima" (9 dic 2026). La ronda del jugador es el último recorte
-      # posible: si algún día se quita, no hay página 5 y solo se ve cambiar el sello de la 4
-      # (quitar `broken`).
+      # Los textos hablan de "las de encima" (9 dic 2026). Sin la ronda del jugador no habría
+      # página 5 y solo se vería cambiar el sello de la 4 (habría que quitar `broken`).
       - tamper:
           page: 4
           remove: { from: yosvany, to: rolando, amount: 40 }
-          broken: 5                    # Opcional: sin la ronda del jugador (último recorte), no hay página 5
+          broken: 5                    # Opcional: sin la ronda del jugador, no hay página 5
       # La tirada que se pierde es la de Rolando, que escribió la página 4 (no la de Yosvany).
       - say: { name: mayra, text: "—Cambiaste la página: la tirada de Rolando ya no vale. Hay que tirar otra vez." }
       - say: { name: mayra, text: "—Para colarte, tendrías que volver a tirar la 4 y todas las de encima, más rápido que todos juntos." }
@@ -635,7 +633,7 @@ scenes:
 
   # === E5. De vuelta en casa (spec §4.4 y §4.5) =====================================
   # IMG-004: el cuarto a oscuras, solo la luz del móvil. La viñeta breve del final de E4
-  # va aquí, en la misma escena, para no gastar otra imagen. Recortable (spec §4, primero).
+  # va aquí, en la misma escena, para no gastar otra imagen.
   - id: s5-casa
     kind: comic
     image: IMG-004

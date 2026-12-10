@@ -3,6 +3,8 @@
 
 import 'model.dart';
 
+export 'model.dart' show ReceiptSpec;
+
 /// Apps con lista de chats.
 const chatApps = {'teveotodus', 'quehay', 'susurro', 'messages'};
 
@@ -19,7 +21,14 @@ class ChatMessage {
     this.pending = false,
     this.mintLink,
     this.voucher,
+    this.receipt,
   });
+
+  /// Capítulo 6 (script.md §2.9.4): la foto del comprobante que manda la otra parte; [receiptAt],
+  /// la hora que lleva ("H:MM", 24 h) y [receiptCup], el importe.
+  final ReceiptSpec? receipt;
+  String? receiptAt;
+  int? receiptCup;
 
   final int serial;
 
@@ -67,21 +76,28 @@ class ChatMessage {
     if (pending) 'pend': true,
     'ml': ?mintLink,
     'vc': ?voucher,
+    'rc': ?receipt?.toJson(),
+    'rca': ?receiptAt,
+    'rcc': ?receiptCup,
   };
 
-  static ChatMessage fromJson(Map j) => ChatMessage(
-    serial: j['s'] as int,
-    speaker: j['sp'] as String,
-    speakerName: j['n'] as String,
-    text: j['t'] as String,
-    sender: j['snd'] as String?,
-    received: (j['r'] as bool?) ?? false,
-    photo: j['ph'] as String?,
-    surface: j['sf'] as String?,
-    pending: (j['pend'] as bool?) ?? false,
-    mintLink: j['ml'] as String?,
-    voucher: j['vc'] as String?,
-  );
+  static ChatMessage fromJson(Map j) =>
+      ChatMessage(
+          serial: j['s'] as int,
+          speaker: j['sp'] as String,
+          speakerName: j['n'] as String,
+          text: j['t'] as String,
+          sender: j['snd'] as String?,
+          received: (j['r'] as bool?) ?? false,
+          photo: j['ph'] as String?,
+          surface: j['sf'] as String?,
+          pending: (j['pend'] as bool?) ?? false,
+          mintLink: j['ml'] as String?,
+          voucher: j['vc'] as String?,
+          receipt: j['rc'] == null ? null : ReceiptSpec.fromJson(j['rc'] as Map),
+        )
+        ..receiptAt = j['rca'] as String?
+        ..receiptCup = (j['rcc'] as num?)?.toInt();
 }
 
 /// Una conversación de una mensajería.

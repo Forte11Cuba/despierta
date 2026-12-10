@@ -1,6 +1,7 @@
 // El cubo de agua: la metáfora visual de un canal de Lightning (decidido por la persona, 9 dic 2026).
 //
-// Un canal es un cubo. El agua (naranja: son sats) es lo que está de tu lado, "Puedes enviar"; lo
+// Un canal es un cubo. El agua (azul, como en los minijuegos; decidido el 9 dic 2026, script.md
+// §2.5) es lo que está de tu lado, "Puedes enviar"; lo
 // vacío es el lado del otro, "Puedes recibir". Pagar vacía el cubo; cobrar lo llena; el cubo (la
 // capacidad) no cambia. Lo dibuja el motor con un CustomPainter: sin imágenes, sin animación
 // continua. Solo se anima el nivel cuando cambia (una interpolación corta), y nada si el sistema
@@ -16,12 +17,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../phone/theme.dart';
-
 /// Colores del cubo.
 abstract final class BucketColors {
-  static const water = DColors.orange;
-  static const surface = Color(0xFFFFC069);
+  /// Azul agua, el mismo de las piezas `kit/cubo-N-lleno` ("Dos cubos", "La ruta").
+  static const water = Color(0xFF4F9CC4);
+  static const surface = Color(0xFF8CCCE2);
   static const outline = Color(0xFFD8CFC6);
   static const empty = Color(0x14FFFFFF);
 }

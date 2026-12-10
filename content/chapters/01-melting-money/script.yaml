@@ -83,7 +83,7 @@ phone:
     teveotodus:
       - { name: Grupo del barrio, preview: "¿A alguien le llegó la corriente?", sender: Mayra }
       - { name: Compra y venta del barrio, preview: Vendo ventilador recargable. Poco uso., sender: Mercy }
-      - { name: Familia, preview: Avísame cuando tengas corriente. }
+      - { name: Tía Carmen, preview: Avísame cuando tengas corriente. }
       - { name: Canal oficial, preview: "📢 ¡Ya puedes pagar la electricidad desde tu teléfono! 💡 Más cómodo, sin colas. Leer más" }
 
 # --- Naranjita (esquema §2.5) -------------------------------------------------------
@@ -121,8 +121,8 @@ salary:
     rate:
       value: 515
       unit: CUP por 1 USD
-      source: elTOQUE, TRMI (en el juego, elTope). Interpolado entre 500 (10 feb 2026) y 545 (13 may 2026)
-      date: "marzo de 2026 (interpolado)"   # REVISAR: dato exacto de elTOQUE
+      source: "Valor de referencia del juego (elTope, ficticio). Nota histórica: se inspiró en la TRMI de elTOQUE, interpolada entre 500 (10 feb 2026) y 545 (13 may 2026)"
+      date: "marzo de 2026"   # Valores de referencia del juego: no dependen de datos reales (decidido el 9 dic 2026)
     huevo:
       value: 127
       unit: CUP la unidad

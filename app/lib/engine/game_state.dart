@@ -1,4 +1,6 @@
 import '../bitcoin_apps/maranon/maranon_state.dart';
+import '../bitcoin_apps/mostron/mostron_state.dart';
+import 'tuzona_state.dart';
 import '../bitcoin_apps/naranjita/naranjita_chain.dart';
 import '../bitcoin_apps/naranjita/naranjita_state.dart';
 import 'model.dart';
@@ -33,6 +35,8 @@ class GameState {
     this.phoneLook,
     this.maranon,
     this.offline = false,
+    this.mostron,
+    this.tuzona,
   }) : seen = seen ?? <String>{},
        phone = phone ?? PhoneState(),
        inherited = inherited ?? {},
@@ -98,6 +102,12 @@ class GameState {
   /// La historia está sin datos (`network: offline`, script.md §2.7). No se hereda.
   bool offline;
 
+  /// Mostrón (script.md §2.9): primera vez y operaciones. Null hasta que se instala. Se hereda.
+  MostronState? mostron;
+
+  /// TuZona que funciona (script.md §2.3.1): el Historial de este capítulo. No se hereda.
+  TuzonaState? tuzona;
+
   /// Wallet de Naranjita (semilla, dirección, movimientos). Null hasta que se instala.
   NaranjitaState? get naranjita => _naranjita;
   NaranjitaState? _naranjita;
@@ -162,6 +172,7 @@ class GameState {
       notebook: [...prev.notebook, NotebookPage.close(prevChapter, prev.objectiveLog)],
       phoneLook: prev.phoneLook,
       maranon: prev.maranon?.copy(),
+      mostron: prev.mostron?.copy(),
     );
   }
 
@@ -191,6 +202,8 @@ class GameState {
     phoneLook: phoneLook,
     maranon: maranon?.copy(),
     offline: offline,
+    mostron: mostron?.copy(),
+    tuzona: tuzona?.copy(),
   );
 
   Map<String, Object?> toJson() => {
@@ -220,14 +233,16 @@ class GameState {
     'look': ?phoneLook,
     'maranon': ?maranon?.toJson(),
     if (offline) 'offline': true,
+    'mostron': ?mostron?.toJson(),
+    'tuzona': ?tuzona?.toJson(),
   };
 
-  /// Devuelve null si el guardado no sirve para este capítulo (por ejemplo, la escena ya no existe).
+  /// Devuelve null si el guardado no es de este capítulo. Si la escena guardada ya no existe, se
+  /// retoma con [_resumeScene].
   static GameState? fromJson(Map<String, Object?> j, Chapter ch) {
     try {
       if (j['chapter'] != ch.id) return null;
-      final scene = j['scene'] as String;
-      if (!ch.sceneIndex.containsKey(scene)) return null;
+      final scene = _resumeScene(ch, j['scene'] as String);
       final inherited = {
         for (final e in ((j['inherited'] as Map?) ?? {}).entries) '${e.key}': (e.value as num).toInt(),
       };
@@ -268,11 +283,29 @@ class GameState {
         phoneLook: j['look'] as String?,
         maranon: j['maranon'] == null ? null : MaranonState.fromJson(j['maranon'] as Map),
         offline: (j['offline'] as bool?) ?? false,
+        mostron: j['mostron'] == null ? null : MostronState.fromJson(j['mostron'] as Map),
+        tuzona: j['tuzona'] == null ? null : TuzonaState.fromJson(j['tuzona'] as Map),
       );
     } catch (_) {
       return null;
     }
   }
+}
+
+/// Escenas que cambiaron de id en un guion ya publicado: `capítulo → {id viejo: id nuevo}`.
+/// Solo ids (el texto sigue en `content/`). El cap. 6 quitó a Faro: `s7-faro` pasó a ser `s7-noche`.
+const renamedScenes = <String, Map<String, String>>{
+  'la-plaza': {'s7-faro': 's7-noche'},
+};
+
+/// Escena en la que se retoma un guardado. Las partidas se guardan al entrar en una escena, así que
+/// basta con que la escena exista; si cambió de id se va a la nueva, y si ya no existe, al principio
+/// del capítulo (mejor que perder la partida y volver al Prólogo).
+String _resumeScene(Chapter ch, String saved) {
+  if (ch.sceneIndex.containsKey(saved)) return saved;
+  final renamed = renamedScenes[ch.id]?[saved];
+  if (renamed != null && ch.sceneIndex.containsKey(renamed)) return renamed;
+  return ch.scenes.first.id;
 }
 
 bool _lineExists(Chapter ch, String? ref) {

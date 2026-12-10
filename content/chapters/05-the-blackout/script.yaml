@@ -8,27 +8,37 @@
 #   - Cashu es el héroe del apagón: pagar sin conexión. En este capítulo NO se nombra el canal ni el
 #     cubo de Naranjita: cargar fichas es pagar una factura con Naranjita, y pasar fichas a Naranjita
 #     es cobrar una factura. Las cifras internas del canal siguen (abajo), pero no se dicen.
-#   - La mint de Kiko NO desaparece. Nadie pierde fichas. Faro avisa con calma: la mint guarda los
+#   - La mint de Pedrito NO desaparece. Nadie pierde fichas. Faro avisa con calma: la mint guarda los
 #     sats; por eso, poco y por poco tiempo.
 #   - La pérdida la sufre Rolando: los 100 dólares de su hijo, en Happy Pay (plataforma de cambio por
 #     internet, inventada), que congela los retiros. Nadie dice por qué. Gancho del capítulo 6.
-#   - El jugador carga el teléfono en casa de Kiko (paneles solares): por eso sube la batería.
+#   - El jugador carga el teléfono en casa de Pedrito (paneles solares): por eso sube la batería.
 #   - En la cuadra, Yunior primero (`after: yunior` en la parada de Mercy).
+# Marañón como ElCaju y fichas en potencias de dos (decidido por la persona, 9 dic 2026; spec §16.26):
+#   - Marañón: Recibir · Enviar (con Escanear en medio), cada uno con Fichas o Lightning. Cargar es
+#     Recibir › Lightning; pasar a tu wallet, Enviar › Lightning; pagar sin conexión, Enviar › Fichas.
+#     Los `await` conservan su nombre (mint_tokens, melt_quote, melt): cambian las pantallas.
+#   - La carga llega como en ElCaju (2 048 + 256 + 128 + 64 + 4). El carbón se paga con 2 048 y
+#     Yunior da el vuelto (vale de 500 + 512 + 32 + 4); el café, con 512, y Mercy devuelve 8 + 4.
+#   - Yunior explica las potencias de dos en dos frases. La ficha de 512 que da Yunior se le pasa a
+#     Mercy sin canjear: se mantiene y lo explica el manual.
 #
 # Reglas del capítulo:
 #   - SIN DATOS NO HAY FARO: Susurro necesita internet. Faro escribe solo en E2, E4 y E6. En las dos
 #     noches, el jugador aprende de Yunior (guía local) y de lo que ve.
-#   - Faro solo sabe lo que el jugador le cuenta: Naranjita sin conexión, el vale de Yunior, Kiko y
+#   - Faro solo sabe lo que el jugador le cuenta: Naranjita sin conexión, el vale de Yunior, Pedrito y
 #     sus paneles, el carbón y el café, el vuelto, lo que dice Yunior, Happy Pay y Rolando.
 #     Que se cayó todo el país lo sabe cualquiera.
-#   - Yunior, Mercy, Rolando, Yosvany, Mayra y Kiko hablan con `system` (raya en viñetas, `from` en
-#     los chats). Kiko escribe solo en el grupo, solo en E2, y no sale nunca.
+#   - Yunior, Mercy, Rolando, Yosvany, Mayra y Pedrito hablan con `system` (raya en viñetas, `from` en
+#     los chats). Pedrito escribe solo en el grupo, solo en E2, y no sale nunca.
 #   - Happy Pay no se acusa de nada: congela los retiros y nadie dice por qué ni hasta cuándo.
 #   - La burla se responde con hechos: el jugador no discute, nadie dice "te lo dije".
 #   - "Fichas" en la historia; "ecash", una vez (Faro, E2); "token", nunca. Cashu y ElCaju, solo en
 #     el manual. Marañón es la wallet de fichas del juego.
 #   - "bitcoin" sin plural: para cantidades, "sats" (glosario).
-#   - Las fichas y los vales nunca son naranjas (spec §16, pregunta 10). El naranja, solo Naranjita.
+#   - Las fichas, los vales y la interfaz de Marañón nunca son naranjas (spec §16, 10 y 27). El
+#     naranja de Bitcoin, solo Naranjita. El icono y la mascota de Marañón, en color (§16.27); en
+#     el vale impreso (fotocopia en blanco y negro), la mascota sale en grises.
 #   - Ningún QR ni texto lleva un token real: el motor dibuja un `cashuB…` falso. La mint usa un
 #     dominio `.invalid`.
 #   - Ningún precio de bitcoin. Los dólares de Rolando no se presentan como inversión.
@@ -37,7 +47,7 @@
 #   - Ninguna cara de frente en las imágenes (de espaldas o de perfil, por su seña).
 #
 # Campos nuevos de este capítulo (esquema, 9 de diciembre de 2026). Ya los comprueba lint-content
-# (10 dic 2026), con la cuenta del cubo heredado y la de las fichas:
+# (9 dic 2026), con la cuenta del cubo heredado y la de las fichas:
 #   línea `network` (§2.7) · app `maranon` y bloque `maranon` con `mints` y `vouchers` (§2.8) ·
 #   `naranjita.fallback` con `version: "1.3"` y `channel` (§2.5) · línea `mint_link` (§7.2) ·
 #   línea `voucher` en viñetas y fotos (§7.2, §8.4) · await `try_pay`, `{mint_tokens: …}`,
@@ -49,27 +59,25 @@
 # Lightning y 0 en la cadena. La cadena no se toca. Entre corchetes, el canal por dentro
 # (puedes enviar · puedes recibir): el motor lo dibuja como en el capítulo 4, pero NADIE LO NOMBRA.
 #   E1  Naranjita "Sin conexión": no sale nada.            Lightning 9 800   [9 800 · 0]
-#   E2  Cargar 2 500, comisión 0. Fichas: 512 256 128 64 32 8 (=1 000) · 1 024 · 256 128 64 16 8 4
-#       (=476). Total 2 500.                                Lightning 7 300   [7 300 · 2 500]
-#   E3  Carbón: salen 512 256 128 64 32 8 (=1 000 exactos). Fichas 1 500.
-#       Café 500: sin la de 1 024 lo más que se junta es 476; la suma más pequeña que pasa de 500
-#       es 1 024. Da 1 024. Vuelto 524 = vale de 500 (papel) + 16 + 8 (fichas).
-#       Fichas: 256 128 64 16 8 4 · 16 8 = 500.  Papel: vale de 500.
+#   E2  Cargar 2 500, comisión 0. Fichas: 2 048 256 128 64 4 (como ElCaju: las menos posibles).
+#                                                           Lightning 7 300   [7 300 · 2 500]
+#   E3  Carbón 1 000: sin la de 2 048 lo más que se junta es 452. Da 2 048. Fichas 452.
+#       Vuelto de Yunior 1 048 = vale de 500 (papel) + 512 32 4 (fichas). Fichas 1 000.
+#       Café 500: sin la de 512 lo más que se junta es 488 (no hay de 16 ni de 8). Da 512.
+#       Vuelto de Mercy 12 = 8 + 4. Fichas: 256 128 64 4 · 32 4 · 8 4 = 500.  Papel: vale de 500.
 #   E4  Canjea el vale: 256 128 64 32 16 4 (=500). Fichas 1 000.
 #       Deja 500. Pasa a Naranjita las del vale (500): 498 + 2 de comisión.
 #       Fichas 500.                                         Lightning 7 798   [7 798 · 2 002]
 #   E5–E7  Sin cambios: la mint sigue funcionando.          Lightning 7 798 · fichas 500
-#   Cuadre: 2 500 = 1 000 (carbón) + 500 (café: 1 024 − 524) + 498 + 2 + 500 (en fichas).
+#   Cuadre: 2 500 = 1 000 (carbón: 2 048 − 1 048) + 500 (café: 512 − 12) + 498 + 2 + 500 (en fichas).
 #   Final del capítulo: Lightning 7 798 · cadena 0 · fichas 500 en La Esquina (valen).
 #
 # Duración estimada, contada paso a paso (≈ 3,5 s por globo o recuadro corto, ≈ 5 s por mensaje
 # largo; acciones aparte; detalle en cada escena):
-#   E1 1:50 · E2 3:43 · E3 3:30 · E4 3:00 (conversación 0:45, minijuego 2 1:25, pasar 0:50) ·
-#   E5 1:15 · E6 1:55 · E7 0:45.   Total ≈ 15:58 (con todas las paradas opcionales de la cuadra).
-#   Sin las paradas opcionales, ≈ 15:18. Máximo decidido: 16:00 (justo: ver el orden de recorte).
-# Orden de recorte si pasa de 16 en el teléfono (spec §4): (1) la parada de Rolando en
-# s3-cuadra; (2) s1-apagon (IMG-001); (3) la privacidad de s4-datos (p1–p4, al manual);
-# (4) Yosvany en s7-cierre (y1–y5).
+#   E1 1:54 · E2 3:44 · E3 3:40 · E4 3:01 (conversación 0:45, minijuego 2 1:25, pasar 0:51) ·
+#   E5 1:15 · E6 1:55 · E7 0:45.   Total ≈ 16:14 (con todas las paradas opcionales de la cuadra).
+#   Sin las paradas opcionales, ≈ 15:35. Es una referencia: la duración no es un límite y no se
+#   recorta nada por tiempo (decisión de la persona, 9 dic 2026).
 
 chapter: 5
 id: el-apagon
@@ -99,12 +107,12 @@ phone:
     - { name: Rolando, sign: rolando }   # Taza de peltre desconchada · manga de cuadros remangada
     - { name: Mercy, sign: mercy }       # Jaba de malla · uñas pintadas de un color apagado
     - { name: Yosvany, sign: yosvany }   # Cubilete de cuero · anillo
-    - { name: Kiko, sign: kiko }         # Nuevo. Avatar: un panel solar, icono plano gris (spec §16, 11)
+    - { name: Pedrito, sign: kiko }         # Nuevo. Avatar: un panel solar, icono plano gris (spec §16, 11)
   # Solo rellenan los chats que falten (capítulo jugado suelto).
   chats:
     teveotodus:
       - { name: Grupo del barrio, preview: "¿A alguien le llegó la corriente?", sender: Mayra }
-      - { name: Familia, preview: Que vuelva el agua. }
+      - { name: Tía Carmen, preview: Que vuelva el agua. }
 
 # --- Naranjita 1.3, sin cambios (esquema §2.5) ---------------------------------------
 # La misma del capítulo 4. Aquí no hay versión nueva.
@@ -125,9 +133,11 @@ naranjita:
     verified: true
 
 # --- Marañón 1.0: la wallet de fichas (esquema §2.8; spec §7) -------------------------
-# Pantallas y textos del motor (bienvenida, avisos, "Pagar sin conexión", "Comprobando con La
-# Esquina…", "Mint sin respuesta", Acerca de). El guion fija la mint, los vales y las fichas.
-# Icono: un marañón gris claro con su semilla. NUNCA naranja.
+# Pantallas y textos del motor (bienvenida, avisos, Recibir · Enviar con Fichas o Lightning,
+# "Comprobando con La Esquina…", "Mint sin respuesta", Acerca de; spec §7.2). Disposición como ElCaju
+# (MIT): se imita la disposición, no el logo ni los recursos. El guion fija la mint, los vales y las fichas.
+# Icono: en color, tal como se generó (app/assets/icons/maranon.webp; spec §16.27). La interfaz y
+# las fichas, en gris: nunca el naranja de Bitcoin.
 maranon:
   version: "1.0"
   mints:
@@ -140,8 +150,8 @@ maranon:
   vouchers:
     # El de Yunior: paga el café de Mercy en E1; Mercy publica su foto en E2 y alguien lo cobra.
     - { id: vale-yunior, amount: 500, mint: la-esquina, spent_by_other: true }
-    # El del vuelto de Mercy (E3), uno de los dos que le vendió Yunior. Se canjea en E4.
-    - { id: vale-mercy, amount: 500, mint: la-esquina, spent_by_other: false, tokens: [256, 128, 64, 32, 16, 4] }
+    # El del vuelto de Yunior (E3). Se canjea en E4.
+    - { id: vale-vuelto, amount: 500, mint: la-esquina, spent_by_other: false, tokens: [256, 128, 64, 32, 16, 4] }
 
 # --- Indicador "Tu dinero" (spec §10) ----------------------------------------------
 # COPIA del bloque del capítulo 4 (content/chapters/04-the-lightning/script.yaml), que copia el
@@ -171,8 +181,8 @@ salary:
     rate:
       value: 515
       unit: CUP por 1 USD
-      source: elTOQUE, TRMI (en el juego, elTope). Interpolado entre 500 (10 feb 2026) y 545 (13 may 2026)
-      date: "marzo de 2026 (interpolado)"   # REVISAR: dato exacto de elTOQUE
+      source: "Valor de referencia del juego (elTope, ficticio). Nota histórica: se inspiró en la TRMI de elTOQUE, interpolada entre 500 (10 feb 2026) y 545 (13 may 2026)"
+      date: "marzo de 2026"   # Valores de referencia del juego: no dependen de datos reales (decidido el 9 dic 2026)
     huevo:
       value: 127
       unit: CUP la unidad
@@ -218,18 +228,19 @@ minigames:
   # Minijuego 1: "La cuadra a oscuras" (spec §5; esquema §12.10).
   # Plano "escena", el único del capítulo: la cuadra de noche (IMG-003), en primera persona. El motor
   # la oscurece y pone la linterna (círculo de luz blanca fría, NO naranja) que sigue al dedo.
-  # Sin datos todo el minijuego: el pago es de teléfono a teléfono (Marañón, "Pagar sin conexión").
+  # Sin datos todo el minijuego: el pago es de teléfono a teléfono (Marañón, Enviar › Fichas).
   # Yunior y Mercy obligatorios, Yunior primero (`after: yunior` en Mercy; spec §16, 20); Rolando,
-  # la ventana de Kiko y Yosvany, opcionales (spec §16, 9).
+  # la ventana de Pedrito y Yosvany, opcionales (spec §16, 9).
   # Zonas: fracciones de la imagen [x, y, ancho, alto], medidas sobre el WebP de 720 × 1280.
-  # Rolando 166–295 px, Yosvany 302–403 px (0,14 de ancho), Kiko 410–554 px: sin solaparse.
-  # REVISAR en el teléfono que se toquen bien (Rolando, Yosvany y la casa de Kiko están cerca).
+  # Rolando 166–295 px, Yosvany 302–403 px (0,14 de ancho), Pedrito 410–554 px: sin solaparse.
+  # REVISAR en el teléfono que se toquen bien (Rolando, Yosvany y la casa de Pedrito están cerca).
   # Comprobación de las fichas (spec §6 y §7.3):
-  #   entra   512 256 128 64 32 8 · 1024 · 256 128 64 16 8 4                    = 2 500
-  #   Yunior  salen 512 256 128 64 32 8 (= 1 000, exacto)                         → 1 500
-  #   Mercy   500: subconjunto exacto, ninguno (máx. sin 1024 = 476); da 1024     →   476
-  #           vuelto: 16 + 8 en fichas (y el vale de 500, en papel)                →   500
-  # Versión mínima (spec §5): sin máscara (imagen oscurecida y contornos), sin Rolando, Kiko ni
+  #   entra   2048 256 128 64 4                                                   = 2 500
+  #   Yunior  1 000: subconjunto exacto, ninguno (máx. sin 2048 = 452); da 2048   →   452
+  #           vuelto: 512 + 32 + 4 en fichas (y el vale de 500, en papel)         → 1 000
+  #   Mercy   500: subconjunto exacto, ninguno (máx. sin 512 = 488); da 512       →   488
+  #           vuelto: 8 + 4 en fichas                                             →   500
+  # Versión mínima (spec §5): sin máscara (imagen oscurecida y contornos), sin Rolando, Pedrito ni
   # Yosvany, entrega sin animación.
   cuadra:
     type: blackout
@@ -241,35 +252,58 @@ minigames:
     labels:
       balance: En fichas                     # Arriba a la izquierda: "En fichas: 2 500 sats"
       bag: Tu jaba
-      give: Dar                              # Botón cuando no hay importe exacto: "Dar 1 024"
+      give: Dar                              # Botón del pago: "Dar 2 048" (también con importe exacto)
     intro: Sin luz y sin datos. Carbón y café, y a casa.
     lights:
       # La lámpara recargable de Rolando (la del capítulo 1): halo crema pálido.
       - { id: lampara, rect: [0.27, 0.38, 0.07, 0.08], color: cream }
-      # La ventana de Kiko, al fondo: la única con luz de la cuadra (paneles solares). Blanca fría.
+      # La ventana de Pedrito, al fondo: la única con luz de la cuadra (paneles solares). Blanca fría.
       - { id: ventana-kiko, rect: [0.58, 0.37, 0.13, 0.06], color: cold }
     spots:
-      # --- Yunior: el carbón y la regla del capítulo ---
+      # --- Yunior: el carbón, las potencias de dos, el vuelto en vale y la regla del capítulo ---
       - id: yunior
         rect: [0.00, 0.51, 0.23, 0.34]       # Los sacos de carbón, a la izquierda
         name: Yunior
         sign: yunior
         steps:
           - say: { name: yunior, text: "—Un saquito, 1 000 sats en fichas." }
-          # Marañón → Pagar sin conexión → 1 000 → aviso del motor → Pasar → QR → entrega.
-          - pay: { amount: 1000, tokens: [512, 256, 128, 64, 32, 8], gets: carbon }
-          - say: { name: yunior, text: "—Llegó. 1 000." }
+          # Marañón → Enviar › Fichas → 1 000 → "Sin conexión. Solo puedes dar fichas que ya tienes.",
+          # la lista "Tus fichas: 2 048 · 256 · 128 · 64 · 4" con la de 2 048 marcada y "No tienes
+          # fichas para 1 000 exactos. Puedes dar 2 048." → `thought` → "Dar 2 048" → QR → entrega.
+          # El lint comprueba que 2 048 es la suma más pequeña que pasa de 1 000 (sin ella, 452).
+          # El pensamiento es una pregunta: todavía nadie le ha explicado al jugador por qué.
+          - pay:
+              amount: 1000
+              give: 2048
+              tokens: [2048]
+              thought: "¿2 048 por un saquito de 1 000?"
+          - say: { name: yunior, text: "—Llegó. 2 048. El vuelto te lo doy yo." }
+          # Las potencias de dos, en dos frases (spec §16.26, P2). Con datos, la mint parte las fichas
+          # (swap, NUT-03); sin datos, no.
+          - say: { name: yunior, text: "—Las fichas van así: 1, 2, 4, 8, 16… Cada una, el doble de la anterior." }
+          - say: { name: yunior, text: "—Con una de cada, sale cualquier número. Con datos, la mint te las parte. Sin datos, das las que tengas." }
+          - say: { name: yunior, text: "—Te debo 1 048. Toma un vale de 500…" }
+          - say: { name: yunior, text: "—…y 548 en fichas, que cargué sueltas para el vuelto." }
+          # Entrega: las manos de Yunior (kit, hands-yunior-entrega) dan el vale y el carbón; su
+          # teléfono pasa 512 + 32 + 4. Marañón (Recibir › Fichas, abierto por el minijuego), sin
+          # datos: "Guardada. Sin datos no se puede saber si ya se gastó."
+          - receive: { tokens: [512, 32, 4], voucher: vale-vuelto, gets: carbon }
+          - think: Un papel con 500. Como el de anoche.
           - say: { name: yunior, text: "—A ti te lo cojo así porque te conozco." }
           # P2 (spec §9): lo dice Yunior, no se pregunta.
           - say: { name: yunior, text: "—Sin datos no sé si esas fichas ya las gastaste en otro lado. Lo sabré cuando las pase a la mint." }
           - say: { name: yunior, text: "—Al primero que llega a la mint le vale. Al segundo, no." }
-          - say: { name: yunior, text: "—Por eso, sin datos, cobro poquito. Y a gente que conozco." }
+          # "Normalmente": acaba de aceptar 2 048 sin comprobarlos (decisión de la persona, 9 dic 2026).
+          - say: { name: yunior, text: "—Por eso, sin datos, normalmente cobro poquito. Y a gente que conozco." }
           # Callback del capítulo 2 (el doble gasto de Yosvany en los cuadernos).
           - think: Como Yosvany con los cuadernos. Pero aquí el único cuaderno es el de la mint.
 
-      # --- Mercy: el café, sin cambio, y el vuelto en vale ---
-      # Después de Yunior (spec §16, 20): si no, 256+128+64+32+16+4 juntaría 500 exactos y no saldría
-      # la lección del vuelto. Antes de tiempo, Mercy dice `not_yet` y la parada sigue sin hacer.
+      # --- Mercy: el café con la ficha de 512 y el vuelto en fichas ---
+      # Después de Yunior (spec §16, 20): la ficha de 512 llega en el vuelto de Yunior. Antes, solo
+      # se podría dar la de 2 048 y Mercy no tendría vuelto. Antes de tiempo, Mercy dice `not_yet` y
+      # la parada sigue sin hacer.
+      # La 512 se le pasa a Mercy sin canjear (decisión de la persona, 9 dic 2026): el protocolo lo
+      # permite (al portador); ElCaju no lo dejaría hasta canjearla. Lo explica el manual (§4).
       - id: mercy
         rect: [0.78, 0.42, 0.22, 0.18]       # El fogón, a la derecha
         name: Mercy
@@ -279,22 +313,19 @@ minigames:
         steps:
           - say: { name: mercy, text: "—Échale un puñito de ese carbón. Ahora sí revive." }
           - say: { name: mercy, text: "—El café, 500, como anoche." }
-          # Sin subconjunto exacto: el motor dice "No tienes fichas para 500 exactos. Puedes dar
-          # 1 024.", sale `thought` y el botón "Dar 1 024". El lint comprueba que 1 024 es la suma
-          # más pequeña que pasa de 500.
+          # Sin subconjunto exacto (máx. sin la de 512: 256+128+64+32+4+4 = 488): "No tienes fichas
+          # para 500 exactos. Puedes dar 512." → `thought` → "Dar 512". Ahora lo reconoce solo.
           - pay:
               amount: 500
-              give: 1024
-              tokens: [1024]
-              thought: Sin datos no se parten las fichas.
-          - say: { name: mercy, text: "—Te debo 524. Toma un vale de 500…" }
-          - say: { name: mercy, text: "—…y 24 en fichas, que para eso cargué." }
-          # Entrega: las manos de Mercy dan el vale y el café; su teléfono pasa 16 + 8. Marañón, sin
-          # datos: "Guardada. Sin datos no se puede saber si ya se gastó."
-          - receive: { tokens: [16, 8], voucher: vale-mercy, gets: cafetera }
-          - think: Un papel con 500. Como el de Yunior.
+              give: 512
+              tokens: [512]
+              thought: La de 512 que me dio Yunior. Solo 12 de más.
+          - say: { name: mercy, text: "—Te debo 12. Toma: 8 y 4." }
+          # Entrega: las manos de Mercy dan el café; su teléfono pasa 8 + 4. Marañón, sin datos:
+          # "Guardada. Sin datos no se puede saber si ya se gastó."
+          - receive: { tokens: [8, 4], gets: cafetera }
 
-      # --- Rolando (opcional, primero en el orden de recorte): sus dólares en Happy Pay ---
+      # --- Rolando (opcional): sus dólares en Happy Pay ---
       # No cambia de idea en ninguna rama (spec §16, pregunta 5). Sin datos, su teléfono enseña el
       # último saldo que vio esta mañana.
       - id: rolando
@@ -315,11 +346,11 @@ minigames:
                 - text: Qué bien.
                   reply: { name: rolando, text: "—Ya era hora de algo que no se derrita." }
 
-      # --- La ventana de Kiko (opcional): la mint es un lugar ---
+      # --- La ventana de Pedrito (opcional): la mint es un lugar ---
       - id: kiko
         rect: [0.57, 0.30, 0.20, 0.17]       # La casa del fondo, con los paneles
         steps:
-          - think: La casa de Kiko. La única con luz en toda la cuadra.
+          - think: La casa de Pedrito. La única con luz en toda la cuadra.
           - think: Ahí está la mint. Y los sats de las fichas de todo el barrio.
 
       # --- Yosvany (opcional): el que se burlaba ---
@@ -339,15 +370,16 @@ minigames:
     hints:
       - Mueve la luz con el dedo. Busca los sacos de carbón.
       - El fogón de Mercy está a la derecha.
-      - Toca Pagar sin conexión y enséñale el QR.
-      - "Sin datos no se parten las fichas: da 1 024."
+      - Toca Enviar, elige Fichas y toca Dar.
+      - "Sin datos no se parten las fichas: da la que te diga Marañón."
 
   # Minijuego 2: "Los vales" (spec §6; esquema §12.11).
   # Plano "mesa", de día: la mesa del portal de Rolando (IMG-005), cenital, luz gris de mañana.
   # Con datos. Tus manos según tu género; Mercy, Yunior y Rolando con su seña y su teléfono.
-  # Pasar a Naranjita (spec §6, paso 7) va fuera del minijuego, en s4-pasar, con el teléfono a
-  # pantalla completa y los mismos pasos a mano del capítulo 4. Por eso Rolando (paso 8) va antes.
-  # Comprobación: fichas 500 (de anoche) + 500 (canje del vale: 256 128 64 32 16 4) = 1 000.
+  # Pasar a Naranjita (spec §6, paso 8) va fuera del minijuego, en s4-pasar, con el teléfono a
+  # pantalla completa y los mismos pasos a mano del capítulo 4. Por eso Rolando (paso 7) va antes.
+  # Comprobación: fichas 500 (de anoche: 256 128 64 4 · 32 4 · 8 4) + 500 (canje del vale:
+  # 256 128 64 32 16 4) = 1 000.
   # Versión mínima (spec §6): sin la rama de `aviso_mercy`; Rolando se cuenta en E5.
   vales:
     type: vouchers
@@ -360,12 +392,13 @@ minigames:
       - { id: mercy, name: Mercy, sign: mercy }
       - { id: yunior, name: Yunior, sign: yunior }
       - { id: rolando, name: Rolando, sign: rolando }
-    table: [vale-mercy]                      # Delante de tus manos, junto a tu teléfono
+    table: [vale-vuelto]                     # Delante de tus manos, junto a tu teléfono
     steps:
       - think: Todo el mundo canjeando a la vez, antes de que se vayan los datos.
-      # "Comprobando con La Esquina…" (≈ 1 s) → "500 sats canjeados." Canjea también las 16 + 8
-      # que Mercy le pasó sin conexión: "Canjeadas." El vale se arruga (kit/vale-arrugado) y se aparta.
-      - scan: { voucher: vale-mercy, check: [16, 8] }
+      # "Comprobando con La Esquina…" (≈ 1 s) → "500 sats canjeados." (solo eso). A la vez, sin otro
+      # mensaje, canjea las fichas que recibió sin conexión: 32 + 4 de Yunior y 8 + 4 de Mercy.
+      # El vale se arruga (kit/vale-arrugado) y se aparta.
+      - scan: { voucher: vale-vuelto, check: [32, 4, 8, 4] }
       - think: Ahora ya no lo cobra nadie más.
       - think: Los sats de mis fichas los guarda la mint hasta que los paso a mi wallet.
       # El vale de Yunior que Mercy publicó en el grupo: su teléfono, "Esta ficha ya se gastó."
@@ -394,7 +427,7 @@ minigames:
           options:
             - text: Todo, por si acaso.
               amount: 1000
-              reply: { name: yunior, text: "—¿Todo en la mint de Kiko? Yo no duermo con más de lo de un día." }
+              reply: { name: yunior, text: "—¿Todo en la mint de Pedrito? Yo no duermo con más de lo de un día." }
             - text: "Lo del pan: 500."
               amount: 500
               correct: true
@@ -402,7 +435,7 @@ minigames:
             - text: Nada.
               amount: 0
               reply: { name: yunior, text: "—¿Y si mañana no hay datos? El pan, ¿con qué?" }
-      # Rolando (spec §6, paso 8): Happy Pay le ofrece su propia moneda. No cambia de idea (pregunta 5).
+      # Rolando (spec §6, paso 7): Happy Pay le ofrece su propia moneda. No cambia de idea (pregunta 5).
       - say: { name: rolando, text: "—Yo no tengo que pasar nada. Lo mío está en Happy Pay." }
       - say: { name: rolando, text: "—Y ahora me ofrecen su moneda, la HappyCoin. Dicen que sube mucho." }
       - choice:
@@ -422,9 +455,9 @@ scenes:
 
   # === E1. Primera noche (spec §4.1) ================================================
   # Duración: s1-apagon 0:08 · s1-inicio 0:15 · s1-portal 0:12 · s1-naranjita 0:15 ·
-  # s1-burla 1:00 (16 recuadros) → 1:50.
+  # s1-burla 1:04 (17 recuadros, con el Starlink) → 1:54.
 
-  # IMG-001 (prescindible, segundo en el orden de recorte): la cuadra al atardecer, todas las
+  # IMG-001 (prescindible si la imagen no llega): la cuadra al atardecer, todas las
   # ventanas apagándose a la vez. Callback del capítulo 4 (el transformador, "lo ponen cuando puedan": no se dice si llegó).
   - id: s1-apagon
     kind: comic
@@ -498,7 +531,7 @@ scenes:
         text: —Te lo pago con Naranjita.
     next: s1-naranjita
 
-  # Naranjita → Pagar → "Sin conexión. Lightning necesita internet para pagar y para cobrar."
+  # Naranjita → Enviar › Lightning → "Sin conexión. Lightning necesita internet para pagar y para cobrar."
   # (texto del motor; esquema §2.7).
   - id: s1-naranjita
     kind: phone
@@ -508,10 +541,10 @@ scenes:
     lines:
       - id: l1
         await: { app: naranjita }
-        hint: Abre Naranjita y toca Pagar.
+        hint: Abre Naranjita.
       - id: l2
         await: try_pay
-        hint: Toca Pagar.
+        hint: Toca Enviar y elige Lightning.
       - id: l3
         speaker: player
         thought: true
@@ -527,6 +560,12 @@ scenes:
       - id: l1
         speaker: system
         text: "Yosvany: —¿Y tu Bitcoin ahora? Sin internet, eso es un adorno."
+      # Starlink nombrado como burla (decisión de la persona, 9 dic 2026; tone.md y spec §16.23):
+      # la ironía es que aquí está prohibido y casi nunca hay internet. El juego no lo recomienda:
+      # es una burla de Yosvany y nadie la recoge. Un solo "jajaja".
+      - id: l1b
+        speaker: system
+        text: "Yosvany: —Cómprate un Starlink. Ah, no, que aquí está prohibido. ¡La moneda del futuro, jajaja!"
       - id: l2
         speaker: system
         text: "Rolando: —Yo, lo mío, en dólares. Esos no se derriten."
@@ -550,11 +589,11 @@ scenes:
       - id: y2
         speaker: system
         text: "Yunior: —Te lo pago con esto."
-      # El motor dibuja el vale doblado (kit/vale-doblado, abierto: kit/vale) con su QR falso en el
-      # hueco del centro de la mesa. `screen`: fracciones de la imagen (x, y, ancho, alto), a ojo
-      # sobre el WebP de 941 × 1671. REVISAR en el teléfono.
+      # El motor dibuja el vale doblado (kit/vale-doblado, abierto: kit/vale) con su QR falso.
+      # Sin `screen`: sale en una tarjeta en primer plano, centrada sobre la viñeta, no en la mesa.
+      # PENDIENTE: IMG-009 (vale de Marañón, sustituye a los vales de IMG-007, mismos nombres).
       - id: y3
-        voucher: { id: vale-yunior, screen: [0.40, 0.55, 0.22, 0.10] }
+        voucher: { id: vale-yunior }
         speaker: system
         text: "Un papelito doblado. Con un cuadrito de puntos negros: un QR."
       - id: y4
@@ -588,10 +627,10 @@ scenes:
     next: s2-rayita
 
   # === E2. Una rayita de datos (spec §4.2) ==========================================
-  # Duración: banners 0:10 · relato y analogía 0:32 · P1 0:20 · caseta y Kiko 0:40 ·
-  # instalar 0:25 · añadir la mint 0:20 · cargar y pagar 0:35 · grupo, lema y foto 0:25 ·
-  # decisión y sin datos 0:13 → 3:40. Es la escena más larga: REVISAR en el teléfono. Si hace
-  # falta recortar, primero el pensamiento c4 (el Resumen ya se ve en pantalla).
+  # Duración: banners 0:10 · relato y analogía 0:32 · P1 0:20 · caseta y Pedrito 0:40 ·
+  # instalar 0:25 · añadir la mint 0:20 · cargar y pagar 0:36 (con el toque de Recibir › Lightning)
+  # · grupo, lema y foto 0:28 · decisión y sin datos 0:13 → 3:44. Es la escena más larga (referencia;
+  # no se recorta nada por tiempo).
   # A las 6:40 vuelven los datos un rato (eco del Prólogo). Llegan juntos los mensajes de anoche.
   - id: s2-rayita
     kind: phone
@@ -693,21 +732,21 @@ scenes:
         notify: teveotodus
         from: Grupo del barrio
         sender: Yunior
-        text: "Al que quiera fichas: Marañón, en Apklisto. Mint La Esquina, la de Kiko."
+        text: "Al que quiera fichas: Marañón, en Apklisto. Mint La Esquina, la de Pedrito."
         mint_link: la-esquina
         await: notification
         hint: Toca el aviso de TeVeoTodus, arriba.
       - id: g2
         speaker: system
         from: Grupo del barrio
-        sender: Kiko
+        sender: Pedrito
         text: La Esquina funcionando. Con los paneles no se me va la luz.
       - id: g3
         await: { app: susurro }
         hint: Vuelve al inicio con Atrás y abre Susurro.
       - id: k4
         speaker: player
-        text: La lleva Kiko, uno de la cuadra con paneles solares.
+        text: La lleva Pedrito, uno de la cuadra con paneles solares.
       - id: k5
         speaker: guide
         text: "¿Lo conoces?"
@@ -755,7 +794,8 @@ scenes:
         await: { add_mint: la-esquina }
         hint: Vuelve al grupo y toca el enlace de Yunior. Después, Añadir.
 
-      # Cargar → 2 500 → Crear factura → Copiar. Las fichas que llegarán las fija el guion.
+      # Recibir › Lightning → 2 500 → Crear factura → Copiar. Las fichas que llegarán las fija el
+      # guion: las que daría ElCaju (las menos posibles; CDK SplitTarget::None, comprobado).
       - id: c1
         await:
           mint_tokens:
@@ -763,17 +803,17 @@ scenes:
             suggest: { amount: 2500 }
             note: Fichas La Esquina
             fee: 0
-            tokens: [512, 256, 128, 64, 32, 8, 1024, 256, 128, 64, 16, 8, 4]
+            tokens: [2048, 256, 128, 64, 4]
             other_amount: Con 2 500 me alcanza para el apagón.
-        hint: En Marañón, toca Cargar, pon 2 500 y copia la factura.
+        hint: En Marañón, toca Recibir y elige Lightning. Pon 2 500 y copia la factura.
       - id: c2
         await: { app: naranjita }
         hint: Vuelve al inicio con Atrás y abre Naranjita.
-      # Pagar → Pegar factura → Resumen: "2 500 sats · Fichas La Esquina · Comisión: 0 sats" y,
+      # Enviar › Lightning → Pegar factura → Resumen: "2 500 sats · Fichas La Esquina · Comisión: 0 sats" y,
       # debajo, `naranjita.lightning.fee_note`.
       - id: c3
         await: paste_invoice
-        hint: En Naranjita, toca Pagar y Pegar factura.
+        hint: En Naranjita, toca Enviar, elige Lightning y toca Pegar factura.
       - id: c4
         speaker: player
         thought: true
@@ -784,11 +824,12 @@ scenes:
       - id: c7
         await: { app: maranon }
         hint: Vuelve al inicio con Atrás y abre Marañón.
-      # Marañón: "Fichas recibidas: 2 500 sats" · "La Esquina · 2 500 sats".
+      # Marañón: "Fichas recibidas: 2 500 sats" y, debajo, en gris, "Tus fichas: 2 048 · 256 · 128 ·
+      # 64 · 4". En el inicio: "● La Esquina" · "2 500 sats" · "En fichas".
       - id: c8
         speaker: player
         thought: true
-        text: 2 500 sats de Naranjita, en fichas de La Esquina.
+        text: 2 500 en fichas de La Esquina. Una grande, de 2 048, y cuatro pequeñas.
 
       # El grupo: Rolando y Happy Pay (plataforma de cambio por internet, inventada: spec §3); Mercy
       # y la foto del vale. Rolando no le confía nada a un vecino con paneles, y sí a una empresa
@@ -828,7 +869,7 @@ scenes:
         speaker: system
         from: Grupo del barrio
         sender: Mercy
-        text: Ya tengo fichas para dar vuelto. Y dos vales de 500 que me vendió Yunior.
+        text: Ya tengo fichas para dar vuelto.
       # La foto del vale de anoche: el motor dibuja su QR ENTERO sobre el papel (kit/vale). Es el mismo
       # vale (`vale-yunior`) que en s1-burla. QR falso, nunca un token real.
       - id: g5
@@ -876,10 +917,10 @@ scenes:
     next: s3-noche
 
   # === E3. La cuadra a oscuras (spec §4.3 y §5) =====================================
-  # Duración: s3-noche 0:12 · minijuego 3:18 (Yunior 1:00, Mercy 1:15, Rolando 0:28, Kiko 0:10,
-  # Yosvany 0:15, entrada y final 0:10) → 3:30.
+  # Duración: s3-noche 0:12 · minijuego 3:28 (Yunior 1:35, Mercy 0:50, Rolando 0:28, Pedrito 0:10,
+  # Yosvany 0:15, entrada y final 0:10) → 3:40.
   # Segunda noche, sin datos (sigue `offline` desde E2). La batería sube (30 → 58): por la tarde
-  # cargó el teléfono en casa de Kiko, el único con luz (spec §16, 19).
+  # cargó el teléfono en casa de Pedrito, el único con luz (spec §16, 19).
   - id: s3-noche
     kind: phone
     app: home
@@ -893,7 +934,7 @@ scenes:
       - id: l2
         speaker: player
         thought: true
-        text: Por la tarde cargué el teléfono en casa de Kiko. Con los paneles, deja cargar los teléfonos a media cuadra.
+        text: Por la tarde cargué el teléfono en casa de Pedrito. Con los paneles, deja cargar los teléfonos a media cuadra.
         objective: Consigue carbón y café para esta noche
     next: s3-cuadra
 
@@ -904,7 +945,7 @@ scenes:
     next: s4-datos
 
   # === E4. Vuelven los datos (spec §4.4) ============================================
-  # Duración: s4-datos 0:45 · minijuego 1:25 · s4-pasar 0:50 → 3:00.
+  # Duración: s4-datos 0:45 · minijuego 1:25 · s4-pasar 0:51 (con el toque de Enviar › Lightning) → 3:01.
   - id: s4-datos
     kind: phone
     app: lockscreen
@@ -924,7 +965,7 @@ scenes:
         text: Anoche pagué el carbón y el café sin internet. De teléfono a teléfono.
       - id: l2
         speaker: player
-        text: Mercy me dio el vuelto en un vale de papel y unas fichas sueltas.
+        text: El vuelto me lo dieron en un vale de papel y fichas sueltas.
       - id: l3
         speaker: player
         text: Yunior dice que a desconocidos no les cobra así.
@@ -935,7 +976,7 @@ scenes:
         speaker: guide
         text: Sin datos, nadie puede preguntar a la mint si esas fichas ya se gastaron.
 
-      # Privacidad (tercero en el orden de recorte: pasa al manual). REVISAR la redacción con
+      # Privacidad. REVISAR la redacción con
       # alguien de Cashu: firmas ciegas (NUT-00); la mint ve importes y horas.
       - id: p1
         speaker: guide
@@ -969,7 +1010,7 @@ scenes:
     minigame: vales
     next: s4-pasar
 
-  # Pasar 500 en fichas a Naranjita, a mano (spec §6, paso 7; como en el capítulo 4):
+  # Pasar 500 en fichas a Naranjita, a mano (spec §6, paso 8; como en el capítulo 4):
   # Marañón dice cuánto llega (unos 498) → Naranjita crea la factura → Marañón la paga con las
   # fichas del vale. Comisión 2 (sale de las fichas). Por dentro, el canal pasa de 7 300 · 2 500 a
   # 7 798 · 2 002 (cabe); no se nombra.
@@ -985,10 +1026,11 @@ scenes:
       - id: l1
         await: { app: maranon }
         hint: Abre Marañón.
-      # Pasar a una wallet → 500 → "Para pasar 500 en fichas, la comisión será de unos 2: pide 498."
+      # Enviar › Lightning → "¿Cuánto quieres pasar a tu wallet?" → 500 → "Para pasar 500 en fichas,
+      # la comisión será de unos 2: pide 498."
       - id: l2
         await: { melt_quote: { amount: 500, fee: 2 } }
-        hint: Toca Pasar a una wallet y escribe 500.
+        hint: Toca Enviar, elige Lightning y escribe 500.
       - id: l3
         speaker: player
         thought: true
@@ -996,25 +1038,26 @@ scenes:
       - id: l4
         await: { app: naranjita }
         hint: Vuelve al inicio con Atrás y abre Naranjita.
-      # Recibir → Por Lightning → 498 → Crear factura → Copiar.
+      # Recibir → Lightning → 498 → Crear factura → Copiar.
       - id: l5
         await:
           create_invoice:
             suggest: { amount: 498, note: De mis fichas }
             other_amount: Lo que dijo Marañón son 498.
-        hint: Toca Recibir y elige Por Lightning. Pon 498 y toca Crear factura. Después, Copiar.
+        hint: Toca Recibir y elige Lightning. Pon 498 y toca Crear factura. Después, Copiar.
       - id: l7
         await: { app: maranon }
         hint: Vuelve al inicio con Atrás y abre Marañón.
-      # Pasar a una wallet → Pegar factura → Resumen: "498 sats · comisión 2 · salen 500 en fichas"
-      # → Pasar → "Pagando por Lightning…" → "Pagado". Salen las fichas del vale (256 128 64 32 16 4).
+      # Enviar › Lightning → Pegar factura → Resumen: "498 sats · Comisión: 2 · Salen 500 en fichas"
+      # → Pagar → "Pagando por Lightning…" → "Pagado". Salen las fichas del vale (256 128 64 32 16 4).
+      # Quedan 256 128 64 4 · 32 4 · 8 4 = 500 (las de `maranon.fallback` del capítulo 6).
       - id: l8
         await:
           melt:
             amount: 498
             fee: 2
             tokens: [256, 128, 64, 32, 16, 4]
-        hint: Toca Pasar a una wallet, Pegar factura y Pasar.
+        hint: Toca Enviar, elige Lightning, Pegar factura y Pagar.
       # La factura de Naranjita se cobra: brillo naranja tenue.
       - id: l9
         receive_ln: 498   # El canal viene heredado o de `fallback.channel`, no de un open_channel
@@ -1039,7 +1082,7 @@ scenes:
 
   # === E5. Rolando no puede sacar (spec §4.5) =======================================
   # Duración: grupo 0:30 · viñeta IMG-002 0:30 · pensamientos 0:15 → 1:15.
-  # Por la tarde. La mint de Kiko sigue funcionando: nadie pierde fichas (spec §16, 17).
+  # Por la tarde. La mint de Pedrito sigue funcionando: nadie pierde fichas (spec §16, 17).
   # Happy Pay (plataforma de cambio por internet, inventada) congela los retiros. Nadie dice por qué
   # ni hasta cuándo; no se acusa a nadie (spec §16, 18). Nadie dice "te lo dije".
   - id: s5-happypay
@@ -1081,7 +1124,7 @@ scenes:
   # IMG-002 (reutilizada, aceptada): el portal de Rolando de noche, la lámpara recargable, Mayra en
   # el fogón, Rolando de espaldas, Yosvany de perfil perdido. La misma viñeta de la burla: el sitio
   # donde se rio es donde lo cuenta. Mercy, fuera del encuadre, como en E1.
-  # IMG-004 (la puerta de Kiko con candado) queda sin uso: diría que la mint cerró.
+  # IMG-004 (la puerta de Pedrito con candado) queda sin uso: diría que la mint cerró.
   - id: s5-portal
     kind: comic
     image: IMG-002
@@ -1234,22 +1277,22 @@ scenes:
         text: Tus fichas, ¿en qué se parecen a los dólares de Rolando?
       - id: c5
         choices:
-          - text: "Los sats también me los guarda otro: Kiko."
+          - text: "Los sats también me los guarda otro: Pedrito."
             goto: p5a
-          - text: "En nada: Kiko es de la cuadra."
+          - text: "En nada: Pedrito es de la cuadra."
             goto: p5b
           - text: "En nada: las fichas están en mi teléfono."
             goto: p5c
       - id: p5a
         speaker: player
-        text: "Los sats también me los guarda otro: Kiko."
+        text: "Los sats también me los guarda otro: Pedrito."
       - id: p5a2
         speaker: guide
         text: Eso.
         goto: x1
       - id: p5b
         speaker: player
-        text: "En nada: Kiko es de la cuadra."
+        text: "En nada: Pedrito es de la cuadra."
       - id: p5b2
         speaker: guide
         text: Que lo conozcas ayuda. Pero los sats los tiene él.
@@ -1280,7 +1323,7 @@ scenes:
     clock: "10:05"
     battery: 23
     lines:
-      # Yosvany (cuarto en el orden de recorte): el que se burlaba vuelve a preguntar.
+      # Yosvany: el que se burlaba vuelve a preguntar.
       - id: y1
         speaker: system
         notify: teveotodus

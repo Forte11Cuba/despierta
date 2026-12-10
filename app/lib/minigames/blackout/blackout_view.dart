@@ -11,6 +11,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../bitcoin_apps/maranon/maranon_app.dart' show TokenList;
 import '../../bitcoin_apps/maranon/maranon_state.dart' show fakeCashuToken;
 import '../../bitcoin_apps/maranon/voucher_view.dart';
 import '../../bitcoin_apps/naranjita/address_view.dart' show QrView;
@@ -53,7 +54,7 @@ class BlackoutView extends StatefulWidget {
   final String gender;
 
   /// Cómo se dibuja un vale (su token falso y su cifra).
-  final ({String id, String token, int amount, List<double>? screen})? Function(String id)? voucher;
+  final VoucherDrawing? Function(String id)? voucher;
 
   /// Fin: las fichas y los vales en papel con los que acaba.
   final void Function(List<int> tokens, Set<String> paper) onComplete;
@@ -68,6 +69,11 @@ class _BlackoutViewState extends State<BlackoutView> {
   Timer? _hintTimer;
   int? _hint;
   bool _sent = false;
+
+  /// El teléfono del pago: 0, el inicio de Marañón; 1, Enviar (Fichas o Lightning); 2, Enviar ›
+  /// Fichas. Vuelve a 0 en cada pago ([_sendFor]: la parada y el paso).
+  int _sendStep = 0;
+  Object? _sendFor;
 
   @override
   void initState() {
@@ -221,7 +227,7 @@ class _BlackoutViewState extends State<BlackoutView> {
           if (widget.voucher?.call(v) case final d?) ...[
             SizedBox(
               width: 36,
-              child: VoucherPaper(key: ValueKey('bo-bag-$v'), voucher: d, size: 32),
+              child: VoucherPaper(key: ValueKey('bo-bag-$v'), voucher: d, width: 36),
             ),
             const SizedBox(width: 6),
           ],
@@ -296,9 +302,75 @@ class _BlackoutViewState extends State<BlackoutView> {
     return out;
   }
 
-  /// Marañón en el teléfono del jugador: Pagar sin conexión.
+  /// Marañón en el teléfono del jugador, sin datos: **Enviar** › **Fichas** (Lightning, en gris:
+  /// "Sin conexión") › el importe, "Sin conexión. Solo puedes dar fichas que ya tienes.", tus fichas
+  /// con las que sugiere Marañón marcadas, "No tienes fichas para N exactos. Puedes dar M." si no
+  /// suman justo, y **Dar M** (también con el importe exacto). Debajo, siempre, el aviso.
   Widget _payPanel(BlackoutStep s) {
+    // Cada pago empieza en el inicio de Marañón.
+    final key = (game.spot?.id, game.step);
+    if (_sendFor != key) {
+      _sendFor = key;
+      _sendStep = 0;
+    }
+    const white = TextStyle(color: Colors.white, height: 1.35);
+    final give = s.give ?? s.amount;
     final panel = switch (game.payPhase) {
+      PayPhase.phone when _sendStep == 0 => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const AppIcon('maranon', size: 26),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${UiStrings.sats(game.balance)} · ${UiStrings.mrInTokens}',
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Expanded(child: TableButton(UiStrings.mrReceive, primary: false, onPressed: null)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TableButton(
+                  UiStrings.mrSend,
+                  key: const ValueKey('bo-send'),
+                  onPressed: () => setState(() => _sendStep = 1),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      PayPhase.phone when _sendStep == 1 => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            UiStrings.mrSend,
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
+          TableButton(
+            UiStrings.mrViaTokens,
+            key: const ValueKey('bo-send-tokens'),
+            onPressed: () => setState(() => _sendStep = 2),
+          ),
+          const SizedBox(height: 8),
+          const TableButton(
+            '${UiStrings.mrViaLightning} · ${UiStrings.mrNoConnection}',
+            key: ValueKey('bo-send-ln'),
+            primary: false,
+            onPressed: null,
+          ),
+        ],
+      ),
       PayPhase.phone => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -309,35 +381,33 @@ class _BlackoutViewState extends State<BlackoutView> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${UiStrings.mrPayOffline} · ${UiStrings.sats(s.amount)}',
+                  UiStrings.mrSendTokensTitle(s.amount),
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
+          const Text(UiStrings.mrOfflineOnlyOwn, key: ValueKey('bo-offline-only-own'), style: white),
+          const SizedBox(height: 4),
+          TokenList(key: const ValueKey('bo-tokens'), tokens: game.tokens, marked: s.tokens, color: Colors.white70),
           if (s.give != null) ...[
-            Text(
-              UiStrings.mrNoExact(s.amount, s.give!),
-              key: const ValueKey('bo-no-exact'),
-              style: const TextStyle(color: Colors.white, height: 1.35),
-            ),
-            if (s.text != null) ...[const SizedBox(height: 6), ThoughtCloud(t(s.text!))],
-            const SizedBox(height: 8),
-            TableButton(
-              '${label('give')} ${UiStrings.groupThousands(s.give!)}',
-              key: const ValueKey('bo-give'),
-              onPressed: () => _do(game.pass),
-            ),
-          ] else ...[
-            const Text(
-              UiStrings.mrOfflineWarning,
-              key: ValueKey('bo-offline-warning'),
-              style: TextStyle(color: Colors.white, height: 1.35),
-            ),
-            const SizedBox(height: 8),
-            TableButton(UiStrings.mrPass, key: const ValueKey('bo-pass'), onPressed: () => _do(game.pass)),
+            const SizedBox(height: 6),
+            Text(UiStrings.mrNoExact(s.amount, s.give!), key: const ValueKey('bo-no-exact'), style: white),
           ],
+          if (s.text != null) ...[const SizedBox(height: 6), ThoughtCloud(t(s.text!))],
+          const SizedBox(height: 8),
+          TableButton(
+            '${label('give')} ${UiStrings.groupThousands(give)}',
+            key: const ValueKey('bo-give'),
+            onPressed: () => _do(game.pass),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            UiStrings.mrOfflineWarning,
+            key: ValueKey('bo-offline-warning'),
+            style: TextStyle(color: Colors.white70, fontSize: 12.5, height: 1.35),
+          ),
         ],
       ),
       PayPhase.qr => Center(
@@ -398,12 +468,17 @@ class _BlackoutViewState extends State<BlackoutView> {
                 colorFilter: const ColorFilter.mode(Color(0xB3000000), BlendMode.darken),
                 child: SceneImage(widget.spec.handover!, folder: widget.folder),
               ),
+            // Las del jugador entran por el borde de abajo: la pieza tiene la manga arriba, así que
+            // se gira media vuelta y baja un poco más allá del borde (no se ve el corte de la manga).
             Positioned(
               left: 10,
-              bottom: 0,
+              bottom: -8,
               width: 130,
-              height: 90,
-              child: KitObject(playerHands(widget.gender, give ? 'ofrece' : 'sujeta'), width: 130),
+              height: 98,
+              child: Transform.rotate(
+                angle: math.pi,
+                child: KitObject(playerHands(widget.gender, give ? 'ofrece' : 'sujeta'), width: 130),
+              ),
             ),
             Positioned(
               right: 10,
@@ -419,7 +494,7 @@ class _BlackoutViewState extends State<BlackoutView> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (v != null) VoucherPaper(voucher: v, size: 60),
+                  if (v != null) VoucherPaper(voucher: v, width: 84),
                   if (gets != null) ...[const SizedBox(width: 8), KitObject(gets, width: 56)],
                 ],
               ),

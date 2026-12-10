@@ -141,7 +141,12 @@ class LnInvoice {
     this.fee = 0,
     this.expiryMinutes = invoiceExpiryMinutes,
     this.paid = false,
+    this.hold = false,
   });
+
+  /// Factura retenida (*hold invoice*, capítulo 6): pagarla deja el pago **Pendiente · retenido**
+  /// hasta que se libera o se cancela (script.md §2.5).
+  final bool hold;
 
   /// La factura escrita (`lnbcrt…`).
   final String code;
@@ -177,9 +182,11 @@ class LnInvoice {
     fee: fee,
     expiryMinutes: expiryMinutes,
     paid: paid,
+    hold: hold,
   );
 
   Map<String, Object?> toJson() => {
+    if (hold) 'hold': true,
     'code': code,
     'sats': sats,
     'note': note,
@@ -201,6 +208,7 @@ class LnInvoice {
     fee: (j['fee'] as num?)?.toInt() ?? 0,
     expiryMinutes: (j['exp'] as num?)?.toInt() ?? invoiceExpiryMinutes,
     paid: (j['paid'] as bool?) ?? false,
+    hold: j['hold'] == true,
   );
 }
 
@@ -216,7 +224,14 @@ class LnPayment {
     this.peer,
     this.day,
     this.clock,
+    this.hold,
   });
+
+  /// Pago a una factura retenida: `held` (pendiente, no se puede gastar), `paid` (liberado) o
+  /// `canceled` (no salió de tu wallet). Null: un pago normal.
+  String? hold;
+
+  bool get held => hold == LnHold.held;
 
   final int sats;
   final bool incoming;
@@ -244,9 +259,11 @@ class LnPayment {
     peer: peer,
     day: day,
     clock: clock,
+    hold: hold,
   );
 
   Map<String, Object?> toJson() => {
+    'hold': ?hold,
     'sats': sats,
     'in': incoming,
     'note': note,
@@ -268,7 +285,15 @@ class LnPayment {
     peer: j['peer'] as String?,
     day: (j['day'] as num?)?.toInt(),
     clock: j['clock'] as String?,
+    hold: j['hold'] as String?,
   );
+}
+
+/// Estados de un pago retenido ([LnPayment.hold]).
+abstract final class LnHold {
+  static const held = 'held';
+  static const paid = 'paid';
+  static const canceled = 'canceled';
 }
 
 /// Un cobro que no entró ("No cabe"): lo que intentaron pagarte y el hueco que había.
@@ -308,8 +333,12 @@ class LightningState {
 
   LnChannel? get channel => channels.firstOrNull;
 
-  /// "Puedes enviar": tus sats en el canal (también con el canal pendiente, para el cubo).
-  int get sendable => channel?.local ?? 0;
+  /// "Puedes enviar": tus sats en el canal (también con el canal pendiente, para el cubo), menos lo
+  /// retenido por un pago a una factura retenida (script.md §2.5).
+  int get sendable => (channel?.local ?? 0) - held;
+
+  /// Lo retenido: los pagos a facturas retenidas que aún no se liberan ni se cancelan.
+  int get held => payments.where((p) => p.held).fold(0, (a, p) => a + p.sats + p.fee);
 
   /// "Puedes recibir": el hueco de tu lado.
   int get receivable => channel?.remote ?? 0;
@@ -342,7 +371,7 @@ class LightningState {
     final c = channel;
     if (c == null) return LnError.noChannel;
     if (c.pending) return LnError.channelPending;
-    if (c.local < inv.sats + inv.fee) return LnError.notEnough;
+    if (sendable < inv.sats + inv.fee) return LnError.notEnough;
     return null;
   }
 

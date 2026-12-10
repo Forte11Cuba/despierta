@@ -9,7 +9,7 @@ Una mañana sin corriente de marzo de 2026, un número desconocido te escribe: *
 - **Si lo sigues:** Faro te ofrece un diagnóstico (la prueba inicial anónima, que se puede dejar para más tarde) y empieza el capítulo 1.
 - **Si lo ignoras:** pasan unos tres meses y el día se repite, más caro. El indicador "Tu dinero" recorre los meses con el precio del dólar de cada mes (cifras aproximadas, basadas en elTOQUE: siempre sube): tus pesos son los mismos, pero el dólar pasa de 515 a 975 CUP y compran cada vez menos. Tras tres saltos llegas a diciembre de 2026: tu dinero vale casi la mitad, y un salario medio valía unos 7,5 USD (aproximado, con datos de la ONEI y elTOQUE). Esa es la derrota, y el capítulo vuelve a empezar.
 
-**Duración:** 5–8 minutos la primera vez, sin contar el diagnóstico (unos 3 minutos más).
+**Duración:** unos 5–8 minutos la primera vez, sin contar el diagnóstico (unos 3 minutos más). **La duración es solo una referencia** (decidido por la persona el 9 de diciembre de 2026, para todos los capítulos): no hay máximo y no se recorta nada por tiempo.
 
 **Regla de ritmo:** nada avanza solo por tiempo. Las animaciones (glitch, goteo, instalación) duran lo que duran, pero la historia solo avanza cuando el jugador toca. "No contestar" o "Ignorar" son siempre botones. **Única excepción, de interfaz y no de historia:** la ruedita de TuZona se para sola a los 5 segundos y muestra "Servicio no disponible" (esquema §2).
 
@@ -80,7 +80,7 @@ En las dos mensajerías **los mensajes se quedan**: no hay borrado automático.
   - **Transferir** tiene cuatro opciones: **A un amigo**, **A una cuenta**, **A una tarjeta** y **A una de mis tarjetas**. Solo "A un amigo" y "A una tarjeta" sirven; las otras dos dan "Servicio no disponible.".
   - **A un amigo** muestra la lista de amigos, con Yunior (`transfer.friends`). Al elegirlo, el formulario.
   - **A una tarjeta** pide **escribir el número de tarjeta**. Si es la de Yunior (`transfer.card`, la que él pasa por chat), sigue el formulario. Con cualquier otro número, aviso breve *"Tarjeta no válida. Revisa el número."* (`transfer.card_error`) y se puede volver a intentar. En el Prólogo, cualquier otra tarjeta da error.
-  - **Formulario:** destinatario, importe y descripción ya rellenos (bloque `transfer` del guion); la tarjeta del destinatario (la escrita, o la de Yunior por la vía de amigos), **con sus 16 cifras completas**; móvil del destinatario y tarjeta de origen ficticios, que pone el motor (la de origen, también completa y con Luhn inválido). Botón **ACEPTAR**, que lanza la ruedita de carga; **a los 5 segundos se para sola** y sale el error, con **Reintentar**.
+  - **Formulario:** destinatario, importe y descripción ya rellenos (bloque `transfer` del guion); la tarjeta del destinatario (la escrita, o la de Yunior por la vía de amigos), **con sus 16 cifras completas**; tarjeta de origen ficticia, que pone el motor (la del jugador, `0000 0000 0000 4821`, también completa y con Luhn inválido); **móvil del destinatario vacío**, con "(opcional)", como en EnZona (decidido el 9 de diciembre de 2026: el motor no inventa móviles). Botón **ACEPTAR**, que lanza la ruedita de carga; **a los 5 segundos se para sola** y sale el error, con **Reintentar**.
 - **Apklisto** (tienda de apps, parodia de Apklis, la tienda cubana real): buscador, ficha de la app con su desarrollador, una descripción corta y botón **Instalar**, y después **Abrir**. En el Prólogo solo ofrece Susurro.
 - **Ajustes:** desde aquí se hace el diagnóstico si se dejó para luego. En el Prólogo no hace falta abrirlo.
 - **Configuración inicial** del teléfono: para la creación del personaje.
@@ -97,7 +97,7 @@ En las dos mensajerías **los mensajes se quedan**: no hay borrado automático.
 
 **Mensajerías con lista de chats.** Al abrir TeVeoTodus o Susurro desde su icono se ve la lista de conversaciones; tocar una notificación abre directamente la conversación.
 
-- **TeVeoTodus:** el número desconocido (cuando escribe), y chats de ambiente que la hacen parecer saturada sin ruido visual: *Grupo del barrio* ("¿A alguien le llegó la corriente?", de Mayra, y en E2 el aviso del cajero, de Yoandri), *Compra y venta del barrio* ("Vendo ventilador recargable. Poco uso.", de Mercy; en E2 llega ahí el anuncio del pollo de Yunior), *Familia* ("Avísame cuando tengas corriente.") y *Canal oficial* ("📢 ¡Ya puedes pagar la electricidad desde tu teléfono! 💡 Más cómodo, sin colas. Leer más"), un anuncio institucional y entusiasta. Los chats de ambiente se pueden abrir, solo para leer, y muestran solo ese mensaje. **Nada de contadores tipo "99+"** en la cabecera ni globos en los iconos. **En los grupos, cada mensaje muestra quién lo escribe** (campo `sender`), con nombres de barrio: el nombre encima del globo y, en la lista de chats, "Mayra: ¿A alguien le llegó la corriente?".
+- **TeVeoTodus:** el número desconocido (cuando escribe), y chats de ambiente que la hacen parecer saturada sin ruido visual: *Grupo del barrio* ("¿A alguien le llegó la corriente?", de Mayra, y en E2 el aviso del cajero, de Yoandri), *Compra y venta del barrio* ("Vendo ventilador recargable. Poco uso.", de Mercy; en E2 llega ahí el anuncio del pollo de Yunior), *Tía Carmen* ("Avísame cuando tengas corriente."; la tía que vive fuera; se llamaba *Familia* hasta el 9 de diciembre de 2026) y *Canal oficial* ("📢 ¡Ya puedes pagar la electricidad desde tu teléfono! 💡 Más cómodo, sin colas. Leer más"), un anuncio institucional y entusiasta. Los chats de ambiente se pueden abrir, solo para leer, y muestran solo ese mensaje. **Nada de contadores tipo "99+"** en la cabecera ni globos en los iconos. **En los grupos, cada mensaje muestra quién lo escribe** (campo `sender`), con nombres de barrio: el nombre encima del globo y, en la lista de chats, "Mayra: ¿A alguien le llegó la corriente?".
 - **Susurro:** vacía al instalarla, con el botón "Añadir por alias". Después, solo Faro.
 
 Los iconos de TuZona, TeVeoTodus y Susurro y el avatar de Faro (un recorte de El Morro, la linterna con el haz naranja, en un círculo oscuro) ya están en la app como imágenes de 192 px en `app/assets/icons/` (ver §8).
@@ -199,10 +199,10 @@ Cierre: un mensaje de Faro en Susurro (9:10, 19 %): *"Tu dinero está ahí. ¿Pe
 
 0. **Se lo dices a Yunior** (`s3-yunior`). El jugador: *"Por TuZona, que fui al cajero y no hay efectivo."* · Yunior: *"De madre…"* · *"Entonces son 3450. ¿Cómo me lo pasas?"*
    - **Decisión** (botones):
-     - *"¿Me pasas tu tarjeta?"* → Yunior: *"Dale. Apunta."* · *"9204 9598 1234 5679"*.
+     - *"¿Me pasas tu tarjeta?"* → Yunior: *"Dale. Apunta."* · *"0000 0000 0000 3742"*.
      - *"¿Te lo paso por amigos?"* → Yunior: *"Dale, búscame como Yunior."*
    - Después, el jugador vuelve con **Atrás** (chat → lista de chats → inicio) y abre **TuZona**. Objetivo: **Paga el pollo por TuZona**.
-   - **El número de tarjeta es imposible:** no pasa la verificación de Luhn (el cálculo está en un comentario del guion, `s3-yunior/l6`), así que no puede coincidir con ninguna tarjeta real. Empieza por 9204 9598.
+   - **El número de tarjeta es imposible:** no pasa la verificación de Luhn (el cálculo está en un comentario del guion, `s3-yunior/l6`), así que no puede coincidir con ninguna tarjeta real. Es `0000 0000 0000` + cuatro cifras propias, como todas las del juego (decidido el 9 de diciembre de 2026).
    - 3450 CUP = precio del paquete de pollo por transferencia en marzo (§5).
 
 Después, en TuZona (`s3-tuzona`). Contexto (`system`): *"Sin efectivo. Le pagas a Yunior por transferencia."*
@@ -212,7 +212,7 @@ Después, en TuZona (`s3-tuzona`). Contexto (`system`): *"Sin efectivo. Le pagas
    - **A un amigo** → lista de amigos → **Yunior** → formulario.
    - **A una tarjeta** → escribe el número. Si es el de Yunior, formulario. Si no, *"Tarjeta no válida. Revisa el número."* y vuelve a intentarlo. Si eligió la vía de amigos, o no se acuerda, no tiene la tarjeta: la pista de esa pantalla le lleva a su chat o a "A un amigo".
 
-   El formulario trae destinatario *Yunior*, importe *3450 CUP* y descripción *Paquete de pollo* (bloque `transfer`), la tarjeta de Yunior completa, y el móvil del destinatario y la tarjeta de origen, ficticios, que pone el motor. El jugador toca **ACEPTAR**. Aparece la ruedita de carga, que **se para sola a los 5 segundos**.
+   El formulario trae destinatario *Yunior*, importe *3450 CUP* y descripción *Paquete de pollo* (bloque `transfer`), la tarjeta de Yunior completa, la tarjeta de origen, ficticia, que pone el motor, y el móvil del destinatario vacío (es opcional). El jugador toca **ACEPTAR**. Aparece la ruedita de carga, que **se para sola a los 5 segundos**.
 3. `tuzona`: *"Servicio no disponible. Intente más tarde."* Botón **Reintentar**.
 4. El jugador toca **Reintentar**: otra vez la ruedita. Al segundo reintento, **glitch naranja**: la pantalla se parte un instante y se ve un destello naranja (como el haz de un faro). Dura menos de medio segundo.
 5. La app vuelve a su error, como si nada. `system`: *"¿Lo viste?"* (sin respuesta).
@@ -377,7 +377,7 @@ Alcanza para: 55 huevos · 22 lb de arroz
 | Arroz | 319 CUP la libra (estimación) | Sin dato fiable | — |
 | Paquete de pollo | 3000 CUP en efectivo (estimación) | Sin dato | — |
 
-> **Se puede publicar con meses estimados.** Los meses interpolados quedan marcados en `salary.sources.months`; si llega el dato exacto de elTOQUE para un mes, se sustituye. Pendiente sin prisa (REVISAR): fijar la fuente y la fecha del cartón de huevos, buscar un dato real del arroz y del paquete de pollo (y su peso) para el punto de partida. El manual del alumno cita elTOQUE y la ONEI como fuentes reales.
+> **Se puede publicar con meses estimados.** La tasa es **un valor de referencia del juego** (elTope, ficticio) y no depende de datos reales (decidido el 9 de diciembre de 2026); `salary.sources` guarda de qué datos reales se inspiró, como nota histórica. Pendiente sin prisa (REVISAR): fijar la fuente y la fecha del cartón de huevos, buscar un dato real del arroz y del paquete de pollo (y su peso) para el punto de partida. El manual del alumno cita elTOQUE y la ONEI como fuentes reales.
 
 > **Nota de honestidad** (9 de diciembre de 2026): la tasa es una **estimación** basada en elTOQUE (algunos meses son dato, otros interpolados; siempre sube) y el salario medio sale de la ONEI. El saldo, los precios de los productos y del pollo, y las dos subidas del puesto en E4 son estimaciones. La pantalla lo dice: *"Cifras aproximadas, basadas en la tasa informal publicada y en la ONEI."* Cuando Faro dice que algo "no es un cuento" o "no me lo invento", habla **solo de la subida del dólar y del salario medio**, nunca de cifras exactas ni de los huevos, el arroz o el pollo: en la derrota (§6.2), *"No me lo invento."*; tras el diagnóstico, si se sigue la luz tras un salto (§4.6), *"Ese dólar que viste subir mes a mes no es un cuento."* Faro nunca nombra el juego.
 
@@ -540,8 +540,8 @@ No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hast
 ## 10. Criterios de aceptación
 
 **Duración y flujo**
-- [ ] Una persona que lee a ritmo normal termina las cinco escenas en 5–8 minutos (medido con tres personas, en un Android de gama baja), sin contar el diagnóstico.
-- [ ] El diagnóstico dura 3 minutos o menos.
+- [ ] Se mide cuánto tarda una persona que lee a ritmo normal en las cinco escenas (tres personas, en un Android de gama baja), sin contar el diagnóstico; la estimación es de 5–8 minutos (referencia; no es un límite).
+- [ ] Se mide cuánto dura el diagnóstico; la estimación es de unos 3 minutos (referencia; no es un límite).
 - [ ] Desde cualquier escena se llega a E5; desde E5, a los dos finales.
 - [ ] La cola del cajero no tiene minijuego: solo viñetas y mensajes.
 - [ ] Queda claro por qué se va al cajero: hambre, nevera vacía y el pollo de Yunior, más barato en efectivo.
@@ -558,7 +558,7 @@ No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hast
 - [ ] Cada acción que espera el guion tiene pista; el globo aparece tras unos 15 s sin progreso o al tocar "?", y no avanza la historia.
 - [ ] El aro naranja que resalta Atrás late suavemente, sin parpadear.
 - [ ] Los servicios de decorado de TuZona, y "A una cuenta" y "A una de mis tarjetas", muestran "Servicio no disponible." y no sacan al jugador de la pantalla en la que está.
-- [ ] El formulario de TuZona no tiene ningún campo vacío: la tarjeta del destinatario es la de Yunior, completa; el móvil del destinatario y la tarjeta de origen salen con datos ficticios, completos.
+- [ ] En el formulario de TuZona, la tarjeta del destinatario es la de Yunior, completa, y la de origen sale con datos ficticios, completa; el móvil del destinatario, opcional, sale vacío.
 - [ ] Los mensajes de vecinos (Yoandri, Yunior) salen como globos recibidos en su chat, con el nombre encima en los grupos; nunca como texto gris de sistema.
 - [ ] En E2, el jugador escribe a Yunior por privado ("Hola. ¿A cuánto el paquete de pollo?") antes de que Yunior conteste; en E3 le dice que fue al cajero y no hay efectivo.
 - [ ] En una mensajería, Atrás va de la conversación a la lista de chats y de la lista a la pantalla de inicio; el resaltado guía en los dos pasos.
@@ -605,7 +605,7 @@ No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hast
 
 **Bucle de ignorar**
 - [ ] Ignorar tres veces lleva a la derrota; seguir la luz en cualquier salto lleva al diagnóstico.
-- [ ] Cada salto dura 90 segundos o menos.
+- [ ] Cada salto dura 90 segundos o menos. (Regla de ritmo, no de duración: se mantiene aunque la duración del capítulo sea solo una referencia; decidido por la persona el 9 de diciembre de 2026.)
 - [ ] La derrota no usa "GAME OVER", rojo ni sonidos de error, y deja el mensaje de Faro de la sección 6.2.
 - [ ] Al reiniciar se conservan el nombre y el género, y cada escena vista se puede saltar menos la elección.
 - [ ] Tras dos derrotas, Faro da la pista más clara en el siguiente intento.
@@ -657,7 +657,7 @@ No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hast
 
 **Decidido (8 de diciembre de 2026), tarjeta y pistas:**
 - En el chat de Yunior, el jugador elige: *"¿Me pasas tu tarjeta?"* (Yunior pasa el número y en "A una tarjeta" hay que escribirlo) o *"¿Te lo paso por amigos?"* (Yunior está en "A un amigo"). Las dos vías llevan al mismo fallo. Otra tarjeta da *"Tarjeta no válida. Revisa el número."*.
-- El número de Yunior empieza por 9204 9598 y no pasa la verificación de Luhn: no puede ser una tarjeta real.
+- El número de Yunior es `0000 0000 0000 3742` (regla de todo el juego desde el 9 de diciembre de 2026: `0000 0000 0000` + cuatro cifras distintas por persona; antes, 9204 9598 y después 0000 9598 1234 0000) y no pasa la verificación de Luhn: no puede ser una tarjeta real.
 - Tras una derrota se repite la pregunta. "A un amigo" muestra siempre a Yunior, para que nadie se quede sin salida.
 - Pistas en todas las acciones del capítulo: globo tras unos 15 s sin progreso o con el botón "?". El aro naranja de las guías late.
 

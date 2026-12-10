@@ -11,6 +11,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../engine/model.dart';
+import '../../phone/phone_navigator.dart';
 import '../../phone/ui_strings.dart';
 import '../table/table_stage.dart';
 import 'dice_game.dart';
@@ -383,7 +384,7 @@ class _RuleCard extends StatelessWidget {
     // Se lee en 360 dp; si no cabe, se toca y se ve en grande.
     return GestureDetector(
       key: const ValueKey('dice-rule'),
-      onTap: () => showDialog<void>(
+      onTap: () => showPhoneDialog<void>(
         context: context,
         builder: (ctx) => Dialog(
           backgroundColor: Colors.transparent,

@@ -18,11 +18,18 @@ import '../theme.dart';
 
 /// Una pieza del kit (`assets/images/kit/<id>.webp`), con marcador gris si aún no existe.
 class KitImage extends StatelessWidget {
-  const KitImage(this.id, {super.key, required this.size, this.fit = BoxFit.contain});
+  const KitImage(
+    this.id, {
+    super.key,
+    required this.size,
+    this.fit = BoxFit.contain,
+    this.alignment = Alignment.center,
+  });
 
   final String id;
   final double size;
   final BoxFit fit;
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +39,7 @@ class KitImage extends StatelessWidget {
       width: size,
       height: size,
       fit: fit,
+      alignment: alignment,
       cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round().clamp(1, 720),
       errorBuilder: (_, _, _) => Container(
         width: size,
@@ -532,12 +540,18 @@ class _HandoverViewState extends State<HandoverView> with SingleTickerProviderSt
                   ),
                 ),
               ),
+              // Las del jugador entran por el borde de abajo: la pieza tiene la manga arriba, así
+              // que se gira media vuelta y baja un poco más allá del borde (no se ve el corte).
               Positioned(
-                bottom: 0,
+                bottom: -hgt * 0.04,
                 left: w * 0.2,
                 width: w * 0.6,
                 height: hgt * 0.3,
-                child: KitImage(playerHands(e.gender.name, 'ofrece'), size: w * 0.6),
+                child: Transform.rotate(
+                  angle: math.pi,
+                  // Arriba antes de girar: la manga queda pegada al borde de abajo.
+                  child: KitImage(playerHands(e.gender.name, 'ofrece'), size: w * 0.6, alignment: Alignment.topCenter),
+                ),
               ),
               // Los objetos se cruzan: el tuyo sube, el suyo baja.
               AnimatedBuilder(

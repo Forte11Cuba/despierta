@@ -9,6 +9,7 @@ import 'package:despierta/engine/storage/save_store.dart';
 import 'package:despierta/main.dart';
 import 'package:despierta/phone/game_controller.dart';
 import 'package:despierta/phone/ui_strings.dart';
+import 'package:despierta/minigames/channel/channel_game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -135,47 +136,61 @@ void main() {
 
   Future<void> playChannel(WidgetTester tester, GameController c) async {
     var wrongTried = false;
+    final spec = c.engine.minigame! as ChannelSpec;
+    final pick = spec.steps.firstWhere((s) => s.kind == ChannelStepKind.water).pick;
     while (c.engine.scene.id == 's3-cubos') {
       expect(tester.takeException(), isNull);
       if (has('channel-open')) {
-        expect(find.byKey(const ValueKey('channel-jar-tu-10')), findsOneWidget);
+        expect(find.byKey(const ValueKey('channel-coins-tu-10')), findsOneWidget);
         await tap(tester, 'channel-open');
+      } else if (has('channel-bucket-$pick') && !has('channel-buckets') && !has('channel-feedback')) {
+        await tap(tester, 'channel-bucket-$pick');
+      } else if (has('channel-next')) {
+        await tap(tester, 'channel-next');
       } else if (has('channel-pay')) {
         await tap(tester, 'channel-pay');
       } else if (has('channel-option-0')) {
+        final ask = spec.steps.firstWhere((s) => s.kind == ChannelStepKind.ask);
         if (!wrongTried) {
-          await tap(tester, 'channel-option-1'); // "8": se equivoca y se vuelve a elegir
+          await tap(tester, 'channel-option-${ask.options.indexWhere((o) => !o.correct)}');
           expect(find.byKey(const ValueKey('channel-feedback')), findsOneWidget);
-          await tapCenter(tester);
           wrongTried = true;
         } else {
-          await tap(tester, 'channel-option-0');
+          await tap(tester, 'channel-option-${ask.options.indexWhere((o) => o.correct)}');
         }
       } else if (has('channel-close')) {
         expect(find.byKey(const ValueKey('channel-you-9')), findsOneWidget);
         expect(find.byKey(const ValueKey('channel-other-1')), findsOneWidget);
         await tap(tester, 'channel-close');
-        expect(find.byKey(const ValueKey('channel-jar-tu-9')), findsOneWidget);
+        await wait(tester, 3200);
+        expect(find.byKey(const ValueKey('channel-coins-tu-9')), findsOneWidget);
       } else if (has('channel-finish')) {
         await tap(tester, 'channel-finish');
       } else {
-        await tapCenter(tester);
+        await wait(tester, 300);
       }
     }
   }
 
   Future<void> playRoute(WidgetTester tester, GameController c) async {
+    // d (partir el pago): entero por Tomás (falla), Mandar 3 por Tomás y Mandar 2 por Mayra.
+    final dTries = [
+      ['tu', 'nodo', 'tomas', 'yosvany'],
+      ['tu', 'nodo', 'tomas', 'yosvany'],
+      ['tu', 'nodo', 'mayra', 'yosvany'],
+    ];
     const paths = {
       'n1': ['tu', 'tomas'],
       'n2': ['tu', 'tomas', 'mayra'],
       'r': ['tu', 'nodo', 'tomas'],
+      'd': <String>[],
     };
     var sawGrey = false;
     while (c.engine.scene.id == 's3-ruta') {
       expect(tester.takeException(), isNull);
       if (has('route-pay')) {
         final level = paths.keys.firstWhere((id) => has('route-level-$id'));
-        for (final n in paths[level]!) {
+        for (final n in level == 'd' ? dTries.removeAt(0) : paths[level]!) {
           await tap(tester, 'route-node-$n');
         }
         await tap(tester, 'route-pay');
@@ -194,6 +209,7 @@ void main() {
       }
     }
     expect(sawGrey, isTrue);
+    expect(dTries, isEmpty, reason: 'El nivel d, en tres toques de Pagar/Mandar');
   }
 
   testWidgets('el capítulo 4 entero, con toques', (tester) async {
@@ -219,7 +235,11 @@ void main() {
     expect(find.text(UiStrings.njWith('Nodo de Naranjita')), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('nj-open-amount')), '1');
     await wait(tester);
-    expect(find.text('10 000'), findsOneWidget, reason: 'Autocompletado: todo lo de la cadena');
+    expect(
+      find.text(UiStrings.njOpenAll(UiStrings.groupThousands(10000))),
+      findsOneWidget,
+      reason: 'Autocompletado: todo lo de la cadena',
+    );
     await tap(tester, 'nj-open-amount-suggest');
     // Comisión baja: pensamiento ("Como Rolando…") y no abre.
     await tap(tester, 'nj-fee-low');
@@ -261,7 +281,7 @@ void main() {
     await tap(tester, 'nj-copy-invoice');
     expect(e.clipboard, invoice.code);
 
-    // Pegar en Familia: se destaca el final.
+    // Pegar en el chat de Tía Carmen: se destaca el final.
     await until(tester, c, () => e.awaits(AwaitKind.send));
     expect(e.composer, invoice.code);
     expect(find.byKey(const ValueKey('address-text')), findsOneWidget);
@@ -275,7 +295,8 @@ void main() {
     await until(tester, c, () => e.comicInvoice != null);
     expect(find.byKey(const ValueKey('comic-invoice-qr')), findsOneWidget);
     await until(tester, c, () => e.awaits(AwaitKind.scan));
-    await tap(tester, 'nj-pay');
+    await tap(tester, 'nj-send');
+    await tap(tester, 'nj-send-ln');
     await tap(tester, 'nj-scan');
     await tap(tester, 'nj-scan-read');
     expect(find.byKey(const ValueKey('nj-summary-fee-0')), findsOneWidget);

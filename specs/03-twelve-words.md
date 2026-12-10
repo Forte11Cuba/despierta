@@ -20,7 +20,7 @@ Es el día siguiente al capítulo 2. Faro cerró con *"Mañana, algo que no se d
 6. **Recuperar.** Faro manda **poquito primero** (1 000 sats) y propone la prueba: *"¿Y si este teléfono también se cae?"* El jugador borra la wallet del teléfono y la **recupera con su hoja**. Los 1 000 sats vuelven. Faro manda el resto.
 7. **Faro cierra:** *"Una wallet es tuya si las 12 palabras son tuyas. Solo tuyas."* Gancho del capítulo 4.
 
-**Duración:** objetivo 15 minutos; la estimación da unos 16:15–16:45 (ver §4), como el capítulo 2. Si las pruebas con personas pasan de 17, se recorta en el orden de §4.
+**Duración:** la estimación da unos 16:15–16:45 (ver §4). **La duración es solo una referencia** (decidido por la persona el 9 de diciembre de 2026, para todos los capítulos): no hay máximo y no se recorta nada por tiempo.
 
 **El mes se hereda** (`salto`), como en los capítulos 1 y 2. Solo cambia el indicador. No hay frases distintas por mes.
 
@@ -69,7 +69,7 @@ Al terminar el capítulo, el jugador:
 | App | Estado | Qué hace en el capítulo |
 |---|---|---|
 | Susurro | Instalada (heredada) **hasta la caída**; reinstalada en E3 | E1 y desde E3. Tras la caída, vacía: sin contactos ni mensajes (sección 8). |
-| TeVeoTodus | Instalada (en el teléfono viejo también) | E3: mensaje de Mayra en el grupo. E5: el falso soporte. E7: Familia (gancho del capítulo 4). |
+| TeVeoTodus | Instalada (en el teléfono viejo también) | E3: mensaje de Mayra en el grupo. E5: el falso soporte. E7: *Tía Carmen* (gancho del capítulo 4; el chat se llamaba *Familia* hasta el 9 de diciembre de 2026). |
 | Apklisto | Instalada | E3: instalar Susurro. E4: instalar **Naranjita 1.2** (instalación nueva, no actualización). |
 | **Naranjita** | Heredada **1.1** con 21 000 sats; **se pierde** con el teléfono | E4: se instala la **1.2**, se crea una wallet nueva y se hace la copia. E6: se borra y se recupera. |
 | TuZona, Ajustes | Instaladas | No hacen falta. El indicador muestra que los pesos siguen ahí (E3). |
@@ -88,7 +88,7 @@ E7 Cierre → gancho del capítulo 4 → "Fin del capítulo 3" → portada del c
 
 Duración orientativa (revisada el 9 de diciembre de 2026): E1 2:00 · E2 1:45 · E3 2:45 · E4 3:45 (minijuego 2:45) · E5 1:45 · E6 3:30–4:00 · E7 0:45. **Total ≈ 16:15–16:45.** La rama en que el jugador da la palabra 3 suma unos 2:00 (rehacer la copia, versión corta, sección 6.3).
 
-**Orden de recorte** si las pruebas pasan de 17 minutos: (1) IMG-003 (E3 empieza en la pantalla de inicio del teléfono viejo); (2) el paso "Recuperar sin palabras" de E4 (4.4, paso 3); (3) la comprobación de identidad de Faro en E3 (4.3, paso 6); (4) la tentación de la captura (5.3, paso 7). **No se recortan:** la caída, la comprobación de la copia, el lugar donde se guarda, "Solo la palabra 3" ni la recuperación.
+**Sin recortes por tiempo** (decisión de la persona, 9 de diciembre de 2026): la duración es solo una referencia. (Antes había un orden de recorte si las pruebas pasaban de 17 minutos; ya no se aplica.)
 
 No hay derrota ni bucle. El minijuego no se pierde. La pérdida de los 21 000 sats es fija: no depende de lo que haga el jugador.
 
@@ -132,7 +132,7 @@ No hay derrota ni bucle. El minijuego no se pierde. La pérdida de los 21 000 sa
 3. Banner de TeVeoTodus (sin `await`), *Grupo del barrio*, de Mayra: *"Anoche a {nombre} se le rompió el teléfono con el aguacero. ¡Con mi lápiz en la mano!"* (Mayra no sabe nada de sats. El mensaje es público: es lo que leerá el falso soporte en E5.)
 4. Objetivo: **Vuelve a hablar con Faro**. Pensamiento: *"El alias de Faro era fácil: faro."*
 5. Apklisto → instalar **Susurro** (`await: {install: susurro}`; misma ficha, Equipo Susurro) → abrir → **Añadir por alias**: *faro* (`await: {alias: faro}`). Susurro está vacía: los mensajes con Faro se fueron con el teléfono.
-6. **Comprobación de identidad** (recortable): Faro: *"Alias nuevo. ¿Quién eres?"* · jugador: *"{nombre}. Se me rompió el teléfono."* · Faro: *"¿Qué te mandé el otro día?"* · jugador: *"21 000 sats."* · Faro: *"Vale."* · jugador: *"¿Y tú qué me pediste anoche?"* · Faro: *"Papel y lápiz."* (La comprobación va en los dos sentidos: ni Faro se fía de un alias nuevo, ni el jugador de quien contesta. No se explica: se ve.)
+6. **Comprobación de identidad**: Faro: *"Alias nuevo. ¿Quién eres?"* · jugador: *"{nombre}. Se me rompió el teléfono."* · Faro: *"¿Qué te mandé el otro día?"* · jugador: *"21 000 sats."* · Faro: *"Vale."* · jugador: *"¿Y tú qué me pediste anoche?"* · Faro: *"Papel y lápiz."* (La comprobación va en los dos sentidos: ni Faro se fía de un alias nuevo, ni el jugador de quien contesta. No se explica: se ve.)
 7. Faro: *"Anoche te esperé."* · jugador: *"Se me cayó volviendo de casa de Mayra. Con la hoja en la mano."* · *"Dayana, la del taller, dice que no tiene arreglo."* · *"Y mis 21 000 sats se fueron con él."*
 8. Faro: *"¿Se fueron? ¿Adónde?"* → **P1** (sección 9).
 9. **La explicación**, una idea por mensaje:
@@ -154,7 +154,7 @@ No hay derrota ni bucle. El minijuego no se pierde. La pérdida de los 21 000 sa
 
 1. Apklisto: busca Naranjita y mira quién la publica antes de instalar. Ficha: **Desarrollador: Equipo Naranjita** · *"Versión 1.2"* · *"Wallet de Bitcoin."* · **Novedades:** *"Copia de seguridad con 12 palabras. Recuperar tu wallet en otro teléfono."* Botón **Instalar** (es una instalación nueva: el teléfono viejo no la tiene). Pensamiento: *"Equipo Naranjita. La de siempre."*
 2. Abrir → **Bienvenida de la 1.2** con dos botones: **Crear una wallet nueva** y **Recuperar una wallet** (*"Con tus 12 palabras"*). Objetivo: **Crea una wallet y haz tu copia**.
-3. **Recuperar sin palabras** (recortable; solo si toca Recuperar): la pantalla pide 12 palabras. Pensamiento: *"Recuperar, no. Hoy toca una wallet nueva."* (vale también en la rama de 6.3) El jugador vuelve con Atrás.
+3. **Recuperar sin palabras** (solo si toca Recuperar): la pantalla pide 12 palabras. Pensamiento: *"Recuperar, no. Hoy toca una wallet nueva."* (vale también en la rama de 6.3) El jugador vuelve con Atrás.
 4. **Crear una wallet nueva** (`await: create_wallet`): pantalla **"Antes de recibir, tu copia de seguridad"** (sección 7.2). Botones **Ver mis 12 palabras** y, pequeño, **Más tarde**.
    - Si toca **Más tarde**: pensamiento *"Más tarde… Como anoche."* y la pantalla vuelve. (Las wallets reales dejan aplazarlo; aquí la historia no sigue sin copia.)
 5. **Ver mis 12 palabras** → **minijuego "La hoja"** (sección 5): escribir, la captura, comprobar y guardar.
@@ -176,8 +176,8 @@ Susurro (12:15, 22 %), con el indicador.
 
 1. Faro: *"Ayer perdiste 21 000 sats."* · *"Hoy sabes lo que valen 12 palabras."*
 2. Faro: *"Una wallet es tuya si las palabras son tuyas. Solo tuyas."*
-3. Banner de TeVeoTodus, *Familia* (sin `await`): *"Quisiera mandarte algo, pero por las vías de siempre tarda semanas y se queda un pedazo por el camino."* (gancho del capítulo 4: la remesa; la familia no sabe nada de Bitcoin, decidido el 9 de diciembre de 2026; sin cifras ni promesas)
-4. Jugador a Faro: *"Mi familia quiere mandarme algo, pero por donde siempre tarda y cobran. ¿Y con Bitcoin? ¿Hay que esperar un bloque cada vez?"* · Faro: *"Para eso hay otro camino. Más rápido. Mañana."*
+3. Banner de TeVeoTodus, *Tía Carmen*, la tía que vive fuera (sin `await`): *"Quisiera mandarte algo, pero por las vías de siempre tarda semanas y se queda un pedazo por el camino."* (gancho del capítulo 4: la remesa; la familia no sabe nada de Bitcoin, decidido el 9 de diciembre de 2026; sin cifras ni promesas)
+4. Jugador a Faro: *"Mi tía Carmen quiere mandarme algo desde fuera, pero por donde siempre tarda y cobran. ¿Y con Bitcoin? ¿Hay que esperar un bloque cada vez?"* · Faro: *"Para eso hay otro camino. Más rápido. Mañana."*
 5. Pensamiento: *"Y el lápiz, a devolvérselo a Mayra. Ya no me hace falta."* (cambio del 9 de diciembre de 2026: antes iba en E4, y el lápiz seguía en la mesa del minijuego) · *"Este teléfono no aguanta nada. Pero la hoja, sí."* · *"Si algún día cambio de wallet, lo mejor es que la nueva me dé palabras nuevas, y pasar ahí los sats."* · *"Aunque con estas 12 también podría recuperarlos en otra wallet compatible."* · *"Las que sean, a un papel. Y a un sitio que solo sepa yo."* (decisión de la persona, 9 de diciembre de 2026, §16.18: la lección para la vida real, sin "de verdad" ni mención del juego) Objetivo oculto (`objective: null`).
 6. **"Fin del capítulo 3"** (`title_card`) → **portada del capítulo 4**: IMG-006 con *"Capítulo 4: El rayo"*. `next: end`.
 
@@ -237,7 +237,7 @@ Susurro (12:15, 22 %), con el indicador.
 | 1 | Entrada | La hoja en blanco sobre la mesa. Pensamiento: *"La hoja de Mayra. Por fin."* |
 | 2 | Aviso de Naranjita (en el teléfono) | *"Asegúrate de que nadie mira."* · botón **Mostrar** (las palabras salen tapadas hasta tocarlo, como en las wallets reales). |
 | 3–6 | **Escribir** ×4 | El teléfono muestra la palabra 1; **Escribir**: la mano escribe *"1. …"* en el primer renglón y el teléfono pasa a la 2. Así hasta la 4. Pensamiento en la 1: *"En inglés. Letra a letra, que no se me escape ninguna."* |
-| 7 | **La captura** (recortable) | Pensamiento: *"Sería más rápido hacerle una captura."* Opciones: **Hacer una captura** · **Seguir escribiendo**. **Captura:** el teléfono parpadea: *"Esta pantalla no permite capturas."* Pensamiento: *"Y una foto acaba en la galería, en la nube o en cualquier chat."* · *"Y si pierdo el teléfono, la pierdo con él."* **Seguir:** pensamiento *"Mejor no. Dayana veía fotos de palabras en teléfonos rotos."* |
+| 7 | **La captura** | Pensamiento: *"Sería más rápido hacerle una captura."* Opciones: **Hacer una captura** · **Seguir escribiendo**. **Captura:** el teléfono parpadea: *"Esta pantalla no permite capturas."* Pensamiento: *"Y una foto acaba en la galería, en la nube o en cualquier chat."* · *"Y si pierdo el teléfono, la pierdo con él."* **Seguir:** pensamiento *"Mejor no. Dayana veía fotos de palabras en teléfonos rotos."* |
 | 8–15 | **Escribir** ×8 | Palabras 5 a 12. En la 12, pensamiento: *"Doce. En orden."* |
 | 16 | **Ya las escribí** | El teléfono muestra las 12 juntas y después las **tapa**. |
 | 17 | **Comprobar** | El teléfono pregunta por **tres posiciones** elegidas al azar por el motor (*"¿Cuál es la palabra 7?"*), una cada vez, con **cuatro opciones** (la buena y tres palabras BIP-39 que no están en la semilla). El jugador mira **la hoja**, no el teléfono. Fallo: *"Esa no es la palabra 7. Mírala en tu hoja."* y se vuelve a elegir. Al acertar las tres: *"Copia comprobada."* y el brillo naranja en el borde de la hoja. |
@@ -376,7 +376,7 @@ Desde que termina "La hoja", en las pantallas **Comprueba tu copia** y **Recuper
 
 - **Teléfono nuevo dentro de la historia** (línea `new_phone`, sección 13, punto 2). Al aplicarse:
   - **Apps:** solo las de la lista (TeVeoTodus, TuZona, Apklisto, Ajustes). Susurro y Naranjita desaparecen.
-  - **Mensajes y contactos por alias:** se vacían. TeVeoTodus vuelve con la línea: sus chats de ambiente (`phone.chats`: *Grupo del barrio*, *Familia*) aparecen sin mensajes anteriores.
+  - **Mensajes y contactos por alias:** se vacían. TeVeoTodus vuelve con la línea: sus chats de ambiente (`phone.chats`: *Grupo del barrio*, *Tía Carmen*) aparecen sin mensajes anteriores.
   - **Naranjita:** se borra todo (versión, semilla, dirección, saldo y movimientos). **La semilla vieja no se guarda en ningún sitio**: el motor la borra de verdad.
   - **Aspecto:** otro fondo de pantalla (un gris más viejo) y la barra de estado igual. La batería baja más deprisa entre escenas (lo ponen los `battery` del guion: 38, 35, 31, 28, 22).
   - **Se conserva:** nombre y género, variables, el indicador "Tu dinero" (los pesos están en el banco), los avatares-seña de los vecinos.
@@ -442,7 +442,7 @@ Reglas de siempre: ilustración plana o cómic, contorno negro limpio, primera p
 
 **No se encargan (lo hace el motor):** la pantalla negra de "Esa noche…", el efecto de la pantalla rajada, el teléfono viejo como interfaz, lo escrito en la hoja (renglones, números y palabras con letra a mano), las palabras en el teléfono, las pantallas de Naranjita 1.2, "Tu hoja".
 
-**Prescindibles si hace falta recortar:** IMG-003 e IMG-004.
+**Prescindibles si una imagen no llega:** IMG-003 e IMG-004.
 
 **Presupuesto:** unas 3 viñetas (≈ 450–600 KB) más el fondo y la lámina (≈ 120–180 KB).
 
@@ -476,7 +476,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 ## 14. Criterios de aceptación
 
 **Duración y flujo**
-- [ ] Una persona que lee a ritmo normal termina el capítulo en unos 16–17 minutos (tres personas, Android de gama baja), sin contar la rama de la palabra 3.
+- [ ] Se mide cuánto tarda una persona que lee a ritmo normal (tres personas, Android de gama baja), sin contar la rama de la palabra 3; la estimación es de 16–17 minutos (referencia; no es un límite).
 - [ ] Empieza la tarde del día siguiente al capítulo 2 y sigue a la mañana siguiente, en el mismo mes, con el indicador en E1, E3 y E7.
 - [ ] Nada avanza solo por tiempo; el minijuego no tiene cronómetro.
 - [ ] El panel de objetivos sigue el orden de §4.8. Cada acción que espera el guion tiene pista, también dentro del minijuego.
@@ -556,7 +556,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 10. **¿"Salva" en boca de Dayana?** Es como se dice en Cuba. **Recomendación:** sí, una vez, en un vecino; Naranjita y Faro dicen "copia de seguridad". **Decidido:** se sigue la recomendación.
 11. **¿"Ver mis 12 palabras" en Ajustes de la 1.2?** Las wallets reales lo tienen. **Recomendación:** no en la 1.2: no hace falta para el capítulo y evita enseñar a sacarlas a pantalla sin necesidad. Puede llegar en una versión posterior con un aviso. **Decidido:** se sigue la recomendación.
 12. **La mecánica de las 12 palabras de la graduación** (`game-design.md`: "en cada capítulo el jugador gana una palabra"). Los capítulos 1 y 2 no dan ninguna. Si empieza aquí, choca de frente con la lección del capítulo ("nadie te da ni te pide palabras") y adelanta el giro. **Recomendación:** que este capítulo no dé ninguna palabra y que la mecánica se rediseñe aparte (por ejemplo, que las palabras aparezcan como pistas sueltas a partir del capítulo 4). Ver también la nota de la estafa del cebo en §15: la graduación tiene que enseñar que una semilla que te dan nunca es tuya. **Decidido:** se sigue la recomendación.
-13. **Duración:** unos 16:15–16:45 tras la revisión (E6 es más larga), por encima del objetivo, como el capítulo 2. **Recomendación:** aceptar 16–17 minutos, con el orden de recorte de §4. **Decidido:** se sigue la recomendación.
+13. **Duración:** unos 16:15–16:45 tras la revisión (E6 es más larga), por encima del objetivo, como el capítulo 2. **Recomendación:** aceptar 16–17 minutos, con el orden de recorte de §4. **Decidido:** se sigue la recomendación. (Sustituido el 9 de diciembre de 2026: la duración es solo una referencia y no se recorta nada por tiempo.)
 14. **¿Escribir con un toque por palabra o eligiendo la grafía correcta?** Elegir entre "cradle / cradel / craddle" enseñaría a fijarse en cada letra, pero son 12 decisiones más. **Recomendación:** un toque por palabra y un pensamiento sobre las letras; el cuidado al escribir lo refuerza el manual. **Decidido:** se sigue la recomendación.
 15. **Recuperar: ¿teclado con sugerencias o elegir entre cuatro?** **Recomendación:** teclado con sugerencias de la lista BIP-39, como en las wallets reales; la versión mínima, cuatro opciones por casilla. **Decidido:** se sigue la recomendación.
 16. **El avatar del falso soporte** reutiliza el icono de Naranjita Max: una naranja copiada, casi igual a la buena. Enseña que un avatar se copia fácil, pero mete en un chat una imagen naranja que no es Bitcoin (el naranja es solo para Bitcoin) y adelanta el regreso de Naranjita Max del capítulo 7. Alternativas: un avatar gris con una naranja dibujada a trazo (copia torpe, sin naranja), o el avatar genérico. **Recomendación:** el icono de Naranjita Max, porque es exactamente lo que hace un estafador y ya es "la copia" para el jugador. **Decidido:** el icono de Naranjita Max.

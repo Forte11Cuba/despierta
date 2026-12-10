@@ -68,7 +68,7 @@ phone:
   chats:
     teveotodus:
       - { name: Grupo del barrio, preview: "¿A alguien le llegó la corriente?", sender: Mayra }
-      - { name: Familia, preview: Avísame cuando tengas corriente. }
+      - { name: Tía Carmen, preview: Avísame cuando tengas corriente. }
 
 # --- Naranjita 1.2 (esquema §2.5; spec §7) ------------------------------------------
 # Copia de seguridad y recuperar. Pantallas y textos del motor. La semilla la genera el motor con
@@ -80,7 +80,7 @@ naranjita:
   whats_new: Copia de seguridad con 12 palabras. Recuperar tu wallet en otro teléfono.
   verify_words: 3            # Comprueba tu copia: tres posiciones al azar (spec §5.3, paso 17)
   # Pensamientos que el motor muestra cuando el jugador toca ciertos botones mientras se espera
-  # `create_wallet` (spec §4.4, pasos 3 y 4) o `restore_wallet` (spec §7.4). Recortable:
+  # `create_wallet` (spec §4.4, pasos 3 y 4) o `restore_wallet` (spec §7.4). También
   # `restore_without_words` (spec §4). Vale en E4 y en la rama de E5 (wallet nueva).
   thoughts:
     later: Más tarde… Como anoche.
@@ -121,8 +121,8 @@ salary:
     rate:
       value: 515
       unit: CUP por 1 USD
-      source: elTOQUE, TRMI (en el juego, elTope). Interpolado entre 500 (10 feb 2026) y 545 (13 may 2026)
-      date: "marzo de 2026 (interpolado)"   # REVISAR: dato exacto de elTOQUE
+      source: "Valor de referencia del juego (elTope, ficticio). Nota histórica: se inspiró en la TRMI de elTOQUE, interpolada entre 500 (10 feb 2026) y 545 (13 may 2026)"
+      date: "marzo de 2026"   # Valores de referencia del juego: no dependen de datos reales (decidido el 9 dic 2026)
     huevo:
       value: 127
       unit: CUP la unidad
@@ -190,7 +190,7 @@ minigames:
       start: La hoja de Mayra. Por fin.
       first: En inglés. Letra a letra, que no se me escape ninguna.
       last: Doce. En orden.
-    # La tentación de la captura (spec §5.3, paso 7). Recortable (spec §4). La captura nunca se hace.
+    # La tentación de la captura (spec §5.3, paso 7). La captura nunca se hace.
     screenshot:
       after: 4
       thought: Sería más rápido hacerle una captura.
@@ -513,7 +513,7 @@ scenes:
         thought: true
         text: Vacía. Los mensajes con Faro se fueron con el teléfono.
 
-      # Comprobación de identidad (recortable, spec §4): Faro no se fía de un alias nuevo.
+      # Comprobación de identidad (spec §4): Faro no se fía de un alias nuevo.
       # No se explica: se ve.
       - id: l10
         speaker: guide
@@ -1252,14 +1252,16 @@ scenes:
         text: Una wallet es tuya si las palabras son tuyas. Solo tuyas.
       # Gancho del capítulo 4: la remesa. La familia no sabe nada de Bitcoin (decidido el 9 dic
       # 2026): es el jugador quien lo piensa. Sin cifras ni promesas. Ambiente: sin `await`.
+      # Quien escribe es Tía Carmen, la que vive fuera (decidido el 9 dic 2026: dos tías con
+      # nombre; Tía Marta vive en el barrio y aparece en el capítulo 6).
       - id: l5
         speaker: system
         notify: teveotodus
-        from: Familia
+        from: Tía Carmen
         text: Quisiera mandarte algo, pero por las vías de siempre tarda semanas y se queda un pedazo por el camino.
       - id: l6
         speaker: player
-        text: Mi familia quiere mandarme algo, pero por donde siempre tarda y cobran. ¿Y con Bitcoin? ¿Hay que esperar un bloque cada vez?
+        text: Mi tía Carmen quiere mandarme algo desde fuera, pero por donde siempre tarda y cobran. ¿Y con Bitcoin? ¿Hay que esperar un bloque cada vez?
       - id: l7
         speaker: guide
         text: Para eso hay otro camino. Más rápido. Mañana.

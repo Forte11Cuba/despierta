@@ -8,6 +8,8 @@ import 'package:despierta/engine/game_state.dart';
 import 'package:despierta/engine/loader.dart';
 import 'package:despierta/engine/model.dart';
 import 'package:despierta/engine/story_engine.dart';
+import 'package:despierta/minigames/channel/channel_game.dart';
+import 'package:despierta/minigames/route/route_game.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'chapter3_test.dart' show chapter2End, loadChapter3, playChapter3;
@@ -80,6 +82,27 @@ void chapter4Step(StoryEngine e) {
 }
 
 void main() {
+  test('"Dos cubos" y "La ruta": el motor pone el nombre del jugador donde el guion dice {nombre}', () {
+    final ch = loadChapter4();
+    final e = StoryEngine(chapter: ch, state: GameState.start(ch)..name = 'Hermenegildita')..start();
+    final cubos = ch.minigames['cubos'] as ChannelSpec;
+    final ruta = ch.minigames['ruta'] as RouteSpec;
+    expect(e.text(cubos.labels['you']!), 'Hermenegildita');
+    expect(e.text(ruta.labels['you']!), 'Hermenegildita');
+    // Ningún texto de los dos minijuegos se queda con {nombre} sin sustituir.
+    final texts = <GText>[
+      ...cubos.labels.values,
+      ...cubos.hints.values,
+      for (final s in cubos.steps) ...[?s.say?.text, ?s.line, ?s.refuse, ?s.ask?.text, ?s.wrong],
+      ...ruta.labels.values,
+    ];
+    for (final t in texts) {
+      expect(e.text(t), isNot(contains('{nombre}')));
+    }
+    final close = cubos.steps.firstWhere((s) => s.kind == ChannelStepKind.close);
+    expect(e.text(close.line!), contains('Hermenegildita'));
+  });
+
   test('continúa del capítulo 3 y se juega entero: 10 000 → 200 + 9 800 → no cabe → 1 800 → 9 800', () {
     final prev = chapter2End();
     final ch3 = loadChapter3();
@@ -136,8 +159,9 @@ void main() {
     final w = e.naranjita!;
     expect(e.lnSuggestOpen, 10000);
     expect(e.lnFees, {'low': 100, 'normal': 200, 'high': 600});
+    final oc = e.pendingAwait!.data! as OpenChannelAwait;
     expect(e.naranjitaOpenChannel(9000, 'normal'), isNull);
-    expect(e.flashThought, 'Todo: los 10 000.');
+    expect(e.flashThought, e.text(oc.otherAmount!), reason: 'El pensamiento `other_amount` del guion');
     e.advance();
     expect(e.naranjitaOpenChannel(10000, 'low'), isNull);
     expect(e.flashThought, 'Como Rolando. Mejor la normal.');

@@ -68,6 +68,46 @@ void main() {
     expect(c.engine.state.phone.signs, contains('Yunior'));
   });
 
+  testWidgets('START=06-the-plaza/s7-noche: Rolando pregunta por TeVeoTodus y se llega al final', (tester) async {
+    tester.view.physicalSize = const Size(720, 1520);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final store = MemorySaveStore();
+    final c = (await tester.runAsync(() => GameController.load(store: store, start: '06-the-plaza/s7-noche')))!;
+    final e = c.engine;
+    expect((e.chapter.folder, e.scene.id), ('06-the-plaza', 's7-noche'));
+    expect(e.mostron!.trade('venta2'), isNotNull);
+    await tester.pumpWidget(DespiertaApp(controller: c));
+    final tries = <String, int>{};
+    for (var i = 0; i < 200 && e.phase != Phase.ended; i++) {
+      final l = e.currentLine;
+      if (e.awaits(AwaitKind.notification)) {
+        e.tapBanner();
+      } else if (e.awaitedApp != null) {
+        if (e.screenApp != 'home') e.goBack();
+        e.openApp(e.awaitedApp!);
+      } else if (l?.choices != null) {
+        // Si una respuesta no avanza, la siguiente vez se prueba otra.
+        final key = '${e.scene.id}/${l!.id}';
+        final n = tries[key] = (tries[key] ?? -1) + 1;
+        e.choose(n % l.choices!.length);
+      } else {
+        e.advance();
+      }
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(e.phase, Phase.ended);
+    expect(tester.takeException(), isNull);
+
+    // Y una partida guardada en la escena vieja `s7-faro` se retoma en `s7-noche`, no en el Prólogo.
+    final saved = (await store.read('save'))!..['scene'] = 's7-faro';
+    saved['ended'] = false;
+    final old = MemorySaveStore();
+    await old.write('save', saved);
+    final c2 = (await tester.runAsync(() => GameController.load(store: old)))!;
+    expect((c2.engine.chapter.folder, c2.engine.scene.id), ('06-the-plaza', 's7-noche'));
+  });
+
   test('START solo se lee en depuración', () {
     expect(GameController.debugGender, 'n');
     expect(StoryEngine.installTime, isNotNull);

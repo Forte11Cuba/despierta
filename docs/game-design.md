@@ -37,9 +37,9 @@ Los detalles técnicos están en [architecture.md](architecture.md).
 | 4 | **El rayo** | Lightning | Serie de minijuegos "La ruta" (ver abajo) |
 | 5 | **El apagón** | Cashu y ElCaju sin internet | Giro: Rolando no puede sacar de Happy Pay (exchange de custodia inventado) |
 | 6 | **La plaza** | P2P sin KYC con Mostro | **Prioritario.** Comprar, vender y una disputa como jefe final |
-| 7 | **Los Agentes** | Estafas y phishing | ¿Capítulo propio o dentro de La plaza y del resto de la historia? Por decidir |
+| 7 | **El anzuelo** | Estafas y phishing | Capítulo propio con Los Agentes, que recoge lo que ya se repartió (Naranjita Max en el 1, la palabra 3 en el 3, Sijú en el 6) |
 | 8 | **La fortaleza** | On-chain, comisiones, hardware wallet | "La subasta de la mempool" |
-| 9 | **Fuera del Simulador** | Graduación | Ver "Mecánica de las 12 palabras" |
+| 9 | **El faro** | Graduación: llevarte lo tuyo, la despedida de Faro y despertar a otro | Antes "Fuera del Simulador" (título cambiado el 9 de diciembre de 2026). Borrador en [specs/09-the-lighthouse.md](../specs/09-the-lighthouse.md); sustituiría la "Mecánica de las 12 palabras" (pendiente de decisión) |
 
 ## Prólogo "Despierta": primer borrador
 
@@ -65,8 +65,9 @@ Los detalles técnicos están en [architecture.md](architecture.md).
 Decidido el 7 de diciembre de 2026.
 
 - **Faro** es el número desconocido que te despierta y el hilo de toda la historia. Nunca enseña la cara ni dice su nombre real; su foto de perfil es un faro naranja. Escribe mensajes cortos, con algo de misterio y humor seco, y hace preguntas en lugar de dar respuestas ("¿Y quién decide cuántos billetes hay?"). Nunca habla de sí en masculino ni en femenino.
-- **Cada capítulo puede tener su guía local:** alguien del barrio que domina ese tema y a quien Faro te presenta. Aprendes de una red de personas, no de una autoridad única, como en Bitcoin.
+- **Cada capítulo puede tener su guía local:** alguien del barrio que domina ese tema y a quien Faro te presenta (hasta el capítulo 5; después, el jugador ya conoce al barrio). Aprendes de una red de personas, no de una autoridad única, como en Bitcoin.
 - **Faro es de fiar.** No se le pone bajo sospecha en el giro final. Su lección es "no me creas: compruébalo".
+- **Faro se va retirando** (decidido el 9 de diciembre de 2026). Desde el capítulo 6 aparece cada vez menos y el protagonista aprende con la gente del barrio y empieza a explicar por su cuenta (en el cierre del 6, Rolando pregunta y el jugador explica). En el capítulo 9 Faro se despide, como Satoshi ("Voy a estar en otras cosas"), y su chat queda en silencio. El final: "Ahora te toca a ti despertar a alguien."
 
 ### Apps de mensajería
 
@@ -84,7 +85,7 @@ Decidido el 8 de diciembre de 2026.
 
 - **Te guía Faro** (sin guía local en este capítulo). Responde a la pregunta que dejó el Prólogo: ¿quién decide cuánto vale tu dinero?
 - **Empieza a la mañana siguiente** del día en que seguiste la luz, en ese mismo mes (marzo, junio o septiembre de 2026), con su precio del dólar.
-- **Minijuegos:** el trueque y la imprenta. **Duración:** 10–15 minutos. Aparece por primera vez la palabra "Bitcoin".
+- **Minijuegos:** el trueque y la imprenta. **Duración:** unos 15–16 minutos, como referencia (la duración no es un límite en ningún capítulo y no se recorta nada por tiempo; decisión de la persona, 9 de diciembre de 2026). La versión mínima de un minijuego o capítulo es solo un respaldo para el motor; no se usa para acortar el capítulo. Aparece por primera vez la palabra "Bitcoin".
 - **Naranjita** es la wallet propia del juego (logo: una naranja; es el único icono naranja del teléfono). Se instala desde Apklisto y **gana funciones con cada actualización**, capítulo a capítulo: recibir los primeros sats (cap. 1), las 12 palabras (cap. 3), Lightning (cap. 4)… Las apps reales (LaChispa, ElCaju, Mostro) se nombran y se comparan, y se usan en el Modo Simulador real.
 - **La semilla se genera en cada teléfono** al instalar Naranjita, como en una wallet real; la dirección sale de ella (regtest, `bcrt1q…`). En el capítulo 1 no se muestra ni se nombra. La primera versión es solo local: la app simula el envío y la confirmación; el Modo Simulador real usará las mismas direcciones.
 - **Gancho del capítulo 3:** el jugador recibe sats antes de tener copia de seguridad (decidido). En el capítulo 3 **pierde su dinero** (pierde el móvil, se lo roban o se le rompe) y entonces aprende a hacer la copia de seguridad con las 12 palabras y a recuperar la wallet.
@@ -136,11 +137,11 @@ El detalle, las alternativas descartadas y los costes están en [architecture.md
 
 - **El Simulador:** regtest con bitcoind, nodos LN, LNbits, una mint Cashu, mostrod y un relay Nostr, todo en Docker. Es **un solo entorno compartido** con cuentas por alumno, en un VPS de 4–8 GB (~€5–12 al mes), y en los talleres corre en una Raspberry Pi o una laptop sin internet.
 - **El Director del juego:** backend en Rust que comprueba los retos con código determinista consultando regtest (¿abrió el canal?, ¿pagó la factura?). Sin conexión, el propio juego verifica los retos simulados.
-- **Los NPC:** Faro y las guías locales, los Agentes estafadores (siempre dentro del juego y etiquetados) y las contrapartes de Mostro siguen **diálogos con guion**. Un chat con IA en vivo podría ser un modo opcional en línea.
+- **Los NPC:** Faro y las guías locales, los Agentes estafadores (personajes inventados: sin etiqueta en pantalla, con datos que no existen fuera del juego; ver `content/canon/tone.md`) y las contrapartes de Mostro siguen **diálogos con guion**. Un chat con IA en vivo podría ser un modo opcional en línea.
 - **Revisión humana:** todo el contenido se revisa antes de publicarse: exactitud técnica, tono y seguridad del alumno.
 
 ## Preguntas abiertas
 
 - **Guías locales:** quién guía cada capítulo. Se decide en la spec de cada uno.
-- **Los Agentes:** ¿capítulo propio o repartido por la historia?
+- ~~**Los Agentes:** ¿capítulo propio o repartido por la historia?~~ Decidido (9 de diciembre de 2026): **capítulo propio**, el 7, "El anzuelo".
 - **Apps reales para el Modo Simulador real:** comprobar LaChispa con el LNbits del curso, ElCaju o una wallet Cashu con la mint del curso, y Mostro móvil con un mostrod y un relay propios. No bloquea el MVP.

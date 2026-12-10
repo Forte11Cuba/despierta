@@ -1,7 +1,7 @@
-// Interfaz de "Los vales" (script.md §12.11), plano "mesa" de día: los vecinos alrededor (sus
-// manos y su teléfono, por su seña), tus manos abajo, los vales de la mesa delante (con su QR falso
-// y su cifra) y tu teléfono con Marañón dibujado por el motor. Nada naranja: las fichas y los vales
-// son grises. Sin cronómetro; no se puede perder. 360×640 dp.
+// Interfaz de "Los vales" (script.md §12.11), plano "mesa" de día: los vecinos alrededor de la mesa
+// (sus manos con su teléfono, entrando cada uno por su borde), tus manos abajo, el vale delante (con
+// su QR falso y su cifra) y tu teléfono (pieza del kit) con Marañón pintado en su pantalla. Nada
+// naranja: las fichas y los vales son grises. Sin cronómetro; no se puede perder. 360×640 dp.
 
 import 'dart:async';
 
@@ -11,6 +11,7 @@ import '../../bitcoin_apps/maranon/voucher_view.dart';
 import '../../engine/model.dart';
 import '../../phone/app_icons.dart';
 import '../../phone/comic_view.dart' show ThoughtCloud;
+import '../../phone/screen_quad.dart';
 import '../../phone/ui_strings.dart';
 import '../ledger/ledger_game.dart' show LedgerSay;
 import '../table/table_stage.dart';
@@ -31,6 +32,7 @@ class VouchersView extends StatefulWidget {
     this.paper = const {},
     this.vars = const {},
     this.voucherTokens = const {},
+    this.voucherAmounts = const {},
     this.spentByOther = const {},
     this.mintName = '',
     this.voucher,
@@ -44,9 +46,12 @@ class VouchersView extends StatefulWidget {
   final Set<String> paper;
   final Map<String, int> vars;
   final Map<String, List<int>> voucherTokens;
+
+  /// Lo que vale cada vale (para "N sats canjeados." en el teléfono de otro).
+  final Map<String, int> voucherAmounts;
   final Set<String> spentByOther;
   final String mintName;
-  final ({String id, String token, int amount, List<double>? screen})? Function(String id)? voucher;
+  final VoucherDrawing? Function(String id)? voucher;
   final String folder;
   final String gender;
   final void Function(List<int> tokens, Set<String> paper) onComplete;
@@ -133,7 +138,9 @@ class _VouchersViewState extends State<VouchersView> {
         VouchersStepKind.otherScan => TableBubble(
           key: const ValueKey('vo-other-scan'),
           name: name(s.seat!),
-          text: widget.spentByOther.contains(s.voucher) ? UiStrings.mrSpent : UiStrings.mrRedeemedLoose,
+          text: widget.spentByOther.contains(s.voucher)
+              ? UiStrings.mrSpent
+              : UiStrings.mrRedeemed(widget.voucherAmounts[s.voucher] ?? 0),
         ),
         VouchersStepKind.pass => TableBubble(
           key: const ValueKey('vo-pass'),
@@ -173,6 +180,16 @@ class _VouchersViewState extends State<VouchersView> {
     }
 
     final seats = widget.spec.seats;
+    final status = switch (game.scan) {
+      ScanPhase.checking => UiStrings.mrChecking(widget.mintName),
+      // Solo "500 sats canjeados.": las fichas sueltas que se comprueban con el vale (`check`) ya
+      // estaban en el saldo, y un "Canjeadas." debajo se leía repetido.
+      ScanPhase.done => UiStrings.mrRedeemed(widget.voucherTokens[s?.voucher]?.fold<int>(0, (a, b) => a + b) ?? 0),
+      ScanPhase.idle => '',
+    };
+    final balance =
+        '${widget.spec.labels['balance'] == null ? '' : t(widget.spec.labels['balance']!)}: '
+        '${UiStrings.sats(game.balance)}';
     return GestureDetector(
       key: const ValueKey('vouchers-table'),
       behavior: HitTestBehavior.opaque,
@@ -182,89 +199,85 @@ class _VouchersViewState extends State<VouchersView> {
         background: widget.spec.background,
         folder: widget.folder,
         lamp: const Alignment(0, -0.4),
-        objects: [
-          for (var i = 0; i < seats.length && i < 3; i++) ...[
-            TableObject(neighborHands(seats[i].sign, 'apoyadas'), Rect.fromLTWH(14 + i * 116.0, 150, 100, 70)),
-            TableObject('telefono-vecino', Rect.fromLTWH(40 + i * 116.0, 214, 50, 80)),
-          ],
-          TableObject(playerHands(widget.gender, 'apoyadas'), const Rect.fromLTWH(100, 500, 160, 100)),
-        ],
-        writing: [
-          for (var i = 0; i < seats.length && i < 3; i++)
-            Positioned(
-              left: 14 + i * 116.0,
-              top: 296,
-              width: 100,
-              child: Text(
-                t(seats[i].name),
-                textAlign: TextAlign.center,
-                style: hand(17, color: Colors.white),
-              ),
-            ),
-          // Los vales de la mesa.
+        // De día: como mucho un 40 %, como en "Dos cubos".
+        backgroundDim: const Color(0x66000000),
+        // Tus manos, tu teléfono y el vale van juntos, pegados al borde de abajo de la pantalla, por
+        // encima de los botones (que tapan solo el corte de la manga).
+        bottom: [
+          PlayerHandsAtEdge(
+            playerHands(widget.gender, 'apoyadas'),
+            left: VouchersLayout.hands.left,
+            width: VouchersLayout.hands.width,
+            sink: VouchersLayout.handsSink,
+          ),
           for (var i = 0; i < widget.spec.table.length; i++)
             if (widget.voucher?.call(widget.spec.table[i]) case final v?)
               Positioned(
-                left: 40 + i * 90.0,
-                top: 380,
+                left: VouchersLayout.voucher.left + i * 24,
+                top: VouchersLayout.voucher.top + i * 18,
                 child: GestureDetector(
                   key: ValueKey('vo-voucher-${v.id}'),
                   onTap: () => _touch(v.id),
                   child: Opacity(
-                    opacity: game.redeemed.contains(v.id) ? 0.45 : 1,
-                    child: VoucherPaper(
-                      voucher: v,
-                      size: 80,
-                      kit: game.redeemed.contains(v.id) ? 'vale-arrugado' : 'vale',
-                    ),
+                    opacity: game.redeemed.contains(v.id) ? 0.6 : 1,
+                    child: game.redeemed.contains(v.id)
+                        // Canjeado: arrugado y apartado.
+                        ? VoucherPaper(
+                            voucher: v,
+                            width: VouchersLayout.crumpledWidth,
+                            kit: 'vale-arrugado',
+                            shadow: true,
+                          )
+                        : VoucherPaper(voucher: v, width: VouchersLayout.voucher.width, shadow: true),
                   ),
                 ),
               ),
-          // Tu teléfono, con Marañón.
           Positioned(
-            left: 210,
-            top: 360,
-            width: 130,
-            height: 140,
-            child: Container(
+            left: VouchersLayout.phone.left,
+            top: VouchersLayout.phone.top,
+            child: PhoneWithScreen(
               key: ValueKey('vo-phone-${game.balance}'),
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(color: const Color(0xFF1B1E21), borderRadius: BorderRadius.circular(14)),
-              child: Column(
-                children: [
-                  const AppIcon('maranon', size: 26),
-                  const SizedBox(height: 4),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      '${widget.spec.labels['balance'] == null ? '' : t(widget.spec.labels['balance']!)}: '
-                      '${UiStrings.sats(game.balance)}',
-                      style: const TextStyle(color: Colors.white, fontSize: 12.5),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Expanded(
-                    child: Text(
-                      switch (game.scan) {
-                        ScanPhase.checking => UiStrings.mrChecking(widget.mintName),
-                        ScanPhase.done => [
-                          UiStrings.mrRedeemed(widget.voucherTokens[s?.voucher]?.fold<int>(0, (a, b) => a + b) ?? 0),
-                          if (s?.check.isNotEmpty ?? false) UiStrings.mrRedeemedLoose,
-                        ].join('\n'),
-                        ScanPhase.idle => '',
-                      },
-                      key: ValueKey('vo-scan-${game.scan.name}'),
-                      style: const TextStyle(color: Color(0xFFD5D8DB), fontSize: 11.5, height: 1.25),
-                    ),
-                  ),
-                ],
-              ),
+              width: VouchersLayout.phone.width,
+              child: _MaranonScreen(balance: balance, status: status, statusKey: ValueKey('vo-scan-${game.scan.name}')),
             ),
           ),
+        ],
+        writing: [
+          // Los vecinos alrededor de la mesa, con el brazo entrando desde su borde y la manga fuera
+          // de la pantalla: Mercy por la izquierda, Yunior por arriba, Rolando por la derecha.
+          for (var i = 0; i < seats.length && i < 3; i++) ...[
+            VouchersLayout.seat(
+              i,
+              KitPiece(
+                neighborHands(seats[i].sign, 'sujeta', fallback: const ['apoyadas']),
+                key: ValueKey('vo-hands-${seats[i].id}'),
+                width: VouchersLayout.seatWidth,
+                turns: VouchersLayout.seatTurns[i],
+              ),
+            ),
+            // La pieza `sujeta` de Yunior es el puño, sin teléfono: el suyo, en la mesa.
+            if (!neighborHolds(seats[i].sign))
+              Positioned(
+                left: VouchersLayout.loosePhone[i].dx,
+                top: VouchersLayout.loosePhone[i].dy,
+                child: const KitPiece('telefono-vecino', width: 46),
+              ),
+          ],
+          for (var i = 0; i < seats.length && i < 3; i++)
+            Positioned(
+              left: VouchersLayout.names[i].dx,
+              top: VouchersLayout.names[i].dy,
+              width: 110,
+              child: Text(
+                t(seats[i].name),
+                textAlign: TextAlign.center,
+                style: hand(17, color: Colors.white).copyWith(shadows: _shadow),
+              ),
+            ),
           if (s?.kind == VouchersStepKind.keep)
             Positioned(
-              left: 20,
-              top: 300,
+              left: VouchersLayout.keep.dx,
+              top: VouchersLayout.keep.dy,
               child: Row(
                 children: [
                   for (final o in s!.options)
@@ -280,7 +293,10 @@ class _VouchersViewState extends State<VouchersView> {
                               borderRadius: BorderRadius.circular(4),
                             ),
                           ),
-                          Text(UiStrings.groupThousands(o.amount), style: hand(15, color: Colors.white)),
+                          Text(
+                            UiStrings.groupThousands(o.amount),
+                            style: hand(15, color: Colors.white).copyWith(shadows: _shadow),
+                          ),
                         ],
                       ),
                     ),
@@ -325,6 +341,180 @@ class _VouchersViewState extends State<VouchersView> {
           ),
         ),
       ),
+    );
+  }
+}
+
+const _shadow = [Shadow(color: Color(0xCC000000), blurRadius: 4, offset: Offset(0, 1))];
+
+/// ¿La pieza `sujeta` de este vecino lleva el teléfono en la mano? (La de Yunior es el puño.)
+bool neighborHolds(String sign) => sign == 'mercy' || sign == 'rolando';
+
+/// Dónde va cada cosa en la mesa de "Los vales", en unidades del lienzo (360 × 640). Los vecinos y
+/// sus nombres, en el lienzo de arriba; tus manos, tu teléfono y el vale, en el de abajo
+/// (`TableStage.bottom`), pegados al borde de abajo de la pantalla.
+abstract final class VouchersLayout {
+  /// Ancho de la pieza de las manos de un vecino antes de girarla.
+  static const seatWidth = 124.0;
+
+  /// Cuartos de vuelta de cada asiento (en el sentido de las agujas del reloj). Las piezas `sujeta`
+  /// de Mercy y Rolando tienen los puños de las mangas en el borde izquierdo (arriba y abajo) y la
+  /// mano hacia la derecha: Mercy, sin girar; Rolando, media vuelta. La de Yunior (el puño), con la
+  /// manga arriba: sin girar.
+  static const seatTurns = [0, 0, 2];
+
+  /// Cuánto se mete la manga fuera de la pantalla.
+  static const sleeveOut = 26.0;
+
+  static Widget seat(int i, Widget child) => switch (i) {
+    0 => Positioned(left: -sleeveOut, top: 186, child: child),
+    1 => Positioned(left: 176, top: -sleeveOut + 8, child: child),
+    _ => Positioned(right: -sleeveOut, top: 196, child: child),
+  };
+
+  /// El teléfono en la mesa de quien no lo tiene en la mano (por asiento).
+  static const loosePhone = [Offset(70, 290), Offset(128, 60), Offset(250, 360)];
+
+  /// Nombres, por asiento.
+  static const names = [Offset(0, 368), Offset(222, 52), Offset(250, 172)];
+
+  /// Las barras de "qué te quedas".
+  static const keep = Offset(120, 180);
+
+  static const hands = Rect.fromLTWH(70, 0, 220, 0);
+  static const handsSink = 8.0;
+
+  /// El vale abierto: a 170 de ancho el QR se lee.
+  static const voucher = Rect.fromLTWH(8, 400, 170, 0);
+  static const crumpledWidth = 96.0;
+
+  /// Tu teléfono, delante de tus manos.
+  static const phone = Rect.fromLTWH(196, 372, 140, 0);
+}
+
+/// Una pieza del kit con su sombra (la silueta tintada y desplazada, sin desenfoque: barata),
+/// girada [turns] cuartos de vuelta en el sentido de las agujas del reloj.
+class KitPiece extends StatelessWidget {
+  const KitPiece(this.kit, {super.key, required this.width, this.turns = 0});
+
+  final String kit;
+
+  /// Ancho de la pieza antes de girarla.
+  final double width;
+  final int turns;
+
+  static const shadowOffset = Offset(4, 6);
+  static const shadowColor = Color(0x4D000000);
+
+  @override
+  Widget build(BuildContext context) {
+    Widget img({Color? tint}) => RotatedBox(
+      quarterTurns: turns,
+      child: SizedBox(
+        width: width,
+        child: KitObject(kit, width: width, fit: BoxFit.fitWidth, tint: tint),
+      ),
+    );
+    return IgnorePointer(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Transform.translate(
+            offset: shadowOffset,
+            child: img(tint: shadowColor),
+          ),
+          img(),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tu teléfono como objeto del kit (`telefono-viejo`, 188 × 320) con [child] pintado en su pantalla.
+class PhoneWithScreen extends StatelessWidget {
+  const PhoneWithScreen({super.key, required this.width, required this.child});
+
+  final double width;
+  final Widget child;
+
+  static const kit = 'telefono-viejo';
+  static const aspect = 188 / 320;
+
+  /// Las 4 esquinas de la pantalla en la pieza (fracciones medidas sobre el PNG).
+  static const screen = [0.125, 0.162, 0.838, 0.162, 0.838, 0.75, 0.125, 0.75];
+
+  @override
+  Widget build(BuildContext context) {
+    final size = Size(width, width / aspect);
+    final corners = [for (final c in cornersFrom(screen)!) Offset(c.dx * size.width, c.dy * size.height)];
+    return SizedBox.fromSize(
+      size: size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          KitPiece(kit, width: width),
+          QuadScreen(
+            corners: corners,
+            radius: 0.03,
+            builder: (s) => SizedBox.fromSize(size: s, child: child),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Marañón en la pantalla de tu teléfono: el saldo en fichas y lo que pasa al escanear.
+class _MaranonScreen extends StatelessWidget {
+  const _MaranonScreen({required this.balance, required this.status, required this.statusKey});
+
+  final String balance;
+  final String status;
+  final Key statusKey;
+
+  static const _design = 110.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final k = c.maxWidth / _design;
+        return ColoredBox(
+          color: const Color(0xFF1B1E21),
+          child: FittedBox(
+            fit: BoxFit.fill,
+            child: SizedBox(
+              width: _design,
+              height: c.maxHeight / k,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(6, 8, 6, 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Center(child: AppIcon('maranon', size: 26)),
+                    const SizedBox(height: 6),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        balance,
+                        style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Expanded(
+                      child: Text(
+                        status,
+                        key: statusKey,
+                        style: const TextStyle(color: Color(0xFFD5D8DB), fontSize: 11.5, height: 1.25),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

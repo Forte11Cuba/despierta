@@ -49,6 +49,14 @@ import 'quiz_view.dart';
 import 'secure_screen.dart';
 import '../minigames/table/table_stage.dart' show TablePaper, TableInk, hand;
 import 'setup_screen.dart';
+import 'apps/barter_chat_view.dart' show SignAvatar;
+import 'apps/tuzona_details.dart';
+import '../engine/tuzona_state.dart' show time12, tzAmount;
+import '../bitcoin_apps/mostron/mostron_app.dart';
+import '../minigames/escrow/escrow_game.dart';
+import '../minigames/escrow/escrow_view.dart';
+import '../minigames/dispute/dispute_game.dart';
+import '../minigames/dispute/dispute_view.dart';
 import 'theme.dart';
 import 'ui_strings.dart';
 
@@ -277,6 +285,7 @@ class PhoneShell extends StatelessWidget {
                                     showButton: !phoneNav,
                                     toggle: c.hintToggle,
                                     pulse: c.hintPulse,
+                                    sign: e.hintSign,
                                   ),
                                 ),
                               if (caption != null)
@@ -289,6 +298,25 @@ class PhoneShell extends StatelessWidget {
                               // Pensamiento (script.md §11): nube encima de la pantalla, no es un
                               // mensaje. El toque la cierra y no llega a la app de debajo (así no
                               // se toca sin querer un botón que estaba detrás).
+                              // Quien está al lado (`aside`, script.md §7.3): globo pequeño con su seña,
+                              // abajo, encima de la barra de acciones de la app. El toque lo cierra y no
+                              // llega a la app de debajo.
+                              if (e.aside != null && phoneThought == null)
+                                Positioned.fill(
+                                  child: GestureDetector(
+                                    key: const ValueKey('aside-overlay'),
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: e.waitsForTap ? e.advance : null,
+                                    child: Align(
+                                      alignment: Alignment.bottomCenter,
+                                      child: Padding(
+                                        // En Mostrón, encima de su barra de acciones y de sus pestañas.
+                                        padding: EdgeInsets.fromLTRB(12, 0, 12, e.screenApp == 'mostron' ? 132 : 84),
+                                        child: _AsideBubble(sign: e.aside!.sign, text: e.aside!.text),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               if (phoneThought != null)
                                 Positioned.fill(
                                   child: GestureDetector(
@@ -297,7 +325,10 @@ class PhoneShell extends StatelessWidget {
                                     onTap: e.waitsForTap ? e.advance : null,
                                     child: ColoredBox(
                                       color: const Color(0x66000000),
-                                      child: Center(
+                                      // Sobre una pantalla con datos que hay que leer (los Detalles de
+                                      // una transferencia), el pensamiento va abajo y no los tapa.
+                                      child: Align(
+                                        alignment: e.thoughtLow ? const Alignment(0, 0.96) : Alignment.center,
                                         child: Padding(
                                           padding: const EdgeInsets.symmetric(horizontal: 24),
                                           child: ThoughtCloud(phoneThought, tapHint: e.waitsForTap),
@@ -322,6 +353,7 @@ class PhoneShell extends StatelessWidget {
                           highlighted: highlightBackWhenAwaitingApp && e.suggestsBack,
                           onHint: (e.hint ?? e.fallbackHint) == null ? null : () => c.hintToggle.value++,
                           pulse: c.hintPulse,
+                          hintSign: e.hintSign,
                         ),
                     ],
                   ),
@@ -477,7 +509,7 @@ class PhoneShell extends StatelessWidget {
             key: ValueKey('blackout-${e.scene.id}'),
             spec: mg,
             text: e.text,
-            tokens: e.maranon?.of(mg.mint) ?? const [],
+            tokens: e.blackoutTokens(mg),
             paper: e.maranon?.paper ?? const {},
             mintName: mint?.name ?? mg.mint,
             mintUrl: mint?.url ?? 'https://mint.invalid',
@@ -498,6 +530,7 @@ class PhoneShell extends StatelessWidget {
             paper: e.maranon?.paper ?? const {},
             vars: e.state.vars,
             voucherTokens: {for (final v in mr?.vouchers ?? const <VoucherSpec>[]) v.id: v.tokens},
+            voucherAmounts: {for (final v in mr?.vouchers ?? const <VoucherSpec>[]) v.id: v.amount},
             spentByOther: {
               for (final v in mr?.vouchers ?? const <VoucherSpec>[])
                 if (v.spentByOther) v.id,
@@ -507,6 +540,49 @@ class PhoneShell extends StatelessWidget {
             folder: e.chapter.folder,
             gender: e.gender.name,
             onComplete: e.completeMaranonMinigame,
+          );
+        }
+        if (mg is EscrowSpec) {
+          return EscrowView(
+            key: ValueKey('escrow-${e.scene.id}'),
+            spec: mg,
+            text: e.text,
+            initialLog: e.minigameLog,
+            onLog: e.saveMinigame,
+            playerName: e.speakerName('player'),
+            gender: e.gender.name,
+            hintSign: e.hintSign,
+            onComplete: e.completeMinigame,
+          );
+        }
+        if (mg is DisputeSpec) {
+          final hold = e.chapter.naranjita?.hold;
+          return DisputeView(
+            key: ValueKey('dispute-${e.scene.id}'),
+            spec: mg,
+            text: e.text,
+            initialLog: e.minigameLog,
+            onLog: e.saveMinigame,
+            onResult: e.disputeResult,
+            onComplete: e.completeMinigame,
+            hintSign: e.hintSign,
+            holdCanceled: hold == null ? null : e.text(hold.canceled),
+            // La captura de tu Historial: lo que hay en él ahora (el pago de esta mañana y lo de
+            // ayer; ningún ingreso de quien dice haber pagado).
+            historyPreview: TzHistoryPreview(
+              rows: [
+                for (final x in e.tuzonaHistory.take(3))
+                  (
+                    x.incoming
+                        ? UiStrings.tzReceived
+                        : x.card != null
+                        ? UiStrings.tzBankShort(x.bank ?? '', x.card!)
+                        : (x.label ?? ''),
+                    '${e.tzDate(x.day)} ${time12(x.time)}',
+                    tzAmount(x.amount),
+                  ),
+              ],
+            ),
           );
         }
         if (mg is ChannelSpec) {
@@ -549,7 +625,8 @@ class PhoneShell extends StatelessWidget {
         final wallet = e.naranjita;
         if (e.screenApp == 'naranjita' && wallet != null) {
           return NaranjitaApp(
-            key: const ValueKey('naranjita-app'),
+            key: ValueKey('naranjita-app${e.naranjitaOpenCode == null ? '' : '-${e.naranjitaOpenCode}'}'),
+            openPayCode: e.naranjitaOpenCode,
             wallet: wallet,
             version: wallet.version,
             onStart: e.naranjitaStart,
@@ -598,7 +675,6 @@ class PhoneShell extends StatelessWidget {
                     pasted: e.naranjitaPasteInvoice,
                     fees: e.lnFees,
                     peer: e.chapter.naranjita?.lnPeer ?? '',
-                    noRoom: e.chapter.naranjita?.lnNoRoom == null ? null : e.text(e.chapter.naranjita!.lnNoRoom!),
                     feeNote: e.chapter.naranjita?.lnFeeNote == null ? null : e.text(e.chapter.naranjita!.lnFeeNote!),
                     suggestOpen: e.lnSuggestOpen,
                     suggestAmount: e.lnSuggestAmount,
@@ -608,7 +684,16 @@ class PhoneShell extends StatelessWidget {
                     guideCreate: e.awaits(AwaitKind.createInvoice),
                     guideCopy: e.awaits(AwaitKind.createInvoice),
                     guideScan: e.awaits(AwaitKind.scan),
-                    guidePayConfirm: e.awaits(AwaitKind.payInvoice),
+                    guidePayConfirm: e.awaits(AwaitKind.payInvoice) || e.awaits(AwaitKind.lock),
+                    hold: switch (e.chapter.naranjita?.hold) {
+                      final h? => {
+                        'pending': e.text(h.pending),
+                        'paid': e.text(h.paid),
+                        'canceled': e.text(h.canceled),
+                        'balance': e.text(h.balance),
+                      },
+                      null => null,
+                    },
                     guideDetails: e.awaits(AwaitKind.lnDetails),
                   ),
             onCopy: (a) {
@@ -627,6 +712,7 @@ class PhoneShell extends StatelessWidget {
           'notes' => NotesApp(c: c),
           'tuzona' => TuZonaApp(engine: e, hintShown: c.hintShown),
           'maranon' when e.maranon != null => MaranonApp(key: const ValueKey('maranon-app'), engine: e),
+          'mostron' => MostronApp(key: const ValueKey('mostron-app'), engine: e),
           final app? when chatApps.contains(app) => ChatApp(key: ValueKey(app), engine: e, app: app),
           // App sin pantalla todavía: vacía, nunca un id interno.
           _ => const ColoredBox(color: DColors.ink),
@@ -692,7 +778,10 @@ class _StatusBar extends StatelessWidget {
 
 /// Barra de navegación, como en Android: solo Atrás (de una conversación a la lista; de ahí, al inicio).
 class _NavBar extends StatelessWidget {
-  const _NavBar({required this.onBack, required this.highlighted, this.onHint, this.pulse});
+  const _NavBar({required this.onBack, required this.highlighted, this.onHint, this.pulse, this.hintSign});
+
+  /// `hint_sign`: la seña en el "?".
+  final String? hintSign;
 
   /// El "?" late (ver [HintLayer.pulse]).
   final ValueListenable<bool>? pulse;
@@ -720,7 +809,7 @@ class _NavBar extends StatelessWidget {
               top: 3,
               child: ValueListenableBuilder<bool>(
                 valueListenable: pulse ?? ValueNotifier(false),
-                builder: (_, p, _) => HelpButton(pulse: p, onTap: onHint!),
+                builder: (_, p, _) => HelpButton(pulse: p, sign: hintSign, onTap: onHint!),
               ),
             ),
         ],
@@ -964,4 +1053,38 @@ class YourSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+/// El globo de quien está al lado (`aside`): su seña y su comentario, con la raya.
+class _AsideBubble extends StatelessWidget {
+  const _AsideBubble({required this.sign, required this.text});
+
+  final String sign;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: ValueKey('aside-$sign'),
+    padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
+    decoration: BoxDecoration(
+      color: const Color(0xFFF4F1EA),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: const Color(0xFF8B939B)),
+      boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 8, offset: Offset(0, 2))],
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SignAvatar(
+          sign: sign,
+          size: 40,
+          fallback: const CircleAvatar(radius: 20, backgroundColor: Color(0xFF8B939B)),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(text, style: const TextStyle(color: TableInk.ink, fontSize: 15, height: 1.3)),
+        ),
+      ],
+    ),
+  );
 }
