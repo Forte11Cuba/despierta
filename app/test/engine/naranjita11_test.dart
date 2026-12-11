@@ -15,6 +15,7 @@ import 'package:despierta/minigames/ledger/ledger_game.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fixtures/chapter2_fixture.dart';
+import '../fixtures/sites.dart';
 
 const _mnemonic = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
 
@@ -191,7 +192,12 @@ void main() {
   final real = File('assets/content/chapters/02-everyones-ledger/script.yaml');
   test('el guion del capítulo 2 se lee y sus minijuegos cuadran', () {
     final characters = parseCharacters(File('assets/content/canon/characters.yaml').readAsStringSync());
-    final ch = parseChapter(real.readAsStringSync(), speakers: characters.keys.toSet(), folder: '02-everyones-ledger');
+    final ch = parseChapter(
+      real.readAsStringSync(),
+      speakers: characters.keys.toSet(),
+      folder: '02-everyones-ledger',
+      sites: contentSites,
+    );
     final ledger = LedgerGame(ch.minigames['ledger']! as LedgerSpec);
     for (var guard = 0; !ledger.finished && guard < 200; guard++) {
       final s = ledger.current!;

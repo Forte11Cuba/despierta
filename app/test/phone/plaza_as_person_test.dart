@@ -110,11 +110,17 @@ Future<void> playLata(WidgetTester tester, GameController c) async {
 
 Future<void> playPruebas(WidgetTester tester, GameController c) async {
   final plan = ['comprobante', 'palabras', 'historial'];
+  // La clave del chat: primero Cancelar (el pensamiento), después Compartir.
+  final keyPlan = ['dp-key-cancel', 'dp-key-confirm'];
   for (var i = 0; i < 120 && c.engine.scene.id == 's5-pruebas'; i++) {
     expect(tester.takeException(), isNull);
     await wait(tester, 300);
     if (has('dp-thought')) {
       await tapKey(tester, 'dp-thought');
+    } else if (keyPlan.isNotEmpty && has('dp-key') && await _openKeySheet(tester)) {
+      if (keyPlan.length == 2) await shot(tester, '13c-disputa-clave');
+      await tapKey(tester, keyPlan.removeAt(0));
+      await wait(tester, 300);
     } else if (has('dp-finish')) {
       await shot(tester, '15-disputa-fallo');
       await tapKey(tester, 'dp-finish');
@@ -130,6 +136,14 @@ Future<void> playPruebas(WidgetTester tester, GameController c) async {
     }
   }
   expect(plan, isEmpty);
+  expect(keyPlan, isEmpty);
+}
+
+/// Toca la llave de la cabecera; true si se abrió la hoja (el paso `share_key` la espera).
+Future<bool> _openKeySheet(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('dp-key')));
+  await wait(tester, 400);
+  return has('dp-key-title');
 }
 
 void main() {

@@ -1,4 +1,4 @@
-// Capítulo 5 en el motor ("El apagón"): continuidad desde el capítulo 4 (Naranjita 1.3 con 9 800
+// Capítulo 5 en el motor ("Apagón"): continuidad desde el capítulo 4 (Naranjita 1.3 con 9 800
 // en el canal), sin datos (mensajes "sin enviar" que salen solos al volver), Marañón (añadir la
 // mint, cargar 2 500 pagando con Naranjita, pasar 500 a Naranjita: 498 + 2) y las cifras finales:
 // 7 798 en Naranjita y 500 en fichas. También el capítulo suelto (fallback 1.3 con canal), el token
@@ -22,6 +22,7 @@ import 'chapter1_test.dart' show loadChapter1;
 import 'chapter2_test.dart' show loadChapter2;
 import 'chapter3_test.dart' show chapter2End, loadChapter3, playChapter3;
 import 'chapter4_test.dart' show chapter4Step, loadChapter4;
+import '../fixtures/sites.dart';
 
 Chapter loadChapter5() {
   final characters = parseCharacters(File('assets/content/canon/characters.yaml').readAsStringSync());
@@ -29,6 +30,7 @@ Chapter loadChapter5() {
     File('assets/content/chapters/05-the-blackout/script.yaml').readAsStringSync(),
     speakers: characters.keys.toSet(),
     folder: '05-the-blackout',
+    sites: contentSites,
   );
 }
 

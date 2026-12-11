@@ -42,7 +42,16 @@ Map<String, String> parseCharacters(String yamlText) {
 /// Lee `script.yaml` (y, si lo hay, `questions.yaml`) y devuelve el capítulo validado.
 ///
 /// [folder] es la carpeta del capítulo (`00-prologue`): de ahí salen sus imágenes (script.md §8.0).
-Chapter parseChapter(String scriptYaml, {String? questionsYaml, Set<String>? speakers, String folder = ''}) {
+///
+/// [sites] es el catálogo común de webs de Balsa (`content/web/sites.yaml`, script.md §2.10.1): sus
+/// webs vigentes en el capítulo se suman a `phone.web.pages`.
+Chapter parseChapter(
+  String scriptYaml, {
+  String? questionsYaml,
+  Set<String>? speakers,
+  String folder = '',
+  WebCatalog sites = WebCatalog.empty,
+}) {
   final errors = <String>[];
   final doc = _plain(loadYaml(scriptYaml)) as Map;
 
@@ -51,7 +60,7 @@ Chapter parseChapter(String scriptYaml, {String? questionsYaml, Set<String>? spe
   final state = <String, int>{for (final e in ((doc['state'] as Map?) ?? {}).entries) '${e.key}': e.value as int};
 
   final salary = doc['salary'] == null ? null : _parseSalary(doc['salary'] as Map);
-  final phone = doc['phone'] == null ? const PhoneSpec() : _parsePhone(doc['phone'] as Map);
+  final phone = _parsePhone((doc['phone'] as Map?) ?? const {}, sites, doc['chapter'] as int);
 
   final scenes = <Scene>[for (final s in (doc['scenes'] as List).cast<Map>()) _parseScene(s, errors)];
 
@@ -650,7 +659,19 @@ MaranonSpec _parseMaranon(Map m) => MaranonSpec(
 
 // --- Teléfono -----------------------------------------------------------------
 
-PhoneSpec _parsePhone(Map p) {
+PhoneSpec _parsePhone(Map p, WebCatalog sites, int chapter) {
+  final scriptPages = [
+    for (final w in ((((p['web'] as Map?) ?? const {})['pages'] as List?) ?? const []).cast<Map>())
+      WebPage(
+        url: '${w['url']}',
+        title: '${w['title'] ?? ''}',
+        blocks: [for (final b in ((w['blocks'] as List?) ?? const []).cast<Map>()) ?_webBlock(b)],
+      ),
+  ];
+  final live = [
+    for (final s in sites.sites)
+      if (s.chapter <= chapter) s,
+  ];
   return PhoneSpec(
     installed: [for (final a in (p['installed'] as List? ?? const [])) '$a'],
     contacts: {
@@ -671,14 +692,20 @@ PhoneSpec _parsePhone(Map p) {
         if (c['copy_of'] != null) '${c['name']}': '${c['copy_of']}',
     },
     contactOrder: [for (final c in ((p['contacts'] as List?) ?? const []).cast<Map>()) '${c['name']}'],
-    web: [
-      for (final w in ((((p['web'] as Map?) ?? const {})['pages'] as List?) ?? const []).cast<Map>())
-        WebPage(
-          url: '${w['url']}',
-          title: '${w['title'] ?? ''}',
-          blocks: [for (final b in ((w['blocks'] as List?) ?? const []).cast<Map>()) ?_webBlock(b)],
-        ),
-    ],
+    web: _resolveWeb(
+      [
+        ...scriptPages,
+        // Una página del guion con la misma url sustituye a la del catálogo (script.md §2.10.1).
+        for (final s in live)
+          if (!scriptPages.any((w) => w.url == s.page.url)) s.page,
+      ],
+      sites,
+      chapter,
+    ),
+    websites: {
+      for (final s in live) ...{?s.app: s.page.url, ?s.copy: s.page.url},
+    },
+    previousVersions: {for (final id in sites.published.keys) id: ?sites.previousVersion(id, chapter)},
     store: [
       for (final s in (p['store'] as List? ?? const []).cast<Map>())
         StoreItem(
@@ -716,6 +743,53 @@ PhoneSpec _parsePhone(Map p) {
   );
 }
 
+/// Las páginas de Balsa del capítulo, ya resueltas (script.md §2.10.1): el bloque `version` lleva la
+/// versión publicada en el capítulo (o no sale) y un `link` a una página que no existe no se pinta.
+List<WebPage> _resolveWeb(List<WebPage> pages, WebCatalog sites, int chapter) {
+  final urls = {for (final p in pages) p.url};
+  return [
+    for (final p in pages)
+      WebPage(
+        url: p.url,
+        title: p.title,
+        blocks: [
+          for (final b in p.blocks)
+            if (b.kind == WebBlockKind.version)
+              ?_versionBlock(b.value, sites.publishedVersion(b.value, chapter))
+            else if (b.kind != WebBlockKind.link || urls.contains(b.to))
+              b,
+        ],
+      ),
+  ];
+}
+
+WebBlock? _versionBlock(String id, String? v) => v == null ? null : WebBlock(WebBlockKind.version, value: v, to: id);
+
+/// Lee el catálogo común de webs (`content/web/sites.yaml`, script.md §2.10.1).
+WebCatalog parseWebCatalog(String yamlText) {
+  final doc = _plain(loadYaml(yamlText));
+  if (doc is! Map) return WebCatalog.empty;
+  return WebCatalog(
+    published: {
+      for (final e in ((doc['published'] as Map?) ?? const {}).entries)
+        '${e.key}': {for (final v in ((e.value as Map?) ?? const {}).entries) ?int.tryParse('${v.key}'): '${v.value}'},
+    },
+    sites: [
+      for (final s in ((doc['sites'] as List?) ?? const []).cast<Map>())
+        WebSite(
+          chapter: (s['chapter'] as num?)?.toInt() ?? 0,
+          app: s['app']?.toString(),
+          copy: s['copy']?.toString(),
+          page: WebPage(
+            url: '${s['url']}',
+            title: '${s['title'] ?? ''}',
+            blocks: [for (final b in ((s['blocks'] as List?) ?? const []).cast<Map>()) ?_webBlock(b)],
+          ),
+        ),
+    ],
+  );
+}
+
 /// Un bloque de una página de Balsa (script.md §2.10): una sola clave.
 WebBlock? _webBlock(Map b) {
   if (b.isEmpty) return null;
@@ -733,6 +807,8 @@ WebBlock? _webBlock(Map b) {
     ),
     'link' => WebBlock(WebBlockKind.link, to: '${(v as Map)['to']}', text: gtextOf(v['text'])),
     'seal' => WebBlock(WebBlockKind.seal, value: '${(v as Map)['value'] ?? ''}', text: gtextOf(v['label'])),
+    // script.md §2.10.1: el id de la app o la copia; [_resolveWeb] pone la versión publicada.
+    'version' => WebBlock(WebBlockKind.version, value: '$v'),
     _ => null,
   };
 }

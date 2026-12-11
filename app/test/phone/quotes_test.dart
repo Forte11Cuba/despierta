@@ -17,6 +17,8 @@ import 'package:despierta/phone/quote_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../fixtures/sites.dart';
+
 void main() {
   final quotes = Quote.parseAll(File('assets/content/canon/quotes.yaml').readAsStringSync());
 
@@ -79,6 +81,7 @@ void main() {
     final ch = parseChapter(
       File('assets/content/chapters/05-the-blackout/script.yaml').readAsStringSync(),
       folder: '05-the-blackout',
+      sites: contentSites,
     );
     final spec = ch.minigames['sobre'] as VouchersSpec;
     expect(spec.hotspots.single.quote, 'marti-conocer');

@@ -13,12 +13,15 @@ import 'package:despierta/minigames/table/table_stage.dart' show TablePaper;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../fixtures/sites.dart';
+
 Chapter _chapter({bool named = false}) => parseChapter(
   named
       ? _withName(File('assets/content/chapters/04-the-lightning/script.yaml').readAsStringSync())
       : File('assets/content/chapters/04-the-lightning/script.yaml').readAsStringSync(),
   speakers: parseCharacters(File('assets/content/canon/characters.yaml').readAsStringSync()).keys.toSet(),
   folder: '04-the-lightning',
+  sites: contentSites,
 );
 
 String _t(GText g) => g.resolve(Gender.n);

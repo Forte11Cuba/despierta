@@ -663,7 +663,7 @@ void main() {
       expect(e.notebookPage.first.done, isTrue);
       await tester.tap(find.byKey(const ValueKey('objective-panel')));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Capítulo 1: El dinero que se derrite'), findsOneWidget);
+      expect(find.text('Capítulo 1: Lo que no alcanza'), findsOneWidget);
       expect(find.byKey(ValueKey('note-now-${current.text}')), findsOneWidget);
       expect(find.byKey(ValueKey('note-done-${e.notebookPage.first.text}')), findsOneWidget);
       // El Prólogo ya no tiene diagnóstico: nada pendiente ni enlace vacío en el cuaderno.

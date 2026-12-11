@@ -134,8 +134,8 @@
 # Tocororo) · TZ8821D3467 (falso) · TZ8823F0951 · TZ8824H2210.
 #
 # Duración, contada paso a paso (spec §4.0: 5 s por mensaje o pensamiento, 6 s por toque, 8 s por
-# decisión): E1 0:30 · E2 0:45 · minijuego 1 1:51 · E3 4:57 · E4 3:16 · minijuego 2 1:22 · E6 1:52 ·
-# E6b 2:51 · E7 2:02 → 19:26 + fallos ≈ 1:20 → ≈ 20:46 (el cuadrito del portal de Mayra es
+# decisión): E1 0:30 · E2 0:45 · minijuego 1 1:51 · E3 4:57 · E4 3:16 · minijuego 2 1:35 · E6 1:52 ·
+# E6b 2:51 · E7 2:02 → 19:39 + fallos ≈ 1:20 → ≈ 20:59 (con la clave del chat, 10 dic 2026: minijuego 2 +0:13; antes 19:26 + 1:20 ≈ 20:46; el cuadrito del portal de Mayra es
 # opcional y no cuenta, 10 dic 2026; con "Elige tu nodo", 10 dic 2026: E3 +0:22 y
 # un fallo probable más, tocar otro nodo; antes 19:04 + 1:10 ≈ 20:14; antes de E6b, 16:13 + 1:00 ≈ 17:13), como referencia (recontado el 9 dic 2026 tras los cambios
 # de la persona: Mayra en el libro, chat con Tocororo, formulario de TuZona que se rellena, Detalles,
@@ -170,12 +170,12 @@ state:
 # Apklisto ofrece Mostrón. Sin copia falsa (las apps falsas son del capítulo 7).
 # Y, desde E6b (s6-direccion), la actualización de Naranjita a la 1.4 (dirección Lightning; spec §7.12).
 phone:
-  installed: [teveotodus, tuzona, apklisto, settings, susurro, naranjita, maranon]
+  installed: [teveotodus, tuzona, apklisto, settings, messages, browser, susurro, naranjita, maranon]
   store:
     - app: mostron
       publisher: Equipo Mostrón
       version: "1.0"
-      text: Compra y vende sats por pesos con otras personas. Sin cuentas. Sin custodia.
+      text: Compra y vende sats por pesos con otras personas. Intercambia bitcoin sin entregar tus datos. Tu privacidad importa.
     # Actualización (esquema §2.1): aparece en Apklisto desde s6-direccion/u0. Novedades: naranjita.whats_new.
     - app: naranjita
       publisher: Equipo Naranjita
@@ -604,7 +604,23 @@ minigames:
     steps:
       - wait_arbiter: true                   # ≈ 1 s de interfaz
       - say: { name: arbitro, text: "Buenas tardes. Me asignaron esta disputa. Solo hablo con usted por este chat." }
-      - say: { name: arbitro, text: "No conozco a ninguna de las dos partes. Decido con pruebas. La otra parte dice que pagó. ¿Qué pruebas tiene?" }
+      # La clave del chat (paso `share_key`, esquema §12.13; spec §6.2, paso 1b).
+      # Como en Mostro: el botón de la clave sale a la derecha de la cabecera del chat de la disputa
+      # cuando un árbitro la ha tomado; pide confirmar y no se puede deshacer. La clave solo deja leer
+      # el chat de esta operación (no escribir en él), y es la misma para las dos partes. En el juego
+      # es obligatoria: con Cancelar, el jugador piensa y se vuelve a esperar el botón (en Mostro es
+      # opcional; lo dice el manual).
+      - say: { name: arbitro, text: "No conozco a ninguna de las dos partes. Decido con pruebas." }
+      - say: { name: arbitro, text: "Primero, comparta conmigo la clave del chat de la operación, con el botón de arriba. Sin ella no puedo leer lo que hablaron." }
+      - share_key:
+          title: ¿Compartir la clave del chat con el árbitro?
+          body: Si la compartes, el árbitro de esta disputa podrá leer el chat entre tú y la otra parte en esta venta. Solo ese chat, y solo para leerlo. No se puede deshacer.
+          confirm: Compartir
+          shared: Clave del chat compartida con el árbitro.
+          refuse: { name: tu, thought: true, text: "Sin esa clave, el árbitro no puede leer lo que me escribió Sijú. Y ahí está toda su prisa." }
+      - think: Esa clave solo abre el chat de esta venta, y la da la app con su botón. No son mis 12 palabras. Con ella nadie toca mis sats.
+      - say: { name: arbitro, text: "Gracias. Ya puedo leer el chat. Antes solo lo leían ustedes dos." }
+      - say: { name: arbitro, text: "La otra parte dice que pagó. ¿Qué pruebas tiene?" }
       # Una captura también se puede falsificar (problema 15 de la revisión). Lo que pesa es el
       # detalle de una transferencia en el banco, con su No.Operación: eso es lo que el árbitro le
       # pide a la otra parte. El manual lo explica (y que en la realidad se pide a las dos partes).
@@ -614,7 +630,8 @@ minigames:
             - { id: historial, text: Captura de mi Historial de TuZona, correct: true }
             - id: comprobante
               text: El comprobante que me mandó
-              wrong: { name: arbitro, text: Ese comprobante lo hizo la otra parte. Necesito lo que usted ve en su banco. }
+              # Después de recibir la clave del chat, el árbitro usa lo que leyó en él (decisión de la persona, 10 dic 2026).
+              wrong: { name: arbitro, text: "Este comprobante ya lo vi en el chat. Lo mandó la otra parte. Necesito lo que usted ve en su banco." }
             # Nadie pide las palabras: el jugador se frena solo.
             - id: palabras
               text: Mis 12 palabras, para que vea mi wallet
@@ -631,6 +648,7 @@ minigames:
       - think: Mañana se hará otra cuenta. "Nuevo", otra vez.
       - finish: true
     hints:
+      share_key: Toca el botón de la clave, arriba a la derecha.
       attach: "¿Qué prueba sale de tu banco y no de su foto?"
       write: Toca el mensaje para enviarlo.
       finish: Toca Terminar.
@@ -1216,7 +1234,7 @@ scenes:
     next: s5-pruebas
 
   # === E5. La disputa (spec §6) =====================================================
-  # Datos y textos: minigames.pruebas. Duración: 1:22.
+  # Datos y textos: minigames.pruebas. Duración: unos 1:35 con la clave del chat (spec §4.0 y §6.2).
   - id: s5-pruebas
     kind: minigame
     minigame: pruebas
@@ -1711,12 +1729,12 @@ scenes:
     next: s7-capitulo7
 
   # Portada del capítulo 7 (IMG-003): un anzuelo que baja hacia un teléfono con la pantalla en blanco
-  # frío. Sin texto en la imagen. Título decidido con la spec del capítulo 7 (El anzuelo).
+  # frío. Sin texto en la imagen. Título decidido con la spec del capítulo 7 (Anzuelo).
   - id: s7-capitulo7
     kind: comic
     image: IMG-003
     lines:
       - id: l1
         speaker: system
-        text: "Capítulo 7: El anzuelo"
+        text: "Capítulo 7: Anzuelo"
     next: end

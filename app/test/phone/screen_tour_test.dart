@@ -612,7 +612,7 @@ void main() {
     await t.flush();
   });
 
-  testWidgets('01 El dinero que se derrite', skip: skip('01-melting-money'), (tester) async {
+  testWidgets('01 Lo que no alcanza', skip: skip('01-melting-money'), (tester) async {
     final t = await _tour(tester, '01-melting-money');
     final ch1 = loadChapter1();
     final st = GameState.continueFrom(prologueEnd(loadPrologue(), 0), loadPrologue(), ch1);
@@ -635,7 +635,7 @@ void main() {
     await t.flush();
   });
 
-  testWidgets('03 Las 12 palabras', skip: skip('03-twelve-words'), (tester) async {
+  testWidgets('03 El poder de las palabras', skip: skip('03-twelve-words'), (tester) async {
     final t = await _tour(tester, '03-twelve-words');
     final c = await _boot(tester, store: MemorySaveStore()..files['save'] = jsonEncode(chapter2End().toJson()));
     c.continueToNext();
@@ -645,7 +645,7 @@ void main() {
     await t.flush();
   });
 
-  testWidgets('04 El rayo', skip: skip('04-the-lightning'), (tester) async {
+  testWidgets('04 Rayo', skip: skip('04-the-lightning'), (tester) async {
     final t = await _tour(tester, '04-the-lightning');
     final c = await _boot(tester, start: '04-the-lightning/s1-tormenta');
     t.c = c;
@@ -653,7 +653,7 @@ void main() {
     await t.flush();
   });
 
-  testWidgets('05 El apagón', skip: skip('05-the-blackout'), (tester) async {
+  testWidgets('05 Apagón', skip: skip('05-the-blackout'), (tester) async {
     final t = await _tour(tester, '05-the-blackout');
     final c = await _boot(tester, start: '05-the-blackout/s1-apagon');
     t.c = c;

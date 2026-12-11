@@ -202,14 +202,28 @@ class _HooksViewState extends State<HooksView> {
     );
   }
 
-  /// La franja de arriba: `labels.intro`, cuántos lleva y **Seguir**.
+  /// La franja de arriba, en todas las etapas, con la instrucción de la etapa desde el primer
+  /// momento: en Marcar, `labels.intro`, cuántos lleva y **Seguir**; en Comparar, `labels.compare`;
+  /// en Decidir, `labels.choose` (si el guion no los trae, los del motor).
   Widget _strip() {
     final spec = widget.spec;
-    if (g.stage != HooksStage.mark) return const SizedBox.shrink();
+    final mark = g.stage == HooksStage.mark;
+    final String text;
+    switch (g.stage) {
+      case HooksStage.mark:
+        text = spec.intro == null ? '' : t(spec.intro!);
+      case HooksStage.compare:
+        text = spec.stripCompare == null ? UiStrings.hooksStripCompare : t(spec.stripCompare!);
+      case HooksStage.choose:
+        text = spec.stripChoose == null ? UiStrings.hooksStripChoose : t(spec.stripChoose!);
+      case HooksStage.done:
+        return const SizedBox.shrink();
+    }
     return Container(
-      key: const ValueKey('hk-intro'),
+      key: ValueKey('hk-strip-${g.stage.name}'),
       color: const Color(0xFF2A2F34),
       padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+      constraints: const BoxConstraints(minHeight: 36),
       child: Row(
         children: [
           SizedBox(
@@ -220,22 +234,24 @@ class _HooksViewState extends State<HooksView> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              spec.intro == null ? '' : t(spec.intro!),
+              text,
+              key: const ValueKey('hk-strip-text'),
               style: const TextStyle(color: Colors.white, fontSize: 14.5),
             ),
           ),
-          // Con los que pide `need`, un ✓ en vez de "3 de 2".
-          Semantics(
-            label: UiStrings.hooksCountSpoken(g.hookCount, spec.need),
-            excludeSemantics: true,
-            child: g.hookCount >= spec.need
-                ? const Icon(Icons.check, key: ValueKey('hk-count-done'), color: Color(0xFF9CCC65), size: 20)
-                : Text(
-                    UiStrings.hooksCount(g.hookCount, spec.need),
-                    key: ValueKey('hk-count-${g.hookCount}'),
-                    style: const TextStyle(color: Color(0xFFB4BABF), fontSize: 13),
-                  ),
-          ),
+          if (mark)
+            // Con los que pide `need`, un ✓ en vez de "3 de 2".
+            Semantics(
+              label: UiStrings.hooksCountSpoken(g.hookCount, spec.need),
+              excludeSemantics: true,
+              child: g.hookCount >= spec.need
+                  ? const Icon(Icons.check, key: ValueKey('hk-count-done'), color: Color(0xFF9CCC65), size: 20)
+                  : Text(
+                      UiStrings.hooksCount(g.hookCount, spec.need),
+                      key: ValueKey('hk-count-${g.hookCount}'),
+                      style: const TextStyle(color: Color(0xFFB4BABF), fontSize: 13),
+                    ),
+            ),
           if (g.canNext) ...[
             const SizedBox(width: 8),
             FilledButton(
@@ -466,7 +482,17 @@ class _HooksViewState extends State<HooksView> {
                 icon: const Icon(Icons.close, color: Colors.white),
                 onPressed: () => _do(g.close),
               ),
-              const Spacer(),
+              // Con Comparar hecho, una pista para que se sepa cómo volver al chat.
+              if (g.comparing && g.compareDone && g.thoughts.isEmpty)
+                const Expanded(
+                  child: Text(
+                    UiStrings.hooksCloseHint,
+                    key: ValueKey('hk-close-hint'),
+                    style: TextStyle(color: Colors.white, fontSize: 15),
+                  ),
+                )
+              else
+                const Spacer(),
             ],
           ),
           if (!g.comparing) ...[

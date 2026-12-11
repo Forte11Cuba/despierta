@@ -86,6 +86,8 @@ class HooksSpec {
     required this.markAgent,
     this.intro,
     this.next,
+    this.stripCompare,
+    this.stripChoose,
     this.innocent,
     this.reached,
     this.compare,
@@ -98,6 +100,10 @@ class HooksSpec {
   final String chatName;
   final GText? intro;
   final GText? next;
+
+  /// La franja de arriba en Comparar y en Decidir (`labels.compare`, `labels.choose`).
+  final GText? stripCompare;
+  final GText? stripChoose;
   final int need;
   final GText? innocent;
   final List<HooksMessage> messages;
@@ -127,6 +133,8 @@ class HooksSpec {
       chatName: '${chat['name'] ?? ''}',
       intro: gtextOf(labels['intro']),
       next: gtextOf(labels['next']),
+      stripCompare: gtextOf(labels['compare']),
+      stripChoose: gtextOf(labels['choose']),
       need: (m['need'] as num?)?.toInt() ?? 1,
       innocent: gtextOf(m['innocent']),
       reached: gtextOf(m['reached']),

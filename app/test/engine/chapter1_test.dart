@@ -12,6 +12,7 @@ import 'package:despierta/minigames/auction/auction_game.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'prologue_test.dart' show Bot, follow, loadPrologue;
+import '../fixtures/sites.dart';
 
 Chapter loadChapter1() {
   final characters = parseCharacters(File('assets/content/canon/characters.yaml').readAsStringSync());
@@ -19,6 +20,7 @@ Chapter loadChapter1() {
     File('assets/content/chapters/01-melting-money/script.yaml').readAsStringSync(),
     speakers: characters.keys.toSet(),
     folder: '01-melting-money',
+    sites: contentSites,
   );
 }
 

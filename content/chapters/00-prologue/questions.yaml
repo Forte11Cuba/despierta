@@ -16,7 +16,7 @@ sets:
     show_results: false
     questions:
 
-      # 1 · El dinero que se derrite: imprimir mucho dinero y los precios.
+      # 1 · Lo que no alcanza: imprimir mucho dinero y los precios.
       - id: q1
         chapter: 1
         text: >-
@@ -56,7 +56,7 @@ sets:
             text: No lo sé
             dont_know: true
 
-      # 3 · Las 12 palabras: nadie pide la semilla, ni una palabra.
+      # 3 · El poder de las palabras: nadie pide la semilla, ni una palabra.
       - id: q3
         chapter: 3
         text: >-
@@ -76,7 +76,7 @@ sets:
             text: No lo sé
             dont_know: true
 
-      # 4 · El rayo: para qué sirve Lightning.
+      # 4 · Rayo: para qué sirve Lightning.
       - id: q4
         chapter: 4
         text: >-
@@ -94,7 +94,7 @@ sets:
             text: No lo sé
             dont_know: true
 
-      # 5 · El apagón: el riesgo de confiar en una mint.
+      # 5 · Apagón: el riesgo de confiar en una mint.
       - id: q5
         chapter: 5
         text: Guardas tus ahorros en una mint de Cashu. ¿Qué riesgo corres?
@@ -148,7 +148,7 @@ sets:
             text: No lo sé
             dont_know: true
 
-      # 8 · La fortaleza: por qué una transacción on-chain paga comisión.
+      # 8 · Fortaleza: por qué una transacción on-chain paga comisión.
       - id: q8
         chapter: 8
         text: Haces un pago on-chain y la wallet te pide pagar una comisión. ¿Para qué es?

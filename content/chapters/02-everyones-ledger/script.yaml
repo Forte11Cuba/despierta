@@ -40,7 +40,7 @@ state:
 # Naranjita está instalada (1.0) y Apklisto ofrece la 1.1: una actualización (esquema §2.1).
 # Sin `phone.chats`: los chats de ambiente ya existen y su vista previa no cambiaría (spec §3).
 phone:
-  installed: [teveotodus, tuzona, apklisto, settings, susurro, naranjita]
+  installed: [teveotodus, tuzona, apklisto, settings, messages, browser, susurro, naranjita]
   store:
     - app: naranjita
       publisher: Equipo Naranjita
@@ -1051,5 +1051,5 @@ scenes:
     lines:
       - id: l1
         speaker: system
-        text: "Capítulo 3: Las 12 palabras"
+        text: "Capítulo 3: El poder de las palabras"
     next: end

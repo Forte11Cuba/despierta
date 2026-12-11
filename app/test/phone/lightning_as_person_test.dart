@@ -1,4 +1,4 @@
-// "El rayo" (capítulo 4) jugado entero como una persona, con toques en la pantalla: el grupo del
+// "Rayo" (capítulo 4) jugado entero como una persona, con toques en la pantalla: el grupo del
 // barrio, Faro, el taller, "Dos cubos", "La ruta", actualizar Naranjita a la 1.3, abrir el canal
 // (primero con la comisión baja: pensamiento), la factura a la tía que no cabe, pagar a Tomás
 // escaneando su factura, la tía que lo vuelve a intentar y el detalle sin bloque. Las cifras del

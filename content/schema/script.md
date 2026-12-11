@@ -134,7 +134,7 @@ Para que saltar no rompa el estado, los `set:` van en escenas con `skippable: fa
 
 Valores: `lockscreen` · `home` · `apklisto` · `settings` · `messages` · `teveotodus` · `susurro` · `tuzona` · `map` · `notes` · `camera` · `naranjita` · `maranon` · `mostron` · `jade` · `browser`.
 
-(`browser`, NUEVO en el capítulo 7: el navegador del juego, que en pantalla se llama **Balsa**, §2.10.)
+(`browser`: el navegador del juego, que en pantalla se llama **Balsa**, §2.10. Llegó en el capítulo 7; desde el 10 de diciembre de 2026 viene preinstalado desde el Prólogo, como `messages`.)
 
 (`naranjita` sustituye a `wallet` desde el capítulo 1; ningún guion usaba `wallet`. `maranon`, la wallet de fichas del juego, sustituye a `cashu` desde el capítulo 5 (§2.8); ningún guion usaba `cashu`.)
 
@@ -940,16 +940,16 @@ Para jugar suelto un capítulo que empieza con fichas: `maranon.fallback: {mint,
 
 > 10 de diciembre de 2026. Spec: `specs/07-the-hook.md` §7.5. Pendiente en `lint-content` y en el motor.
 
-- **La tarjeta de Disputas** (motor, sin campo): en **Chat › Disputas**, arriba de la lista, una tarjeta fija gris con un icono de escudo: *"Solo el árbitro de este chat resuelve tu disputa. No cobra, no te pide tus palabras y no te escribe por otra app. Si alguien te escribe sobre tu disputa por fuera de Mostrón, no es de Mostrón."* Sale en todos los capítulos desde que se programa (también en el 6, sin cambiar su guion).
+- **La tarjeta de Disputas** (motor, sin campo): en **Chat › Disputas**, arriba de la lista, una tarjeta fija gris con un icono de escudo: *"Solo el árbitro de este chat resuelve tu disputa. No cobra, no te pide tus palabras y no te escribe por otra app. La clave del chat se da solo con el botón de la disputa. Si alguien te escribe sobre tu disputa por fuera de Mostrón, no es de Mostrón."* Sale en todos los capítulos desde que se programa (también en el 6, sin cambiar su guion).
 - **`await: {app: mostron, screen: disputes}`**: el jugador abre Mostrón y llega a **Chat › Disputas**. Mientras espera, el motor resalta **Chat** y después **Disputas**. Sin `text`.
 - **`mostron.fallback`** (opcional): para jugar suelto un capítulo que viene de una disputa. `disputes`: lista de `{alias, result}` (`result`: `cancel` o `settle`), que salen en Disputas como cerradas ("Cancelada por el árbitro" o "Resuelta por el árbitro"). Solo si `mostron` está en `phone.installed`. Con un `mostron` heredado no se usa.
 - En un capítulo que solo abre Disputas, el bloque `mostron` lleva lo obligatorio (`version`, `node`, `fee_pct`, `price`, `welcome`, `node_note`) y puede ir **sin** `orders` ni `my_orders`.
 
-### 2.10 Balsa, el navegador (`browser`, `phone.web`, `website`) — capítulo 7 (NUEVO)
+### 2.10 Balsa, el navegador (`browser`, `phone.web`, `website`) — desde el Prólogo
 
-> 10 de diciembre de 2026. Nombre decidido por la persona el 10 de diciembre de 2026. Spec: `specs/07-the-hook.md` §7.9. Pendiente en `lint-content` y en el motor.
+> 10 de diciembre de 2026. Nombre decidido por la persona el 10 de diciembre de 2026. Spec: `specs/07-the-hook.md` §7.9. **Desde el Prólogo** (decisión de la persona, 10 de diciembre de 2026): preinstalada, como Mensajes, sin uso obligatorio hasta el **primer uso guiado del capítulo 3** (`s5-faro`). Las webs comunes van en un catálogo (§2.10.1).
 
-**Balsa** es el navegador del juego (app `browser`). Viene **preinstalado**, como Mensajes. Es mínimo: una **barra de dirección** con **candado**, **Atrás** y la página. Al tocar la barra se ve **la dirección entera**, sin recortar. Ni pestañas, ni buscador, ni marcadores. **Solo abre las páginas que declara el capítulo**, sin conexión y sin cargar nunca una web real. Si alguien escribe a mano una dirección que el capítulo no declara: *"No se puede abrir esta página."* (motor). Diseño propio, sin copiar el de ningún navegador real. Icono: `balsa` (`app/assets/icons/balsa.webp`, encargo de imagen; mientras, uno genérico).
+**Balsa** es el navegador del juego (app `browser`). Viene **preinstalado desde el Prólogo**, como Mensajes. Al abrirla sin más, **página en blanco**. Es mínimo: una **barra de dirección** con **candado**, **Atrás** y la página. Al tocar la barra se ve **la dirección entera**, sin recortar. Ni pestañas, ni buscador, ni marcadores. **Solo abre las webs del catálogo común vigentes en el capítulo (§2.10.1) y las páginas que declara el capítulo**, sin cargar nunca una web real. Si alguien escribe a mano una dirección que no está en ninguno de los dos: *"No se puede abrir esta página."* (motor). Diseño propio, sin copiar el de ningún navegador real. Icono: `balsa` (`app/assets/icons/balsa.webp`, encargo de imagen; mientras, uno genérico).
 
 ```yaml
 phone:
@@ -974,17 +974,69 @@ phone:
 ```
 
 - **`url`**: dominio inventado que acaba en **`.kvola`** (tone.md), con ruta opcional (`/descargas`). Única en el capítulo. **Nunca parecido a un dominio real.**
-- **`blocks`**: en orden, cada uno con **una** clave: `icon`, `heading`, `text`, `fields`, `button`, `link` o `seal`. Textos de pantalla (pasan por género, términos y placeholders).
+- **`blocks`**: en orden, cada uno con **una** clave: `icon`, `heading`, `text`, `fields`, `button`, `link`, `seal` o `version` (§2.10.1: la versión publicada de una app). Textos de pantalla (pasan por género, términos y placeholders).
 - **`fields`**: `count` casillas numeradas (en el capítulo 7, 12). **No dejan escribir:** al tocar una, salen los pensamientos de `think` (lista de textos del jugador) y Balsa se cierra. Así se enseña sin que nadie teclee palabras de verdad.
 - **El candado sale en todas las páginas**, también en las falsas: es justo lo que se enseña. No hay campo para quitarlo.
-- **Cómo se llega:** tocando un `link` en un chat (§7.4), el **Sitio web** de una ficha de Apklisto (`website`, que es una `url` declarada) o un `link` de otra página. En el capítulo 7 no hace falta escribir direcciones.
-- **`phone.store[].website`** (opcional): una `url` de `phone.web.pages`. La ficha muestra el enlace **Sitio web** debajo de "Desarrollador". La ficha **no** muestra el sello.
+- **Cómo se llega:** tocando un `link` en un chat (§7.4), el **Sitio web** de una ficha de Apklisto (`website`, que es una `url` declarada, o la del catálogo, §2.10.1), un `link` de otra página o escribiendo la dirección en la barra. En el capítulo 7 no hace falta escribir direcciones.
+- **`phone.store[].website`** (opcional): una `url` de `phone.web.pages` o del catálogo (§2.10.1). La ficha muestra el enlace **Sitio web** debajo de "Desarrollador". La ficha **no** muestra el sello.
 - **Acciones** (§6, "Capítulo 7"): `{browser: <url>}` (Balsa está en esa página) y `{browser_bar: <url>}` (el jugador toca la barra y ve la dirección entera). Las usan los minijuegos; el guion también puede.
-- No se hereda nada: cada capítulo declara sus páginas.
+- **Las páginas del guion no se heredan:** cada capítulo declara las suyas. Las webs comunes, las de cada app, van en el catálogo (§2.10.1), que vale en todos los capítulos.
+- **Sin conexión, sin webs** (NUEVO, 10 de diciembre de 2026): con `network: offline` (§2.7), Balsa muestra "Sin conexión." (texto del motor) en lugar de la página, también al tocar un enlace o el Sitio web.
+
+#### 2.10.1 El catálogo común de webs (`content/web/sites.yaml`)
+
+> 10 de diciembre de 2026. Decidido por la persona: un catálogo **solo para las páginas estables** (la casa de cada app). Las que dependen de una escena siguen en el `phone.web` de su guion. Ya lo leen el motor y `lint-content`.
+
+Un único archivo, `content/web/sites.yaml`, que el motor carga en **todos los capítulos**:
+
+```yaml
+published:                                  # Versiones publicadas, por capítulo
+  naranjita: { 1: "1.0", 2: "1.1", 3: "1.2", 4: "1.3", 6: "1.4" }
+  naranjita-max: { 1: "6.6" }               # También las copias, por su id
+
+sites:
+  - url: naranjita.kvola
+    chapter: 1                              # Existe desde el capítulo 1
+    app: naranjita                          # Su ficha de Apklisto enlaza aquí ("Sitio web")
+    title: Naranjita
+    blocks:
+      - icon: naranjita
+      - heading: Naranjita
+      - text: Wallet de Bitcoin para tu teléfono.
+      - version: naranjita                  # "Versión 1.2" en el capítulo 3
+      - text: Descárgala en Apklisto. La publica Equipo Naranjita.
+      - link: { to: naranjita.kvola/ayuda, text: Ayuda }   # Solo se pinta desde el capítulo 3
+  - url: naranjita.kvola/ayuda
+    chapter: 3
+    title: Ayuda · Naranjita
+    blocks: [ … ]
+  - url: superappsgratis.kvola
+    chapter: 1
+    copy: naranjita-max                     # La ficha de la copia enlaza aquí
+    …
+```
+
+**Lo que lee el motor:**
+
+1. **`sites[]`**: cada web con `url`, `chapter` (entero, 0 = Prólogo), `title`, `blocks` y, opcionales, `app` o `copy` (no los dos). `url`, `title` y `blocks` como en `phone.web.pages` (§2.10).
+2. **Webs vigentes:** en el capítulo N, las de `chapter ≤ N`. Las demás no existen: escribirlas da *"No se puede abrir esta página."* y nada enlaza a ellas.
+3. **Unión con el guion:** las páginas vigentes del catálogo se suman a `phone.web.pages`. **Una página del guion con la misma `url` sustituye a la del catálogo** en ese capítulo (el capítulo 7 redeclara `mostron.kvola` con el enlace Descargas).
+4. **`app`:** la ficha de Apklisto de esa app muestra **Sitio web** con esta `url` si el `phone.store[]` del capítulo no pone otro `website`. Vale también para las fichas de las apps que **ya no están en `store`** (las de capítulos anteriores que se ven en Apklisto), y no se pinta si la app no tiene ficha.
+5. **`copy`:** igual, para la ficha de esa copia (`phone.store[].copies[].id`) cuando la copia sale en Apklisto.
+6. **Bloque `link`:** si su `to` no es una página vigente en el capítulo, **no se pinta** (sin error en el motor).
+7. **Bloque `version: <id>`** (vale también en `phone.web.pages`): una línea "Versión 1.2" (texto del motor) con la versión **publicada**: el valor de `published[<id>]` del mayor capítulo que no pase del capítulo en curso. **Nunca la instalada.** Sin valor, el bloque no sale. `<id>` es el de una app o el de una copia. **Si la actualización llega a mitad del capítulo** (su entrada de `phone.store` aparece más tarde, por ejemplo Naranjita 1.4 desde `s6-direccion/u0` en el capítulo 6), la web enseña la versión publicada anterior hasta que Apklisto ofrece la nueva.
+8. **Sin conexión:** como en §2.10, "Sin conexión." también para las webs del catálogo.
+
+**Lo que comprueba `lint-content`:** las reglas de `phone.web.pages` (§2.10) para cada web del catálogo, con `url` única en el catálogo; `chapter` entero de 0 a 9; `app` es una app de §2 y `copy` el id de una copia declarada en algún guion; `link.to` es otra `url` del catálogo con `chapter` menor o igual, o mayor (entonces se avisa: no se pinta hasta ese capítulo); `version.<id>` tiene entrada en `published`; cada valor de `published` coincide con el `version` que ofrece Apklisto en ese capítulo (`phone.store[].version` o `copies[].version`); las urls del catálogo cuentan, en su capítulo, como urls válidas para `website`, `link`, `await: {browser}`, `await: {browser_bar}`, `browse` y `official.page`; ninguna web oficial usa un dominio de la lista `reserved` de `forbidden-terms.yaml` salvo la de la copia que lo reserva; aviso si una app de `phone.store` no tiene web en el catálogo (salvo las apps del sistema).
+
+**Qué va en el catálogo y qué no:**
+- **Sí:** la web de cada app desde su capítulo (TeVeoTodus, Susurro, TuZona, elTope, Apklisto y Balsa desde el Prólogo; Naranjita y la copia Naranjita Max desde el 1; la Ayuda de Naranjita desde el 3; Marañón desde el 5; Mostrón desde el 6).
+- **No:** las páginas que dependen de una escena (la web falsa y la página con el sello del capítulo 7, las tiendas del capítulo 8), Happy Pay, los bancos (se nombran en la web de TuZona), Faro, el nodo Timbiriche ni las apps del sistema (Ajustes, Mensajes, Mis notas, la cámara y el mapa).
+- **La mint** (`mint.laesquina.kvola`) es una dirección, no una web: no tiene página.
 
 ### 2.11 Mensajes, los SMS (`messages`) — capítulo 7 (NUEVO)
 
-> 10 de diciembre de 2026. Spec: `specs/07-the-hook.md` §7.1.
+> 10 de diciembre de 2026. Spec: `specs/07-the-hook.md` §7.1. **Preinstalada desde el Prólogo** (decisión de la persona, 10 de diciembre de 2026), sin uso hasta el capítulo 7; antes, su lista está vacía.
 
 La app de SMS del sistema (`messages`, preinstalada). Funciona como una mensajería de **solo lectura**: lista de conversaciones por número y el chat, sin caja para escribir. Una línea con `notify: messages` y `from: "<número>"` llega como SMS a esa conversación; el banner lleva el icono de Mensajes y el número. **Sin campos nuevos** (la spec proponía una línea `sms`; basta `notify` + `from`). El remitente es un número de 8 cifras que empieza por `00`.
 
@@ -2682,23 +2734,27 @@ minigames:
     steps:
       - wait_arbiter: true
       - say: { name: arbitro, text: … }
+      - share_key: { title: …, body: …, confirm: Compartir, shared: …, refuse: { name: tu, thought: true, text: … } }   # NUEVO
       - attach: { options: [{ id: movimientos, text: …, correct: true }, { id: …, text: …, wrong: { name: arbitro, text: … } }] }
       - think: …
       - write: { text: … }
       - result: cancel
       - finish: true
-    hints: { attach: …, write: …, finish: … }
+    hints: { share_key: …, attach: …, write: …, finish: … }
 ```
 
 **Pasos:**
 - `wait_arbiter: true`: `labels.waiting` (≈ 1 s de interfaz, sin poder escribir) y después `labels.taken`.
 - `say: {name: arbitro, text}`: globo del árbitro (corto; de usted si es anónimo; con `arbiter`, con la voz de esa persona). `think: <texto>`: nube del jugador.
 - `attach: {options}`: la hoja **Adjuntar** con las opciones; **una sola** `correct: true` (se adjunta: en el chat sale su miniatura, dibujada por el motor). Las demás llevan `wrong`: `{name: arbitro, text}` (respuesta del árbitro) o `{name: tu, thought: true, text}` (el jugador se frena), y se vuelve a elegir. **Ninguna opción adjunta las palabras de la semilla:** si una opción las menciona, su `wrong` es un pensamiento del jugador.
+- `share_key: {title, body, confirm, shared, refuse}` (**NUEVO**, 10 de diciembre de 2026; spec `specs/06-the-plaza.md` §6.2, paso 1b; en el motor y en `lint-content` desde el 10 de diciembre de 2026): **compartir la clave del chat** de la operación con el árbitro, como en Mostro. **A la derecha de la cabecera** del chat de la disputa hay un **botón con una llave** (icono del motor; el botón de la clave) que solo se ve **después** de `wait_arbiter` (antes no hay árbitro a quien dársela). Mientras el paso espera, el motor lo resalta. Al tocarlo, una hoja de confirmación con `title`, `body` y dos botones: **Cancelar** (texto del motor) y `confirm`. Con **Cancelar**: `refuse` (`{name: tu, thought: true, text}`, un pensamiento del jugador) y se vuelve a esperar el botón. Con `confirm`: en el chat sale, del lado del jugador, una tarjeta con el icono de la llave y `shared` (sin cifras ni letras de ninguna clave), el botón se queda **verde** (el verde lima de Mostrón) y su texto accesible pasa a `shared`; el paso termina. Se puede volver a tocar después y no pasa nada (en Mostro se reenvía). En el juego, la conversación entre el jugador y la contraparte que el árbitro lee es el chat de esa operación en Mostrón; el motor no la muestra aquí. Es opcional en el minijuego (no todos lo usan), pero si está, va antes del `attach`.
 - `write: {text}`: el mensaje del jugador al árbitro, con autocompletado; se envía con un toque.
 - `result: cancel | settle`: el árbitro decide. `cancel`: la operación pasa a `canceled-by-admin` ("Cancelada por el árbitro", "Disputa resuelta a tu favor.", "Tus sats siguen en tu wallet."); el pago retenido pasa a `naranjita.hold.canceled` y vuelve a estar disponible. `settle`: `settled-by-admin`, los sats van a quien compra. **La orden no vuelve al libro.**
 - `finish: true`: espera **Terminar**. Es el último paso.
 
 **Reglas que comprobará `lint-content`:** `trade` es un id de `mostron.my_orders`, y antes en el capítulo hay una línea `counterpart_marks: dispute` de esa orden; la escena `minigame` va justo después. `labels` con las cuatro claves. Un solo `result` y un solo `finish` (el último). `attach` con una sola `correct`. **Error** si un texto del minijuego pide las palabras de la semilla en boca del árbitro (aviso, para revisión humana, si aparece "palabras" en un `say` del árbitro). `hints` con `attach`, `write` y `finish`. Textos que pasan por género, términos y placeholders: `labels`, `say.text`, `think`, `options[].text`, `wrong.text`, `write.text` y `hints`.
+
+**Reglas para `share_key`** (las comprueba `lint-content` desde el 10 de diciembre de 2026): como mucho un `share_key`, después de `wait_arbiter` y antes de `attach`; las cinco claves `title`, `body`, `confirm`, `shared` y `refuse`; `refuse` es `{name: tu, thought: true, text}`; con `share_key`, `hints` lleva también la pista `share_key`. **Error** si `title`, `body` o `shared` mencionan las palabras de la semilla (la clave del chat no es la semilla). Textos que pasan por género, términos y placeholders: `title`, `body`, `confirm`, `shared`, `refuse.text` y `hints.share_key`.
 
 ### 12.14 `type: hooks` ("Los anzuelos") — capítulo 7 (NUEVO)
 
@@ -2711,7 +2767,7 @@ minigames:
   anzuelos-daylin:
     type: hooks
     chat: { app: teveotodus, name: Daylin }           # La conversación sobre la que se juega
-    labels: { intro: Marca los anzuelos., next: Seguir }
+    labels: { intro: Marca los anzuelos., next: Seguir, compare: Abre el comprobante y compáralo con tu Historial., choose: "¿Qué haces?" }
     need: 2                                           # Anzuelos mínimos para seguir
     innocent: Eso es normal. Un estafador también saluda.   # Al tocar un trozo inocente
     messages:
@@ -2735,6 +2791,7 @@ minigames:
 - **Trozo sin `hook`**: al tocarlo, `reply` si lo tiene o, si no, `innocent`. Sin penalización.
 - **`plain: true`**: texto de unión, que no se toca.
 - Con `need` anzuelos marcados aparece `labels.next`; se pueden marcar más. Al tocarlo, `reached` (pensamiento, opcional).
+- **La franja de arriba en todas las etapas** (NUEVO, 10 de diciembre de 2026): se ve desde el primer momento con la instrucción de la etapa. En Marcar, `labels.intro` con el contador y `labels.next`; en Comparar, **`labels.compare`** (opcional, solo con `compare`); en Decidir, **`labels.choose`** (opcional). Sin ellas, el motor pone su texto ("Abre el comprobante y compáralo con tu Historial.", "¿Qué haces?"). Así el jugador nunca se queda sin saber qué hacer antes de que salga la pista.
 
 **2. Comparar** (`compare`, opcional; ronda 1). El jugador abre la foto del comprobante (`receipt`, la línea con `receipt` y `compare: true`, §2.15) y toca **Comparar con mi Historial**. La pantalla se parte en dos: **arriba, el comprobante**; **abajo, el Historial de TuZona** (`tuzona.movements`), con la tarjeta del jugador completa en la cabecera (*"Tu tarjeta: 0000 0000 0000 4821"*) y la hora del teléfono en la barra. El jugador toca en el comprobante:
 - la **tarjeta de destino**: el motor resalta los dígitos que no coinciden con la de la cabecera; después, los pensamientos de `card` (texto o lista);
@@ -2750,7 +2807,7 @@ Con tarjeta, hora y número tocados: `done`. Al cerrar la vista: `exit`. Todos s
 
 **Notas para el motor:** sin cronómetro ni cuenta atrás. Sin derrota. Si se cierra la app a mitad, se retoma al principio de la ronda. Accesibilidad: cada trozo tocable es un botón con su texto; el anzuelo marcado se anuncia con su etiqueta.
 
-**Reglas que comprobará `lint-content`:** `chat.app` es una mensajería; cada `messages[].line` existe, es anterior a la escena del minijuego y tiene `text`; los `spans` unidos dan su `text` (por variante); cada `hook` es una de las nueve etiquetas; `plain` y `hook` no van juntos; `need` ≥ 1 y ≤ el número de trozos con `hook`; `choices` con al menos una `correct: true`, y las que no lo son llevan `think` o `browse`; `browse` es una `url` de `phone.web.pages` con `fields`; `compare.receipt` es una línea con `receipt.compare: true`; `mark_agent` es un contacto o el `from` de un `forwarded`; `hints` con `mark` (lista) y `choose`, y `compare` si hay `compare`. Textos que pasan por género, términos y placeholders: `labels`, `innocent`, `spans[].why`, `spans[].reply`, `spans[].think`, `reached`, todo `compare`, `choices[].text`, `choices[].think` y `hints`. **Agentes:** las líneas de `messages` son de `speaker: agent`.
+**Reglas que comprobará `lint-content`:** `chat.app` es una mensajería; cada `messages[].line` existe, es anterior a la escena del minijuego y tiene `text`; los `spans` unidos dan su `text` (por variante); cada `hook` es una de las nueve etiquetas; `plain` y `hook` no van juntos; `need` ≥ 1 y ≤ el número de trozos con `hook`; `choices` con al menos una `correct: true`, y las que no lo son llevan `think` o `browse`; `browse` es una `url` de `phone.web.pages` con `fields`; `compare.receipt` es una línea con `receipt.compare: true`; `mark_agent` es un contacto o el `from` de un `forwarded`; `hints` con `mark` (lista) y `choose`, y `compare` si hay `compare`. `labels` con `intro` y `next`; `labels.compare` y `labels.choose` opcionales, y `labels.compare` solo si hay `compare` (NUEVO). Textos que pasan por género, términos y placeholders: `labels`, `innocent`, `spans[].why`, `spans[].reply`, `spans[].think`, `reached`, todo `compare`, `choices[].text`, `choices[].think` y `hints`. **Agentes:** las líneas de `messages` son de `speaker: agent`.
 
 ### 12.15 `type: apk_check` ("El sello") — capítulo 7 (NUEVO)
 
@@ -2806,7 +2863,7 @@ Desde el capítulo 1, cada capítulo **continúa** el anterior: el teléfono, la
 ```yaml
 chapter: 1
 id: el-dinero-que-se-derrite
-title: El dinero que se derrite
+title: Lo que no alcanza
 inherit: [salto]        # Variables que toman el valor final del capítulo anterior
 state:
   salto: 0              # Valor si no hay capítulo anterior (capítulo jugado suelto, pruebas)
@@ -2825,7 +2882,7 @@ state:
   - tras `new_phone` (§2.6), el teléfono nuevo: sus apps, sus mensajes y su Naranjita.
 - **Capítulo jugado suelto** (sin el anterior): las apps son las de `phone.installed`, Naranjita no está instalada (salvo que el bloque `naranjita` traiga `fallback`, §2.5: entonces el motor la instala en la 1.0 con ese movimiento confirmado; capítulo 2), y la conversación de cada personaje (por ejemplo, Faro en Susurro, con su nombre) se crea al llegar su primer mensaje.
 - **Se hereda también, desde el capítulo 7 (NUEVO):** `pin_set` (§2.14), los contactos bloqueados y el anzuelo de los Agentes marcados (§2.16), y lo que haya en Disputas de Mostrón.
-- **No se hereda:** los datos (`network`, §2.7: cada capítulo empieza con datos), las páginas de Balsa (§2.10), el objetivo (empieza oculto), el momento del indicador (cada capítulo lo pone con `salary:`), `clock` y `battery` (los de la primera escena `phone`) y las variables que no estén en `inherit` (por ejemplo, `derrotas`).
+- **No se hereda:** los datos (`network`, §2.7: cada capítulo empieza con datos), las páginas de Balsa que declara cada guion (§2.10; las del catálogo común no se heredan: valen en todos los capítulos desde el suyo, §2.10.1), el objetivo (empieza oculto), el momento del indicador (cada capítulo lo pone con `salary:`), `clock` y `battery` (los de la primera escena `phone`) y las variables que no estén en `inherit` (por ejemplo, `derrotas`).
 
 ## Reglas que comprueba `lint-content`
 
@@ -2992,7 +3049,8 @@ state:
 **Capítulo 7** (10 de diciembre de 2026). **Propuesta, pendiente en `lint-content`:**
 - **`APPS`:** añadir `browser` (Balsa). Vale en `phone.installed`, `app`, `await: {app: …}` y `notify`.
 - **`phone`:** admite `web` (§2.10): `pages`, lista no vacía; cada página con `url` (sin esquema; dominio que acaba en `.kvola`, ruta opcional; única), `title` (texto simple) y `blocks` (lista no vacía; cada bloque con una sola clave de `icon`, `heading`, `text`, `fields`, `button`, `link`, `seal`). `icon`: existe `app/assets/icons/<icon>.webp`. `fields`: `count` entero de 1 a 24 y `think` lista no vacía de textos. `link`: `to` es otra `url` declarada; `text`. `seal`: `label` y `value` (8 letras de `A` a `P`). **Error** si una `url` coincide con un dominio real conocido (lista en `forbidden-terms.yaml`, con dominios completos como `mostro.network` o `github.com`, **nunca** una palabra suelta como "mostro", que tumbaría `mostron.kvola`).
-- **`phone.store[]`:** admite `website` (una `url` de `phone.web.pages`).
+- **`phone.store[]`:** admite `website` (una `url` de `phone.web.pages`; con el catálogo, también una suya vigente en el capítulo, §2.10.1).
+- **Catálogo común de webs** (10 de diciembre de 2026): las reglas de §2.10.1. **`domains`** de `forbidden-terms.yaml`: raíces de dominios reales (ya la lee el lint); **`reserved`**: dominios `.kvola` de las webs falsas, que ninguna web oficial usa.
 - **`phone.contacts[]`:** admite `number` (8 cifras que empiezan por `00`) y `copy_of` (el `name` de otro contacto con `sign` o `icon`). Sin `sign` ni `icon`, vale si lleva `number` o `copy_of`. `copy_of` no va con `sign` ni `icon`.
 - **`tuzona.movements[]`:** `day` admite `anteayer`; `amount` admite un mapa por mes (los meses de `salary.moments` sin sufijo, enteros distintos de 0, todos del mismo signo); `to_card` (tarjeta del juego) y `bank` van juntos; `income: true` exige `amount` positivo y no lleva `to_card`; `label` es obligatorio solo sin `to_card` ni `income`. Las tarjetas entran en la regla de las cuatro últimas cifras.
 - **`receipt`** sin `trade`: en una línea de mensajería con `from`; exige `amount` (entero positivo); `compare` booleano opcional. Las demás reglas de §2.9.4 (no coincide con ningún movimiento en al menos dos campos; `op` no está en `tuzona.movements`).

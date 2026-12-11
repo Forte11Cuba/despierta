@@ -1,0 +1,180 @@
+# Catálogo común de webs de Balsa, el navegador del juego (esquema §2.10.1).
+#
+# Aquí van solo las webs ESTABLES: la casa de cada app, que dice siempre lo mismo. Se cargan en
+# todos los capítulos, cada una desde el capítulo en que existe (`chapter`). Las páginas que
+# dependen de una escena (la web falsa del capítulo 7, la página con el sello del minijuego 2)
+# siguen en el `phone.web` de su guion, y una página del guion con la misma `url` sustituye a la
+# del catálogo en ese capítulo.
+#
+# Reglas de escritura (decididas el 10 de diciembre de 2026):
+#   - Dominios en minúscula, sin tildes ni eñes, acabados en .kvola. Las oficiales, sin guion y sin
+#     subdominio, como convención de escritura (nunca como regla que se enseñe: hay falsas sin guion).
+#   - Páginas cortas: icono, título y de dos a cuatro líneas. Como mucho, un enlace a otra página.
+#   - Cada web dice lo que diría su app en su ficha o en "Acerca de". Nada que adelante lecciones.
+#   - Ninguna web nombra el juego, el Simulador ni la práctica.
+#   - Tú en todas, salvo TuZona, que habla de usted.
+#   - La versión no se escribe a mano: el bloque `version` enseña la versión PUBLICADA (la de
+#     `published`), nunca la instalada.
+#   - Sin web: Ajustes, Mensajes, Mis notas, la cámara y el mapa (apps del sistema), Faro y el nodo
+#     Timbiriche. Los bancos se nombran en la web de TuZona, sin webs propias. Happy Pay no tiene web.
+#
+# Claves de cada web (`sites[]`):
+#   url       Dominio .kvola, sin https://, con ruta opcional (naranjita.kvola/ayuda). Única.
+#   chapter   Capítulo desde el que existe (0 = Prólogo). Antes, Balsa da "No se puede abrir esta
+#             página." y ningún enlace lleva a ella.
+#   app       (Opcional) Id de una app (esquema §2). Su ficha de Apklisto muestra "Sitio web" con
+#             esta url, salvo que el guion ponga otro `website`.
+#   copy      (Opcional) Id de una copia de Apklisto (`phone.store[].copies[].id`). Igual que `app`,
+#             para la ficha de la copia.
+#   title     Texto simple: título de la página (lector de pantalla).
+#   blocks    Los de `phone.web.pages` (esquema §2.10) y, además, `version: <id>` (NUEVO).
+
+# Versiones publicadas por capítulo: `version: <id>` enseña la del mayor capítulo que no pase del
+# capítulo en curso. Sin entrada para ese capítulo o antes, el bloque no sale. Cada versión es la
+# que ofrece Apklisto en ese capítulo (`phone.store[].version` o `copies[].version`).
+published:
+  naranjita: { 1: "1.0", 2: "1.1", 3: "1.2", 4: "1.3", 6: "1.4" }
+  naranjita-max: { 1: "6.6" }
+  maranon: { 5: "1.0" }
+  mostron: { 6: "1.0" }
+
+sites:
+
+  # --- Desde el Prólogo ------------------------------------------------------------
+
+  - url: teveotodus.kvola
+    chapter: 0
+    app: teveotodus
+    title: TeVeoTodus
+    blocks:
+      - icon: teveotodus
+      - heading: TeVeoTodus
+      - text: La mensajería de todos. Regístrate con tu número.
+      - text: Te conectamos con todos. Y a todos, contigo.
+      - text: Ya viene en tu teléfono.
+
+  - url: susurro.kvola
+    chapter: 0
+    app: susurro
+    title: Susurro
+    blocks:
+      - icon: susurro
+      - heading: Susurro
+      - text: Mensajería privada. Entras con un alias, sin número.
+      - text: Descárgala en Apklisto. La publica Equipo Susurro.
+
+  - url: tuzona.kvola
+    chapter: 0
+    app: tuzona
+    title: TuZona
+    blocks:
+      - icon: tuzona
+      - heading: TuZona
+      - text: Su banco en su teléfono.
+      - text: Con Banco Único, Banco Unido y Banco Unánime.
+      - text: Estamos mejorando nuestros servicios. Disculpe las molestias.
+      - text: Ya viene en su teléfono.
+
+  # La tasa del día está en la app, no en la web (decidido el 10 de diciembre de 2026). elTope aún
+  # no es app del teléfono: el motor tolera el `app` y nadie llega a esta web por una ficha.
+  - url: eltope.kvola
+    chapter: 0
+    app: eltope
+    title: elTope
+    blocks:
+      - icon: eltope
+      - heading: elTope
+      - text: La tasa del dólar en la calle, cada día.
+      - text: La sacamos de lo que la gente ofrece para comprar y vender. Es una referencia, no un precio fijo.
+      - text: La tasa del día, cada mañana.
+
+  - url: apklisto.kvola
+    chapter: 0
+    app: apklisto
+    title: Apklisto
+    blocks:
+      - icon: apklisto
+      - heading: Apklisto
+      - text: La tienda de apps de aquí.
+      - text: Antes de instalar, mira quién publica la app.
+      - text: Ya viene en tu teléfono.
+
+  - url: balsa.kvola
+    chapter: 0
+    app: browser
+    title: Balsa
+    blocks:
+      - icon: balsa
+      - heading: Balsa
+      - text: Un navegador sencillo.
+      - text: Ya viene en tu teléfono.
+
+  # --- Capítulo 1 --------------------------------------------------------------------
+
+  # El enlace Ayuda solo se pinta desde el capítulo 3, cuando existe su página.
+  - url: naranjita.kvola
+    chapter: 1
+    app: naranjita
+    title: Naranjita
+    blocks:
+      - icon: naranjita
+      - heading: Naranjita
+      - text: Wallet de Bitcoin para tu teléfono.
+      - version: naranjita
+      - text: Descárgala en Apklisto. La publica Equipo Naranjita.
+      - link: { to: naranjita.kvola/ayuda, text: Ayuda }
+
+  # La web de la copia, chillona. También las copias tienen web: tener web no hace buena a una app.
+  - url: superappsgratis.kvola
+    chapter: 1
+    copy: naranjita-max
+    title: Super Apps Gratis 2026
+    blocks:
+      - icon: naranjita-max
+      - heading: ¡Naranjita Max!
+      - text: ¡Duplica tus sats en 24 horas! Bono de bienvenida.
+      - version: naranjita-max
+      - text: Envía tus sats y te los duplicamos. ¡Miles de ganadores!
+      - text: Descárgala en Apklisto. La publica Super Apps Gratis 2026.
+
+  # --- Capítulo 3 --------------------------------------------------------------------
+
+  # Primer uso guiado de Balsa (capítulo 3, s5-faro).
+  - url: naranjita.kvola/ayuda
+    chapter: 3
+    title: Ayuda · Naranjita
+    blocks:
+      - heading: Ayuda
+      - text: La ayuda está aquí, en esta página. Nunca te escribimos primero.
+      - text: Nadie de Naranjita te pedirá tus palabras. Ni todas, ni una.
+      - text: Si alguien dice ser de Naranjita y te escribe, no somos nosotros.
+
+  # --- Capítulo 5 --------------------------------------------------------------------
+
+  - url: maranon.kvola
+    chapter: 5
+    app: maranon
+    title: Marañón
+    blocks:
+      - icon: maranon
+      - heading: Marañón
+      - text: Wallet de ecash. Paga sin conexión.
+      - text: Tus sats los guarda la mint que eliges. Elige una que conozcas, y guarda poco.
+      - version: maranon
+      - text: Descárgala en Apklisto. La publica Equipo Marañón.
+
+  # --- Capítulo 6 --------------------------------------------------------------------
+
+  # Sin enlace a Descargas: esa página es del capítulo 7 (su guion la declara con el sello y
+  # sustituye esta por una con el enlace).
+  - url: mostron.kvola
+    chapter: 6
+    app: mostron
+    title: Mostrón
+    blocks:
+      - icon: mostron
+      - heading: Mostrón
+      - text: Intercambia bitcoin sin entregar tus datos. Tu privacidad importa.
+      - text: Compra y vende sats por pesos con otras personas.
+      - version: mostron
+      - text: Descárgala en Apklisto. La publica Equipo Mostrón.

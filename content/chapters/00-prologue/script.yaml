@@ -15,7 +15,9 @@ state:
 # Funciona como un Android: pantalla de inicio con iconos y botón Atrás.
 # Las apps nuevas se instalan desde Apklisto: el teléfono es el mapa del progreso.
 phone:
-  installed: [teveotodus, tuzona, apklisto, settings]   # Orden de los iconos en la pantalla de inicio
+  # Mensajes (`messages`) y Balsa (`browser`, esquema §2.10) vienen con el teléfono, como en cualquier
+  # Android. Aquí no se usan.
+  installed: [teveotodus, tuzona, apklisto, settings, messages, browser]   # Orden de los iconos en la pantalla de inicio
   store:                                                 # Lo que ofrece Apklisto en este capítulo
     - app: susurro
       publisher: Equipo Susurro                          # La ficha lo muestra como "Desarrollador"
@@ -847,7 +849,7 @@ scenes:
     lines:
       - id: l1
         speaker: system
-        text: "Capítulo 1: El dinero que se derrite"
+        text: "Capítulo 1: Lo que no alcanza"
     next: end
 
   # === 1.er salto: junio de 2026 (spec §6.1) =======================================

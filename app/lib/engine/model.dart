@@ -607,7 +607,55 @@ class WebPage {
   WebBlock? get seal => blocks.where((b) => b.kind == WebBlockKind.seal).firstOrNull;
 }
 
-enum WebBlockKind { icon, heading, text, fields, button, link, seal }
+/// Una web del catálogo común (`content/web/sites.yaml`, script.md §2.10.1).
+class WebSite {
+  const WebSite({required this.chapter, required this.page, this.app, this.copy});
+
+  /// Capítulo desde el que existe (0 = Prólogo).
+  final int chapter;
+  final WebPage page;
+
+  /// La app o la copia cuya ficha de Apklisto enlaza aquí (**Sitio web**).
+  final String? app;
+  final String? copy;
+}
+
+/// El catálogo común de webs de Balsa (script.md §2.10.1): las webs estables de cada app y las
+/// versiones publicadas por capítulo (bloque `version`).
+class WebCatalog {
+  const WebCatalog({this.sites = const [], this.published = const {}});
+
+  static const empty = WebCatalog();
+
+  final List<WebSite> sites;
+
+  /// `published`: id de app o copia → capítulo → versión.
+  final Map<String, Map<int, String>> published;
+
+  /// La versión publicada de [id] en el capítulo [chapter]: la del mayor capítulo que no pase de
+  /// él. Nunca la instalada. Null si no hay ninguna.
+  String? publishedVersion(String id, int chapter) {
+    final byChapter = published[id];
+    if (byChapter == null) return null;
+    int? best;
+    for (final c in byChapter.keys) {
+      if (c <= chapter && (best == null || c > best)) best = c;
+    }
+    return best == null ? null : byChapter[best];
+  }
+
+  /// La versión publicada antes de [publishedVersion] (la de su entrada anterior en `published`).
+  String? previousVersion(String id, int chapter) {
+    final byChapter = published[id];
+    final now = publishedVersion(id, chapter);
+    if (byChapter == null || now == null) return null;
+    final at = byChapter.entries.where((e) => e.key <= chapter && e.value == now).map((e) => e.key);
+    final from = at.isEmpty ? chapter : at.reduce((a, b) => a < b ? a : b);
+    return publishedVersion(id, from - 1);
+  }
+}
+
+enum WebBlockKind { icon, heading, text, fields, button, link, seal, version }
 
 /// Un bloque de una página: una sola clave (script.md §2.10).
 class WebBlock {
@@ -615,7 +663,8 @@ class WebBlock {
 
   final WebBlockKind kind;
 
-  /// `icon` (id), `seal.value` (8 letras de A a P).
+  /// `icon` (id), `seal.value` (8 letras de A a P) y `version` (la versión publicada ya resuelta
+  /// para el capítulo, script.md §2.10.1: "1.2").
   final String value;
 
   /// `heading`, `text`, `button`, `link.text`, `seal.label`.
@@ -625,7 +674,7 @@ class WebBlock {
   final int count;
   final List<GText> think;
 
-  /// `link.to`: otra url declarada.
+  /// `link.to`: otra url declarada. En `version`, el id de la app o la copia.
   final String? to;
 }
 
@@ -1029,6 +1078,8 @@ class PhoneSpec {
     this.contactCopies = const {},
     this.contactOrder = const [],
     this.web = const [],
+    this.websites = const {},
+    this.previousVersions = const {},
   });
 
   /// Capítulo 7 (script.md §2.16): el número de un contacto (`number`) y el contacto cuyo avatar
@@ -1041,6 +1092,14 @@ class PhoneSpec {
   final List<WebPage> web;
 
   WebPage? page(String? url) => url == null ? null : web.where((p) => p.url == url).firstOrNull;
+
+  /// El **Sitio web** de cada app o copia según el catálogo común (`app`/`copy` de
+  /// `content/web/sites.yaml`, script.md §2.10.1), solo con las webs vigentes en el capítulo.
+  final Map<String, String> websites;
+
+  /// La versión publicada antes de la del capítulo, por id (script.md §2.10.1): la que enseña la web
+  /// mientras Apklisto aún no ofrece la nueva (una actualización que llega a mitad de capítulo).
+  final Map<String, String> previousVersions;
 
   /// `phone.contacts[].icon`: el avatar de un contacto que es el icono de una app (nombre → icono).
   final Map<String, String> contactIcons;

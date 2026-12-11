@@ -1,4 +1,4 @@
-# Capítulo 5: "El apagón".
+# Capítulo 5: "Apagón".
 # Fuente: specs/05-the-blackout.md (aprobada el 9 de diciembre de 2026; cifras recalibradas el mismo
 # día con el final del capítulo 4; cambios de la persona del 9 de diciembre, spec §16, 16–21).
 # Esquema: content/schema/script.md.
@@ -85,7 +85,7 @@
 
 chapter: 5
 id: el-apagon
-title: El apagón
+title: Apagón
 status: draft
 
 # El mes viene del capítulo 4 (y del Prólogo): 0 = marzo, 1 = junio, 2 = septiembre (esquema §13).
@@ -99,7 +99,7 @@ state:
 # Llega como lo dejó el capítulo 4: Susurro con Faro y Naranjita 1.3 con su canal. Apklisto ofrece
 # Marañón (app nueva). Sin copia falsa en este capítulo (las mints falsas son del capítulo 7).
 phone:
-  installed: [teveotodus, tuzona, apklisto, settings, susurro, naranjita]
+  installed: [teveotodus, tuzona, apklisto, settings, messages, browser, susurro, naranjita]
   store:
     - app: maranon               # App nueva, esquema §2.8
       publisher: Equipo Marañón

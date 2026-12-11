@@ -1,6 +1,6 @@
-// "El anzuelo" (capítulo 7) jugado entero como una persona, con toques, a 360×640: el SMS falso y
+// "Anzuelo" (capítulo 7) jugado entero como una persona, con toques, a 360×640: el SMS falso y
 // Daylin (marcar anzuelos, Comparar el comprobante con el Historial, bloquearla), la tía falsa
-// (llamar a Tía Marta por Contactos y colgar), el regalo del grupo (entrar a ver la web en Balsa), el
+// (llamar a Tía Marta desde su chat y colgar), el regalo del grupo (entrar a ver la web en Balsa), el
 // soporte falso de Rolando (Mostrón › Chat › Disputas), el archivo por Bluetooth y "El sello", el PIN
 // en Ajustes y las preguntas del final. Con CAP7_OUT=<carpeta> guarda capturas de pantallas clave.
 
@@ -15,6 +15,7 @@ import 'package:despierta/engine/storage/save_store.dart';
 import 'package:despierta/main.dart';
 import 'package:despierta/phone/game_controller.dart';
 import 'package:despierta/phone/phone_shell.dart';
+import 'package:despierta/phone/ui_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -73,20 +74,30 @@ Future<void> playHooks(WidgetTester tester, GameController c, String name) async
     }
   }
   await shot(tester, '$name-marcados');
+  // La franja de arriba sigue en todas las etapas con su instrucción (script.md §12.14).
+  expect(has('hk-strip-mark'), isTrue);
   await tapKey(tester, 'hk-next');
   await _drainThoughts(tester, 'hk-thought');
   if (spec.compare != null) {
+    expect(has('hk-strip-compare'), isTrue);
+    expect(find.text(c.engine.text(spec.stripCompare!)), findsOneWidget);
     await tapInChat(tester, 'hk-receipt');
     await shot(tester, '$name-foto');
     await tapKey(tester, 'hk-compare');
+    expect(has('hk-close-hint'), isFalse);
     for (final f in ['card', 'time', 'op', 'name', 'amount']) {
       await tapKey(tester, 'hk-field-$f');
       if (f == 'card') await shot(tester, '$name-comparar');
       await _drainThoughts(tester, 'hk-thought');
     }
+    // Con Comparar hecho, la pista para cerrar la foto.
+    expect(has('hk-close-hint'), isTrue);
+    expect(find.text(UiStrings.hooksCloseHint), findsOneWidget);
     await tapKey(tester, 'hk-close');
     await _drainThoughts(tester, 'hk-thought');
   }
+  expect(has('hk-strip-choose'), isTrue);
+  expect(find.text(c.engine.text(spec.stripChoose!)), findsOneWidget);
   await shot(tester, '$name-decidir');
   final bad = spec.choices.indexWhere((x) => !x.correct);
   if (bad >= 0) {
@@ -220,10 +231,12 @@ Future<bool> act7(WidgetTester tester, GameController c) async {
       await goHome(tester, c);
       await tapKey(tester, 'home-teveotodus');
       if (e.openChatKey != null) await tapKey(tester, 'chat-back');
-      await tapKey(tester, 'chat-contacts');
-      await shot(tester, '20-contactos');
-      await tapKey(tester, 'contact-${a!.value}');
-      await tapKey(tester, 'contact-call');
+      // Desde el chat de siempre de Tía Marta: su número en la cabecera y Llamar.
+      final real = e.conversationNamed('teveotodus', a!.value!)!;
+      await tapKey(tester, 'chat-${real.key}');
+      expect(find.byKey(const ValueKey('chat-number')), findsOneWidget);
+      await shot(tester, '20-chat-tia-marta');
+      await tapKey(tester, 'chat-call');
       await shot(tester, '21-llamada');
       return true;
     case AwaitKind.hangUp:

@@ -14,7 +14,7 @@ Si te quedas con una sola cosa de este capítulo, que sea la que le explicaste a
 4. Quien vende solo libera cuando ve los pesos **en su propio banco**. Una foto no es un pago.
 5. La reputación se lee en tres cosas: las estrellas, cuántas calificaciones tiene y desde cuándo. El nombre no vale, porque cambia en cada operación.
 6. Los datos de pago van por el chat de la app, y nunca se sale de la app, porque fuera no hay garantía ni árbitro.
-7. Si el otro no cumple, se abre una disputa dentro de la app. Un árbitro decide con pruebas. Nadie te pide las 12 palabras.
+7. Si el otro no cumple, se abre una disputa dentro de la app. Un árbitro decide con pruebas. Para que lea el chat de la operación, le das la clave de ese chat, con el botón de la disputa, dentro de la app. Las 12 palabras no se las das a nadie.
 8. Mostrón no guarda tus sats. Pero el nodo tiene la llave y decide las disputas. Por eso se elige un nodo con buena reputación, que lleve tiempo y que decida bien.
 9. Una dirección Lightning es un nombre como un correo para que te paguen. La factura sirve una vez; la dirección, siempre. Lo de antes de la @ lo eliges tú; lo de después es el servidor.
 
@@ -205,11 +205,22 @@ Después de una cancelación, la orden **no vuelve al libro**. Si quieres vender
 
 **Quién era el árbitro.** Un desconocido del nodo. Te lo dijo claro: *"No conozco a ninguna de las dos partes. Decido con pruebas."* En Mostro, el resolutor es quien lleva el nodo o alguien que él elige, y lo normal es que no lo conozcas. Por eso importa elegir bien el nodo. Y fíjate en que solo te habló dentro de la app.
 
-**Cómo habla el árbitro.** Por un **chat aparte** con cada parte, dentro de la app. Tú no ves lo que dice la otra parte, ni ella lo que dices tú. En Mostro, además, cada parte puede compartir con el resolutor el chat de la operación, para que lo lea.
+**Cómo habla el árbitro.** Por un **chat aparte** con cada parte, dentro de la app. Tú no ves lo que dice la otra parte, ni ella lo que dices tú.
+
+**La clave del chat.** El chat de cada operación va cifrado. Solo lo pueden leer las dos partes, y el árbitro no, salvo que una de ellas le dé la **clave del chat**. Por eso lo primero que te pidió el árbitro fue esa clave. Tocaste el botón de la clave, a la derecha de la cabecera del chat de la disputa, y confirmaste. Si cancelabas, el árbitro no seguía, y tenías que volver al botón. Desde ahí pudo leer lo que Sijú te escribió: el comprobante, la prisa y las ganas de seguir por otra app.
+
+Esa clave **sí** se puede dar, y conviene darla al árbitro de tu disputa. Ojo, que en este curso "clave" sale mucho. Esta es **la clave del chat**. No es la clave privada de tu wallet, que nunca se da (capítulo 3), ni la clave de tu banco o de tu teléfono. Fíjate en lo que abre y lo que no:
+
+- **Abre** el chat de esa operación, y nada más. Ni tus otras operaciones ni tus otros chats.
+- **Solo deja leer.** Con ella no se puede escribir en ese chat en tu nombre.
+- **No son tus 12 palabras** y no toca tus sats. Con ella nadie puede abrir tu wallet ni mover nada.
+- **No se puede deshacer.** Una vez dada, el árbitro puede seguir leyendo ese chat.
+
+En Mostro está igual. En el chat de la disputa, a la derecha de la cabecera, hay un botón con el dibujo de una llave, que sale cuando un resolutor ha tomado tu disputa. La app te pregunta *"¿Compartir la clave del chat con el resolutor?"* y te explica lo mismo. Es opcional, pero sin ella el resolutor solo sabe lo que cada parte le cuenta. Al compartirla, en el chat de la disputa sale un mensaje "Shared key: " seguido de letras y números; no hay que copiarlo a ningún otro sitio. Si la disputa pasa a otro resolutor, se la puedes volver a dar. Y la clave del chat se da solo con ese botón, dentro de la app. Si alguien te la pide por fuera, no es el árbitro.
 
 **Qué pruebas sirven.** Las que salen de **tu banco**, no las que manda el otro. El comprobante de Sijú tenía fallos: la tarjeta de destino no era la tuya (4281 en vez de 4821), la hora todavía no había llegado y el número de operación no estaba en tu Historial. Pero aunque hubiera estado perfecto, pensaste bien: *"La foto no es el pago."* Una imagen la puede hacer cualquiera.
 
-**Una captura tuya también se puede falsificar.** Tú mandaste una captura de tu Historial, y el árbitro te creyó porque Sijú no mandó nada. En la vida real, el resolutor sabe que **cualquier captura se puede hacer**, también la tuya. Por eso **habla con las dos partes**, les pide pruebas y, si se lo compartes, lee el chat de la operación. Después decide a quién libera los sats.
+**Una captura tuya también se puede falsificar.** Tú mandaste una captura de tu Historial, y el árbitro te creyó porque Sijú no mandó nada. En la vida real, el resolutor sabe que **cualquier captura se puede hacer**, también la tuya. Por eso **habla con las dos partes**, les pide pruebas y, si le das la clave del chat, lee el chat de la operación. Después decide a quién libera los sats.
 
 Ten a mano el número de operación de cada pago, y no borres el chat.
 
@@ -217,7 +228,7 @@ Ten a mano el número de operación de cada pago, y no borres el chat.
 
 **Lo que nunca pide un árbitro:**
 
-- **Tus 12 palabras.** Ni de tu wallet ni de tu cuenta. *"Las 12 palabras no se dan. Ni a un árbitro. Quien te las pide, te quiere robar."*
+- **Tus 12 palabras.** Ni de tu wallet ni de tu cuenta. *"Las 12 palabras no se dan. Ni a un árbitro. Quien te las pide, te quiere robar."* La clave del chat sí se la das, desde el botón de la disputa. Las 12 palabras, nunca.
 - **Que le escribas por fuera de la app.** El manual de Mostro avisa de que cualquier otra persona que te escriba sobre la disputa puede ser un impostor. En Mostro todo va cifrado por Nostr. Fuera de la app nadie sabe con quién comercias ni que tienes una disputa, salvo que lo cuentes tú. Por eso, no lo cuentes en público. Lo verás en el capítulo 7.
 
 **Tarda.** En el juego se resolvió en minutos. En la vida real, una disputa puede tardar **horas**. Mientras, tus sats siguen bloqueados.
@@ -295,6 +306,7 @@ Todo lo de este capítulo ocurrió en el **Simulador**. Los sats no tienen valor
 - **No pudiste cancelar a Sijú antes de bloquear,** ni liberarle. En la vida real, cancelar antes de bloquear es una opción buena (sección 7).
 - **Una disputa en minutos.** En la realidad, horas (sección 10).
 - **El árbitro te creyó con una captura.** En la realidad, pide pruebas a las dos partes (sección 10).
+- **La clave del chat no era opcional.** En el juego, el árbitro te la pidió y no seguía sin ella. En Mostro es opcional, pero si ninguna de las dos partes se la da, el resolutor no puede leer el chat (sección 10).
 - **Contrapartes con guion.** Las personas de verdad tardan, se equivocan y a veces no contestan.
 - **Calificaste una sola vez.** En Mostro se califica al terminar cada operación completada.
 - **Sin palabras de cuenta en Mostrón.** Mostro sí te da 12 palabras para tu reputación (sección 8).
@@ -319,6 +331,7 @@ Todo lo de este capítulo ocurrió en el **Simulador**. Los sats no tienen valor
 - **La prisa es suya, no tuya.** Quien te mete prisa para liberar, espera.
 - **La primera vez, poco y con quien tenga historia.** Estrellas, calificaciones y desde cuándo.
 - **Las 12 palabras no se dan nunca,** ni a un árbitro, ni al soporte, ni a nadie. Las de tu cuenta de Mostro tampoco.
+- **La clave del chat sí se da** al árbitro de tu disputa, desde el botón de la disputa. Solo deja leer el chat de esa operación. No es la clave privada de tu wallet ni la de tu banco.
 - **Si alguien te escribe por fuera sobre tu disputa, no es el árbitro.**
 - **El concepto, neutro.** Ni "sats" ni "bitcoin" ni "cripto".
 - **Comparte lo justo:** tu tarjeta, sí; tu nombre, tu carné y capturas con tu nombre, no.
@@ -343,6 +356,7 @@ Todo lo de este capítulo ocurrió en el **Simulador**. Los sats no tienen valor
 - **Alias:** el nombre que la app le pone a cada uno en una operación. Sale al azar y cambia cada vez.
 - **Disputa:** cuando una operación se tuerce, un árbitro decide a quién van los sats bloqueados, con pruebas.
 - **Árbitro** (en Mostro, **resolutor**): la persona del nodo que resuelve una disputa. Habla solo dentro de la app y nunca pide tus 12 palabras.
+- **Clave del chat:** la que deja al árbitro de tu disputa leer el chat de esa operación, y nada más. Se da con el botón de la disputa, dentro de la app. No es la clave privada de tu wallet ni tus 12 palabras.
 - **KYC:** "conoce a tu cliente", en inglés. Cuando una plataforma te pide nombre, carné o foto. Mostro no lo pide.
 - **Nostr:** una red de mensajes que no tiene dueño. Mostro la usa para las órdenes y los chats.
 - **Triangulación:** una estafa en la que te paga una tercera persona engañada. Después reclama, y el problema es tuyo.

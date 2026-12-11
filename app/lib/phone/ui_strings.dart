@@ -517,7 +517,7 @@ abstract final class UiStrings {
   static const creditsBy = 'Cuba Bitcoin';
   static const appTitle = 'Despierta';
 
-  /// Título de cada página: "Prólogo: Despierta", "Capítulo 1: El dinero que se derrite".
+  /// Título de cada página: "Prólogo: Despierta", "Capítulo 1: Lo que no alcanza".
   static String chapterTitle(int number, String title) => number == 0 ? 'Prólogo: $title' : 'Capítulo $number: $title';
 
   // Menú de inicio, FUERA del teléfono (specs/menu.md §5, aprobada el 9 dic 2026). Sin género del
@@ -805,6 +805,8 @@ abstract final class UiStrings {
       'Mírala para saber con quién tratas.';
   static const moArbiter = 'Árbitro';
   static const moAttach = 'Adjuntar';
+  // Botón (icono de una llave) en la cabecera de la disputa, antes de compartir la clave del chat (script.md §12.13).
+  static const moShareKey = 'Compartir la clave del chat con el árbitro';
   static const moSendMsg = 'Enviar';
 
   static const appNames = {
@@ -830,7 +832,9 @@ abstract final class UiStrings {
   static const webSecure = 'Conexión cifrada'; // REVISAR: lector de pantalla del candado
   static const webAddressHint = 'Escribe una dirección'; // REVISAR
   static const webField = 'Palabra'; // REVISAR: lector de pantalla de cada casilla
-  static const webBlank = 'Balsa'; // Página en blanco
+  static const chatsEmpty = 'Sin mensajes'; // REVISAR: lista vacía de Mensajes (§2.11, antes del capítulo 7)
+  static const webOffline = 'Sin conexión.'; // §2.10: Balsa sin datos (network: offline)
+  static String webVersion(String v) => 'Versión $v'; // §2.10.1: bloque `version`, la publicada
   static const website = 'Sitio web'; // §2.10
 
   // Mensajes (§2.11): de solo lectura.
@@ -872,7 +876,8 @@ abstract final class UiStrings {
   // Mostrón › Chat › Disputas (§2.9.7).
   static const moDisputesCard =
       'Solo el árbitro de este chat resuelve tu disputa. No cobra, no te pide tus palabras y no te '
-      'escribe por otra app. Si alguien te escribe sobre tu disputa por fuera de Mostrón, no es de Mostrón.'; // §2.9.7
+      'escribe por otra app. La clave del chat se da solo con el botón de la disputa. Si alguien te '
+      'escribe sobre tu disputa por fuera de Mostrón, no es de Mostrón.'; // §2.9.7
 
   // "Los anzuelos" (§12.14).
   static const hookLabels = {
@@ -893,6 +898,10 @@ abstract final class UiStrings {
   static const closePhoto = 'Cerrar'; // REVISAR
   static String hooksCount(int n, int need) => '$n de $need';
   static String hooksCountSpoken(int n, int need) => '$n anzuelos de $need';
+  // La franja de "Los anzuelos" en Comparar y en Decidir, si el guion no trae `labels.compare`/`labels.choose`.
+  static const hooksStripCompare = 'Abre el comprobante y compáralo con tu Historial.';
+  static const hooksStripChoose = '¿Qué haces?';
+  static const hooksCloseHint = 'Toca la X para volver.'; // En la foto del comprobante, con Comparar hecho
 
   // "El sello" (§12.15).
   static const fileDetails = 'Detalles del archivo'; // §12.15

@@ -171,45 +171,63 @@ class _ChatList extends StatelessWidget {
               ],
             ),
           ),
-          Expanded(
-            child: ListView.separated(
-              itemCount: chats.length,
-              separatorBuilder: (_, _) => Divider(height: 1, indent: 72, color: style.listMuted.withValues(alpha: 0.2)),
-              itemBuilder: (context, i) {
-                final c = chats[i];
-                // Mientras el guion espera `paste`, se resalta la conversación donde se pega.
-                final target = engine.awaits(AwaitKind.paste) && engine.pasteChat == c.key;
-                return ListTile(
-                  key: ValueKey('chat-${c.key}'),
-                  leading: GuideRing(
-                    active: target,
-                    padding: const EdgeInsets.all(3),
-                    child: _Avatar(
-                      conv: c,
-                      style: style,
-                      size: 40,
-                      sign: engine.signOf(c.name),
-                      icon: engine.iconOf(c.name),
-                      hooked: engine.isHooked(c.name),
+          // Sin conversaciones (Mensajes antes del capítulo 7, script.md §2.11): un aviso discreto en
+          // el centro, como la app de SMS de un teléfono recién estrenado.
+          if (chats.isEmpty && onAdd == null)
+            Expanded(
+              child: Center(
+                key: const ValueKey('chat-list-empty'),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.chat_bubble_outline, size: 56, color: style.listMuted.withValues(alpha: 0.5)),
+                    const SizedBox(height: 12),
+                    Text(UiStrings.chatsEmpty, style: TextStyle(color: style.listMuted, fontSize: 16)),
+                  ],
+                ),
+              ),
+            )
+          else
+            Expanded(
+              child: ListView.separated(
+                itemCount: chats.length,
+                separatorBuilder: (_, _) =>
+                    Divider(height: 1, indent: 72, color: style.listMuted.withValues(alpha: 0.2)),
+                itemBuilder: (context, i) {
+                  final c = chats[i];
+                  // Mientras el guion espera `paste`, se resalta la conversación donde se pega.
+                  final target = engine.awaits(AwaitKind.paste) && engine.pasteChat == c.key;
+                  return ListTile(
+                    key: ValueKey('chat-${c.key}'),
+                    leading: GuideRing(
+                      active: target,
+                      padding: const EdgeInsets.all(3),
+                      child: _Avatar(
+                        conv: c,
+                        style: style,
+                        size: 40,
+                        sign: engine.signOf(c.name),
+                        icon: engine.iconOf(c.name),
+                        hooked: engine.isHooked(c.name),
+                      ),
                     ),
-                  ),
-                  title: Text(
-                    engine.conversationTitle(c),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: style.listText, fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Text(
-                    engine.conversationPreview(c),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: style.listMuted),
-                  ),
-                  onTap: () => engine.openChat(c.key),
-                );
-              },
+                    title: Text(
+                      engine.conversationTitle(c),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: style.listText, fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      engine.conversationPreview(c),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: style.listMuted),
+                    ),
+                    onTap: () => engine.openChat(c.key),
+                  );
+                },
+              ),
             ),
-          ),
           if (onAdd != null)
             Padding(
               padding: const EdgeInsets.all(16),
@@ -380,12 +398,17 @@ class _ConversationView extends StatelessWidget {
                     ],
                   ),
                 ),
+                // **Llamar** (script.md §7.4), con el aro naranja cuando la historia espera esta llamada.
                 if (person)
-                  IconButton(
-                    key: const ValueKey('chat-call'),
-                    tooltip: UiStrings.call,
-                    icon: Icon(Icons.call, color: style.barText),
-                    onPressed: () => callOrSay(context, engine, conv.name!),
+                  GuideRing(
+                    active: engine.awaits(AwaitKind.call) && engine.pendingAwait!.value == conv.name,
+                    padding: EdgeInsets.zero,
+                    child: IconButton(
+                      key: const ValueKey('chat-call'),
+                      tooltip: UiStrings.call,
+                      icon: Icon(Icons.call, color: style.barText),
+                      onPressed: () => callOrSay(context, engine, conv.name!),
+                    ),
                   ),
                 if (style.pattern == null) ...[
                   Icon(Icons.lock_outline, color: style.barText.withValues(alpha: 0.4), size: 16),

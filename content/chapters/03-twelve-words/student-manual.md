@@ -1,4 +1,4 @@
-# Capítulo 3: Las 12 palabras
+# Capítulo 3: El poder de las palabras
 
 **Manual del alumno**
 
@@ -13,8 +13,9 @@ Este es el capítulo más importante del curso en seguridad. Si te quedas con un
 3. Si pierdes el teléfono y no tienes las 12 palabras, pierdes tus sats para siempre. Nadie te los devuelve.
 4. La copia se hace en papel, en orden y numerada. Sin foto, sin captura, sin nube y sin chat. Se comprueba y se guarda lejos del teléfono.
 5. Nadie que quiera ayudarte te pide las palabras. Ni una. Ni el soporte, ni un técnico, ni tu familia.
-6. Si alguien ve tus palabras, esa wallet ya no es solo tuya. Crea una semilla nueva y pasa todo enseguida.
-7. Antes de guardar mucho en una wallet nueva, se prueba la copia recuperándola, con poco o con nada dentro.
+6. Si alguien dice ser el soporte de una app, lo compruebas en la web oficial. A esa web llegas tú, por tu camino, nunca por el enlace de quien te escribe.
+7. Si alguien ve tus palabras, esa wallet ya no es solo tuya. Crea una semilla nueva y pasa todo enseguida.
+8. Antes de guardar mucho en una wallet nueva, se prueba la copia recuperándola, con poco o con nada dentro.
 
 ## 1. Dónde están tus sats
 
@@ -172,6 +173,8 @@ En el juego, un "Soporte Naranjita" te escribió por TeVeoTodus. Había leído e
 
 **Cómo trabajan estas estafas.** Leen los grupos públicos y van a por quien acaba de perder algo: un teléfono, una wallet, dinero en otra estafa. Prometen **recuperar sats perdidos**, que es imposible. Meten prisa ("si no, se pierden para siempre"). Piden poco al principio, "solo una", para que parezca inofensivo. Y si les das una, vuelven por las demás.
 
+**Compruébalo en la web oficial, por tu camino.** Faro te mandó a mirar la web de Naranjita, y llegaste tú, desde la tienda. Su página de ayuda decía que nunca te escribe primero y que nunca pide las palabras. La web oficial se busca por tu camino: la tienda, la app que ya tienes o una dirección que tú guardaste. Nunca por el enlace de quien te escribe, porque ese enlace lo eligió él. Y aunque una app tuviera chat de soporte, las palabras no se dan.
+
 **Una palabra sola no basta, pero cada palabra ahorra trabajo.** Con una sola palabra no pueden entrar en tu wallet, porque les faltan las otras once, y probarlas todas es imposible. Pero cada palabra que saben quita una parte grande del trabajo. Con 8 o más, adivinar el resto ya es cuestión de tiempo y de computadoras. Por eso la regla no es "no des muchas". Es **ni una**.
 
 > **Para saber más, la cuenta.** Cada palabra son 11 bits. Una palabra conocida deja unos 117 bits por adivinar (los 4 de la suma de control no cuentan como azar), y eso es imposible. Con 8 palabras conocidas, faltan 4, unos 1,1 billones de combinaciones que cuadran con la suma de control. Es mucho, pero con tiempo y computadoras se prueban. Con 9, faltan 3, unos 537 millones, que una computadora prueba en poco tiempo. Con 10, faltan 2, unas 262 000, que se prueban en un momento.
@@ -263,6 +266,7 @@ En el juego, la hoja de Mayra la dibuja el juego y vive dentro del juego. Tu hoj
 - **Una semilla que cuadra por casualidad.** En una wallet real abriría otra wallet vacía, sin error. Naranjita te dice "Esas palabras no son de esta wallet", porque solo acepta las semillas que generó el juego. Es una protección del juego, no lo que hace una wallet real.
 - **El teléfono roto y la línea.** En el juego, la técnica pasó la línea al teléfono viejo en una hora, y el teléfono viejo arrancó sin ninguna app. En la vida real depende del teléfono, de la línea y de las copias que tuvieras.
 - **El falso soporte.** En el juego escribió solo, por un chat, sin enlaces. En la vida real también llegan por correo, por llamadas, por webs que imitan a la de la wallet y por anuncios. Lo verás en el capítulo 7.
+- **Balsa, el navegador del juego.** Solo abre unas pocas páginas, sin salir a internet, y nunca carga una web real. Un navegador de verdad abre cualquier cosa, también las webs falsas. Cómo se distinguen lo verás en el capítulo 7.
 - **Faro te manda sats otra vez.** Nadie te devuelve sats perdidos en la vida real. Faro te mandó otros nuevos para practicar.
 - **Naranjita no se conecta a ninguna red.** Como en los capítulos anteriores, todo pasa dentro de tu teléfono. Un Modo Simulador real, todavía en preparación, conectaría Naranjita a una red de prueba de verdad.
 

@@ -1,0 +1,33 @@
+# Guion de prueba del validador: el catálogo común de webs (esquema §2.10.1). Las webs del catálogo
+# vigentes en el capítulo valen para website, link y await browser; las de capítulos posteriores, no.
+chapter: 3
+id: prueba-catalogo
+title: Prueba
+phone:
+  installed: [settings, browser]
+  store:
+    - app: naranjita
+      publisher: Equipo Naranjita
+      text: Wallet de Bitcoin.
+      website: mostron.kvola
+  web:
+    pages:
+      - url: prueba.kvola
+        title: Prueba
+        blocks:
+          - heading: Prueba
+          - version: nada
+          - version: naranjita
+          - link: { to: naranjita.kvola/ayuda, text: Ayuda }
+scenes:
+  - id: s1
+    kind: phone
+    app: home
+    lines:
+      - id: l1
+        await: { browser: naranjita.kvola/ayuda }
+        hint: Toca Ayuda.
+      - id: l2
+        await: { browser: maranon.kvola }
+        hint: Abre la web.
+    next: end

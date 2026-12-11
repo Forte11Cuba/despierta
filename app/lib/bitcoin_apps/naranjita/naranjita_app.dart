@@ -90,7 +90,16 @@ class NaranjitaApp extends StatefulWidget {
     this.openPayCode,
     this.onTryPay,
     this.lnAddress,
+    this.onWebsite,
+    this.guideWebsite = false,
   });
+
+  /// Ajustes › Acerca de › **Sitio web** (script.md §2.10.1): abre la web de Naranjita en Balsa.
+  /// Null si la web no existe en el capítulo o no hay navegador.
+  final VoidCallback? onWebsite;
+
+  /// La historia espera la web de Naranjita: aro en Sitio web.
+  final bool guideWebsite;
 
   /// Naranjita 1.4 (dirección Lightning). Null sin la función `lnAddressReceive`.
   final NjLnAddressActions? lnAddress;
@@ -458,6 +467,8 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
           lnBackup: widget.ln != null,
           lnAddress: widget.lnAddress?.address,
           onLnAddress: () => _go(NjPage.lnAddress),
+          onWebsite: widget.onWebsite,
+          guideWebsite: widget.guideWebsite,
           v12: v12,
           verified: w.verified,
           onCheck: () => _go(NjPage.verify),
@@ -756,7 +767,13 @@ class _Settings extends StatelessWidget {
     this.lnBackup = false,
     this.lnAddress,
     this.onLnAddress,
+    this.onWebsite,
+    this.guideWebsite = false,
   });
+
+  /// Acerca de › **Sitio web** (script.md §2.10.1).
+  final VoidCallback? onWebsite;
+  final bool guideWebsite;
 
   /// 1.4: la entrada **Dirección Lightning** (ver, copiar, compartir; sin borrar ni cambiar).
   final String? lnAddress;
@@ -857,14 +874,31 @@ class _Settings extends StatelessWidget {
         ),
         // Acerca de (script.md §2.5): lo que cuenta que los sats no tienen valor real.
         const _Section(UiStrings.njAboutTitle),
-        const Padding(
-          padding: EdgeInsets.fromLTRB(20, 2, 20, 24),
-          child: Text(
+        Padding(
+          padding: EdgeInsets.fromLTRB(20, 2, 20, onWebsite == null ? 24 : 8),
+          child: const Text(
             UiStrings.njAbout,
             key: ValueKey('naranjita-about'),
             style: TextStyle(color: NjColors.text, fontSize: 14.5, height: 1.4),
           ),
         ),
+        // La web se busca por tu camino: la tienda o la propia app (capítulo 3, s5-faro).
+        if (onWebsite != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: GuideRing(
+              color: NjColors.bandText,
+              active: guideWebsite,
+              shape: BoxShape.rectangle,
+              radius: 12,
+              child: _Row(
+                key: const ValueKey('naranjita-website'),
+                icon: Icons.public,
+                title: UiStrings.website,
+                onTap: onWebsite,
+              ),
+            ),
+          ),
       ],
     );
   }

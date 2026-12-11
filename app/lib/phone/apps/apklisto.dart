@@ -485,10 +485,14 @@ class _DetailState extends State<_Detail> with SingleTickerProviderStateMixin {
                     const Text(UiStrings.developer, style: TextStyle(fontSize: 12, color: _muted)),
                     Text(item.publisher!, style: const TextStyle(fontSize: 14, color: _green)),
                   ],
-                  // Capítulo 7 (script.md §2.10): el enlace **Sitio web**, que abre su página en Balsa.
-                  if (!item.copy)
-                    if (e.chapter.phone.store.where((i) => i.app == app).firstOrNull?.website case final web?)
-                      InkWell(
+                  // El enlace **Sitio web** (script.md §2.10 y §2.10.1), que abre su página en Balsa:
+                  // el `website` del guion o el del catálogo común, también en las copias.
+                  if (e.websiteOf(app) case final web?)
+                    GuideRing(
+                      active: e.awaits(AwaitKind.browser) && e.pendingAwait!.value == web,
+                      shape: BoxShape.rectangle,
+                      radius: 8,
+                      child: InkWell(
                         key: ValueKey('apklisto-website-$app'),
                         onTap: () => e.openUrl(web),
                         child: const Padding(
@@ -503,6 +507,7 @@ class _DetailState extends State<_Detail> with SingleTickerProviderStateMixin {
                           ),
                         ),
                       ),
+                    ),
                   if (item.version != null)
                     Text(
                       UiStrings.storeVersion(item.version!),

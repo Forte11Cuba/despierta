@@ -1,4 +1,4 @@
-// Capítulo 4 en el motor ("El rayo"): continuidad desde el capítulo 3 (Naranjita 1.2, los 10 000
+// Capítulo 4 en el motor ("Rayo"): continuidad desde el capítulo 3 (Naranjita 1.2, los 10 000
 // en la cadena y la cadena de la partida), el capítulo suelto (`fallback` 1.2 con la copia
 // comprobada), las acciones de Lightning con sus pensamientos y guardar a mitad con el canal.
 
@@ -13,6 +13,7 @@ import 'package:despierta/minigames/route/route_game.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'chapter3_test.dart' show chapter2End, loadChapter3, playChapter3;
+import '../fixtures/sites.dart';
 
 Chapter loadChapter4() {
   final characters = parseCharacters(File('assets/content/canon/characters.yaml').readAsStringSync());
@@ -20,6 +21,7 @@ Chapter loadChapter4() {
     File('assets/content/chapters/04-the-lightning/script.yaml').readAsStringSync(),
     speakers: characters.keys.toSet(),
     folder: '04-the-lightning',
+    sites: contentSites,
   );
 }
 

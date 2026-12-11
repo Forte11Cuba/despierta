@@ -731,6 +731,12 @@ class PhoneShell extends StatelessWidget {
             guideFindTx: e.awaits(AwaitKind.findTx),
             today: e.chapter.number,
             onPage: (p) => e.setNaranjitaPage(p.name),
+            // Ajustes › Acerca de › Sitio web (script.md §2.10.1), si la web existe y hay navegador.
+            onWebsite: switch (e.websiteOf('naranjita')) {
+              final web? when e.isInstalled('browser') => () => e.openUrl(web),
+              _ => null,
+            },
+            guideWebsite: e.awaits(AwaitKind.browser) && e.pendingAwait!.value == e.websiteOf('naranjita'),
             v12: !wallet.has(Feature.backup)
                 ? null
                 : Nj12Actions(

@@ -1,4 +1,4 @@
-# Capítulo 1: "El dinero que se derrite".
+# Capítulo 1: "Lo que no alcanza".
 # Fuente: specs/01-melting-money.md. Esquema: content/schema/script.md.
 # Reglas del capítulo:
 #   - La palabra "Bitcoin" aparece por primera vez en E5 (s5-bitcoin/l7), no antes.
@@ -26,7 +26,7 @@
 
 chapter: 1
 id: dinero-que-se-derrite
-title: El dinero que se derrite
+title: Lo que no alcanza
 status: draft
 
 # El mes viene del Prólogo: 0 = marzo, 1 = junio, 2 = septiembre (esquema §13).
@@ -44,7 +44,7 @@ state:
 # Llega como lo dejó el Prólogo: el motor une estas apps con las que ya había.
 # `installed` es el mínimo, también para jugar el capítulo suelto.
 phone:
-  installed: [teveotodus, tuzona, apklisto, settings, susurro]
+  installed: [teveotodus, tuzona, apklisto, settings, messages, browser, susurro]
   store:
     - app: naranjita
       publisher: Equipo Naranjita

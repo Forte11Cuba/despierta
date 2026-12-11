@@ -36,6 +36,7 @@ flutter:
     - assets/content/canon/quotes.yaml     # Citas de la línea `quote` (script.md §8.5)
     - assets/content/canon/apps.yaml       # "Apps de verdad" del menú de inicio (specs/menu.md §3.8)
     - assets/content/story.yaml            # Ficha de la historia (menú; fase 0 de la librería)
+    - assets/content/web/sites.yaml        # Catálogo común de webs de Balsa (script.md §2.10.1)
     - assets/content/chapters/00-prologue/
     - assets/content/chapters/01-melting-money/
     - assets/content/chapters/02-everyones-ledger/   # Registrado para probarlo seguido; guion aún sin aprobar

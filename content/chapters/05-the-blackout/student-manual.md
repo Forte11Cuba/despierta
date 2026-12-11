@@ -1,4 +1,4 @@
-# Capítulo 5: El apagón
+# Capítulo 5: Apagón
 
 **Manual del alumno**
 

@@ -24,6 +24,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../engine/chapter6_test.dart' show loadChapter6, step;
+import '../fixtures/sites.dart';
 
 List<Chapter> _allChapters() {
   final characters = parseCharacters(File('assets/content/canon/characters.yaml').readAsStringSync());
@@ -36,6 +37,7 @@ List<Chapter> _allChapters() {
             : null,
         speakers: characters.keys.toSet(),
         folder: f,
+        sites: contentSites,
       ),
   ];
 }
@@ -124,6 +126,11 @@ void main() {
   });
 
   testWidgets('Mostrón Nueva orden + Libro + notificación + Copiar factura y pagar en Naranjita', (tester) async {
+    // El teléfono entero en pantalla (412×860): con Mensajes y Balsa en el inicio, la tercera fila de
+    // iconos queda por debajo de la superficie de prueba por defecto (800×600).
+    tester.view.physicalSize = const Size(412, 860);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final st = debugStateAt(chapters, chapters.firstWhere((c) => c.number == 6), 's4-tarde')!;
     final e = StoryEngine(chapter: chapters.firstWhere((c) => c.number == 6), state: st)..start();
     final tried = <String>{};

@@ -1,4 +1,4 @@
-# Capítulo 1: El dinero que se derrite
+# Capítulo 1: Lo que no alcanza
 
 **Manual del alumno**
 

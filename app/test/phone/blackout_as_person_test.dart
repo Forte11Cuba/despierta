@@ -1,4 +1,4 @@
-// "El apagón" (capítulo 5) jugado entero como una persona, con toques, a 360×640: Naranjita "Sin
+// "Apagón" (capítulo 5) jugado entero como una persona, con toques, a 360×640: Naranjita "Sin
 // conexión", el vale de Yunior en la viñeta, instalar Marañón, añadir la mint con el enlace del
 // grupo, cargar 2 500 pagando con Naranjita, el aviso a Mercy "sin enviar", la cuadra a oscuras
 // (primero Mercy: "trae carbón primero"; después Yunior, Mercy con el vuelto, Rolando y su Happy

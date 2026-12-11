@@ -1,6 +1,6 @@
 // "Las pruebas" (script.md §12.13): Mostrón › Chat › Disputas, un chat aparte entre el jugador y el
-// árbitro (avatar: su seña con `arbiter`, o una balanza gris). Adjuntar la prueba que sale del banco, escribir y esperar el
-// fallo. Con la interfaz de Mostrón. Lógica en dispute_game.dart.
+// árbitro (avatar: su seña con `arbiter`, o una balanza gris). Compartir la clave del chat (el botón
+// de la llave de la cabecera), adjuntar la prueba que sale del banco, escribir y esperar el fallo. Con la interfaz de Mostrón. Lógica en dispute_game.dart.
 
 import 'dart:async';
 
@@ -125,6 +125,101 @@ class _DisputeViewState extends State<DisputeView> {
     if (i != null) _do(() => g.attach(i));
   }
 
+  /// La hoja de confirmación de `share_key`: Cancelar (o cerrarla) da el pensamiento `refuse`.
+  Future<void> _keySheet() async {
+    if (!g.canShareKey) return; // Antes del paso, o ya compartida: no pasa nada.
+    final k = g.step!.shareKey!;
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: MoColors.card,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                widget.text(k.title),
+                key: const ValueKey('dp-key-title'),
+                style: const TextStyle(color: MoColors.text, fontSize: 17, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 10),
+              Text(widget.text(k.body), style: const TextStyle(color: MoColors.text2, height: 1.45)),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      key: const ValueKey('dp-key-cancel'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: MoColors.text,
+                        side: const BorderSide(color: MoColors.muted),
+                        minimumSize: const Size.fromHeight(46),
+                      ),
+                      onPressed: () => Navigator.of(context).pop(false),
+                      child: const Text(UiStrings.moCancel),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton(
+                      key: const ValueKey('dp-key-confirm'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: MoColors.lime,
+                        foregroundColor: MoColors.ink,
+                        minimumSize: const Size.fromHeight(46),
+                      ),
+                      onPressed: () => Navigator.of(context).pop(true),
+                      child: Text(widget.text(k.confirm)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    _do(ok == true ? g.shareKey : g.refuseKey);
+  }
+
+  /// El botón de la llave (como en Mostro): sale cuando hay árbitro, resaltado mientras el paso
+  /// espera y verde cuando ya se compartió.
+  Widget _keyButton() {
+    final shared = g.keyShared;
+    final waiting = g.canShareKey;
+    final label = shared != null ? widget.text(shared) : UiStrings.moShareKey;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: label,
+        child: InkResponse(
+          key: const ValueKey('dp-key'),
+          radius: 24,
+          onTap: _keySheet,
+          child: Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: waiting
+                ? BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: MoColors.lime.withValues(alpha: 0.18),
+                    border: Border.all(color: MoColors.lime, width: 2),
+                  )
+                : null,
+            child: Icon(Icons.key_rounded, size: 22, color: shared != null || waiting ? MoColors.lime : MoColors.text),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = widget.spec.labels;
@@ -171,6 +266,7 @@ class _DisputeViewState extends State<DisputeView> {
                           ],
                         ),
                       ),
+                      if (g.showKey) ...[const SizedBox(width: 6), _keyButton()],
                     ],
                   ),
                 ),
@@ -324,6 +420,26 @@ class _DisputeViewState extends State<DisputeView> {
               const SizedBox(height: 4),
               Text(widget.text(option.text), style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
             ],
+          ),
+        );
+      case DisputeKeyShared(:final shared):
+        final t = widget.text(shared);
+        return _bubble(
+          true,
+          Semantics(
+            label: t,
+            excludeSemantics: true,
+            child: Row(
+              key: const ValueKey('dp-key-shared'),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.key_rounded, size: 18, color: MoColors.limeSoft),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(t, style: const TextStyle(color: Colors.white, height: 1.3)),
+                ),
+              ],
+            ),
           ),
         );
       case DisputeVerdict(:final result):

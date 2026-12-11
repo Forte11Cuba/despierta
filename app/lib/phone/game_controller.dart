@@ -17,6 +17,7 @@ import '../engine/quotes.dart';
 import '../engine/story_manifest.dart';
 import '../menu/link_opener.dart';
 import '../menu/real_apps.dart';
+import '../recording.dart' show kStartAllowed;
 import 'comic_view.dart' show imageVariantsOf;
 import 'ui_strings.dart';
 
@@ -137,7 +138,8 @@ class GameController extends ChangeNotifier {
   /// El "?" late: lleva un rato sin avanzar y hay pista.
   final hintPulse = ValueNotifier<bool>(false);
 
-  /// Solo en depuración: `--dart-define=START=<capítulo>/<escena>` empieza en esa escena y
+  /// Solo en depuración o en modo de grabación (`RECORDING=true`, ver `recording.dart`):
+  /// `--dart-define=START=<capítulo>/<escena>` empieza en esa escena y
   /// `--dart-define=GENDER=m|f|n` elige el género (por defecto, n).
   static const debugStart = String.fromEnvironment('START');
   static const debugGender = String.fromEnvironment('GENDER', defaultValue: 'n');
@@ -148,7 +150,7 @@ class GameController extends ChangeNotifier {
     AssetBundle? bundle,
     SaveStore? store,
     List<String>? folders,
-    String start = kDebugMode ? debugStart : '',
+    String start = kStartAllowed ? debugStart : '',
     String gender = debugGender,
     bool? notice,
   }) async {
@@ -163,7 +165,7 @@ class GameController extends ChangeNotifier {
     AssetBundle? bundle,
     SaveStore? store,
     List<String>? folders,
-    String start = kDebugMode ? debugStart : '',
+    String start = kStartAllowed ? debugStart : '',
     String gender = debugGender,
     bool? notice,
   }) async {
@@ -184,6 +186,11 @@ class GameController extends ChangeNotifier {
     var quotes = const <String, Quote>{};
     try {
       quotes = Quote.parseAll(await b.loadString('$_contentRoot/canon/quotes.yaml'));
+    } catch (_) {}
+    // El catálogo común de webs de Balsa (script.md §2.10.1). Sin él, solo las páginas del guion.
+    var sites = WebCatalog.empty;
+    try {
+      sites = parseWebCatalog(await b.loadString('$_contentRoot/web/sites.yaml'));
     } catch (_) {}
     RealApps? realApps;
     try {
@@ -206,6 +213,7 @@ class GameController extends ChangeNotifier {
           questionsYaml: questions,
           speakers: characters.keys.toSet(),
           folder: f,
+          sites: sites,
         ),
       );
     }
@@ -227,8 +235,8 @@ class GameController extends ChangeNotifier {
       saved: saved == null || storyOfSave(saved) != story.id ? null : saved,
       records: answers == null ? null : QuizRecords.fromJson(answers),
     )..noticeSeen = noticeSeen;
-    // Depuración: partida nueva en `<capítulo>/<escena>` (se ignora en release).
-    if (kDebugMode && start.contains('/')) {
+    // Depuración: partida nueva en `<capítulo>/<escena>` (se ignora en release salvo en modo de grabación).
+    if (kStartAllowed && start.contains('/')) {
       final (folder, scene) = (start.substring(0, start.indexOf('/')), start.substring(start.indexOf('/') + 1));
       final ch = chapters.where((c) => c.folder == folder || c.id == folder).firstOrNull;
       final g = Gender.values.where((v) => v.name == gender).firstOrNull ?? Gender.n;

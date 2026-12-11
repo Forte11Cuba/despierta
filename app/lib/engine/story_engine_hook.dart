@@ -1,4 +1,4 @@
-// Capítulo 7, "El anzuelo" (script.md §2.9.7 a §2.16, §6 "Capítulo 7" y §7.4): Balsa, Mensajes,
+// Capítulo 7, "Anzuelo" (script.md §2.9.7 a §2.16, §6 "Capítulo 7" y §7.4): Balsa, Mensajes,
 // Bluetooth, el bloqueo de pantalla, bloquear y llamar en TeVeoTodus, los contactos de los Agentes,
 // la tarjeta de Disputas de Mostrón y los minijuegos `hooks` y `apk_check`. Parte del motor (accede a
 // su estado privado). Dart puro.
@@ -247,7 +247,8 @@ extension HookEngine on StoryEngine {
     browserMissing = null;
     screenApp = 'browser';
     openChatKey = null;
-    if (awaits(AwaitKind.browser) && pendingAwait!.value == url) {
+    // Sin datos, Balsa enseña "Sin conexión." en lugar de la página: la página no se ha visto.
+    if (!state.offline && awaits(AwaitKind.browser) && pendingAwait!.value == url) {
       _storyHere();
       _finishLine();
     } else {
@@ -260,7 +261,11 @@ extension HookEngine on StoryEngine {
   void browserTapBar() {
     if (screenApp != 'browser') return;
     browserBarOpen = !browserBarOpen;
-    if (browserBarOpen && browserUrl != null && awaits(AwaitKind.browserBar) && pendingAwait!.value == browserUrl) {
+    if (browserBarOpen &&
+        browserUrl != null &&
+        !state.offline &&
+        awaits(AwaitKind.browserBar) &&
+        pendingAwait!.value == browserUrl) {
       _storyHere();
       _finishLine();
       return;
@@ -319,9 +324,28 @@ extension HookEngine on StoryEngine {
     }
   }
 
+  /// El **Sitio web** de la ficha de [id] (una app o una copia): el `website` del guion si lo pone,
+  /// si no el del catálogo común (script.md §2.10.1). Null si su página no existe en el capítulo.
+  String? websiteOf(String id) {
+    final p = chapter.phone;
+    final url = p.store.where((i) => i.app == id).firstOrNull?.website ?? p.websites[id];
+    return p.page(url) == null ? null : url;
+  }
+
+  /// La versión que enseña el bloque `version` de una web (script.md §2.10.1): la publicada en el
+  /// capítulo, salvo que Apklisto aún no la ofrezca porque la actualización llega más adelante en el
+  /// capítulo (`await: {update: …}`); entonces, la publicada antes.
+  String webVersion(WebBlock b) {
+    final id = b.to;
+    if (id == null) return b.value;
+    final item = chapter.phone.store.where((i) => i.app == id && i.version == b.value).firstOrNull;
+    if (item != null && !storeItems.contains(item)) return chapter.phone.previousVersions[id] ?? b.value;
+    return b.value;
+  }
+
   /// **Sitio web** de una ficha de Apklisto.
   bool openWebsite(StoreItem item) {
-    final w = item.website;
+    final w = websiteOf(item.app);
     if (w == null) return false;
     return openUrl(w);
   }

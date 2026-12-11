@@ -140,8 +140,10 @@ apps:
   - id: eltope
     name: elTope
     chapter: 0
+    # Decidido por la persona (10 dic 2026): elTope es una app desde el Prólogo, y su web
+    # (eltope.kvola, catálogo de webs) remite a la app.
     does: >-
-      La web de la tasa informal del dólar. Faro te dice: "No me creas, compruébalo."
+      La app de la tasa informal del dólar. Faro te dice: "No me creas, compruébalo."
     parodies: elTOQUE
 
   # --- Teléfono --------------------------------------------------------------------
@@ -171,6 +173,18 @@ apps:
         # REVISAR: si zapstore.dev y su catálogo se abren desde Cuba sin VPN, y si conviene
         # añadir su GitHub (la web dice que es de código abierto; no se comprobó qué
         # repositorio enlaza).
+
+  - id: browser
+    name: Balsa
+    chapter: 0
+    # Decidido por la persona (10 dic 2026): preinstalada desde el Prólogo; primer uso guiado en el
+    # capítulo 3. Sin equivalentes reales: cualquier navegador sirve.
+    does: >-
+      El navegador del juego. Solo abre unas pocas webs inventadas, todas acabadas en .kvola.
+      Enseña a llegar a la web oficial por tu camino y a leer la dirección entera.
+    note: >-
+      Cualquier navegador sirve. Lo importante es leer la dirección entera antes de entrar, y
+      llegar a la web oficial por tu camino, nunca por un enlace que te pasen.
 
   - id: notes
     name: Mis notas
@@ -359,3 +373,68 @@ apps:
           Si hay disputa, decide el nodo. Elige un nodo de confianza.
           Necesitas una wallet Lightning que pueda dejar un pago pendiente y recibir.
         # Decidido por la persona (9 dic 2026): no se nombran wallets reales para el pago retenido; en el juego, Naranjita.
+
+  # La cajita no es una app del teléfono: es la hardware wallet del capítulo 8. Ficha decidida por
+  # la persona (10 dic 2026). Enlaces comprobados el 10 dic 2026: cada web oficial enlaza su GitHub.
+  - id: cajita
+    name: La cajita
+    chapter: 8
+    does: >-
+      La hardware wallet que Pedrito arma con una placa de unos 10 dólares y un programa libre.
+      Las 12 palabras nacen dentro y no salen nunca. Firma los pagos que le pasa Naranjita por
+      el cable y enseña en su pantallita a dónde van.
+    real_life:
+      - name: Jade, versión hazlo tú mismo
+        what: >-
+          El programa libre de la hardware wallet Jade, de Blockstream, instalado en una placa
+          ESP32 de uso general, con pantallita y dos botones. Habla con el teléfono por cable.
+        custody: self
+        layer: [onchain]
+        get:
+          - { where: Web oficial, url: "https://blockstream.com/jade" }
+          - { where: GitHub, url: "https://github.com/Blockstream/Jade" }
+        note: >-
+          Hace falta un ordenador para instalarlo. La guía está en su GitHub. Viene con el
+          Bluetooth encendido, y la guía explica cómo quitarlo. Sin chip de seguridad. Guárdala
+          como guardas el dinero. Con PIN, para abrirla necesita un servidor
+          por internet. Sin guardar, le escribes las palabras cada vez.
+        # REVISAR: precio actual de las placas y si se consiguen en Cuba.
+
+      - name: SeedSigner
+        what: >-
+          Hardware wallet que se arma con una Raspberry Pi Zero, una pantallita con botones y una
+          cámara. No guarda nada: lee la semilla de un QR o se la escribes cada vez.
+        custody: self
+        layer: [onchain]
+        get:
+          - { where: Web oficial, url: "https://seedsigner.com" }
+          - { where: GitHub, url: "https://github.com/SeedSigner/seedsigner/releases" }
+        note: >-
+          Firma por QR, con la cámara, sin cable de datos. Hace falta una tarjeta microSD y un
+          ordenador para grabar el programa.
+
+      - name: Krux
+        what: >-
+          Programa libre de hardware wallet para placas con cámara y pantalla. Firma por QR.
+        custody: self
+        layer: [onchain]
+        get:
+          - { where: Web oficial, url: "https://selfcustody.github.io/krux/" }
+          - { where: GitHub, url: "https://github.com/selfcustody/krux/releases" }
+        note: >-
+          Hace falta un ordenador para instalarlo. Puede no guardar nada o guardar la semilla
+          cifrada.
+        # REVISAR: precio actual de las placas que sirven y si se consiguen en Cuba.
+
+      - name: Specter DIY
+        what: >-
+          Hardware wallet que se arma con una placa de desarrollo con pantalla táctil. Firma por
+          QR, con un lector aparte, por cable o con una tarjeta SD.
+        custody: self
+        layer: [onchain]
+        get:
+          - { where: Web oficial, url: "https://specter.solutions" }
+          - { where: GitHub, url: "https://github.com/cryptoadvance/specter-diy" }
+        note: >-
+          La placa es más cara que las otras. Hace falta un ordenador para grabar el programa.
+        # REVISAR: si el proyecto sigue mantenido.

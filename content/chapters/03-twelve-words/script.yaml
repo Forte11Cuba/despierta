@@ -1,4 +1,4 @@
-# Capítulo 3: "Las 12 palabras".
+# Capítulo 3: "El poder de las palabras".
 # Fuente: specs/03-twelve-words.md (aprobada el 9 de diciembre de 2026). Esquema: content/schema/script.md.
 # Reglas del capítulo:
 #   - El capítulo más delicado en seguridad. Ningún texto invita a copiar las palabras fuera del
@@ -25,7 +25,7 @@
 
 chapter: 3
 id: doce-palabras
-title: Las 12 palabras
+title: El poder de las palabras
 status: draft
 
 # El mes viene del capítulo 2 (y del Prólogo): 0 = marzo, 1 = junio, 2 = septiembre (esquema §13).
@@ -46,10 +46,11 @@ state:
 
 # --- Teléfono (esquema §2.1, §2.6 y §13) ---------------------------------------------
 # Llega como lo dejó el capítulo 2: Susurro con Faro y Naranjita 1.1 con 21 000 sats.
-# En E3, `new_phone` lo deja en el teléfono viejo (spec §8): solo TeVeoTodus, TuZona, Apklisto y
-# Ajustes. Después se instalan Susurro y Naranjita 1.2 desde Apklisto (instalación nueva).
+# En E3, `new_phone` lo deja en el teléfono viejo (spec §8): solo TeVeoTodus, TuZona, Apklisto,
+# Ajustes, Mensajes y Balsa (las que trae cualquier teléfono). Después se instalan Susurro y
+# Naranjita 1.2 desde Apklisto (instalación nueva).
 phone:
-  installed: [teveotodus, tuzona, apklisto, settings, susurro, naranjita]
+  installed: [teveotodus, tuzona, apklisto, settings, messages, browser, susurro, naranjita]
   store:
     - app: susurro
       publisher: Equipo Susurro
@@ -69,6 +70,8 @@ phone:
     teveotodus:
       - { name: Grupo del barrio, preview: "¿A alguien le llegó la corriente?", sender: Mayra }
       - { name: Tía Carmen, preview: Avísame cuando tengas corriente. }
+  # Balsa (esquema §2.10) abre las webs del catálogo común (content/web/sites.yaml, esquema §2.10.1).
+  # Este capítulo no declara webs propias. Primer uso guiado en s5-faro.
 
 # --- Naranjita 1.2 (esquema §2.5; spec §7) ------------------------------------------
 # Copia de seguridad y recuperar. Pantallas y textos del motor. La semilla la genera el motor con
@@ -467,11 +470,12 @@ scenes:
     battery: 38
     skippable: false
     lines:
-      # El teléfono viejo (esquema §2.6): solo estas apps; sin Susurro, sin Naranjita, sin mensajes.
+      # El teléfono viejo (esquema §2.6): solo estas apps, también Mensajes y Balsa, que trae cualquier
+      # teléfono; sin Susurro, sin Naranjita, sin mensajes.
       # La semilla vieja se borra de verdad. Los datos del juego (progreso) no se tocan.
       - id: l1
         new_phone:
-          installed: [teveotodus, tuzona, apklisto, settings]
+          installed: [teveotodus, tuzona, apklisto, settings, messages, browser]
           look: old
         speaker: player
         thought: true
@@ -932,6 +936,29 @@ scenes:
         speaker: guide
         text: No le contestes más.
 
+      # Primer uso guiado de Balsa (decisión de la persona, 10 dic 2026), en todas las ramas. La web
+      # oficial se busca por tu camino: la tienda o la propia app, nunca el enlace de quien te escribe.
+      # Vale cualquier camino que llegue a la página (Sitio web de la ficha, o escribir la dirección).
+      - id: l15
+        speaker: guide
+        text: No me creas. Mira qué dice Naranjita en su web.
+      - id: l15b
+        speaker: guide
+        text: Llega tú, desde la tienda o desde la propia app. No desde un enlace que te pasen.
+      - id: l16
+        await: { browser: naranjita.kvola }
+        hint: Vuelve al inicio, abre Apklisto y busca Naranjita. En su ficha, toca Sitio web.
+      - id: l17
+        await: { browser: naranjita.kvola/ayuda }
+        hint: Toca Ayuda.
+      - id: l18
+        speaker: player
+        thought: true
+        text: No escriben primero. Y no piden palabras, ni una. Aunque tuvieran chat, las palabras no se dan.
+      - id: l19
+        await: { app: susurro }
+        hint: Vuelve a Susurro.
+
       # P4 (spec §9). La correcta va en primer lugar.
       - id: l20
         speaker: guide
@@ -1312,5 +1339,5 @@ scenes:
     lines:
       - id: l1
         speaker: system
-        text: "Capítulo 4: El rayo"
+        text: "Capítulo 4: Rayo"
     next: end

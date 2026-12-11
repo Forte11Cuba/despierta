@@ -8,6 +8,8 @@ import 'package:despierta/engine/story_engine.dart';
 import 'package:despierta/engine/phone_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../fixtures/sites.dart';
+
 // Los tests leen el contenido real (el mismo que empaqueta la app) desde assets/content.
 Chapter loadPrologue() {
   final characters = parseCharacters(File('assets/content/canon/characters.yaml').readAsStringSync());
@@ -15,6 +17,7 @@ Chapter loadPrologue() {
     File('assets/content/chapters/00-prologue/script.yaml').readAsStringSync(),
     questionsYaml: File('assets/content/chapters/00-prologue/questions.yaml').readAsStringSync(),
     speakers: characters.keys.toSet(),
+    sites: contentSites,
   );
 }
 
@@ -209,7 +212,7 @@ void main() {
     expect(e.state.endLine, 's7-capitulo1/l1');
     expect(e.scene.id, 's7-capitulo1');
     // Susurro se instaló desde Apklisto y aparece al final de la pantalla de inicio.
-    expect(e.installedApps, ['teveotodus', 'tuzona', 'apklisto', 'settings', 'notes', 'susurro']);
+    expect(e.installedApps, ['teveotodus', 'tuzona', 'apklisto', 'settings', 'notes', 'messages', 'browser', 'susurro']);
     // Sin diagnóstico en el Prólogo: no se guarda ninguna respuesta.
     expect(e.quizRecords.sets, isEmpty);
   });
@@ -668,7 +671,7 @@ void main() {
   test('instalar Susurro desde Apklisto', () {
     final e = newEngine();
     Bot(e, pick: follow).run(until: (e) => e.awaits(AwaitKind.app) && e.awaitedApp == 'apklisto');
-    expect(e.installedApps, ['teveotodus', 'tuzona', 'apklisto', 'settings', 'notes']);
+    expect(e.installedApps, ['teveotodus', 'tuzona', 'apklisto', 'settings', 'notes', 'messages', 'browser']);
     // Desde TeVeoTodus no se puede instalar nada: hay que ir a Apklisto.
     expect(e.install('susurro'), isFalse);
     e.goBack();

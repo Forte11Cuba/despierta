@@ -12,6 +12,7 @@ import 'package:despierta/phone/game_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'chapter1_test.dart' show Ch1Driver, chapter1Engine, loadChapter1;
+import '../fixtures/sites.dart';
 
 Chapter loadChapter2() {
   final characters = parseCharacters(File('assets/content/canon/characters.yaml').readAsStringSync());
@@ -19,6 +20,7 @@ Chapter loadChapter2() {
     File('assets/content/chapters/02-everyones-ledger/script.yaml').readAsStringSync(),
     speakers: characters.keys.toSet(),
     folder: '02-everyones-ledger',
+    sites: contentSites,
   );
 }
 

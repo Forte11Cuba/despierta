@@ -1,11 +1,12 @@
 // "Las pruebas" (script.md §12.13, specs/06-the-plaza.md §6): la disputa, en Mostrón › Chat ›
-// Disputas. Un chat aparte entre el jugador y el árbitro: adjuntar la prueba que sale del banco
-// (nunca las palabras), escribir y esperar el fallo. No se pierde nunca. Dart puro; la interfaz, en
+// Disputas. Un chat aparte entre el jugador y el árbitro: compartir la clave del chat de la operación
+// (`share_key`), adjuntar la prueba que sale del banco (nunca las palabras), escribir y esperar el
+// fallo. No se pierde nunca. Dart puro; la interfaz, en
 // dispute_view.dart.
 
 import '../../engine/model.dart';
 
-enum DisputeStepKind { waitArbiter, say, think, attach, write, result, finish }
+enum DisputeStepKind { waitArbiter, say, think, shareKey, attach, write, result, finish }
 
 /// Un globo del chat de la disputa: del árbitro (`arbitro`) o del jugador (`tu`).
 class DisputeSay {
@@ -27,11 +28,42 @@ class DisputeOption {
   final DisputeSay? wrong;
 }
 
+/// `share_key: {title, body, confirm, shared, refuse}` (script.md §12.13): la clave del chat de la
+/// operación, que deja al árbitro leer lo que hablaron las dos partes. No es la semilla.
+class DisputeShareKey {
+  const DisputeShareKey({
+    required this.title,
+    required this.body,
+    required this.confirm,
+    required this.shared,
+    required this.refuse,
+  });
+
+  final GText title;
+  final GText body;
+  final GText confirm;
+
+  /// La tarjeta del lado del jugador y el texto accesible del botón ya verde.
+  final GText shared;
+
+  /// `{name: tu, thought: true, text}`: el pensamiento al cancelar.
+  final DisputeSay refuse;
+
+  static DisputeShareKey parse(Map m) => DisputeShareKey(
+    title: gtextOf(m['title'])!,
+    body: gtextOf(m['body'])!,
+    confirm: gtextOf(m['confirm'])!,
+    shared: gtextOf(m['shared'])!,
+    refuse: DisputeSay.parse(m['refuse'] as Map),
+  );
+}
+
 class DisputeStep {
-  const DisputeStep(this.kind, {this.say, this.text, this.options = const [], this.result});
+  const DisputeStep(this.kind, {this.say, this.text, this.options = const [], this.result, this.shareKey});
 
   final DisputeStepKind kind;
   final DisputeSay? say;
+  final DisputeShareKey? shareKey;
 
   /// `think` y `write.text`.
   final GText? text;
@@ -47,6 +79,7 @@ class DisputeStep {
       'wait_arbiter' => const DisputeStep(DisputeStepKind.waitArbiter),
       'say' => DisputeStep(DisputeStepKind.say, say: DisputeSay.parse(v as Map)),
       'think' => DisputeStep(DisputeStepKind.think, text: gtextOf(v)),
+      'share_key' => DisputeStep(DisputeStepKind.shareKey, shareKey: DisputeShareKey.parse(v as Map)),
       'attach' => DisputeStep(
         DisputeStepKind.attach,
         options: [
@@ -123,6 +156,12 @@ class DisputeAttachment extends DisputeEntry {
   final DisputeOption option;
 }
 
+/// La clave del chat, ya compartida (del lado del jugador, con la llave; sin cifras de la clave).
+class DisputeKeyShared extends DisputeEntry {
+  const DisputeKeyShared(this.shared);
+  final GText shared;
+}
+
 /// El fallo del árbitro.
 class DisputeVerdict extends DisputeEntry {
   const DisputeVerdict(this.result);
@@ -135,7 +174,8 @@ class DisputeGame {
   final DisputeSpec spec;
   final List<DisputeEntry> entries = [];
 
-  /// Acciones del jugador: `arrived`, `tap`, `a<i>`, `write`, `finish`.
+  /// Acciones del jugador: `arrived`, `tap`, `key` (comparte la clave), `nokey` (cancela), `a<i>`,
+  /// `write`, `finish`.
   final List<String> log = [];
   int index = 0;
 
@@ -146,6 +186,9 @@ class DisputeGame {
   bool arrived = false;
   bool finished = false;
 
+  /// El texto `shared` del paso `share_key`, cuando ya se compartió la clave (botón verde).
+  GText? keyShared;
+
   /// El fallo ya se dio: `cancel` o `settle`.
   String? result;
 
@@ -155,6 +198,13 @@ class DisputeGame {
   bool get canAttach => thought == null && step?.kind == DisputeStepKind.attach;
   bool get canWrite => thought == null && step?.kind == DisputeStepKind.write;
   bool get canFinish => thought == null && step?.kind == DisputeStepKind.finish;
+
+  /// El botón de la llave de la cabecera: solo con el árbitro ya asignado, y si el minijuego tiene
+  /// el paso `share_key`.
+  bool get showKey => arrived && spec.steps.any((s) => s.kind == DisputeStepKind.shareKey);
+
+  /// El paso `share_key` espera el botón (el motor lo resalta).
+  bool get canShareKey => thought == null && keyShared == null && step?.kind == DisputeStepKind.shareKey;
 
   /// Esperando que se asigne un árbitro (≈ 1 s de interfaz: la vista llama a [arrive]).
   bool get waiting => step?.kind == DisputeStepKind.waitArbiter && !arrived;
@@ -167,6 +217,7 @@ class DisputeGame {
   GText? get hint {
     final k = step?.kind;
     return switch (k) {
+      DisputeStepKind.shareKey => spec.hints['share_key'],
       DisputeStepKind.attach => spec.hints['attach'],
       DisputeStepKind.write => spec.hints['write'],
       DisputeStepKind.finish => spec.hints['finish'],
@@ -241,6 +292,22 @@ class DisputeGame {
     }
   }
 
+  /// Confirma la hoja: la tarjeta de la clave en el chat y sigue. Otra vez, no pasa nada.
+  void shareKey() {
+    if (!canShareKey) return;
+    log.add('key');
+    keyShared = step!.shareKey!.shared;
+    entries.add(DisputeKeyShared(keyShared!));
+    _next();
+  }
+
+  /// Cancela la hoja: el pensamiento `refuse` y se vuelve a esperar el botón.
+  void refuseKey() {
+    if (!canShareKey) return;
+    log.add('nokey');
+    thought = step!.shareKey!.refuse.text;
+  }
+
   void write() {
     final s = step;
     if (!canWrite) return;
@@ -263,6 +330,10 @@ class DisputeGame {
           g.arrive();
         case 'tap':
           g.tap();
+        case 'key':
+          g.shareKey();
+        case 'nokey':
+          g.refuseKey();
         case 'write':
           g.write();
         case 'finish':

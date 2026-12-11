@@ -15,12 +15,15 @@ import 'package:despierta/phone/ui_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../fixtures/sites.dart';
+
 Widget vouchersApp() {
   final characters = parseCharacters(File('assets/content/canon/characters.yaml').readAsStringSync());
   final ch = parseChapter(
     File('assets/content/chapters/05-the-blackout/script.yaml').readAsStringSync(),
     speakers: characters.keys.toSet(),
     folder: '05-the-blackout',
+    sites: contentSites,
   );
   final spec = ch.minigames.values.whereType<VouchersSpec>().first;
   final mr = ch.maranon!;

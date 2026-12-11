@@ -16,6 +16,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../recording.dart' show kRecording;
 import '../../phone/comic_view.dart' show SceneImage;
 import '../../phone/notebook.dart' show handwriting;
 
@@ -331,7 +332,8 @@ class KitObject extends StatelessWidget {
       ),
       alignment: Alignment.bottomRight,
       padding: const EdgeInsets.all(2),
-      child: kDebugMode
+      // El nombre de la pieza, solo en depuración (nunca en modo de grabación de pantalla).
+      child: kDebugMode && !kRecording
           ? Text(kit, style: const TextStyle(color: Color(0x88C0C8D0), fontSize: 8))
           : const SizedBox.shrink(),
     );

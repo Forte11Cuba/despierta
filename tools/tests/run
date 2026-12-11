@@ -57,5 +57,14 @@ expect "await.settings: debe ser screen_lock"
 expect "await.browser: 'nada.kvola' no es una url"
 expect "{'app': 'mostron', 'screen': 'orders'}' no válido"
 expect "se puede saltar: ponle 'skippable: false'"
+out=$(tools/lint-content tools/tests/fixtures/web-catalog.yaml 2>&1)
+expect "version: 'nada' no tiene entrada en 'published'"
+expect "website: 'mostron.kvola' no es una url de phone.web.pages ni del catálogo"
+expect "await.browser: 'maranon.kvola' no es una url"
+# Las webs del catálogo vigentes en el capítulo valen para link y await browser.
+if grep -qF -- "naranjita.kvola/ayuda" <<<"$out"; then
+  echo "SOBRA: error con naranjita.kvola/ayuda (web del catálogo desde el capítulo 3)"
+  fail=1
+fi
 if [ "$fail" -eq 0 ]; then echo "tools/tests: todo bien."; fi
 exit "$fail"

@@ -1,4 +1,4 @@
-# Capítulo 4: El rayo
+# Capítulo 4: Rayo
 
 **Manual del alumno**
 

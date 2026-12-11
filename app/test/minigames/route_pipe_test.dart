@@ -21,10 +21,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../fixtures/sites.dart';
+
 Chapter _chapter() => parseChapter(
   File('assets/content/chapters/04-the-lightning/script.yaml').readAsStringSync(),
   speakers: parseCharacters(File('assets/content/canon/characters.yaml').readAsStringSync()).keys.toSet(),
   folder: '04-the-lightning',
+  sites: contentSites,
 );
 
 String _t(GText g) => g.resolve(Gender.f).replaceAll('{nombre}', 'Daniela');

@@ -7,6 +7,7 @@ import 'apps/barter_chat_view.dart' show SignAvatar;
 import 'guide_ring.dart';
 import 'theme.dart';
 import 'ui_strings.dart';
+import '../recording.dart' show kRecording;
 
 /// Pistas (script.md §6.1): un globo de ayuda con el `hint` de la línea que espera.
 ///
@@ -247,7 +248,8 @@ class HelpButton extends StatelessWidget {
       label: UiStrings.hintButton,
       excludeSemantics: true,
       child: GuideRing(
-        active: pulse,
+        // En modo de grabación de pantalla, el "?" no late.
+        active: pulse && !kRecording,
         padding: const EdgeInsets.all(2),
         child: GestureDetector(
           key: const ValueKey('hint-button'),

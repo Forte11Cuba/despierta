@@ -23,7 +23,7 @@
 #               lista de { learned_in: {…}, text: <1 frase> }. Mismas reglas que `definition`.
 
 terms:
-  # --- Capítulo 1: El dinero que se derrite -------------------------------------
+  # --- Capítulo 1: Lo que no alcanza -------------------------------------------
 
   - term: inflación
     avoid: []
@@ -137,7 +137,7 @@ terms:
     learned_in: { chapter: 2, scene: s5-faro }
     image_idea: 'kit/nodo-satoshi (el avatar del nodo de broma de Elige tu nodo). Alternativa: kit/moneda-naranja.'
 
-  # --- Capítulo 3: Las 12 palabras ----------------------------------------------
+  # --- Capítulo 3: El poder de las palabras -------------------------------------
 
   - term: semilla
     avoid: [frase mnemotécnica, mnemónico, frase de recuperación]
@@ -174,7 +174,7 @@ terms:
     learned_in: { chapter: 5, scene: s6-faro }
     image_idea: 'kit/hands-jugador-*-sujeta: la mano del jugador que lo tiene agarrado (alternativa: kit/hoja-doblada). Mientras tanto: Dos manos del jugador sujetando kit/hoja-doblada (kit/hands-jugador-*-sujeta, según el género).'
 
-  # --- Capítulo 4: El rayo --------------------------------------------------------
+  # --- Capítulo 4: Rayo -----------------------------------------------------------
 
   - term: on-chain
     notes: 'Con guion. Es la etiqueta de Naranjita 1.3 (decidido el 9 de diciembre de 2026): el saldo del inicio ("On-chain", antes "En la cadena") y la opción de Recibir y Enviar, frente a "Lightning". En los diálogos se sigue diciendo "por la cadena" y "en la cadena"; "on-chain" es la palabra de la pantalla y del manual, que la explica como "en la cadena". Sin variantes que evitar: "en la cadena" es igual de válido. No confundir con `layer: onchain` de apps.yaml, que es un identificador.'
@@ -191,7 +191,7 @@ terms:
 
   - term: Lightning
     avoid: [red relámpago, red del rayo]
-    notes: '"El rayo" es el nombre del capítulo, no del protocolo.'
+    notes: '"Rayo" es el nombre del capítulo, no del protocolo.'
     definition: Una red de canales encima de la cadena. Los pagos llegan al momento y suelen costar muy poco.
     learned_in: { chapter: 4, scene: s5-faro }
     more:
@@ -248,7 +248,7 @@ terms:
     learned_in: { chapter: 4, scene: s5-faro }
     image_idea: 'kit/candado: una caja fuerte cerrada con candado, o una ventanilla con reja.'
 
-  # --- Capítulo 5: El apagón (guion en borrador) ---------------------------------
+  # --- Capítulo 5: Apagón (guion en borrador) ---------------------------------
 
   - term: mint
     avoid: [casa de moneda, acuñadora]
@@ -382,10 +382,17 @@ terms:
 
   - term: árbitro
     avoid: [solver]
-    notes: 'Quien resuelve las disputas en el nodo. En la app real de Mostro se llama "resolutor" (lo dice el manual). En el guion habla solo dentro del minijuego de la disputa (`type: dispute`, `name: arbitro`), de usted, sin nombre y con la balanza del motor. En el capítulo 6 es un desconocido del nodo: nadie de la historia lleva el nodo ni arbitra (decisión de la persona, 9 dic 2026).'
+    notes: 'Quien resuelve las disputas en el nodo. En la app real de Mostro se llama "resolutor" (lo dice el manual). En el guion habla solo dentro del minijuego de la disputa (`type: dispute`, `name: arbitro`), de usted, sin nombre y con la balanza del motor. En el capítulo 6 es un desconocido del nodo: nadie de la historia lleva el nodo ni arbitra (decisión de la persona, 9 dic 2026). Para leer el chat de la operación necesita que una de las partes le dé la "clave del chat" (ver esa entrada).'
     definition: La persona del nodo que resuelve una disputa. Habla solo dentro de la app, pide pruebas y decide a quién van los sats bloqueados. Nunca pide tus 12 palabras.
     learned_in: { chapter: 6, scene: s5-pruebas }
     image_idea: 'kit/silbato: un silbato de árbitro con su cordón.'
+
+  - term: clave del chat
+    avoid: [llave del chat]
+    notes: 'La clave de lectura del chat de una operación, la misma para las dos partes. Se comparte con el árbitro de la disputa con el botón de la cabecera del chat de la disputa (paso `share_key`, esquema §12.13); solo deja leer ese chat, no escribir, y no se puede deshacer. En el juego es obligatoria; en Mostro, opcional. Siempre "clave del chat", nunca "llave": la llave del capítulo 6 es la del nodo (la de la lata). "llave" sola no va en avoid porque daría avisos falsos con esa llave. No es la clave privada de la wallet ni las 12 palabras (decisión de la persona, 10 dic 2026).'
+    definition: La que deja al árbitro de tu disputa leer el chat de esa operación, y nada más. Se da con el botón de la disputa, dentro de la app, y no es la clave privada de tu wallet ni tus 12 palabras.
+    learned_in: { chapter: 6, scene: s5-pruebas }
+    image_idea: 'Motor: el icono de la llave del botón de la disputa sobre un globo de chat.'
 
   - term: Timbiriche
     avoid: []
@@ -400,6 +407,31 @@ terms:
     definition: Un nombre como un correo para que te paguen por Lightning. Sirve siempre, porque el servidor que va después de la @ entrega una factura nueva cada vez. Quien la tenga puede pagarte, y ese servidor ve tus cobros.
     learned_in: { chapter: 6, scene: s6-direccion }
     image_idea: 'Motor: la dirección con la parte de después de la @ resaltada. Alternativa: kit/sobre con un rayito naranja.'
+
+  # --- Capítulo 8: Fortaleza (spec en borrador) ---------------------------------------
+
+  - term: contraseña extra
+    avoid: [palabra extra, frase de paso]
+    notes: 'La passphrase de BIP-39 (decisión de la persona, 10 dic 2026: se llama así, como en el manual del capítulo 3; antes "palabra extra"). En la historia y en pantalla, siempre "contraseña extra"; "passphrase" solo en el manual, como el nombre que se ve en las apps reales (no va en avoid porque el manual del capítulo 3 la usa). En el capítulo 8 es obligatoria: la elige y la escribe el jugador en la cajita (en el juego, minúsculas, de 8 a 16, ninguna de las 12 palabras), no va en la chapa y se apunta en un papel aparte. Protege la chapa si alguien la encuentra. En el capítulo 9 se enseña su segundo uso, la contraseña de señuelo: con otra contraseña, las 12 abren una wallet pequeña para quien te obligue, siempre con la vida primero (tone.md, decisión de la persona del 10 dic 2026). Sin ella, o con una letra distinta, las 12 palabras abren otra wallet, vacía si no la llenaste tú, sin aviso.'
+    definition: Una contraseña que inventas tú y que se suma a tus 12 palabras. Las 12 con ella abren tu wallet; sin ella, o con una letra distinta, abren otra, vacía si no la llenaste tú. No va con las palabras, se apunta aparte.
+    learned_in: { chapter: 8, spec: E2, draft: true }
+    image_idea: 'Motor: el papelito de la contraseña, escrito a mano y sin letras legibles. Alternativa: kit/chapa con un papel doblado al lado.'
+
+  - term: restablecer
+    avoid: [resetear, factory reset]
+    notes: 'Borrar todo lo que guarda la cajita (el PIN, la wallet y sus ajustes, también el de la contraseña extra): Opciones › Dispositivo › Restablecer, con un número de seis cifras para confirmar. No borra los sats, que siguen en la cadena: con la chapa y la contraseña extra se vuelve a llenar. Después hay que volver a activar la contraseña extra (Opciones › Contraseña extra › Siempre). Capítulo 8, E7 (si el jugador elige "sin guardar"), y capítulo 9, E6 (con PIN, antes de viajar). Se desbloquea en el capítulo 9, E6, porque al llegar ahí todo el mundo lo ha hecho, en una rama o en la otra (revisión del 10 dic 2026); si el motor llega a desbloquear por rama, puede adelantarse al capítulo 8, E7, con "sin guardar". "Factory reset" solo en el manual, en la fila Jade de "Proyectos reales". Decidido por la persona el 10 dic 2026.'
+    definition: Borrar todo lo que guarda una hardware wallet y dejarla como nueva. Tus sats no se borran, siguen en la cadena, y con tus palabras y tu contraseña extra la vuelves a llenar.
+    learned_in: { chapter: 9, spec: E6, draft: true }
+    image_idea: 'Motor: la pantallita de la cajita con el aviso en coral y su triángulo, sin letras legibles.'
+
+  # --- Capítulo 9: Faro (spec en borrador) -----------------------------------------
+
+  - term: contraseña de señuelo
+    avoid: [palabra señuelo, passphrase señuelo, contraseña falsa]
+    notes: 'Una segunda contraseña extra, distinta de la de verdad y de las 12 palabras, que con la misma semilla abre una wallet pequeña con unos sats (la pequeña). Decisión de la persona, 10 dic 2026 (tone.md): se enseña en el capítulo 9, E6, en el taller de Pedrito; en el capítulo 8 solo se anuncia. Si alguien te obliga, das las 12 y esta; sirve si se la cree. Se puede apuntar, pero bien guardada, nunca en la cartera ni a la vista. Siempre con la vida primero: ante un peligro físico real, se da todo. "Wallet señuelo" vale para hablar de la pequeña. "Decoy" solo en el manual, si hace falta.'
+    definition: Otra contraseña extra que, con tus mismas 12 palabras, abre una wallet pequeña con unos sats. Si alguien te obliga, es la que das; y si la cosa se pone fea de verdad, la vida primero.
+    learned_in: { chapter: 9, spec: E6, draft: true }
+    image_idea: 'Motor: el papelito de la de señuelo, doblado, sin letras legibles.'
 
   # --- Fuera del diccionario --------------------------------------------------------
 

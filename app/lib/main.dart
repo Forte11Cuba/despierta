@@ -7,6 +7,7 @@ import 'phone/credits.dart' show NoticeScreen;
 import 'menu/menu_screen.dart';
 import 'phone/phone_navigator.dart';
 import 'phone/phone_shell.dart';
+import 'recording.dart';
 
 /// Solo en desarrollo: `--dart-define=NJ_LAB=1` abre Naranjita 1.3 suelta (Lightning sin guion).
 const _njLab = String.fromEnvironment('NJ_LAB');
@@ -14,11 +15,17 @@ const _njLab = String.fromEnvironment('NJ_LAB');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (_njLab.isNotEmpty) return runApp(const NaranjitaLab());
-  // El motor no arranca hasta Continuar o Nueva partida (specs/menu.md §3.1). En depuración,
-  // con START=<capítulo>/<escena>, se va directo al teléfono.
+  // El motor no arranca hasta Continuar o Nueva partida (specs/menu.md §3.1). En depuración (o en
+  // modo de grabación de pantalla), con START=<capítulo>/<escena>, se va directo al teléfono.
+  await setUpRecordingWindow();
   final controller = await GameController.open();
   if (controller.hasDebugStart) controller.resume();
-  runApp(DespiertaApp(controller: controller));
+  runApp(
+    RecordingFrame(
+      enabled: RecordingFrame.defaultEnabled,
+      child: DespiertaApp(controller: controller),
+    ),
+  );
 }
 
 class DespiertaApp extends StatelessWidget {

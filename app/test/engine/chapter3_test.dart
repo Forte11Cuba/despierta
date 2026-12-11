@@ -1,4 +1,4 @@
-// Capítulo 3 en el motor ("Las 12 palabras"): la caída, el teléfono viejo, Naranjita 1.2 (crear,
+// Capítulo 3 en el motor ("El poder de las palabras"): la caída, el teléfono viejo, Naranjita 1.2 (crear,
 // la hoja, borrar, recuperar solo con la semilla del juego), la palabra 3 y los 9 000 sats a la
 // segunda dirección.
 
@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'chapter1_test.dart' show Ch1Driver, chapter1Engine, loadChapter1;
 import 'chapter2_test.dart' show loadChapter2, playChapter2;
+import '../fixtures/sites.dart';
 
 Chapter loadChapter3() {
   final characters = parseCharacters(File('assets/content/canon/characters.yaml').readAsStringSync());
@@ -23,6 +24,7 @@ Chapter loadChapter3() {
     File('assets/content/chapters/03-twelve-words/script.yaml').readAsStringSync(),
     speakers: characters.keys.toSet(),
     folder: '03-twelve-words',
+    sites: contentSites,
   );
 }
 
@@ -99,6 +101,16 @@ void chapter3Step(StoryEngine e, {int soporte = 1, void Function(StoryEngine)? o
       e.paste();
     case AwaitKind.send:
       e.send();
+    case AwaitKind.browser:
+      // s5-faro (primer uso guiado de Balsa): la web de Naranjita por su camino, la ficha de Apklisto
+      // y su Sitio web; después, el enlace Ayuda de esa página.
+      if (e.screenApp == 'browser' && e.browserPage?.blocks.any((b) => b.to == a!.value) == true) {
+        expect(e.openUrl(a!.value!), isTrue);
+      } else {
+        openApp('apklisto');
+        final item = e.shelfItems.firstWhere((i) => e.websiteOf(i.app) == a!.value);
+        expect(e.openWebsite(item), isTrue, reason: 'Sitio web de ${item.app}');
+      }
     default:
       expect(e.waitsForTap, isTrue, reason: 'Atasco en ${e.scene.id}/${e.currentLine?.id} (${a?.kind})');
       e.advance();

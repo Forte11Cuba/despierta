@@ -1,5 +1,7 @@
 // Balsa, el navegador del juego (script.md §2.10): una barra de dirección con candado, Atrás (el de
-// Android) y la página. Solo abre las páginas que declara el capítulo, sin conexión. Diseño propio:
+// Android) y la página. Solo abre las webs del catálogo común vigentes en el capítulo (§2.10.1) y las
+// páginas que declara el capítulo, sin cargar nunca una web real. Sin datos (`network: offline`),
+// "Sin conexión." en lugar de la página. Diseño propio:
 // gris azulado y blanco, sin copiar ningún navegador real. [BalsaFrame] se usa también dentro de los
 // minijuegos del capítulo 7.
 
@@ -38,6 +40,9 @@ class BalsaApp extends StatelessWidget {
       onLink: e.openUrl,
       onField: e.browserField,
       guideBar: e.awaits(AwaitKind.browserBar),
+      guideLink: e.awaits(AwaitKind.browser) ? e.pendingAwait!.value : null,
+      offline: e.offline,
+      versionOf: e.webVersion,
     );
   }
 }
@@ -59,7 +64,15 @@ class BalsaFrame extends StatefulWidget {
     this.guideBar = false,
     this.guideLink,
     this.guideCompare = false,
+    this.offline = false,
+    this.versionOf,
   });
+
+  /// La versión que enseña un bloque `version` (por defecto, la que resolvió el cargador).
+  final String Function(WebBlock)? versionOf;
+
+  /// Sin datos (script.md §2.10): "Sin conexión." en lugar de la página.
+  final bool offline;
 
   final String? url;
   final WebPage? page;
@@ -162,7 +175,7 @@ class _BalsaFrameState extends State<BalsaFrame> {
         child: Row(
           children: [
             // El candado sale en todas las páginas, también en las falsas (script.md §2.10).
-            if (w.page != null)
+            if (w.page != null && !w.offline)
               const Padding(
                 padding: EdgeInsets.only(right: 6),
                 child: Icon(
@@ -205,25 +218,20 @@ class _BalsaFrameState extends State<BalsaFrame> {
   Widget _body() {
     final w = widget;
     final p = w.page;
-    if (p == null) {
+    // Al abrirla sin más, la página en blanco (script.md §2.10).
+    if (p == null && w.missing == null && (w.url ?? '').isEmpty) {
+      return const SizedBox.expand(key: ValueKey('balsa-blank'));
+    }
+    if (p == null || w.offline) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: w.missing != null
-              ? const Text(
-                  UiStrings.webNotFound,
-                  key: ValueKey('balsa-not-found'),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: _muted, fontSize: 16),
-                )
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const AppIcon('balsa', size: 64),
-                    const SizedBox(height: 10),
-                    Text(UiStrings.webBlank, style: TextStyle(color: _muted.withValues(alpha: 0.7), fontSize: 18)),
-                  ],
-                ),
+          child: Text(
+            w.offline ? UiStrings.webOffline : UiStrings.webNotFound,
+            key: ValueKey(w.offline ? 'balsa-offline' : 'balsa-not-found'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: _muted, fontSize: 16),
+          ),
         ),
       );
     }
@@ -329,6 +337,17 @@ class _BalsaFrameState extends State<BalsaFrame> {
                 ),
               ),
             ),
+          ),
+        );
+      case WebBlockKind.version:
+        // La versión publicada (script.md §2.10.1), ya resuelta por el cargador.
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text(
+            UiStrings.webVersion(w.versionOf?.call(b) ?? b.value),
+            key: const ValueKey('balsa-version'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: _muted, fontSize: 14),
           ),
         );
       case WebBlockKind.seal:

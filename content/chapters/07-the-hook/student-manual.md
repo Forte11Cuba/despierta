@@ -1,4 +1,4 @@
-# Capítulo 7: El anzuelo
+# Capítulo 7: Anzuelo
 
 **Manual del alumno**
 
@@ -56,6 +56,7 @@ Cuando dudes, no le preguntes al que te escribe. Lo que te mande, lo puede inven
 
 - **¿Un pago?** Abre tú tu banco y mira tu historial.
 - **¿Tu wallet, tu app?** Ábrela tú, desde su icono. No desde un enlace.
+- **¿La web de una app?** Llega desde su ficha en la tienda, desde la propia app o desde una dirección que guardaste tú. Así llegaste a `mostron.kvola`.
 - **¿Un familiar con número nuevo?** Llámalo tú al número de siempre. O pregunta a otro familiar.
 
 ## 4. Las transferencias "por error"
@@ -92,6 +93,7 @@ La web del regalo llevaba la naranja de Naranjita, igualita, y candado. Lo que l
 
 - **Mira la dirección entera antes que nada.** Una letra cambiada, un guion o una palabra de más (`-regalo`, `-soporte`) y ya es otra web.
 - **Lo que manda es lo que va justo antes de la terminación.** `naranjita.regalos.kvola` es de `regalos`, no de Naranjita, aunque ponga *naranjita* delante. Con `.com`, `.cu` o cualquier otra terminación pasa igual.
+- **El guion no delata nada. Lo que delata es de quién es lo que va justo antes de la terminación.** Hay webs de verdad con guion y webs falsas sin él. `mostronn.kvola`, con una ene de más, no lleva guion ni nada raro, y no es de Mostrón. La copia Naranjita Max del capítulo 1 también tiene web, `superappsgratis.kvola`, sin guion. Tener web no hace buena a una app. Cuál es la de verdad lo sabes por cómo llegaste, no por cómo se ve.
 - **Hay letras que se disfrazan.** `rn` parece una `m`; la `I` mayúscula y la `l` minúscula son casi iguales en muchas letras; y hay letras de otros alfabetos idénticas a las nuestras. Por eso mirar la dirección no basta siempre.
 - **El candado solo dice que la conexión va cifrada,** que nadie lee lo que va y viene. No dice quién está al otro lado. Cualquiera lo pone. Y Chrome, desde la versión 117, ya ni lo enseña: pone otro icono.
 - **La señal definitiva: que pida tus palabras.** Las 12 palabras solo se escriben dentro de tu propia wallet, para recuperarla. En ninguna web.
@@ -112,7 +114,7 @@ Rolando contó en el grupo que tenía una disputa en Mostrón. Al rato, un "sopo
 
 - En Mostro, la disputa la atiende un **resolutor** del nodo (en el juego, el árbitro), **por un chat aparte dentro de la app**. La disputa no cuesta nada.
 - El manual de Mostro también lo avisa. Si te escribe sobre tu disputa alguien que no es tu resolutor, puede ser un impostor.
-- Mostrón lo dice en su tarjeta de Disputas. Solo el árbitro de ese chat resuelve tu disputa, no cobra, no te pide tus palabras y no te escribe por otra app.
+- Mostrón lo dice en su tarjeta de Disputas. Solo el árbitro de ese chat resuelve tu disputa, no cobra, no te pide tus 12 palabras y no te escribe por otra app. Y la clave del chat se da solo con el botón de la disputa.
 - **No cuentes en público que tienes una disputa.**
 
 <!-- # REVISAR: la frase exacta y dónde está en el manual de Mostro en español (MostroP2P/docs-spanish). Hasta confirmarla, va sin comillas y con nuestras palabras. -->
@@ -189,7 +191,7 @@ Todo lo de este capítulo ocurrió en el **Simulador**. Los sats no tienen valor
 
 - **Los Agentes son personajes,** con números, tarjetas y webs que no existen (sección 1).
 - **Daylin Sosa Ferrer, el nombre del comprobante falso, es inventado.**
-- **Balsa es el navegador del juego.** Solo abre unas pocas páginas, sin conexión, y nunca carga una web real.
+- **Balsa es el navegador del juego.** Solo abre unas pocas páginas, sin salir a internet, y nunca carga una web real.
 - **El sello de Mostrón es inventado.** No es la huella de ningún archivo real.
 - **El juego nunca instaló el archivo** de Yosvany en tu teléfono.
 
@@ -197,7 +199,7 @@ Todo lo de este capítulo ocurrió en el **Simulador**. Los sats no tienen valor
 
 - **Los Agentes contestaban con guion,** y nadie perdió nada. En la vida real, una sola equivocación cuesta dinero.
 - **El sello tenía ocho símbolos,** no 64 caracteres, y el teléfono te lo enseñaba solo. En la vida real hace falta una herramienta (sección 10).
-- **Balsa solo abría las páginas del capítulo.** Un navegador de verdad abre cualquier cosa, también las falsas.
+- **Balsa solo abría unas pocas páginas del juego.** Un navegador de verdad abre cualquier cosa, también las falsas.
 - **El PIN se rellenaba con toques,** sin cifras, y solo se pide al empezar cada capítulo. Tu teléfono te lo pide cada vez que lo desbloqueas.
 - **La llamada salió con subtítulos.**
 - **La web falsa no dejaba escribir.** Una de verdad se queda con todo lo que escribes, al momento.
@@ -205,7 +207,7 @@ Todo lo de este capítulo ocurrió en el **Simulador**. Los sats no tienen valor
 ## Compruébalo tú
 
 1. **Caza anzuelos.** En tu grupo de compraventa o en tus SMS, busca un mensaje con prisa, con un enlace o con una promesa. ¿Cuántas señales tiene? No le contestes ni toques el enlace.
-2. **Lee direcciones.** Escribe en un papel tres direcciones: `tuzona.kvola`, `tuzona.pagos-online.kvola` y `tuzona-pagos.kvola`. ¿De quién es cada una? (Mira lo que va justo antes de la terminación.) Con `.com` o `.cu` pasa igual.
+2. **Lee direcciones.** Escribe en un papel cuatro direcciones: `tuzona.kvola`, `tuzona.pagos-online.kvola`, `tuzona-pagos.kvola` y `tusona.kvola`. ¿De quién es cada una? (Mira lo que va justo antes de la terminación.) Con `.com` o `.cu` pasa igual.
 3. **Tu teléfono.** ¿Tiene bloqueo de pantalla? ¿De cuántas cifras? ¿Se ven tus mensajes con la pantalla bloqueada?
 4. **Tus grupos.** Repasa lo que has publicado este mes en tus grupos. ¿Algo le puede servir a alguien para escribirte haciéndose pasar por otro?
 5. **La palabra de la familia.** Habla con tu familia: si alguien escribe "cambié de número", ¿qué hacen? Pónganse de acuerdo en llamar siempre al número de siempre.

@@ -19,12 +19,15 @@ import 'package:despierta/phone/game_controller.dart' show knownChapterFolders;
 import 'package:despierta/bitcoin_apps/maranon/maranon_state.dart' show powersOfTwo;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../fixtures/sites.dart';
+
 Chapter loadChapter6() {
   final characters = parseCharacters(File('assets/content/canon/characters.yaml').readAsStringSync());
   return parseChapter(
     File('assets/content/chapters/06-the-plaza/script.yaml').readAsStringSync(),
     speakers: characters.keys.toSet(),
     folder: '06-the-plaza',
+    sites: contentSites,
   );
 }
 
@@ -71,6 +74,9 @@ void playDispute(StoryEngine e, {required List<String> attachments}) {
   for (var i = 0; i < 200 && !g.finished; i++) {
     if (g.waiting) {
       g.arrive();
+    } else if (g.canShareKey) {
+      // Primero Cancelar (el pensamiento `refuse`), después Compartir.
+      g.log.contains('nokey') ? g.shareKey() : g.refuseKey();
     } else if (g.canAttach) {
       final id = tries.removeAt(0);
       g.attach(g.step!.options.indexWhere((o) => o.id == id));
@@ -463,6 +469,7 @@ void main() {
               : null,
           speakers: characters.keys.toSet(),
           folder: f,
+          sites: contentSites,
         ),
     ];
   }

@@ -1,4 +1,4 @@
-# Capítulo 7: "El anzuelo".
+# Capítulo 7: "Anzuelo".
 # Fuente: specs/07-the-hook.md (borrador del 9 de diciembre de 2026, con los cambios del 10 de diciembre).
 # Guion BORRADOR del 10 de diciembre de 2026, escrito a partir de la spec tal como está, para jugarlo y
 # corregirlo después (como los capítulos 5 y 6). Pendiente de revisión y de aprobación.
@@ -9,7 +9,8 @@
 # Decidido por defecto en la spec (§16.2; la persona puede cambiarlo):
 #   - Faro sale una sola vez, en E1 (s1-bloquear). E7 lo ordenan Pedrito (por Susurro, P2 y P3) y
 #     Rolando (por TeVeoTodus, P4); el jugador explica y, si falla, ellos repreguntan con lo que vivieron.
-#   - El navegador se llama Balsa (decisión de la persona, 10 dic 2026) y viene preinstalado (app `browser`).
+#   - El navegador se llama Balsa (decisión de la persona, 10 dic 2026) y viene preinstalado desde el
+#     Prólogo (app `browser`), como Mensajes. Su primer uso guiado fue en el capítulo 3.
 #   - El teléfono de pruebas de Pedrito se queda; Tía Marta avisa en el grupo; la disputa de Rolando la
 #     resuelve un árbitro anónimo de Timbiriche (opción A).
 #
@@ -37,18 +38,19 @@
 # Números de operación (11 caracteres, inventados): los del capítulo 6 (TZ7730B1182, TZ7729C6604,
 # TZ8790A5512, TZ8823F0951, TZ8824H2210) y el del comprobante falso de hoy, TZ9034K7781.
 # Números de los Agentes (8 cifras, empiezan por 00): SMS 00090412 · Daylin 00051734 · la tía falsa
-# 00058129 · Regalos Naranjita 00063310.
+# 00058129 · Regalos Naranjita 00063310. Tía Marta, el de siempre: 00047316.
 # Sellos (esquema §2.13): 8 símbolos de la paleta A–P. Oficial KDMPBHAF; la copia KDMEJCLN (los tres
 # primeros iguales, los otros cinco distintos).
 #
 # Duración, contada paso a paso con la regla de la spec (§4.0: 5 s por mensaje o pensamiento, 6 s por
 # toque, 8 s por decisión): E1 0:46 · ronda 1 1:47 · E1 con Faro 1:14 · E2 2:01 · E3 1:06 · E4 1:51 ·
-# E5 5:17 · E6 0:20 · E7 2:06 → 16:28 + fallos ≈ 1:50 → ≈ 18:18. Es solo una referencia: no se
-# recorta nada por tiempo (decisión de la persona, 9 dic 2026).
+# E5 5:22 · E6 0:20 · E7 2:06 → 16:33 + fallos ≈ 1:50 → ≈ 18:23 (10 dic 2026: +0:05 por el ejemplo de
+# la letra de más en "El sello"). Es solo una referencia: no se recorta nada por tiempo (decisión de
+# la persona, 9 dic 2026).
 
 chapter: 7
 id: el-anzuelo
-title: El anzuelo
+title: Anzuelo
 status: draft
 
 # El mes viene del capítulo 6 (y del Prólogo): 0 = marzo, 1 = junio, 2 = septiembre (esquema §13).
@@ -65,22 +67,22 @@ state:
   instalar_tentado: 0   # 1 si tocó Ajustes en el aviso o eligió instalar para probar (minijuego 2).
 
 # --- Teléfono (esquema §2.1 y §13) -------------------------------------------------
-# Llega del capítulo 6. Nuevo y preinstalado: Mensajes (`messages`, primera vez que se usa) y el
-# navegador Balsa (`browser`, esquema §2.10). Mostrón sigue en la 1.0; Apklisto la ofrece con su
-# enlace "Sitio web" (esquema §2.10).
+# Llega del capítulo 6. Mensajes (`messages`, primera vez que se usa) y el navegador Balsa (`browser`,
+# esquema §2.10) vienen en el teléfono desde el Prólogo. Mostrón sigue en la 1.0; Apklisto la ofrece
+# con su enlace "Sitio web" (esquema §2.10).
 phone:
-  installed: [teveotodus, tuzona, apklisto, settings, susurro, naranjita, maranon, mostron, messages, browser]
+  installed: [teveotodus, tuzona, apklisto, settings, messages, browser, susurro, naranjita, maranon, mostron]
   store:
     - app: mostron
       publisher: Equipo Mostrón
       version: "1.0"
-      text: Compra y vende sats por pesos con otras personas. Sin cuentas. Sin custodia.
-      website: mostron.kvola            # NUEVO: enlace "Sitio web" de la ficha (esquema §2.10)
+      text: Compra y vende sats por pesos con otras personas. Intercambia bitcoin sin entregar tus datos. Tu privacidad importa.
+      website: mostron.kvola            # Enlace "Sitio web" de la ficha (esquema §2.10)
   contacts:
     - { name: Rolando, sign: rolando }   # Taza de peltre · manga de cuadros
     - { name: Yosvany, sign: yosvany }   # Cubilete de cuero · anillo
     - { name: Pedrito, sign: kiko }      # El panel solar del capítulo 5
-    - { name: Tía Marta, sign: marta }   # Abanico de mano plegable (encargo de imagen del kit)
+    - { name: Tía Marta, sign: marta, number: "00047316" }   # Abanico de mano plegable (encargo de imagen del kit). El número de siempre, en la cabecera de su chat
     # Los Agentes (esquema §2.1.1, campos NUEVOS `number` y `copy_of`). Sin seña: avatar genérico,
     # salvo los que copian una foto o un icono.
     - { name: Daylin, number: "00051734" }
@@ -94,8 +96,12 @@ phone:
       - { name: Grupo del barrio, preview: "¡Ya sabe de eso!", sender: Tía Marta }
       - { name: Tía Carmen, preview: "Listo. Guárdala, que la próxima vez te mando sin preguntarte. Un beso a la abuela." }
       - { name: Rolando, preview: Eso me lo apunto en el cuaderno. }
-  # Balsa, el navegador del juego (esquema §2.10, NUEVO). Solo abre estas páginas, sin conexión. Todas
-  # llevan candado, también la falsa. Dominios inventados en .kvola.
+      # El chat de siempre de Tía Marta, con un mensaje viejo. Desde aquí se la llama (s2-llamada).
+      - { name: Tía Marta, preview: "¿Vienes el domingo? Hago congrí." }
+  # Balsa, el navegador del juego (esquema §2.10). Además de las webs del catálogo común
+  # (content/web/sites.yaml, esquema §2.10.1), abre las de este capítulo, sin salir a internet. Todas llevan
+  # candado, también la falsa. Dominios inventados en .kvola. `mostron.kvola` sustituye a la del
+  # catálogo (añade el enlace Descargas) y `/descargas` lleva el sello del minijuego 2.
   web:
     pages:
       # La web falsa del grupo (ronda 3). El único naranja es el icono copiado. Las casillas no dejan
@@ -120,7 +126,8 @@ phone:
         blocks:
           - icon: mostron
           - heading: Mostrón
-          - text: Compra y vende sats por pesos con otras personas. Sin cuentas. Sin custodia.
+          - text: Intercambia bitcoin sin entregar tus datos. Tu privacidad importa.
+          - text: Compra y vende sats por pesos con otras personas.
           - link: { to: mostron.kvola/descargas, text: "Descargas" }
       - url: mostron.kvola/descargas
         title: Descargas · Mostrón
@@ -270,7 +277,11 @@ minigames:
   anzuelos-daylin:
     type: hooks
     chat: { app: teveotodus, name: Daylin }
-    labels: { intro: Marca los anzuelos., next: Seguir }
+    labels:
+      intro: Marca los anzuelos.
+      next: Seguir
+      compare: Abre el comprobante y compáralo con tu Historial.   # La franja de arriba en Comparar
+      choose: "¿Qué haces?"                              # La franja de arriba en Decidir
     need: 2
     innocent: Eso es normal. Un estafador también saluda.
     messages:
@@ -327,7 +338,7 @@ minigames:
   anzuelos-tia:
     type: hooks
     chat: { app: teveotodus, name: "00058129" }
-    labels: { intro: Marca los anzuelos., next: Seguir }
+    labels: { intro: Marca los anzuelos., next: Seguir, choose: "¿Qué haces?" }
     need: 2
     innocent: Eso es normal. Un estafador también saluda.
     messages:
@@ -373,7 +384,7 @@ minigames:
   anzuelos-regalo:
     type: hooks
     chat: { app: teveotodus, name: Grupo del barrio }
-    labels: { intro: Marca los anzuelos., next: Seguir }
+    labels: { intro: Marca los anzuelos., next: Seguir, choose: "¿Qué haces?" }
     need: 2
     innocent: Eso es normal. Un estafador también saluda.
     messages:
@@ -406,7 +417,7 @@ minigames:
   anzuelos-soporte:
     type: hooks
     chat: { app: teveotodus, name: Rolando }
-    labels: { intro: Marca los anzuelos., next: Seguir }
+    labels: { intro: Marca los anzuelos., next: Seguir, choose: "¿Qué haces?" }
     need: 3
     innocent: Eso es normal. Un estafador también saluda.
     messages:
@@ -503,7 +514,9 @@ minigames:
       - open_site: { url: mostron.kvola }
       - say: { name: pedrito, text: "Antes que nada, la dirección. Entera." }
       - tap_bar: { url: mostron.kvola }
-      - say: { name: pedrito, text: "Esa es. Una letra cambiada y ya es otra casa." }
+      - say: { name: pedrito, text: "Esa es. Llegaste desde su ficha en la tienda. Una letra cambiada, o una de más, y ya es otra casa." }
+      # Una falsa sin guion ni nada raro, solo una letra de más (decisión de la persona, 10 dic 2026).
+      - say: { name: pedrito, text: "Si pusiera mostronn.kvola, con dos enes, sería de otro. Sin guion, sin nada raro. Por eso se lee entera." }
       - say: { name: pedrito, text: "¿Y el candado, qué te dice?" }
       - ask:
           options:
@@ -801,11 +814,11 @@ scenes:
         thought: true
         text: No contesta. La llamo al número de siempre.
 
-      # La llamada (esquema §7.4, NUEVO): contacto Tía Marta, el de siempre → Llamar. Pantalla de
+      # La llamada (esquema §7.4, NUEVO): chat o contacto Tía Marta, el de siempre → Llamar. Pantalla de
       # llamada del motor; lo que se dice sale en subtítulos y avanza con toques. Sin audio.
       - id: k0
         await: { call: Tía Marta }
-        hint: Abre el contacto de Tía Marta, el de siempre, y toca Llamar.
+        hint: Abre el chat de Tía Marta, el de siempre, y toca Llamar.
       - id: k1
         call: { with: Tía Marta }
         speaker: player
@@ -967,8 +980,8 @@ scenes:
     lines:
       # Mostrón › Chat › Disputas: la disputa de ayer, cerrada, y arriba la tarjeta fija del motor
       # (esquema §2.9.7): "Solo el árbitro de este chat resuelve tu disputa. No cobra, no te pide tus
-      # palabras y no te escribe por otra app. Si alguien te escribe sobre tu disputa por fuera de
-      # Mostrón, no es de Mostrón."
+      # palabras y no te escribe por otra app. La clave del chat se da solo con el botón de la
+      # disputa. Si alguien te escribe sobre tu disputa por fuera de Mostrón, no es de Mostrón."
       - id: m1
         await: { app: mostron, screen: disputes }
         hint: Abre tu Mostrón. Chat y después Disputas.
@@ -1361,5 +1374,5 @@ scenes:
     lines:
       - id: l1
         speaker: system
-        text: "Capítulo 8: La fortaleza"
+        text: "Capítulo 8: Fortaleza"
     next: end

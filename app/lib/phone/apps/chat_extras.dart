@@ -315,77 +315,101 @@ class _CallScreenState extends State<CallScreen> {
     return ColoredBox(
       key: const ValueKey('call-screen'),
       color: const Color(0xFF1E2226),
+      // En pantallas bajas o con letra grande (avatar, nombre, número y subtítulo largo), el avatar se
+      // encoge y, si aun así no cabe, la pantalla se desliza en vez de desbordarse.
       child: SafeArea(
-        child: Column(
-          children: [
-            const SizedBox(height: 36),
-            ContactAvatar(engine: e, name: name, size: 96, dark: true),
-            const SizedBox(height: 14),
-            Text(
-              name,
-              style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w600),
-            ),
-            if (number != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(number, style: const TextStyle(color: Color(0xFFB0B6BB))),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final short = box.maxHeight < 600;
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight),
+                child: IntrinsicHeight(child: _callColumn(e, name, number, sub, canHang, mm, short)),
               ),
-            const SizedBox(height: 6),
-            Text(
-              mm,
-              key: const ValueKey('call-time'),
-              style: const TextStyle(color: Color(0xFFB0B6BB)),
-            ),
-            const Spacer(),
-            if (sub != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  key: const ValueKey('call-subtitle'),
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: sub.player ? const Color(0xFF3A4046) : const Color(0xCC000000),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    sub.text,
-                    textAlign: sub.player ? TextAlign.right : TextAlign.left,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16.5,
-                      height: 1.3,
-                      fontStyle: sub.player ? FontStyle.italic : FontStyle.normal,
-                    ),
-                  ),
-                ),
-              ),
-            const SizedBox(height: 26),
-            Semantics(
-              button: true,
-              label: UiStrings.hangUp,
-              excludeSemantics: true,
-              child: GestureDetector(
-                key: const ValueKey('call-hang-up'),
-                onTap: canHang ? () => e.hangUp(seconds: _seconds) : null,
-                child: Container(
-                  width: 68,
-                  height: 68,
-                  decoration: BoxDecoration(
-                    color: canHang ? const Color(0xFFD23C3C) : const Color(0xFF6B3A3A),
-                    shape: BoxShape.circle,
-                    border: canHang ? Border.all(color: DColors.orange, width: 3) : null,
-                  ),
-                  child: const Icon(Icons.call_end, color: Colors.white, size: 32),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(UiStrings.hangUp, style: TextStyle(color: Color(0xFFB0B6BB))),
-            const SizedBox(height: 28),
-          ],
+            );
+          },
         ),
       ),
+    );
+  }
+
+  Widget _callColumn(
+    StoryEngine e,
+    String name,
+    String? number,
+    ({String text, bool player})? sub,
+    bool canHang,
+    String mm,
+    bool short,
+  ) {
+    return Column(
+      children: [
+        SizedBox(height: short ? 16 : 36),
+        ContactAvatar(engine: e, name: name, size: short ? 72 : 96, dark: true),
+        const SizedBox(height: 14),
+        Text(
+          name,
+          style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w600),
+        ),
+        if (number != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(number, style: const TextStyle(color: Color(0xFFB0B6BB))),
+          ),
+        const SizedBox(height: 6),
+        Text(
+          mm,
+          key: const ValueKey('call-time'),
+          style: const TextStyle(color: Color(0xFFB0B6BB)),
+        ),
+        const Spacer(),
+        if (sub != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Container(
+              key: const ValueKey('call-subtitle'),
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: sub.player ? const Color(0xFF3A4046) : const Color(0xCC000000),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                sub.text,
+                textAlign: sub.player ? TextAlign.right : TextAlign.left,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16.5,
+                  height: 1.3,
+                  fontStyle: sub.player ? FontStyle.italic : FontStyle.normal,
+                ),
+              ),
+            ),
+          ),
+        const SizedBox(height: 26),
+        Semantics(
+          button: true,
+          label: UiStrings.hangUp,
+          excludeSemantics: true,
+          child: GestureDetector(
+            key: const ValueKey('call-hang-up'),
+            onTap: canHang ? () => e.hangUp(seconds: _seconds) : null,
+            child: Container(
+              width: 68,
+              height: 68,
+              decoration: BoxDecoration(
+                color: canHang ? const Color(0xFFD23C3C) : const Color(0xFF6B3A3A),
+                shape: BoxShape.circle,
+                border: canHang ? Border.all(color: DColors.orange, width: 3) : null,
+              ),
+              child: const Icon(Icons.call_end, color: Colors.white, size: 32),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Text(UiStrings.hangUp, style: TextStyle(color: Color(0xFFB0B6BB))),
+        SizedBox(height: short ? 16 : 28),
+      ],
     );
   }
 }

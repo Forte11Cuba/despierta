@@ -4314,8 +4314,10 @@ def lint_escrow(w, game, state=()):
 
 DISPUTE_KEYS = {"type", "trade", "arbiter", "labels", "steps", "hints"}
 DISPUTE_LABELS = ("header", "waiting", "taken", "attach")
-DISPUTE_STEPS = ("wait_arbiter", "say", "think", "attach", "write", "result", "finish")
+DISPUTE_STEPS = ("wait_arbiter", "say", "think", "share_key", "attach", "write", "result", "finish")
 DISPUTE_HINTS = ("attach", "write", "finish")
+# `share_key` (script.md §12.13): compartir la clave del chat con el árbitro. Su pista, solo si hay paso.
+DISPUTE_SHARE_KEY = ("title", "body", "confirm", "shared", "refuse")
 SEED_WORDS_RE = re.compile(r"palabras|semilla|frase de recuperaci[oó]n|seed", re.IGNORECASE)
 # Pedir algo, de usted o de tú (el árbitro habla de usted, §12.13).
 ASK_FOR_RE = re.compile(r"(?<!\w)(env[ií]e(me)?|env[ií]a(me)?|mande(me)?|m[aá]nde(me)?|manda(me)?|dé|d[eé]me|dame|"
@@ -4404,6 +4406,8 @@ def lint_dispute(w, game):
                 err(kw, "finish debe ser 'true'")
             if j != len(steps) - 1:
                 err(kw, "'finish' es el último paso")
+        elif key == "share_key":
+            lint_share_key(f"{kw}.share_key", val)
         elif key == "attach":
             opts = val.get("options") if isinstance(val, dict) else None
             if not isinstance(opts, list) or len(opts) < 2:
@@ -4461,13 +4465,47 @@ def lint_dispute(w, game):
             err(f"{w}.steps", f"hace falta exactamente un '{key}'")
     if not (isinstance(steps[-1], dict) and "finish" in steps[-1]):
         err(f"{w}.steps", "el último paso es 'finish: true'")
+    has_key = counts.get("share_key", 0) > 0
+    if has_key:
+        def first(k):
+            return next((j for j, st in enumerate(steps) if isinstance(st, dict) and k in st), None)
+        sk, wa, at = first("share_key"), first("wait_arbiter"), first("attach")
+        if counts["share_key"] > 1:
+            err(f"{w}.steps", "como mucho un 'share_key'")
+        if wa is None or sk < wa:
+            err(f"{w}.steps[{sk}]", "'share_key' va después de 'wait_arbiter' (antes no hay árbitro)")
+        if at is not None and sk > at:
+            err(f"{w}.steps[{sk}]", "'share_key' va antes de 'attach'")
     hints = game.get("hints")
     if not isinstance(hints, dict):
         err(f"{w}.hints", f"debe ser un mapa con {', '.join(DISPUTE_HINTS)}")
         return
-    unknown_keys(f"{w}.hints", hints, set(DISPUTE_HINTS))
-    for k in DISPUTE_HINTS:
+    unknown_keys(f"{w}.hints", hints, set(DISPUTE_HINTS) | ({"share_key"} if has_key else set()))
+    for k in DISPUTE_HINTS + (("share_key",) if has_key else ()):
         text_field(f"{w}.hints", hints, k)
+
+
+def lint_share_key(kw, val):
+    """`share_key: {title, body, confirm, shared, refuse}` (script.md §12.13): la clave del chat."""
+    if not isinstance(val, dict):
+        err(kw, f"debe ser un mapa {{{', '.join(DISPUTE_SHARE_KEY)}}}")
+        return
+    unknown_keys(kw, val, set(DISPUTE_SHARE_KEY))
+    for k in ("title", "body", "confirm", "shared"):
+        text_field(kw, val, k)
+    for k in ("title", "body", "shared"):
+        v = val.get(k)
+        if any(isinstance(t, str) and SEED_WORDS_RE.search(t)
+               for t in (v.values() if isinstance(v, dict) else [v])):
+            err(f"{kw}.{k}", "la clave del chat no es la semilla: no nombres las palabras ni la semilla")
+    r = val.get("refuse")
+    if "refuse" not in val:
+        err(kw, "falta 'refuse'")
+    elif not (isinstance(r, dict) and r.get("name") == "tu" and r.get("thought") is True):
+        err(f"{kw}.refuse", "debe ser {name: tu, thought: true, text}")
+    else:
+        unknown_keys(f"{kw}.refuse", r, {"name", "thought", "text"})
+        text_field(f"{kw}.refuse", r, "text")
 
 
 def dispute_result(game):
@@ -4665,6 +4703,11 @@ class Chapter:
 
 # --- Teléfono (bloque phone) ----------------------------------------------------
 
+def is_rel_chapter(rel):
+    """El guion es uno de content/chapters/ (no el ejemplo del esquema ni una copia de prueba)."""
+    return str(rel).startswith("content/chapters/")
+
+
 def lint_phone(rel, block, state, scene_ids, detours, new_phone=False):
     """Valida el bloque `phone` (script.md §2.1).
 
@@ -4678,7 +4721,12 @@ def lint_phone(rel, block, state, scene_ids, detours, new_phone=False):
     for key in set(block) - {"installed", "store", "chats", "contacts", "web"}:
         err(where, f"campo desconocido '{key}' (usar: installed, store, chats, contacts, web)")
     # Balsa (script.md §2.10): antes de la tienda, que enlaza sus páginas con `website`.
-    SCRIPT_CTX["web"] = lint_web(f"{where}.web", block["web"]) if "web" in block else {}
+    # Las webs del catálogo vigentes en el capítulo cuentan como páginas (script.md §2.10.1); una página
+    # del guion con la misma url sustituye a la del catálogo.
+    live = sites_live(SCRIPT_CTX["doc"].get("chapter"))
+    own = lint_web(f"{where}.web", block["web"], others={u: x.get("chapter") for u, x in live.items()}) \
+        if "web" in block else {}
+    SCRIPT_CTX["web"] = {**live, **own}
     SCRIPT_CTX["store_web"] = {}
 
     # La seña de cada vecino (script.md §2.1.1).
@@ -4777,9 +4825,26 @@ def lint_phone(rel, block, state, scene_ids, detours, new_phone=False):
             lint_copies(sw, item["copies"], state, scene_ids, detours, copies, on_open)
         if "website" in item:
             if item["website"] not in SCRIPT_CTX["web"]:
-                err(f"{sw}.website", f"'{item['website']}' no es una url de phone.web.pages")
+                err(f"{sw}.website", f"'{item['website']}' no es una url de phone.web.pages ni del catálogo")
             elif isinstance(app, str):
                 SCRIPT_CTX["store_web"][app] = item["website"]
+        elif isinstance(app, str):
+            # Sin `website`, el Sitio web de la ficha es el del catálogo (script.md §2.10.1).
+            site = next((u for u, x in sites_live(SCRIPT_CTX["doc"].get("chapter")).items() if x.get("app") == app),
+                        None)
+            if site:
+                SCRIPT_CTX["store_web"][app] = site
+            elif app not in SYSTEM_APPS and SITES["sites"]:
+                warn(sw, f"'{app}' no tiene web en el catálogo común (content/web/sites.yaml)")
+        ch_n = SCRIPT_CTX["doc"].get("chapter")
+        if is_int(ch_n) and isinstance(app, str) and is_rel_chapter(rel):
+            if isinstance(item.get("version"), str):
+                STORE_BY_CHAPTER.setdefault(ch_n, {})[app] = item["version"]
+            for cp in item.get("copies") or [] if isinstance(item.get("copies"), list) else []:
+                if isinstance(cp, dict) and isinstance(cp.get("id"), str):
+                    COPY_IDS.add(cp["id"])
+                    if isinstance(cp.get("version"), str):
+                        STORE_BY_CHAPTER.setdefault(ch_n, {})[cp["id"]] = cp["version"]
     for app in duplicates(store_apps):
         err(f"{where}.store", f"app repetida '{app}'")
 
@@ -4902,7 +4967,7 @@ def lint_copies(sw, copies_block, state, scene_ids, detours, copies, on_open):
 # §12.15) ---------------------------------------------------------------------------------------
 
 MESSENGERS = {"teveotodus", "susurro", "messages"}   # Mensajerías: chats con globos (Mensajes, solo lectura)
-WEB_BLOCKS = ("icon", "heading", "text", "fields", "button", "link", "seal")
+WEB_BLOCKS = ("icon", "heading", "text", "fields", "button", "link", "seal", "version")
 WEB_PAGE_KEYS = {"url", "title", "blocks"}
 # Dominio inventado que acaba en .kvola, sin esquema, con ruta opcional (script.md §2.10).
 WEB_URL_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*\.kvola(?:/[a-z0-9]+(?:[-_.][a-z0-9]+)*)*")
@@ -4940,28 +5005,37 @@ def text_strings(text):
     return list(dict.fromkeys(v for g, v in sorted(variants(text).items()) if isinstance(v, str)))
 
 
-def lint_web(where, web):
-    """`phone.web` (script.md §2.10): las páginas de Balsa. Devuelve {url: página}."""
+def lint_web(where, web, others=None, catalog=False):
+    """`phone.web` (script.md §2.10): las páginas de Balsa. Devuelve {url: página}.
+
+    `others`: {url: capítulo} de las webs del catálogo común vigentes, a las que también puede llevar
+    un `link` (script.md §2.10.1). Con `catalog`, `web` es la lista `sites` del catálogo: cada web lleva
+    además `chapter` y, opcionales, `app` o `copy`; un enlace a una web de un capítulo posterior avisa."""
     pages = {}
-    if not isinstance(web, dict):
-        err(where, "debe ser un mapa con 'pages'")
-        return pages
-    unknown_keys(where, web, {"pages"})
-    raw = web.get("pages")
+    others = others or {}
+    if catalog:
+        raw = web
+    else:
+        if not isinstance(web, dict):
+            err(where, "debe ser un mapa con 'pages'")
+            return pages
+        unknown_keys(where, web, {"pages"})
+        raw = web.get("pages")
     if not isinstance(raw, list) or not raw:
-        err(f"{where}.pages", "debe ser una lista no vacía de páginas {url, title, blocks}")
+        err(f"{where}.pages" if not catalog else where,
+            "debe ser una lista no vacía de páginas {url, title, blocks}")
         return pages
     for k, p in enumerate(raw):
         if isinstance(p, dict) and isinstance(p.get("url"), str):
             if p["url"] in pages:
-                err(f"{where}.pages[{k}].url", f"url repetida '{p['url']}'")
+                err(f"{where}.pages[{k}].url" if not catalog else f"{where}[{k}].url", f"url repetida '{p['url']}'")
             pages[p["url"]] = p
     for k, p in enumerate(raw):
-        pw = f"{where}.pages[{k}]"
+        pw = f"{where}[{k}]" if catalog else f"{where}.pages[{k}]"
         if not isinstance(p, dict):
             err(pw, "cada página es un mapa {url, title, blocks}")
             continue
-        unknown_keys(pw, p, WEB_PAGE_KEYS)
+        unknown_keys(pw, p, WEB_PAGE_KEYS | ({"chapter", "app", "copy"} if catalog else set()))
         url = p.get("url")
         if not isinstance(url, str) or not WEB_URL_RE.fullmatch(url):
             err(f"{pw}.url", f"debe ser un dominio inventado que acaba en {GAME_TLD}, sin https:// y con ruta "
@@ -5009,9 +5083,15 @@ def lint_web(where, web):
                     err(kw, "debe ser {to, text}")
                     continue
                 unknown_keys(kw, val, {"to", "text"})
-                if val.get("to") not in pages:
-                    err(f"{kw}.to", f"'{val.get('to')}' no es una url de phone.web.pages")
-                elif val["to"] == url:
+                to = val.get("to")
+                if to not in pages and to not in others:
+                    err(f"{kw}.to", f"'{to}' no es una url de phone.web.pages"
+                                    + (" ni del catálogo" if others or catalog else ""))
+                elif catalog and is_int(p.get("chapter")) and is_int(pages[to].get("chapter")) \
+                        and pages[to]["chapter"] > p["chapter"]:
+                    warn(f"{kw}.to", f"'{to}' existe desde el capítulo {pages[to]['chapter']}: el enlace no se "
+                                     "pinta hasta entonces")
+                elif to == url:
                     err(f"{kw}.to", "un enlace lleva a otra página, no a la misma")
                 text_field(kw, val, "text")
             elif key == "seal":
@@ -5022,7 +5102,143 @@ def lint_web(where, web):
                 text_field(kw, val, "label")
                 if not isinstance(val.get("value"), str) or not SEAL_RE.fullmatch(val["value"]):
                     err(f"{kw}.value", f"debe ser 8 letras de A a P (tiene: {val.get('value')!r})")
+            elif key == "version":
+                if not isinstance(val, str) or val not in SITES["published"]:
+                    err(kw, f"'{val}' no tiene entrada en 'published' de content/web/sites.yaml")
     return pages
+
+
+# --- Catálogo común de webs (content/web/sites.yaml, script.md §2.10.1) ---------------------
+
+SITES_PATH = CONTENT / "web/sites.yaml"
+SYSTEM_APPS = {"settings", "messages", "notes", "camera", "map", "browser", "apklisto"}   # Sin web propia obligatoria
+
+
+def _load_sites():
+    """El catálogo, leído una vez: {sites: [...], published: {id: {capítulo: versión}}}."""
+    try:
+        doc = load_yaml(SITES_PATH) if SITES_PATH.is_file() else {}
+    except yaml.YAMLError:
+        doc = {}
+    doc = doc if isinstance(doc, dict) else {}
+    sites = doc.get("sites") if isinstance(doc.get("sites"), list) else []
+    pub = doc.get("published") if isinstance(doc.get("published"), dict) else {}
+    return {"sites": [x for x in sites if isinstance(x, dict) and isinstance(x.get("url"), str)],
+            "published": {k: v for k, v in pub.items() if isinstance(v, dict)}, "doc": doc}
+
+
+SITES = _load_sites()
+STORE_BY_CHAPTER = {}   # capítulo → {id de app o copia: versión de Apklisto}
+COPY_IDS = set()        # Ids de copias declaradas en algún guion
+
+
+def _reserved_domains():
+    """Lista `reserved` de forbidden-terms.yaml: dominios .kvola de las webs falsas."""
+    doc = load_yaml(CANON / "forbidden-terms.yaml") or {}
+    out = set()
+    for d in doc.get("reserved") or [] if isinstance(doc, dict) else []:
+        v = d.get("domain") if isinstance(d, dict) else d
+        if isinstance(v, str) and v.strip():
+            out.add(v.strip().lower())
+    return out
+
+
+RESERVED_DOMAINS = _reserved_domains()
+
+
+def published_version(app_id, chapter):
+    """La versión publicada de `app_id` en `chapter`: la del mayor capítulo que no pase de él."""
+    byc = {k: v for k, v in SITES["published"].get(app_id, {}).items() if is_int(k)}
+    keys = [k for k in byc if k <= chapter]
+    return str(byc[max(keys)]) if keys else None
+
+
+def sites_live(chapter):
+    """{url: web} del catálogo vigentes en `chapter`."""
+    if not is_int(chapter):
+        return {}
+    return {x["url"]: x for x in SITES["sites"] if is_int(x.get("chapter")) and x["chapter"] <= chapter}
+
+
+def lint_sites():
+    """Las reglas del catálogo (script.md §2.10.1) que no dependen de los guiones."""
+    rel = rel_path(SITES_PATH)
+    if not SITES_PATH.is_file():
+        return
+    try:
+        doc = load_yaml(SITES_PATH)
+    except yaml.YAMLError as e:
+        err(rel, f"YAML no válido: {e}")
+        return
+    if not isinstance(doc, dict):
+        err(rel, "debe ser un mapa con 'published' y 'sites'")
+        return
+    unknown_keys(rel, doc, {"published", "sites"})
+    check_game_domains(rel, doc)
+    pub = doc.get("published", {})
+    if not isinstance(pub, dict):
+        err(f"{rel} [published]", "debe ser un mapa id: {capítulo: versión}")
+        pub = {}
+    for app_id, byc in pub.items():
+        pw = f"{rel} [published.{app_id}]"
+        if not isinstance(byc, dict) or not byc:
+            err(pw, "debe ser un mapa no vacío {capítulo: versión}")
+            continue
+        for c, v in byc.items():
+            if not (is_int(c) and 0 <= c <= 9):
+                err(pw, f"capítulo '{c}' no válido (entero de 0 a 9)")
+            lint_version(f"{pw}.{c}", v)
+    raw = doc.get("sites")
+    where = f"{rel} [sites]"
+    pages = lint_web(where, raw, catalog=True)
+    for k, x in enumerate(raw if isinstance(raw, list) else []):
+        if not isinstance(x, dict):
+            continue
+        xw = f"{where}[{k}]"
+        c = x.get("chapter")
+        if not (is_int(c) and 0 <= c <= 9):
+            err(f"{xw}.chapter", f"debe ser un entero de 0 a 9 (tiene: {c!r})")
+        if "app" in x and "copy" in x:
+            err(xw, "lleva 'app' o 'copy', no los dos")
+        if "app" in x and x["app"] not in APPS:
+            # elTope tiene web antes de ser app del teléfono: sin ficha, nada la enlaza.
+            warn(f"{xw}.app", f"'{x['app']}' aún no es una app del teléfono: su web existe, pero ninguna ficha "
+                              "la enlaza")
+        url = x.get("url")
+        if isinstance(url, str) and "copy" not in x:
+            host = url.split("/", 1)[0].lower()
+            for d in sorted(RESERVED_DOMAINS):
+                if host == d or host.endswith("." + d):
+                    err(f"{xw}.url", f"'{url}' usa un dominio reservado para las webs falsas ({d}): solo lo usa "
+                                     "la web de la copia")
+    for app_id in {x.get("app") for x in raw if isinstance(x, dict) and x.get("app")} if isinstance(raw, list) else ():
+        if len([x for x in raw if isinstance(x, dict) and x.get("app") == app_id]) > 1:
+            err(where, f"la app '{app_id}' tiene más de una web con 'app'")
+    return pages
+
+
+def lint_sites_against_scripts():
+    """Las reglas del catálogo que miran los guiones: copias declaradas y versiones de Apklisto."""
+    rel = rel_path(SITES_PATH)
+    for k, x in enumerate(SITES["sites"]):
+        if "copy" in x and x["copy"] not in COPY_IDS:
+            err(f"{rel} [sites[{k}].copy]", f"'{x['copy']}' no es el id de una copia de ningún guion")
+    for app_id, byc in SITES["published"].items():
+        for c, v in byc.items():
+            if not is_int(c) or c not in STORE_BY_CHAPTER:
+                continue
+            offered = STORE_BY_CHAPTER[c].get(app_id)
+            if offered is None:
+                err(f"{rel} [published.{app_id}.{c}]", f"Apklisto no ofrece '{app_id}' con versión en el capítulo {c}")
+            elif str(offered) != str(v):
+                err(f"{rel} [published.{app_id}.{c}]",
+                    f"'{v}' no coincide con la versión que ofrece Apklisto en el capítulo {c} ('{offered}')")
+    for c, store in sorted(STORE_BY_CHAPTER.items()):
+        for app_id, v in sorted(store.items()):
+            pv = published_version(app_id, c)
+            if app_id in SITES["published"] and pv is not None and pv != str(v):
+                err(f"{rel} [published.{app_id}]",
+                    f"en el capítulo {c} la versión publicada es '{pv}' y Apklisto ofrece '{v}'")
 
 
 def page_blocks(page, key):
@@ -5282,7 +5498,19 @@ def lint_hooks(w, game, mid):
         chat_name = chat.get("name")
         if not isinstance(chat_name, str) or not chat_name.strip():
             err(f"{w}.chat", "falta 'name' (la conversación)")
-    lint_labels(f"{w}.labels", game.get("labels"), ("intro", "next"))
+    # La franja de arriba (§12.14): `intro` y `next` obligatorias; `compare` y `choose` (la franja en
+    # Comparar y en Decidir) opcionales; sin ellas, el texto del motor.
+    labels = game.get("labels")
+    if not isinstance(labels, dict):
+        err(f"{w}.labels", "debe ser un mapa con intro, next y, opcionales, compare y choose")
+    else:
+        unknown_keys(f"{w}.labels", labels, {"intro", "next", "compare", "choose"})
+        for key in ("intro", "next"):
+            text_field(f"{w}.labels", labels, key)
+        for key in ("compare", "choose"):
+            text_field(f"{w}.labels", labels, key, required=False)
+        if "compare" in labels and "compare" not in game:
+            err(f"{w}.labels.compare", "solo va con 'compare' (la vista Comparar)")
     text_field(w, game, "innocent")
     text_field(w, game, "reached", required=False)
     lines = doc_line_index(doc)
@@ -5727,7 +5955,8 @@ def lint_script(path):
         if isinstance(o, dict) and isinstance(o.get("cup"), dict)}, fixed_orders={
         o.get("id") for f in ("orders", "my_orders") for o in (ms_raw.get(f) or [] if isinstance(ms_raw.get(f), list) else [])
         if isinstance(o, dict) and ("fixed_sats" in o or "fixed_cup" in o)})
-    SCRIPT_CTX.update(web={}, store_web={}, contacts={}, chat_names=set(), installed=set(), doc=doc)
+    SCRIPT_CTX.update(web=sites_live(doc.get("chapter")), store_web={}, contacts={}, chat_names=set(),
+                      installed=set(), doc=doc)
     SCRIPT_CTX["has_maranon"] = isinstance(doc.get("maranon"), dict)
     SCRIPT_CTX["has_naranjita"] = isinstance(doc.get("naranjita"), dict)
     MINIGAME_CTX["mostron"] = {}
@@ -7812,12 +8041,15 @@ def main():
         scripts = [CONTENT / "schema/example.yaml"] + sorted(CHAPTERS.glob("*/script.yaml"))
         for p in scripts:
             lint_script(p)
+        lint_sites()
+        lint_sites_against_scripts()
         lint_glossary()
         lint_quotes()
         lint_angle_quotes(
             sorted(CHAPTERS.glob("*/script.yaml")) + sorted(CHAPTERS.glob("*/questions.yaml"))
             + sorted(CHAPTERS.glob("*/student-manual.md"))
-            + [CANON / "apps.yaml", CANON / "glossary.yaml", CANON / "quotes.yaml"])
+            + [CANON / "apps.yaml", CANON / "glossary.yaml", CANON / "quotes.yaml"]
+            + ([SITES_PATH] if SITES_PATH.is_file() else []))
         for p in sorted(CHAPTERS.glob("*/*")):
             if p.name == "questions.yaml":
                 lint_questions(p)

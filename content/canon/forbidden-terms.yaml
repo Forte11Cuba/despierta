@@ -23,3 +23,51 @@ terms:
   - { term: Agente Smith, severity: error }
   - { term: pastilla roja, severity: error, notes: 'Imagen y frase de la película: no se usan pastillas en el juego.' }
   - { term: pastilla azul, severity: error }
+
+# Dominios reales (decidido el 10 de diciembre de 2026). Ninguna `url` de Balsa puede contener uno:
+# lint-content lo comprueba en `phone.web.pages` (y en el catálogo content/web/sites.yaml cuando lo
+# lea). Van RAÍCES, no subdominios: `acinq.co` cubre `phoenix.acinq.co`. Nunca un nombre suelto
+# ("mostro" tumbaría `mostron.kvola`): siempre el dominio completo.
+domains:
+  # Bitcoin, Lightning y ecash
+  - acinq.co
+  - lachispa.me
+  - lnbits.com
+  - elcaju.me
+  - cashu.me
+  - minibits.cash
+  - bluewallet.io
+  - zeusln.com
+  - muun.com
+  - mostro.network
+  - mempool.space
+  - bitcoin.org
+  - yadio.io
+  # Mensajería y tiendas de apps
+  - signal.org
+  - simplex.chat
+  - zapstore.dev
+  - github.com
+  - whatsapp.com
+  - telegram.org
+  - t.me
+  - google.com
+  # Cuba
+  - apklis.cu
+  - eltoque.com
+  - enzona.net   # REVISAR: el dominio exacto de EnZona (no comprobado).
+  - todus.cu     # REVISAR: el dominio exacto de toDus (no comprobado).
+
+# Dominios .kvola reservados (decidido el 10 de diciembre de 2026): las webs y direcciones falsas
+# que ya usan los capítulos y los manuales. Ninguna web oficial los usa, ni con otro sentido.
+reserved:
+  - { domain: superappsgratis.kvola, notes: Web de la copia Naranjita Max (catálogo de webs, desde el capítulo 1). }
+  - { domain: naranjita.regalos-app.kvola, notes: La web falsa del regalo (capítulo 7). }
+  - { domain: mostron-ayuda.kvola, notes: El servidor del falso soporte (capítulo 7). }
+  - { domain: mostronn.kvola, notes: Ejemplo de una letra de más (capítulo 7). }
+  - { domain: naranjita-soporte.kvola, notes: Manual del capítulo 7. }
+  - { domain: naranjita.regalos.kvola, notes: Manual del capítulo 7. }
+  - { domain: tuzona.pagos-online.kvola, notes: Manual del capítulo 7. }
+  - { domain: tuzona-pagos.kvola, notes: Manual del capítulo 7. }
+  - { domain: tusona.kvola, notes: Manual del capítulo 7. }
+  - { domain: naranjita-pagos.kvola, notes: Ejemplo de otro servidor en una dirección Lightning (manuales 6 y 7). }

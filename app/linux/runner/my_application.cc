@@ -10,6 +10,7 @@
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
+  FlMethodChannel* window_channel;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -17,6 +18,46 @@ G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
   gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
+}
+
+// Modo de grabación de pantalla (`--dart-define=RECORDING=true`): la app pide por el canal
+// "despierta/window" una ventana fija de 9:16. La más grande que quepa en el monitor:
+// 720x1280, 540x960 o 360x640. Sin la bandera nadie llama al canal y la ventana es la de siempre.
+static void recording_size(GtkWindow* window, FlView* view) {
+  int width = 360, height = 640;
+  GdkDisplay* display = gtk_widget_get_display(GTK_WIDGET(window));
+  GdkMonitor* monitor = gdk_display_get_primary_monitor(display);
+  if (monitor == nullptr) monitor = gdk_display_get_monitor(display, 0);
+  if (monitor != nullptr) {
+    GdkRectangle area;
+    gdk_monitor_get_workarea(monitor, &area);
+    const int sizes[][2] = {{720, 1280}, {540, 960}};
+    for (const auto& s : sizes) {
+      // Sitio para la barra de título.
+      if (s[0] <= area.width && s[1] + 48 <= area.height) {
+        width = s[0];
+        height = s[1];
+        break;
+      }
+    }
+  }
+  gtk_widget_set_size_request(GTK_WIDGET(view), width, height);
+  gtk_window_resize(window, width, height);
+  gtk_window_set_resizable(window, FALSE);
+  g_message("Modo de grabación: ventana de %dx%d", width, height);
+}
+
+static void window_channel_cb(FlMethodChannel* channel, FlMethodCall* call,
+                              gpointer user_data) {
+  FlView* view = FL_VIEW(user_data);
+  g_autoptr(FlMethodResponse) response = nullptr;
+  if (g_strcmp0(fl_method_call_get_name(call), "recordingSize") == 0) {
+    recording_size(GTK_WINDOW(gtk_widget_get_toplevel(GTK_WIDGET(view))), view);
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else {
+    response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+  }
+  fl_method_call_respond(call, response, nullptr);
 }
 
 // Implements GApplication::activate.
@@ -75,6 +116,13 @@ static void my_application_activate(GApplication* application) {
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
 
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  self->window_channel = fl_method_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      "despierta/window", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(self->window_channel,
+                                            window_channel_cb, view, nullptr);
+
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
 
@@ -121,6 +169,7 @@ static void my_application_shutdown(GApplication* application) {
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
+  g_clear_object(&self->window_channel);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 

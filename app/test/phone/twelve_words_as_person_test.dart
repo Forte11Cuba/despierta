@@ -1,4 +1,4 @@
-// "Las 12 palabras" jugado como una persona: instalar Naranjita 1.2 desde la lista de Apklisto,
+// "El poder de las palabras" (capítulo 3) jugado como una persona: instalar Naranjita 1.2 desde la lista de Apklisto,
 // crear la wallet (con los pensamientos de Más tarde y de Recuperar sin palabras), la hoja entera
 // (captura bloqueada, comprobación con un fallo, dónde guardarla) y, más tarde, borrar la wallet y
 // recuperarla escribiendo las 12 palabras con el teclado, mirando "Tu hoja".

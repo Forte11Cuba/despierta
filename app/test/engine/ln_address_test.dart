@@ -20,6 +20,7 @@ import 'package:despierta/phone/ui_strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'chapter6_test.dart' as c6;
+import '../fixtures/sites.dart';
 
 List<Chapter> _all() {
   final characters = parseCharacters(File('assets/content/canon/characters.yaml').readAsStringSync());
@@ -32,6 +33,7 @@ List<Chapter> _all() {
             : null,
         speakers: characters.keys.toSet(),
         folder: f,
+        sites: contentSites,
       ),
   ];
 }

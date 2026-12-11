@@ -1,4 +1,4 @@
-// Capítulo 7 en el motor ("El anzuelo"): el capítulo suelto de principio a fin sin pantalla (los
+// Capítulo 7 en el motor ("Anzuelo"): el capítulo suelto de principio a fin sin pantalla (los
 // minijuegos `hooks` y `apk_check` jugados con su lógica), y cada pieza nueva: Balsa, Mensajes,
 // Bluetooth, el PIN, bloquear, llamar, los contactos de los Agentes, el Historial con anteayer, el
 // comprobante fuera de Mostrón y la tarjeta de Disputas.
@@ -16,12 +16,15 @@ import 'package:despierta/minigames/hooks/hooks_game.dart';
 import 'package:despierta/phone/game_controller.dart' show knownChapterFolders;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../fixtures/sites.dart';
+
 Map<String, String> _characters() => parseCharacters(File('assets/content/canon/characters.yaml').readAsStringSync());
 
 Chapter loadChapter(String folder) => parseChapter(
   File('assets/content/chapters/$folder/script.yaml').readAsStringSync(),
   speakers: _characters().keys.toSet(),
   folder: folder,
+  sites: contentSites,
 );
 
 Chapter loadChapter7() => loadChapter('07-the-hook');
@@ -440,6 +443,50 @@ void main() {
       e.hangUp(seconds: 42);
       expect(e.callWith, isNull);
       expect(e.conversationNamed('teveotodus', 'Tía Marta')!.messages.last.text, 'Llamada de voz · 0:42');
+    });
+
+    test('Tía Marta: su chat de siempre, suelto y heredado, distinto del impostor; se la llama desde él', () {
+      final chapters = allChapters();
+      final ch6 = chapters.firstWhere((c) => c.number == 6);
+      final ch7 = chapters.firstWhere((c) => c.number == 7);
+      final alone = StoryEngine(chapter: ch7)..start();
+      final inherited = StoryEngine(
+        chapter: ch7,
+        state: GameState.continueFrom(debugStateAt(chapters, ch6, ch6.scenes.last.id)!, ch6, ch7),
+      )..start();
+      for (final e in [alone, inherited]) {
+        final real = e.conversationNamed('teveotodus', 'Tía Marta');
+        expect(real, isNotNull);
+        expect(real!.preview, '¿Vienes el domingo? Hago congrí.');
+        // El de verdad lleva su número de siempre; el impostor, otro (su nombre es su número).
+        expect(e.numberOf('Tía Marta'), '00047316');
+        expect(e.numberOf('Tía Marta'), isNot('00058129'));
+        expect(e.signOf('Tía Marta'), 'marta');
+      }
+      // La llamada desde el chat: abrirlo y Llamar cumple el mismo `await: call`.
+      final e = StoryEngine(chapter: ch7, state: debugStateAt(chapters, ch7, 's2-tia'))..start();
+      playUntil(e, () => e.currentLine?.id == 'k0');
+      final fake = e.conversationNamed('teveotodus', '00058129')!;
+      final real = e.conversationNamed('teveotodus', 'Tía Marta')!;
+      expect(fake.key, isNot(real.key));
+      e.openApp('teveotodus');
+      e.openChat(real.key);
+      expect(e.startCall('00058129'), isFalse);
+      expect(e.startCall('Tía Marta'), isTrue);
+      expect(e.callWith, 'Tía Marta');
+    });
+
+    test('"Los anzuelos": la franja de Comparar y de Decidir sale del guion', () {
+      final ch = loadChapter7();
+      final e = StoryEngine(chapter: ch)..start();
+      for (final id in ['anzuelos-daylin', 'anzuelos-tia', 'anzuelos-regalo', 'anzuelos-soporte']) {
+        final spec = ch.minigames[id]! as HooksSpec;
+        expect(spec.stripChoose, isNotNull, reason: id);
+        expect(spec.stripCompare != null, spec.compare != null, reason: id);
+      }
+      final daylin = ch.minigames['anzuelos-daylin']! as HooksSpec;
+      expect(e.text(daylin.stripCompare!), 'Abre el comprobante y compáralo con tu Historial.');
+      expect(e.text(daylin.stripChoose!), '¿Qué haces?');
     });
 
     test('"Los anzuelos": un trozo inocente no marca; Seguir con `need`; browse aplica su set', () {
