@@ -1,4 +1,4 @@
-# Spec del capítulo 5: "El apagón"
+# Spec del capítulo 5: "Apagón"
 
 > **Aprobada el 9 de diciembre de 2026** (borrador y revisión del 9 de diciembre de 2026). Las decisiones están en la sección 16. **Cifras recalibradas el 9 de diciembre de 2026** con el nuevo final del capítulo 4 (sección 6, "Cifras del jugador"). **Cambios de la persona del 9 de diciembre de 2026** (sección 16, puntos 16 a 22): Cashu es el héroe del apagón y no se habla del canal; **la mint de Pedrito no desaparece**; la pérdida la sufre **Rolando en Happy Pay**, una plataforma de cambio por internet (inventada) que congela los retiros; el jugador carga el teléfono en casa de Pedrito; en la cuadra, Yunior primero. **Marañón como ElCaju y fichas en potencias de dos** (decidido por la persona el 9 de diciembre de 2026, §16.26): Marañón pasa a **Recibir · Enviar**, cada uno con **Fichas** o **Lightning**; la carga llega como la daría una wallet real (2 048 + 256 + 128 + 64 + 4); el carbón se paga con 2 048 y **Yunior da el vuelto** (un vale de 500 y 512 + 32 + 4); el café se paga con 512 y Mercy devuelve 8 + 4. Las cifras finales no cambian.
 >

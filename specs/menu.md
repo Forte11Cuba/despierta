@@ -48,7 +48,7 @@ Todo lo que depende de si hay partida (Continuar, la confirmación de 3.5, Borra
 
 | Botón | Se ve | Hace |
 |---|---|---|
-| **Continuar** | Solo si hay partida (3.2) | Arranca el motor y abre el teléfono donde se dejó. Debajo, en pequeño: el capítulo ("Capítulo 4: El rayo"). |
+| **Continuar** | Solo si hay partida (3.2) | Arranca el motor y abre el teléfono donde se dejó. Debajo, en pequeño: el capítulo ("Capítulo 4: Rayo"). |
 | **Nueva partida** | Siempre | Sin partida: empieza el Prólogo. Con partida: pide confirmar (3.5). |
 | **Historias** | Siempre | Lista de historias (3.6). |
 | **Palabras** | Siempre | El diccionario (3.7). |
@@ -66,13 +66,13 @@ Se reutilizan las portadas que ya están en el juego; **no se encarga ninguna im
 | Capítulo en curso | Portada |
 |---|---|
 | Sin partida o Prólogo | `00-prologue/IMG-008` (la ventana de luz naranja en el apagón) |
-| 1. El dinero que se derrite | `00-prologue/IMG-010` |
+| 1. Lo que no alcanza | `00-prologue/IMG-010` |
 | 2. El libro de todos | `01-melting-money/IMG-005` |
-| 3. Las 12 palabras | `02-everyones-ledger/IMG-005` |
-| 4. El rayo | `03-twelve-words/IMG-006` |
-| 5. El apagón | `04-the-lightning/IMG-004` |
+| 3. El poder de las palabras | `02-everyones-ledger/IMG-005` |
+| 4. Rayo | `03-twelve-words/IMG-006` |
+| 5. Apagón | `04-the-lightning/IMG-004` |
 | 6. Timbiriche | `05-the-blackout/IMG-006` |
-| 7. El anzuelo | `06-the-plaza/IMG-003` |
+| 7. Anzuelo | `06-the-plaza/IMG-003` |
 | Capítulos siguientes | La `image` de la escena de portada que cierra el capítulo anterior |
 
 - Mejor leerla del guion que fijarla en el código: es la escena `comic` con `image` y el texto "Capítulo N: …" con la que termina el capítulo anterior. `# REVISAR` en el motor cómo localizarla (hoy no tiene una marca propia en el esquema).
@@ -95,8 +95,8 @@ Al confirmar se borran `save` **y** `answers` de la historia elegida (con `SaveS
 - Una **tarjeta por historia**: portada (la del capítulo en curso de esa historia, 3.4), título, una línea de qué es y el **progreso**.
 - Hoy hay una sola: **Despierta**.
   - Línea: *"Aprende Bitcoin desde cero."*
-  - Progreso: *"Sin empezar"*, *"Capítulo 4: El rayo"* o *"Terminada"*. **Sin el total ("de 10")**: el APK aún no trae todos los capítulos y el número total confundiría.
-  - **"Terminada"** = se terminó el **capítulo final de la historia**, que se fija en la ficha de la historia (`final_chapter` en `content/story.yaml`; para *Despierta*, el capítulo 9, "El faro"; antes "Fuera del Simulador", título cambiado el 9 de diciembre de 2026). **No** es "el último capítulo que trae el APK": quien termina el capítulo 6 de un APK que llega hasta el 6 ve *"Capítulo 6: Timbiriche"*, no *"Terminada"*.
+  - Progreso: *"Sin empezar"*, *"Capítulo 4: Rayo"* o *"Terminada"*. **Sin el total ("de 10")**: el APK aún no trae todos los capítulos y el número total confundiría.
+  - **"Terminada"** = se terminó el **capítulo final de la historia**, que se fija en la ficha de la historia (`final_chapter` en `content/story.yaml`; para *Despierta*, el capítulo 9, "Faro"; antes "Fuera del Simulador" y luego "El faro", títulos cambiados el 9 y el 10 de diciembre de 2026). **No** es "el último capítulo que trae el APK": quien termina el capítulo 6 de un APK que llega hasta el 6 ve *"Capítulo 6: Timbiriche"*, no *"Terminada"*.
 - Tocar la tarjeta la elige como historia del menú y vuelve al menú. Continuar, Nueva partida y Borrar la partida actúan siempre sobre la historia elegida. La app **recuerda la última historia elegida** (sección 7).
 - Al final de la lista, el sitio de las historias descargables (sección 6): **un hueco gris, sin texto y que no se puede tocar** (decidido: no se promete nada que no tenga fecha).
 
@@ -166,7 +166,7 @@ Todos sin género del jugador. Propuesta (revisada):
 
 La línea de la tarjeta ("Aprende Bitcoin desde cero.") no está en `ui_strings.dart`: es la clave `tagline` de la ficha de la historia, `content/story.yaml` (decidido el 10 de diciembre de 2026), para que cada historia traiga la suya.
 
-El progreso usa `UiStrings.chapterTitle` (ya existe: "Prólogo: Despierta", "Capítulo 4: El rayo"). El hueco de historias futuras no lleva texto.
+El progreso usa `UiStrings.chapterTitle` (ya existe: "Prólogo: Despierta", "Capítulo 4: Rayo"). El hueco de historias futuras no lleva texto.
 
 ## 6. Historias descargables (más adelante, fuera de alcance)
 

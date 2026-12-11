@@ -1,4 +1,4 @@
-# Spec del capítulo 1: "El dinero que se derrite"
+# Spec del capítulo 1: "Lo que no alcanza"
 
 > Spec de diseño. Describe qué se aprende, qué pasa en pantalla y qué hace falta para construirlo. El guion (`content/chapters/01-melting-money/script.yaml`) se escribe después, a partir de esta spec. Los textos de ejemplo marcan la voz; no son el guion final. El modelo de formato y las reglas del teléfono están en [00-prologue.md](00-prologue.md); aquí solo se repite lo que cambia o se añade.
 

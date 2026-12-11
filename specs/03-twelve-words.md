@@ -1,4 +1,4 @@
-# Spec del capítulo 3: "Las 12 palabras"
+# Spec del capítulo 3: "El poder de las palabras"
 
 > **Aprobada el 9 de diciembre de 2026** (borrador y revisión del 9 de diciembre de 2026). Las decisiones de la sección 16 quedan como historial.
 >
@@ -20,7 +20,7 @@ Es el día siguiente al capítulo 2. Faro cerró con *"Mañana, algo que no se d
 6. **Recuperar.** Faro manda **poquito primero** (1 000 sats) y propone la prueba: *"¿Y si este teléfono también se cae?"* El jugador borra la wallet del teléfono y la **recupera con su hoja**. Los 1 000 sats vuelven. Faro manda el resto.
 7. **Faro cierra:** *"Una wallet es tuya si las 12 palabras son tuyas. Solo tuyas."* Gancho del capítulo 4.
 
-**Duración:** la estimación da unos 16:25–16:55 (ver §4). **La duración es solo una referencia** (decidido por la persona el 9 de diciembre de 2026, para todos los capítulos): no hay máximo y no se recorta nada por tiempo.
+**Duración:** la estimación da unos 17:00–17:30 (ver §4; con el paso de Balsa en E5, decidido el 10 de diciembre de 2026). **La duración es solo una referencia** (decidido por la persona el 9 de diciembre de 2026, para todos los capítulos): no hay máximo y no se recorta nada por tiempo.
 
 **El mes se hereda** (`salto`), como en los capítulos 1 y 2. Solo cambia el indicador. No hay frases distintas por mes.
 
@@ -41,6 +41,7 @@ Al terminar el capítulo, el jugador:
 3. **Sabe qué pasa si pierde la semilla:** si pierde el teléfono y no tiene las 12 palabras, pierde sus sats para siempre; nadie se los devuelve (ni la app, ni quien se los mandó). *Se comprueba:* lo vive en E1–E2 y acierta P2.
 4. **Hace una copia de seguridad correcta:** 12 palabras, **en papel, en orden y numeradas**, sin foto, sin captura, sin nube y sin enviarlas por ningún chat; **comprueba la copia** leyendo de la hoja; la guarda **lejos del teléfono**, en un sitio seco que solo él o ella conoce. *Se comprueba:* completa el minijuego "La hoja" (sección 5), incluida la comprobación y el lugar donde la guarda.
 5. **No da ninguna palabra a nadie:** nadie legítimo pide la semilla, ni una palabra (ni el soporte, ni un técnico, ni Faro). Una app solo la pide en tu propio teléfono, para recuperar tu wallet. *Se comprueba:* la decisión de "Solo la palabra 3" (sección 6) y P4.
+9. **Comprueba en la web oficial lo que le dice quien le escribe** (NUEVO, 10 de diciembre de 2026): ante un "soporte" que escribe por chat, mira la web de la app, **a la que llega por su camino** (la tienda o la propia app), nunca por un enlace que le pasen. La web dice por dónde atiende Naranjita y que nunca pide las palabras. Es el primer uso de **Balsa**, el navegador, y el andamio del capítulo 7. *Se comprueba:* el paso de Balsa en E5 (sección 6.2).
 6. **Sabe qué hacer si alguien ve sus palabras:** esa wallet ya no es solo suya; hay que hacer una wallet nueva y pasar todo a ella. *Se comprueba:* P5. (Prepara el último reto del juego sin contarlo.)
 7. **Recupera una wallet con sus 12 palabras** y comprueba que es la misma (vuelven sus sats). *Se comprueba:* completa el reto de la sección 7.4.
 8. **Sabe que se prueba con poco antes de meter más.** *Se comprueba:* lo vive en E6 (1 000 sats primero); repaso en el manual.
@@ -73,6 +74,8 @@ Al terminar el capítulo, el jugador:
 | Apklisto | Instalada | E3: instalar Susurro. E4: instalar **Naranjita 1.2** (instalación nueva, no actualización). |
 | **Naranjita** | Heredada **1.1** con 21 000 sats; **se pierde** con el teléfono | E4: se instala la **1.2**, se crea una wallet nueva y se hace la copia. E6: se borra y se recupera. |
 | TuZona, Ajustes | Instaladas | No hacen falta. El indicador muestra que los pesos siguen ahí (E3). |
+| **Balsa** (navegador, `browser`) y Mensajes (`messages`) | Preinstaladas desde el Prólogo (decisión de la persona, 10 de diciembre de 2026); también en el teléfono viejo | E5: **primer uso guiado de Balsa**, la web de Naranjita y su página de Ayuda (sección 6.2). Mensajes no se usa. |
+| Apklisto (E5) | Instalada | E5: la ficha de Naranjita lleva el enlace **Sitio web** (`naranjita.kvola`). |
 
 ## 4. Flujo completo
 
@@ -81,12 +84,12 @@ E1 Al anochecer (Susurro) → Faro pide papel → IMG-001 (la hoja de Mayra) →
 E2 El taller (IMG-002) → Dayana: no tiene arreglo, ¿anotaste las 12 palabras? → la gaveta → la línea en el teléfono viejo
 E3 El teléfono viejo (IMG-003, prescindible) → teléfono nuevo → grupo del barrio → reinstalar Susurro, añadir a faro → Faro comprueba → el jugador lo cuenta → P1, P2 → semilla, clave, dirección, autocustodia
 E4 Naranjita 1.2 → Crear una wallet nueva → minijuego "La hoja" (escribir, captura, comprobar, guardar) → se lo cuenta a Faro
-E5 "Solo la palabra 3" (TeVeoTodus, falso soporte) → decisión → Faro → P4, P5
+E5 "Solo la palabra 3" (TeVeoTodus, falso soporte) → decisión → Faro → la web de Naranjita en Balsa → P4, P5
 E6 Recuperar: Faro manda 1 000 sats → borrar la wallet → recuperarla con la hoja → vuelven los 1 000 → Faro manda 9 000
 E7 Cierre → gancho del capítulo 4 → "Fin del capítulo 3" → portada del capítulo 4 (IMG-006)
 ```
 
-Duración orientativa (revisada el 9 de diciembre de 2026; el 10 de diciembre, la ventana de E2 entró y salió, decisión 19): E1 2:00 · E2 1:45 · E3 2:45 · E4 3:45 (minijuego 2:45) · E5 1:45 · E6 3:30–4:00 · E7 0:45. **Total ≈ 16:15–16:45.** La rama en que el jugador da la palabra 3 suma unos 2:00 (rehacer la copia, versión corta, sección 6.3).
+Duración orientativa (revisada el 9 de diciembre de 2026; el 10 de diciembre, la ventana de E2 entró y salió, decisión 19): E1 2:00 · E2 1:45 · E3 2:45 · E4 3:45 (minijuego 2:45) · E5 2:30 (con Balsa, +0:45) · E6 3:30–4:00 · E7 0:45. **Total ≈ 17:00–17:30.** La rama en que el jugador da la palabra 3 suma unos 2:00 (rehacer la copia, versión corta, sección 6.3).
 
 **Sin recortes por tiempo** (decisión de la persona, 9 de diciembre de 2026): la duración es solo una referencia. (Antes había un orden de recorte si las pruebas pasaban de 17 minutos; ya no se aplica.)
 
@@ -179,7 +182,7 @@ Susurro (12:15, 22 %), con el indicador.
 3. Banner de TeVeoTodus, *Tía Carmen*, la tía que vive fuera (sin `await`): *"Quisiera mandarte algo, pero por las vías de siempre tarda semanas y se queda un pedazo por el camino."* (gancho del capítulo 4: la remesa; la familia no sabe nada de Bitcoin, decidido el 9 de diciembre de 2026; sin cifras ni promesas)
 4. Jugador a Faro: *"Mi tía Carmen quiere mandarme algo desde fuera, pero por donde siempre tarda y cobran mucho. ¿Y con Bitcoin? ¿Hay que esperar un bloque cada vez?"* · Faro: *"Para eso hay otro camino. Más rápido. Mañana."*
 5. Pensamiento: *"Y el lápiz, a devolvérselo a Mayra. Ya no me hace falta."* (cambio del 9 de diciembre de 2026: antes iba en E4, y el lápiz seguía en la mesa del minijuego) · *"Este teléfono no aguanta nada. Pero la hoja, sí."* · *"Si algún día cambio de wallet, lo mejor es que la nueva me dé palabras nuevas, y pasar ahí los sats."* · *"Aunque con estas 12 también podría recuperarlos en otra wallet que use 12 palabras."* · *"Las que sean, a un papel. Y a un sitio que solo sepa yo."* (decisión de la persona, 9 de diciembre de 2026, §16.18: la lección para la vida real, sin "de verdad" ni mención del juego) Objetivo oculto (`objective: null`).
-6. **"Fin del capítulo 3"** (`title_card`) → **portada del capítulo 4**: IMG-006 con *"Capítulo 4: El rayo"*. `next: end`.
+6. **"Fin del capítulo 3"** (`title_card`) → **portada del capítulo 4**: IMG-006 con *"Capítulo 4: Rayo"*. `next: end`.
 
 ### 4.8 Objetivos visibles
 
@@ -206,6 +209,9 @@ Susurro (12:15, 22 %), con el indicador.
 | E4 | Instalar Naranjita | *"Busca Naranjita. Mira quién la publica y toca Instalar."* |
 | E4 | Crear la wallet | *"Toca Crear una wallet nueva."* |
 | E5 | Abrir el mensaje del falso soporte | *"Toca el aviso de TeVeoTodus, arriba."* |
+| E5 | Llegar a la web de Naranjita | *"Vuelve al inicio, abre Apklisto y busca Naranjita. En su ficha, toca Sitio web."* |
+| E5 | Abrir su Ayuda | *"Toca Ayuda."* |
+| E5 | Volver con Faro | *"Vuelve a Susurro."* |
 | E6 | Copiar la dirección | *"Toca Recibir y después Copiar."* |
 | E6 | Pegar y enviar | *"Abre el chat de Faro y toca Pegar."* · *"Mira el principio y el final, y toca Enviar."* |
 | E6 | Borrar la wallet | *"En Naranjita, abre Ajustes y toca Borrar la wallet de este teléfono."* |
@@ -293,6 +299,7 @@ Así se ven las dos formas de la estafa: pedirlo todo y, si no cuela, pedir "sol
 - *"Cada palabra que das les ahorra trabajo. Con nueve o diez, adivinan el resto."* (para todos)
 - Si no dio ninguna (`soporte` distinto de 3): *"Hiciste bien: ni las 12 ni una."*
 - *"No le contestes más."*
+- **La web de Naranjita** (primer uso guiado de Balsa; decisión de la persona, 10 de diciembre de 2026; en todas las ramas, después de *"No le contestes más."*). Faro: *"No me creas. Mira qué dice Naranjita en su web."* · *"Llega tú, desde la tienda o desde la propia app. No desde un enlace que te pasen."* El jugador llega a `naranjita.kvola` por su camino (Apklisto → ficha de Naranjita → **Sitio web**, o escribiendo la dirección en Balsa; vale cualquiera) y toca **Ayuda**: `naranjita.kvola/ayuda`, *"La ayuda está aquí, en esta página. Nunca te escribimos primero."* · *"Nadie de Naranjita te pedirá tus palabras. Ni todas, ni una."* · *"Si alguien dice ser de Naranjita y te escribe, no somos nosotros."* Pensamiento: *"No escriben primero. Y no piden palabras, ni una. Aunque tuvieran chat, las palabras no se dan."* Vuelve a Susurro. Unos 0:45. Las páginas son del catálogo común de webs (`content/web/sites.yaml`; esquema §2.10.1).
 - **P4** y **P5** (sección 9).
 
 ### 6.3 Si dio la palabra 3
@@ -434,7 +441,7 @@ Reglas de siempre: ilustración plana o cómic, contorno negro limpio, primera p
 | IMG-003 *(prescindible)* | E3 · el teléfono viejo | El cuarto del jugador de día, con luz gris de lluvia (misma persiana y mesita de siempre). En primer plano, las manos sostienen un **teléfono viejo, grueso y gastado**, recién encendido (pantalla clara y vacía, sin iconos ni texto). Al lado, una gaveta abierta con cables enredados y un cargador viejo. | Ninguno |
 | IMG-004 *(prescindible)* | Minijuego "La hoja" · fondo | **La mesita del cuarto, vista desde arriba**, de día: madera gris parduzca gastada (o un hule gastado encima), vacía: sin objetos, sin manos. Luz **gris y fría de día de lluvia** desde un lado (la ventana fuera del encuadre). Centro con poco detalle. 9:16, 720×1280. Si no se hace, el motor usa `kit/mesa-noche` aclarada. | Ninguno |
 | IMG-005 *(kit)* | Minijuego "La hoja" · piezas | **Lámina "la copia"**, cenital, sobre fondo transparente: **el teléfono viejo** visto desde arriba, pantalla negra y vacía (el motor dibuja dentro) (`telefono-viejo`); **una funda de teléfono** vacía y abierta (`funda`); **un libro viejo cerrado**, tapa gastada sin título (`libro`); **una bolsita de nailon transparente con cierre**, vacía (`bolsita`); **la hoja doblada en cuatro** (`hoja-doblada`). Misma escala y luz que `pagina` y `lapiz` del kit, que se reutilizan. Sin letras. | Ninguno |
-| IMG-006 | E7 · portada del capítulo 4 ("El rayo") | De noche, con tormenta, en la cuadra a oscuras: **un rayo imponente y naranja cae sobre el transformador** de un poste de la esquina, con un chispazo en el transformador; la lluvia, las casas bajas y los cables, apenas iluminados por el destello. No se ve a nadie. Parte de abajo con poco detalle (va el título). Decidido el 9 de diciembre de 2026: es el momento con el que empieza el capítulo 4 (allí se reutiliza como escena). | El rayo |
+| IMG-006 | E7 · portada del capítulo 4 ("Rayo") | De noche, con tormenta, en la cuadra a oscuras: **un rayo imponente y naranja cae sobre el transformador** de un poste de la esquina, con un chispazo en el transformador; la lluvia, las casas bajas y los cables, apenas iluminados por el destello. No se ve a nadie. Parte de abajo con poco detalle (va el título). Decidido el 9 de diciembre de 2026: es el momento con el que empieza el capítulo 4 (allí se reutiliza como escena). | El rayo |
 | ~~IMG-007~~ | *(pasa al capítulo 9)* | Decisión 19: la viñeta de la ventana se mueve a `09-the-lighthouse/IMG-007` (spec 09, §4.3). El capítulo 3 ya no tiene IMG-007. | — |
 
 **Reutilizada (sin encargo):** `02-everyones-ledger/IMG-005` (la portada del capítulo 3) como viñeta de la caída en E1. Requiere imágenes de otro capítulo (esquema §8.0), que ya existe.
@@ -533,16 +540,16 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 
 ## 15. Ganchos para capítulos futuros
 
-- **Capítulo 4 (El rayo):** la familia quiere mandar algo y no tiene cómo; el jugador piensa en Bitcoin (la remesa, nivel 7 de "La ruta"); Faro: *"Para eso hay otro camino. Más rápido."* Naranjita llega con 10 000 sats y copia comprobada.
+- **Capítulo 4 (Rayo):** la familia quiere mandar algo y no tiene cómo; el jugador piensa en Bitcoin (la remesa, nivel 7 de "La ruta"); Faro: *"Para eso hay otro camino. Más rápido."* Naranjita llega con 10 000 sats y copia comprobada.
 - **Capítulo 7 (Los Agentes):** el falso soporte y su avatar de naranja copiada; la variable `palabra3`. Un teléfono robado (no roto) y el bloqueo de pantalla. Naranjita Max vuelve por enlace.
-- **Capítulo 8 (La fortaleza):** respaldos más duros (metal, varias copias), hardware wallets y, con Enviar, **pasar los fondos de una semilla que otro vio** a una wallet nueva: la práctica que prepara el último reto.
+- **Capítulo 8 (Fortaleza):** respaldos más duros (metal, varias copias), hardware wallets y, con Enviar, **pasar los fondos de una semilla que otro vio** a una wallet nueva: la práctica que prepara el último reto.
 - **Capítulo 9 (graduación):** P5 deja dicha la regla del giro final sin contarlo. **Nota (revisión del 9 de diciembre de 2026):** que te den las 12 palabras de una wallet con premio es, en la vida real, la **estafa del cebo**: alguien comparte una semilla con fondos para que la víctima mande sats (por ejemplo, para pagar la comisión) y se los lleva, o para que use esa semilla como propia. La graduación debe enseñarlo como tal: una semilla que te dan nunca es tuya.
 - **Dayana:** puede volver como la técnica que avisa de APK falsas en el capítulo 7.
 - **Hoja de ruta de Naranjita:** 1.0 recibir (cap. 1) · 1.1 ver bloques (cap. 2) · **1.2 copia de seguridad y recuperar (cap. 3)** · Lightning (cap. 4) · enviar on-chain y hardware wallet (cap. 8). La tabla de la spec del capítulo 1 (§15) decía "2.0" para este capítulo; habrá que actualizarla.
 
 ## 16. Decisiones
 
-**Decidido (9 de diciembre de 2026, con la aprobación):** se siguen las 15 recomendaciones del borrador, aceptadas por el revisor, y las dos preguntas nuevas se deciden así: 16, el avatar del falso soporte es el icono de Naranjita Max; 17, IMG-001 sin brillo naranja en la hoja. También se decidió, con la aprobación: recuperar solo acepta una semilla generada por el juego (*"Esas palabras no son de esta wallet."*, §7.2); la banda del Simulador se quita y el aviso pasa a Naranjita › Ajustes › Acerca de; el manual cuenta que en una wallet real una semilla válida pero distinta abre otra wallet vacía.
+**Decidido (9 de diciembre de 2026, con la aprobación):** se siguen las 15 recomendaciones del borrador, aceptadas en la revisión, y las dos preguntas nuevas se deciden así: 16, el avatar del falso soporte es el icono de Naranjita Max; 17, IMG-001 sin brillo naranja en la hoja. También se decidió, con la aprobación: recuperar solo acepta una semilla generada por el juego (*"Esas palabras no son de esta wallet."*, §7.2); la banda del Simulador se quita y el aviso pasa a Naranjita › Ajustes › Acerca de; el manual cuenta que en una wallet real una semilla válida pero distinta abre otra wallet vacía.
 
 1. **¿Guía local?** Propuesta: **Dayana**, la técnica del taller de la esquina, solo en las viñetas de E2 (sin entrar en el canon), con seña de destornillador de precisión y pulsera antiestática. Alternativas: Rolando hace de técnico (sin personaje nuevo, pero menos creíble como alguien que "ve esto cada semana"), o sin guía local y todo lo cuenta Faro. **Recomendación:** Dayana; es la primera persona del juego que dice "yo no las pido nunca", y eso pesa más dicho por un técnico. El nombre se puede cambiar. **Decidido:** se sigue la recomendación.
 2. **¿Caída o robo?** **Recomendación:** caída, como en la portada: sin violencia y con la misma lección. El robo, para el capítulo 7. **Decidido:** se sigue la recomendación.

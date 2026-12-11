@@ -1,4 +1,4 @@
-# Spec del capítulo 7: "El anzuelo"
+# Spec del capítulo 7: "Anzuelo"
 
 > **BORRADOR, segunda versión del 9 de diciembre de 2026. No aprobado.** La primera versión ("Los Agentes", `specs/07-the-agents.md`) pasó por revisión el mismo día. Esta versión aplica la revisión y las decisiones de la persona de ese día: el título **"El anzuelo"**, **sin etiqueta en pantalla** para los Agentes, la **tía falsa dirigida**, comprobar **por llamada**, el **PIN rellenado con toques** que se pide al empezar cada capítulo, que **la duración no importa por ahora** y un **navegador propio del juego** (aprobado el mismo día; sustituye a la ficha de Apklisto como sitio de quien hizo la app). Las preguntas decididas están en la sección 16.1; la persona refinará el capítulo más adelante, así que sigue siendo borrador.
 >
@@ -22,7 +22,7 @@ El capítulo 6 cerró con Mayra (Faro ya no aparece en el capítulo 6; decisión
 6. **La tarde.** Rolando: el árbitro de verdad le dio la razón, por dentro de Mostrón. Yosvany borra la captura.
 7. **Lo ordenan Pedrito y Rolando, y cierre** (sin Faro: decidido por defecto, sección 16.2, punto 7). Pedrito pregunta por Susurro y Rolando por TeVeoTodus; el jugador explica. Ninguno rompió nada; todos tenían prisa, se hacían pasar por alguien y pedían algo. El jugador: *"Menos datos, menos anzuelos."* Gancho del capítulo 8: Rolando quiere algo más fuerte que el teléfono para guardar lo suyo, y Pedrito está armando *"una cajita"*.
 
-**Duración:** el objetivo era 16 minutos, con techo 17. Contada paso a paso, **≈ 18:18** (sección 4.0; recontado el 10 de diciembre de 2026 con el guion borrador y E7 sin Faro; antes ≈ 17:27 y, con la dirección Lightning aquí, ≈ 20:10; el cuadrito de E5 es tocable y opcional y no cuenta, sección 16.5). **La persona decidió (9 de diciembre de 2026) que la duración es solo una referencia, en todos los capítulos:** se cuenta con honestidad, pero no hay máximo y no se recorta nada por ella.
+**Duración:** el objetivo era 16 minutos, con techo 17. Contada paso a paso, **≈ 18:23** (sección 4.0; +0:05 el 10 de diciembre de 2026 por la letra de más del minijuego 2; recontado el 10 de diciembre de 2026 con el guion borrador y E7 sin Faro; antes ≈ 17:27 y, con la dirección Lightning aquí, ≈ 20:10; el cuadrito de E5 es tocable y opcional y no cuenta, sección 16.5). **La persona decidió (9 de diciembre de 2026) que la duración es solo una referencia, en todos los capítulos:** se cuenta con honestidad, pero no hay máximo y no se recorta nada por ella.
 
 **El mes se hereda** (`salto`). Solo cambian el indicador y **los pesos de Daylin**, que son los de la venta del capítulo 6 en ese mes (sección 10).
 
@@ -103,12 +103,12 @@ Al terminar el capítulo, el jugador:
 |---|---|---|
 | Susurro | Instalada | Faro (E1). Pedrito escribe en E7 (se lo dijo en E5; su chat se crea con su primer mensaje). |
 | TeVeoTodus | Instalada | Daylin (E1), la tía falsa, la **llamada** a Tía Marta y *Tía Carmen*, dos mensajes (E2), *Grupo del barrio* (E3), Rolando (E4, E6), Yosvany (E6). Nuevo: **bloquear** un contacto, mensajes **reenviados**, **llamada de voz** y la línea de quien **entra con el enlace de invitación** (sección 7.7). |
-| **Mensajes** (SMS) | Del sistema; ya está en la lista de apps del esquema (`messages`) | E1: el SMS falso. Primera vez que se usa (sección 7.1). |
+| **Mensajes** (SMS) | Del sistema; preinstalada desde el Prólogo (decisión de la persona, 10 de diciembre de 2026) | E1: el SMS falso. Primera vez que se usa (sección 7.1). |
 | TuZona | Instalada | **Historial** y la vista **Comparar** (E1, sección 8). |
 | Naranjita | **1.4**, heredada del capítulo 6 (dirección Lightning ya creada) | Sin uso directo. La 1.4 también paga a una dirección Lightning, sin uso en este capítulo (sección 7.10). |
 | Mostrón | **1.0**, sin versión nueva | E4: Chat › Disputas, con la línea sobre los impostores (sección 7.5). |
 | Apklisto | Instalada | Minijuego 2: la tienda. La ficha de Mostrón dice quién la publica y lleva el enlace **Sitio web** a la web del Equipo Mostrón (sección 7.4). |
-| **Balsa**, el navegador (id `browser`; nombre decidido por la persona el 10 de diciembre de 2026) | **Nuevo**, preinstalado (decidido por defecto, sección 16.2) | E3: la web falsa de Regalos Naranjita. Minijuego 2: la web del Equipo Mostrón con su **sello**. Solo abre las páginas que declara el guion (sección 7.9). |
+| **Balsa**, el navegador (id `browser`; nombre decidido por la persona el 10 de diciembre de 2026) | Instalado desde el Prólogo (decisión de la persona, 10 de diciembre de 2026); primer uso guiado en el capítulo 3 | E3: la web falsa de Regalos Naranjita. Minijuego 2: la web del Equipo Mostrón con su **sello**. Abre las webs del catálogo común y las que declara el guion (sección 7.9). |
 | Ajustes | Instalada | E5: **Seguridad › Bloqueo de pantalla** (sección 7.6). |
 | Marañón | Instalada, 500 sats en fichas | Sin uso. |
 
@@ -135,15 +135,15 @@ E7 Pedrito pregunta por Susurro (P2, P3) y Rolando por TeVeoTodus (P4) → "Meno
 | E1 | Inicio e indicador 5 · SMS 5 · Daylin, 2 banners 10 · tocar 6 · comprobante y 1 mensaje 10 · pensamiento y objetivo 10 | **0:46** |
 | Ronda 1 | Entrada 5 · marcar 2 anzuelos 12 · pensamiento 5 · abrir el comprobante y Comparar 12 · tocar tarjeta, hora y número 18 · 3 pensamientos 15 · pensamiento final y el del SMS 10 · qué haces 8 · respuesta y Daylin 10 · bloquear 12 | **1:47** |
 | E1, Faro | 4 pensamientos 20 · abrir Susurro 6 · jugador 3 mensajes 15 · Faro y P1 13 · Faro 4 mensajes 20 | **1:14** (antes 0:54: el jugador le cuenta lo de ayer y Faro se despide) |
-| E2 | Banner, 3 mensajes 15 · abrir 6 · pensamiento 5 · **ronda 2:** marcar 2 12, qué haces 8 · **llamada:** contacto y Llamar 12, jugador 5, Marta 3 líneas 15, colgar 6 · 2 pensamientos 10 · *Tía Carmen*: banner y 2 mensajes 10 · pensamiento 5 · bloquear 12 | **2:01** (antes, con la dirección Lightning, 4:40) |
+| E2 | Banner, 3 mensajes 15 · abrir 6 · pensamiento 5 · **ronda 2:** marcar 2 12, qué haces 8 · **llamada:** chat de Tía Marta y Llamar 12, jugador 5, Marta 3 líneas 15, colgar 6 · 2 pensamientos 10 · *Tía Carmen*: banner y 2 mensajes 10 · pensamiento 5 · bloquear 12 | **2:01** (antes, con la dirección Lightning, 4:40) |
 | E3 | Banners del grupo: Tía Marta, Yosvany, Rolando, la línea de quien entra y el regalo 25 · abrir 6 · Yosvany 5 · **ronda 3:** marcar 2 12, qué haces 8 · jugador en el grupo 5 · pensamiento 5 | **1:06** |
 | E4 | Rolando y 3 reenviados 20 · abrir 6 · **ronda 4:** marcar 3 18, pensamiento 5, pensamiento de la dirección 5, qué haces 8 · Mostrón: abrir, Chat, Disputas 18, pensamiento 5 · volver 6 · jugador 2 mensajes 10 · Rolando 2 mensajes 10 | **1:51** |
-| E5 | Viñeta, 4 líneas 20 (el cuadrito, opcional, no cuenta) · archivo: aviso de Bluetooth, aceptar y abrir 11 · **minijuego 2** 3:40 (sección 6.2) · Pedrito, 3 líneas 15 · bloqueo: Pedrito 2 líneas 10, Ajustes, Seguridad, Bloqueo, PIN 24, rellenar y repetir 12, pensamiento 5 | **5:17** |
+| E5 | Viñeta, 4 líneas 20 (el cuadrito, opcional, no cuenta) · archivo: aviso de Bluetooth, aceptar y abrir 11 · **minijuego 2** 3:45 (sección 6.2) · Pedrito, 3 líneas 15 · bloqueo: Pedrito 2 líneas 10, Ajustes, Seguridad, Bloqueo, PIN 24, rellenar y repetir 12, pensamiento 5 | **5:22** |
 | E6 | Rolando 2 banners 10 · Yosvany 1 banner 5 · pensamiento 5 | **0:20** |
 | E7 | Pedrito, banner y abrir 11 · jugador 3 mensajes 15 · Pedrito y P2 13 · Pedrito 5 · Pedrito y P3 13 · Pedrito 5 · Rolando, banner, abrir y P4 19 · Rolando 5 · jugador 5 · pensamiento 5 · gancho: Rolando y Pedrito 10, pensamiento 5 · fin y portada 10 | **2:06** (antes, con Faro, 1:35) |
-| **Suma** | | **16:28** (10 de diciembre de 2026, con E7 sin Faro; antes 15:37) |
+| **Suma** | | **16:33** (10 de diciembre de 2026, con E7 sin Faro y la letra de más en el minijuego 2; antes 16:28 y 15:37) |
 | Fallos probables (≈ 11 de: anzuelos mal marcados, Comparar, devolver, pagar a la tía, entrar en la web, la fianza, el aviso de apps desconocidas, el candado, el sello, los permisos, P1–P4) | ≈ 11 × 10 s | **+1:50** |
-| **Total realista** | | **≈ 18:18** (antes ≈ 17:27; antes aún ≈ 20:10) |
+| **Total realista** | | **≈ 18:23** (antes ≈ 18:18, ≈ 17:27 y ≈ 20:10) |
 
 Pasa del techo de 17 que se usaba en los capítulos anteriores. **No se recorta nada por tiempo** (decisión de la persona del 9 de diciembre de 2026: la duración es solo una referencia, en todos los capítulos).
 
@@ -170,10 +170,10 @@ Pasa del techo de 17 que se usaba en los capítulos anteriores. **No se recorta 
 
 1. Pantalla de inicio (11:20, 64 %). Banner de TeVeoTodus, número nuevo con **la foto de Tía Marta** (la de su perfil en el grupo):
    - *"Hola, mi niño. Soy tu tía. Se me cayó el teléfono al agua y este es mi número nuevo. Guárdalo."* (`m`/`f`/`n`, sección 3)
-   - *"Tú que ya sabes de sats: mándame 3 000 ahora, que después te explico."*
+   - *"Tú que ya sabes de sats, mándame 3 000 ahora, que después te explico."*
    - *"Por el número viejo no me escribas ni me llames, que ya no lo tengo."*
 2. Pensamiento: *"¿Número nuevo? Ayer escribió en el grupo desde el de siempre."* → **ronda 2** (sección 5.4).
-3. **Llamada.** TeVeoTodus → contacto **Tía Marta** (el de siempre) → **Llamar** (sección 7.7). Pantalla de llamada del motor; la conversación sale como subtítulos. Jugador: *"Tía, ¿cambiaste de número?"* · Tía Marta: *"¿Yo? No, mi amor, el mismo de siempre. Estoy en la cola del pan."* · *"¿Alguien escribiendo con mi foto? Ahora mismo lo aviso en el grupo. Y a Carmen, por si acaso."* Colgar.
+3. **Llamada.** TeVeoTodus → chat **Tía Marta** (el de siempre, con su número 00047316 en la cabecera y un mensaje viejo, *"¿Vienes el domingo? Hago congrí."*; también desde Contactos) → **Llamar** (sección 7.7). Pantalla de llamada del motor; la conversación sale como subtítulos. Jugador: *"Tía, ¿cambiaste de número?"* · Tía Marta: *"¿Yo? No, mi amor, el mismo de siempre. Estoy en la cola del pan."* · *"¿Alguien escribiendo con mi foto? Ahora mismo lo aviso en el grupo. Y a Carmen, por si acaso."* Colgar.
 4. Pensamiento: *"La foto es la de su perfil en el grupo del barrio. Y lo de los sats lo contó ella misma ayer, en el grupo."*
 5. Banner de TeVeoTodus, **Tía Carmen** (su chat de siempre). Reducido el 10 de diciembre de 2026: la reposición y la dirección Lightning pasaron al capítulo 6 (E6b).
    - *"Marta me contó lo del número falso. Yo sigo en el mío."*
@@ -207,7 +207,7 @@ Pasa del techo de 17 que se usaba en los capítulos anteriores. **No se recorta 
    - *"Para que el árbitro le libere sus sats, pague una fianza de verificación de 2 000 sats a nuestra dirección Lightning: soporte@mostron-ayuda.kvola"* (decidido por la persona el 10 de diciembre de 2026, apoyado en lo aprendido en el capítulo 6, E6b; antes, *"a esta factura: lnbcrt…"*)
    - *"Tiene 30 minutos. Si no, la disputa se cierra a favor del vendedor."*
 2. → **ronda 4** (sección 5.6).
-3. **Mostrón** (el del jugador) → **Chat** → **Disputas**: la disputa de ayer, cerrada, y arriba la línea fija del motor (sección 7.5): *"Solo el árbitro de este chat resuelve tu disputa. No cobra, no te pide tus palabras y no te escribe por otra app. Si alguien te escribe sobre tu disputa por fuera de Mostrón, no es de Mostrón."* Pensamiento: *"Lo dice la propia app."*
+3. **Mostrón** (el del jugador) → **Chat** → **Disputas**: la disputa de ayer, cerrada, y arriba la línea fija del motor (sección 7.5): *"Solo el árbitro de este chat resuelve tu disputa. No cobra, no te pide tus palabras y no te escribe por otra app. La clave del chat se da solo con el botón de la disputa. Si alguien te escribe sobre tu disputa por fuera de Mostrón, no es de Mostrón."* Pensamiento: *"Lo dice la propia app."*
 4. Vuelta a TeVeoTodus. Jugador: *"No le pagues. Es falso. El árbitro de verdad solo te escribe dentro de Mostrón: en Chat, Disputas."* · *"Bloquéalo. Y borra lo del grupo."*
 5. Rolando: *"En Disputas, el árbitro asignado me pide una captura de mi Historial."* · *"Eso sí se lo mando. Por ahí."*
 
@@ -249,7 +249,7 @@ Sin Faro (decidido por defecto, sección 16.2, punto 7). El jugador explica; si 
 6. Jugador: *"Menos datos, menos anzuelos."* Pensamiento: *"Y antes de contestar a nadie, la misma pregunta de esta mañana. ¿Quién me escribe, y cómo lo sé?"*
 7. Gancho del capítulo 8: Rolando: *"Hoy casi pago una fianza falsa. ¿No hay algo más fuerte que el teléfono para guardar lo mío?"* · banner de Susurro, Pedrito: *"Mañana pásate por el taller con Rolando. Estoy armando una cajita."*
 8. Pensamiento: *"¿Una cajita?"* Objetivo oculto.
-9. **"Fin del capítulo 7"** (`title_card`) → **portada del capítulo 8** (IMG-002) con *"Capítulo 8: La fortaleza"*. `next: end`.
+9. **"Fin del capítulo 7"** (`title_card`) → **portada del capítulo 8** (IMG-002) con *"Capítulo 8: Fortaleza"*. `next: end`.
 
 ### 4.8 Objetivos visibles
 
@@ -272,7 +272,7 @@ Sin Faro (decidido por defecto, sección 16.2, punto 7). El jugador explica; si 
 | E1 | Abrir el chat | *"Toca el aviso de TeVeoTodus."* |
 | E1 | Bloquear | *"En el chat de Daylin, toca los tres puntos y Bloquear."* |
 | E1 | Contar a Faro | *"Vuelve al inicio con Atrás y abre Susurro."* |
-| E2 | Llamar a Tía Marta | *"Abre el contacto de Tía Marta, el de siempre, y toca Llamar."* |
+| E2 | Llamar a Tía Marta | *"Abre el chat de Tía Marta, el de siempre, y toca Llamar."* |
 | E2 | Bloquear | *"En el chat del número nuevo, toca los tres puntos y Bloquear."* |
 | E4 | Comprobar en Mostrón | *"Abre tu Mostrón: Chat y después Disputas."* |
 | E5 | Recibir el archivo | *"Acepta el archivo de Yosvany y ábrelo."* |
@@ -286,7 +286,7 @@ Sin Faro (decidido por defecto, sección 16.2, punto 7). El jugador explica; si 
 
 ### 5.1 Cómo se juega
 
-1. **Marcar.** Arriba aparece una franja: *"Marca los anzuelos."* Los mensajes del Agente quedan partidos en trozos que se pueden tocar (un subrayado de puntos, discreto). El jugador toca los que le parecen trampa.
+1. **Marcar.** Arriba aparece una franja: *"Marca los anzuelos."* La franja se ve en todas las etapas, con la instrucción de cada una: en Comparar, *"Abre el comprobante y compáralo con tu Historial."*; en Decidir, *"¿Qué haces?"*. Los mensajes del Agente quedan partidos en trozos que se pueden tocar (un subrayado de puntos, discreto). El jugador toca los que le parecen trampa.
    - **Anzuelo bien marcado:** el trozo se rodea con un aro de tinta y sale **un anzuelo pequeño** con su etiqueta, en texto del motor: **Prisa** · **Se hace pasar por alguien** · **Te pide pagar** · **Te pide tus palabras** · **Enlace o archivo** · **Promete regalos o ganancias** · **No quiere que compruebes** · **Sabe lo que contaste** · **No cuadra**.
    - **Trozo inocente** ("Buenos días", "Disculpa la molestia"): *"Eso es normal. Un estafador también saluda."* Sin penalización.
    - Cada ronda pide un mínimo (`need`: 2 o 3). Con el mínimo, aparece **Seguir**; se pueden marcar más.
@@ -372,12 +372,12 @@ Se juega sobre **los mensajes reenviados** en el chat de Rolando.
 | 2 | **El aviso** | El jugador toca **Instalar** y sale el aviso del sistema: *"Por tu seguridad, tu teléfono no puede instalar apps desconocidas de esta fuente."* · **Ajustes** / **Cancelar**. Con **Ajustes**: *"Pedrito: Ese aviso sale cuando instalas algo que no viene de la tienda. No dice que sea mala. Dice: compruébalo tú. Antes de quitarlo, mira lo que traes."* y vuelve (variable `instalar_tentado`). Con **Cancelar**: *"Pedrito: Bien. Primero se mira."* | 0:19 |
 | 3 | **¿De dónde viene?** | **Detalles del archivo**. *"Pedrito: ¿Quién la publica?"* El jugador toca *"Publicado por: (no consta)"*. *"Pedrito: Un archivo no dice quién lo hizo. Eso lo dice la tienda, o la web de quien la hizo."* | 0:22 |
 | 4 | **¿Con qué se compara?** | *"Pedrito: Ahí tienes su sello. ¿Con qué lo comparas?"* Opciones: **Con el que publica el Equipo Mostrón en su web** ✔ · **Con el que me diga quien me la pasó** (*"Pedrito: Ese te dirá lo que le convenga."* y se vuelve a elegir) · **Con el de mi Mostrón instalada** (*"Pedrito: Casi. Pero lo que vale es lo que publica quien la hizo, en su sitio."* y se vuelve a elegir). | 0:13 |
-| 5 | **La web de quien la hizo** | *"Pedrito: ¿Y cuál es su web? No la que te diga el de la parada: búscala tú."* Apklisto → buscar Mostrón → ficha (*"Desarrollador: Equipo Mostrón"*) → **Sitio web** → se abre **Balsa**. *"Pedrito: Antes que nada, la dirección. Entera."* El jugador toca la barra y la ve entera: `mostron.kvola`. *"Pedrito: Esa es. Una letra cambiada y ya es otra casa."* *"Pedrito: ¿Y el candado, qué te dice?"* Opciones: **Que la conexión va cifrada, nada más** ✔ · **Que la web es de fiar** (*"Pedrito: La del regalo de Naranjita también tenía candado. El candado lo pone cualquiera."* y se vuelve a elegir). Con la buena: *"Pedrito: Eso. Que nadie lee lo que va y viene. No quién está al otro lado."* | 0:58 |
+| 5 | **La web de quien la hizo** | *"Pedrito: ¿Y cuál es su web? No la que te diga el de la parada: búscala tú."* Apklisto → buscar Mostrón → ficha (*"Desarrollador: Equipo Mostrón"*) → **Sitio web** → se abre **Balsa**. *"Pedrito: Antes que nada, la dirección. Entera."* El jugador toca la barra y la ve entera: `mostron.kvola`. *"Pedrito: Esa es. Llegaste desde su ficha en la tienda. Una letra cambiada, o una de más, y ya es otra casa."* *"Pedrito: Si pusiera mostronn.kvola, con dos enes, sería de otro. Sin guion, sin nada raro. Por eso se lee entera."* (10 de diciembre de 2026) *"Pedrito: ¿Y el candado, qué te dice?"* Opciones: **Que la conexión va cifrada, nada más** ✔ · **Que la web es de fiar** (*"Pedrito: La del regalo de Naranjita también tenía candado. El candado lo pone cualquiera."* y se vuelve a elegir). Con la buena: *"Pedrito: Eso. Que nadie lee lo que va y viene. No quién está al otro lado."* | 1:03 |
 | 6 | **Comparar** | En la web: **Descargas** → **Sello del archivo** (1.0) → **Comparar** con el del archivo. Opciones: **Son iguales** / **Son distintos** ✔. Si elige "iguales": *"Pedrito: Los primeros, sí. Míralos todos. Un tramposo puede hacer que empiecen igual."* y se vuelve a elegir. Con "distintos": *"Pedrito: Cambió algo por dentro. Con una letra basta."* | 0:31 |
 | 7 | **Decidir** | **Borrar el archivo** ✔ · **Instalarla para probar** → pensamiento: *"¿Con un sello que no es el suyo? ¿Para ver qué me hace?"* y se vuelve a elegir (`instalar_tentado`). Con Borrar: *"¿Borrar Mostrón.apk?"* → **Borrar**. | 0:14 |
 | 8 | **Los permisos, después** | *"Pedrito: Bien borrada. Pero mira lo que habría pasado. Yosvany, pásamela a mí, que la abro aquí, en el de pruebas, que no tiene nada mío."* · *"Pedrito: Android no te enseña los permisos al instalar. Te los pide después, al abrirla."* El motor enseña el **teléfono de pruebas** (sección 7.8) con lo que pide la copia, una petición detrás de otra: **Cámara** (para los QR) · **Notificaciones** · **Leer tus SMS** · y una pantalla de la propia app: *"Para funcionar, activa Mostrón en Accesibilidad"* (**ver y controlar tu pantalla**). *"Pedrito: Toca lo que no necesita una app de cambiar sats."* El jugador marca los dos raros (`need: 2`). Con Cámara o Notificaciones: *"Pedrito: Esa sí puede necesitarla."* Al terminar: *"Pedrito: Leyendo tus SMS ve los códigos de tu banco. Con la accesibilidad, ve todo lo que escribes."* · *"Pedrito: Si una app de sats te pide eso: no, y bórrala."* | 0:47 |
 | 9 | Fin | *"Pedrito: La buena, de la tienda, y mirando quién la publica. Y si te la pasan de mano en mano, se compara el sello con el que publica quien la hizo, en su web. Entero. Antes de instalarla."* Fin del minijuego. | 0:05 |
-| | | **Total** | **3:40** |
+| | | **Total** | **3:45** |
 
 - **Versión mínima** (para construir primero lo esencial, no por tiempo): pasos 1, 3, 5 (sin el candado), 6, 7, 8 y 9 (sin el aviso ni la elección de con qué comparar), ≈ 2:50.
 - **Pistas:** *"Toca el archivo y mira los detalles."* · *"Busca Mostrón en Apklisto y toca Sitio web."* · *"Toca la barra de arriba y lee la dirección entera."* · *"En la web, Descargas: ahí está su sello."* · *"Compáralos todos, no solo los primeros."* · *"¿Para qué querría leer tus SMS?"*
@@ -417,11 +417,11 @@ Hojas del motor que imitan las de Android, sin copiar su diseño exacto:
 
 ### 7.4 Apklisto: el sitio web de la ficha
 
-Apklisto sigue siendo **la tienda**. La ficha de una app puede llevar un enlace **Sitio web** que abre su página en Balsa. En este capítulo, solo Mostrón (`mostron.kvola`). La ficha **no** enseña el sello: el sello lo publica quien hizo la app, en su web (sección 7.9).
+Apklisto sigue siendo **la tienda**. La ficha de una app puede llevar un enlace **Sitio web** que abre su página en Balsa. Desde el 10 de diciembre de 2026, **todas las fichas de apps con web** lo llevan (catálogo común de webs, esquema §2.10.1); en este capítulo, el minijuego 2 usa el de Mostrón (`mostron.kvola`). La ficha **no** enseña el sello: el sello lo publica quien hizo la app, en su web (sección 7.9).
 
 ### 7.5 Mostrón: la línea de las disputas
 
-En **Chat › Disputas**, arriba de la lista, una tarjeta fija del motor (gris, con un icono de escudo): *"Solo el árbitro de este chat resuelve tu disputa. No cobra, no te pide tus palabras y no te escribe por otra app. Si alguien te escribe sobre tu disputa por fuera de Mostrón, no es de Mostrón."* Sale también, desde ya, en el capítulo 6 si se reprograma Mostrón (no cambia su guion). Mostrón sigue en la 1.0.
+En **Chat › Disputas**, arriba de la lista, una tarjeta fija del motor (gris, con un icono de escudo): *"Solo el árbitro de este chat resuelve tu disputa. No cobra, no te pide tus palabras y no te escribe por otra app. La clave del chat se da solo con el botón de la disputa. Si alguien te escribe sobre tu disputa por fuera de Mostrón, no es de Mostrón."* Sale también, desde ya, en el capítulo 6 si se reprograma Mostrón (no cambia su guion). Mostrón sigue en la 1.0.
 
 ### 7.6 Ajustes › Seguridad y el PIN
 
@@ -443,16 +443,16 @@ En **Chat › Disputas**, arriba de la lista, una tarjeta fija del motor (gris, 
 
 Una hoja del motor con **el marco de otro teléfono** (más viejo y gastado), para que se note que no es el del jugador. Dentro, una detrás de otra, las peticiones que hace la copia al abrirse: diálogos tipo Android (*"¿Permitir que Mostrón acceda a la cámara?"*, *"…te envíe notificaciones?"*, *"…lea tus SMS?"*) y una pantalla de la propia app que manda a Accesibilidad. El jugador **marca** las raras (no contesta "Permitir" ni "No permitir"). `# REVISAR` los textos exactos de Android en español.
 
-### 7.9 Balsa, el navegador (nuevo)
+### 7.9 Balsa, el navegador
 
-**Aprobado por la persona el 9 de diciembre de 2026.** Una app propia del juego, mínima. **Se llama Balsa** (decisión de la persona, 10 de diciembre de 2026: corto, contundente y sirve para navegar; no se explica en pantalla). Id en el guion: `browser`. Viene preinstalada.
+**Aprobado por la persona el 9 de diciembre de 2026.** Una app propia del juego, mínima. **Se llama Balsa** (decisión de la persona, 10 de diciembre de 2026: corto, contundente y sirve para navegar; no se explica en pantalla). Id en el guion: `browser`. Viene preinstalada **desde el Prólogo**, como Mensajes, y su primer uso guiado es en el capítulo 3 (decisión de la persona, 10 de diciembre de 2026). Al abrirla sin más, página en blanco.
 
 - **Qué tiene:** una **barra de dirección** con **candado**, **Atrás** y la página. Al tocar la barra se ve **la dirección entera**, sin recortar. Nada más: ni pestañas, ni buscador, ni marcadores.
-- **Qué abre:** solo las **páginas estáticas que declara cada capítulo** en su guion (sección 13, punto 13), con enlaces entre ellas. **Sin navegación libre y sin cargar webs reales**: funciona igual sin conexión. Si se escribe a mano una dirección que el capítulo no declara: *"No se puede abrir esta página."*
-- **Cómo se llega:** tocando un enlace en un chat (E3) o el **Sitio web** de una ficha de Apklisto (minijuego 2). En este capítulo no hace falta escribir direcciones.
-- **Dominios:** todos inventados y acabados en **`.kvola`** (decisión 15 y sección 16.4), **nunca parecidos a dominios reales**. Lo que manda es **lo que va justo antes de la terminación** (`.kvola` en el juego; `.com`, `.org`, `.cu` en la vida real): eso dice de quién es la web. A veces la terminación tiene dos partes, como `.com.cu` o `.gob.cu`: lo que manda es lo que va justo antes de ella. Lo de delante lo pone quien quiere. En `naranjita.regalos-app.kvola` la palabra *naranjita* va delante, pero la web es de `regalos-app`, no de Naranjita. La del Equipo Mostrón es `mostron.kvola`.
+- **Qué abre:** las **webs del catálogo común** (`content/web/sites.yaml`, una por app, cada una desde el capítulo en que aparece su app; esquema §2.10.1) y las **páginas que declara cada capítulo** en su guion (sección 13, punto 13), con enlaces entre ellas. **Sin navegación libre y sin cargar webs reales**: nunca sale a internet. Si se escribe a mano una dirección que no está en el catálogo ni en el capítulo: *"No se puede abrir esta página."*
+- **Cómo se llega:** tocando un enlace en un chat (E3), el **Sitio web** de una ficha de Apklisto (minijuego 2) o escribiendo la dirección. En este capítulo no hace falta escribir direcciones.
+- **Dominios:** todos inventados y acabados en **`.kvola`** (decisión 15 y sección 16.4), **nunca parecidos a dominios reales**. Lo que manda es **lo que va justo antes de la terminación** (`.kvola` en el juego; `.com`, `.org`, `.cu` en la vida real): eso dice de quién es la web. A veces la terminación tiene dos partes, como `.com.cu` o `.gob.cu`: lo que manda es lo que va justo antes de ella. Lo de delante lo pone quien quiere. En `naranjita.regalos-app.kvola` la palabra *naranjita* va delante, pero la web es de `regalos-app`, no de Naranjita. La del Equipo Mostrón es `mostron.kvola`. **El guion no delata nada** (decisión de la persona, 10 de diciembre de 2026): hay falsas sin guion, como `mostronn.kvola` (el ejemplo de Pedrito en el minijuego 2) o `superappsgratis.kvola` (la web de la copia Naranjita Max).
 - **El candado sale en todas las páginas**, también en la falsa: es justo lo que enseña (el candado es la conexión cifrada, no la confianza).
-- **Páginas de este capítulo:** `naranjita.regalos-app.kvola` (la web falsa, sección 7.2) y `mostron.kvola` con su página **Descargas** (versión 1.0 y **Sello del archivo**, ocho símbolos). **El sello que muestra el juego es inventado** (lo deriva el motor de un texto fijo): no es la huella de ningún archivo real.
+- **Páginas de este capítulo:** `naranjita.regalos-app.kvola` (la web falsa, sección 7.2) y `mostron.kvola` (sustituye a la del catálogo) con su página **Descargas** (versión 1.0 y **Sello del archivo**, ocho símbolos). **El sello que muestra el juego es inventado** (lo deriva el motor de un texto fijo): no es la huella de ningún archivo real.
 - **Diseño:** propio, sencillo, sin copiar el de ningún navegador real. Icono: `balsa`, por encargar (icono de app del kit).
 
 ### 7.10 Naranjita 1.4: la dirección Lightning (heredada del capítulo 6)
@@ -524,7 +524,7 @@ Ningún Agente se lleva nada (decidido). La reposición de Tía Carmen ya fue en
 - **Privacidad:** sin KYC no es anónimo; tu tarjeta y tu móvil dicen quién eres. Lo que publicas (saldo, capturas, tus líos, tu familia) es lo que usan para pescarte. Hay apps de mensajería que pueden verlo todo, lo que dices y con quién; para hablar de dinero, una que cifre de punta a punta y pida pocos datos (Susurro en el juego; Signal o SimpleX en la vida real, sección de apps).
 - **Cerrojos del teléfono:** bloqueo de pantalla con un **PIN de seis cifras o más**, que no sea una fecha (tu cumpleaños, el de tus hijos) ni `123456`. La huella o la cara son cómodas, pero **te pueden obligar a poner el dedo o a mirar el teléfono**; un PIN tienen que sacártelo. Que las notificaciones no enseñen su contenido con la pantalla bloqueada (`# REVISAR` dónde está en Android). No guardar las palabras en el teléfono (capítulo 3).
 - **Lo que no salió en la historia:** facturas falsas (mira el importe y a quién pagas antes de confirmar; capítulo 4), mints falsas y vales ya cobrados (capítulo 5), apps de control remoto y "técnicos" que llaman, y el cambio de SIM para quedarse con tus SMS (`# REVISAR` si se da en Cuba).
-- **Lo que el juego simplificó:** los Agentes contestan con guion; nadie pierde nada; el sello tiene ocho símbolos y no 64 caracteres, y el teléfono te lo enseña solo (en la vida real hace falta una herramienta); Balsa solo abre las pocas páginas del capítulo; el PIN se rellena con toques, sin cifras, y solo se pide al empezar cada capítulo; la llamada sale con subtítulos; la web falsa no deja escribir.
+- **Lo que el juego simplificó:** los Agentes contestan con guion; nadie pierde nada; el sello tiene ocho símbolos y no 64 caracteres, y el teléfono te lo enseña solo (en la vida real hace falta una herramienta); Balsa solo abre unas pocas páginas del juego; el PIN se rellena con toques, sin cifras, y solo se pide al empezar cada capítulo; la llamada sale con subtítulos; la web falsa no deja escribir.
 - **La dirección Lightning** (se explica entera en el manual del capítulo 6, donde se crea; 10 de diciembre de 2026). Aquí, solo **los nombres que se parecen**: lo que va **después de la @** es el servidor (y, dentro, manda lo de justo antes de la terminación, como en las webs); **el nombre de antes de la @ lo elige cada uno**, así que un servidor conocido no dice quién es la persona: `soporte@mostron-ayuda.kvola` no es de Mostrón, `carmen@naranjita…` y `carmen@naranjita-pagos…` son de servidores distintos, y `carrnen` no es `carmen`. Antes de pagar a una dirección, mírala entera. Y el árbitro de una disputa nunca cobra.
 - **Un guiño en el barrio** (sección 16.5): al final del manual, con un "si te fijaste" (el cuadrito es opcional), la frase del cuadrito del taller tal cual, entre comillas rectas (*"Ser culto es el único modo de ser libre."*), con su fuente: "Maestros ambulantes", artículo de José Martí en *La América*, Nueva York, mayo de 1884; *Obras Completas*, tomo 8. Dos o tres líneas, con una frase de contexto (el artículo propone maestros que vayan por los campos enseñando). Se copia igual que en `content/canon/quotes.yaml`.
 - **Glosario** del capítulo: anzuelo, phishing (en la historia no se dice), comprobante, sello (huella de un archivo), permiso, impostor, bloqueo de pantalla. (**Dirección Lightning**, en el del capítulo 6.)
@@ -582,7 +582,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 16. **Cuadrito tocable** (guiños, 10 de diciembre de 2026; cambiado el mismo día): E5 lleva `hotspots` con `quote: marti-culto`, `kit: cuadrito-pared` y un `rect` junto a las baterías, que se ajusta con la imagen final (esquema §8.5; ya no la línea `quote`, obsoleta). Pendiente en `lint-content` y en el motor.
 
 **Canon y documentos:**
-- **Ya actualizados** (9 de diciembre de 2026): `tone.md` y `characters.yaml` (cómo se distinguen los Agentes), `docs/curriculum.md` (título y fila 7), `docs/game-design.md` (título, NPC y la pregunta abierta, cerrada: **capítulo propio**), y la portada del capítulo 7 en la spec y el guion del capítulo 6 (*"Capítulo 7: El anzuelo"*).
+- **Ya actualizados** (9 de diciembre de 2026): `tone.md` y `characters.yaml` (cómo se distinguen los Agentes), `docs/curriculum.md` (título y fila 7), `docs/game-design.md` (título, NPC y la pregunta abierta, cerrada: **capítulo propio**), y la portada del capítulo 7 en la spec y el guion del capítulo 6 (*"Capítulo 7: Anzuelo"*).
 - **Pendiente de decisión:** `glossary.yaml`: añadir **anzuelo** (una señal de estafa en un mensaje), **comprobante** (una imagen de un pago, que no es el pago), **sello** como uso de **huella** para un archivo, **permiso** (lo que una app puede hacer en tu teléfono) e **impostor**. **Phishing** solo en el manual.
 - **Entrada `dirección Lightning`:** **hecha el 10 de diciembre de 2026** en `glossary.yaml`, aprendida en el capítulo 6 (E6b), con las notas en `dirección` y el `more` en `factura`.
 
@@ -629,13 +629,13 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 **Técnica**
 - [ ] Funciona sin conexión.
 - [ ] Jugado suelto: Naranjita 1.4 con 9 293 en Lightning y una dirección por defecto (`fallback`), Marañón con 500 en fichas, Mostrón 1.0 instalada con la disputa del capítulo 6 cerrada (`fallback`), y el Historial de ayer.
-- [ ] Balsa solo abre las páginas declaradas, funciona sin conexión y nunca carga una web real; todas sus direcciones acaban en `.kvola` y no se parecen a dominios reales.
+- [ ] Balsa solo abre las páginas declaradas, sin salir a internet, y nunca carga una web real; todas sus direcciones acaban en `.kvola` y no se parecen a dominios reales.
 - [ ] No se guarda ningún PIN; solo `pin_set`. Con `pin_set`, el PIN se pide al empezar cada capítulo.
 - [ ] Si se cierra la app a mitad de una ronda, se retoma al empezar esa ronda.
 
 ## 15. Ganchos para capítulos futuros
 
-- **Capítulo 8 (La fortaleza):** Rolando quiere algo más fuerte que el teléfono; Pedrito arma **"una cajita"** (una hardware wallet hecha a mano, como la Jade de bajo coste con ESP32 del currículo). Pedrito podría ser su guía local. El jugador llega con **9 293** en Lightning y **507** de hueco, y con **Naranjita 1.4** (del capítulo 6); la spec 08 ya pasa a la **1.5** y hace sus cuentas desde 9 293 (sección 16.2, punto 10).
+- **Capítulo 8 (Fortaleza):** Rolando quiere algo más fuerte que el teléfono; Pedrito arma **"una cajita"** (una hardware wallet hecha a mano, como la Jade de bajo coste con ESP32 del currículo). Pedrito podría ser su guía local. El jugador llega con **9 293** en Lightning y **507** de hueco, y con **Naranjita 1.4** (del capítulo 6); la spec 08 ya pasa a la **1.5** y hace sus cuentas desde 9 293 (sección 16.2, punto 10).
 - **Capítulo 9 (graduación):** el giro de la semilla que te dan (la **estafa del cebo**) cierra lo de este capítulo: **una semilla que te dan nunca es tuya**.
 - **Los Agentes marcados** se quedan con su anzuelo en TeVeoTodus para el resto del juego.
 - **El bloqueo de pantalla** (`pin_set`) se hereda, y el PIN se pide al empezar cada capítulo.
@@ -654,7 +654,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 - **Sin derrota** en los minijuegos y la historia solo avanza sola en un chat a la vista (regla de ritmo).
 
 **Decididas por la persona el 9 de diciembre de 2026** (tras la revisión de la primera versión):
-1. **Título: "El anzuelo"**, carpeta `07-the-hook`. Cuadra con la portada ya encargada (`06-the-plaza/IMG-003`) y con la mecánica, y se aleja de la película. El id interno `agent` del canon no cambia.
+1. **Título: "Anzuelo"** (antes "El anzuelo"; título cambiado el 10 de diciembre de 2026), carpeta `07-the-hook`. Cuadra con la portada ya encargada (`06-the-plaza/IMG-003`) y con la mecánica, y se aleja de la película. El id interno `agent` del canon no cambia.
 2. **Los Agentes, sin etiqueta en pantalla:** `speaker: agent` en el guion, datos que no existen fuera del juego (números `00`, tarjetas `0000`, enlaces `.kvola`), el manual los presenta como personajes y el jugador los marca con el anzuelo. `tone.md`, `characters.yaml`, `curriculum.md` y `game-design.md` ya lo dicen.
 3. **Capítulo propio**, que recoge lo repartido: Naranjita Max (capítulo 1), la palabra 3 (capítulo 3), Sijú (capítulo 6). Cerrada la pregunta abierta de `game-design.md`.
 4. **Guía local: Pedrito**, por primera vez en persona y dibujado, de espaldas, con seña nueva; queda en Susurro y prepara el capítulo 8.
@@ -675,7 +675,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 19. **Sin `questions.yaml`**. ~~La prueba final usa la pregunta 7 del diagnóstico.~~ El capítulo 9 ya no tiene prueba final (decisión de la persona, 10 de diciembre de 2026).
 20. **El Historial de TuZona** se redeclara en el capítulo 7 con lo de ayer, con importes por mes.
 21. ~~**Naranjita y Mostrón sin versión nueva** (1.3 y 1.0).~~ **Cambiado el 10 de diciembre de 2026** (idea de la persona): Naranjita pasa a la **1.4** con la dirección Lightning, **ya en el capítulo 6** (decisión del mismo día; sección 7.10). Mostrón sigue en la 1.0.
-22. **La duración es solo una referencia** (en todos los capítulos): se cuenta con honestidad (hoy ≈ 18:18, sección 4.0; antes ≈ 18:15 con el navegador, ≈ 20:10 con la dirección Lightning y ≈ 17:27 desde que la dirección pasó al capítulo 6) y no se recorta nada por ella.
+22. **La duración es solo una referencia** (en todos los capítulos): se cuenta con honestidad (hoy ≈ 18:23, sección 4.0; antes ≈ 18:15 con el navegador, ≈ 20:10 con la dirección Lightning y ≈ 17:27 desde que la dirección pasó al capítulo 6) y no se recorta nada por ella.
 23. **Un navegador propio del juego** (sección 7.9): barra de dirección, Atrás y unas pocas páginas estáticas por capítulo; sin navegación libre ni webs reales; dominios inventados `.kvola`, nunca parecidos a reales. Enseña a mirar la dirección entera y que el candado solo es conexión cifrada. La web falsa de E3 y la web del Equipo Mostrón se abren en él.
 
 **Aplicado de la revisión del 9 de diciembre de 2026**: el sello se comprueba **antes de instalar** y los permisos se ven **después**, como en Android 6 o más (en el teléfono de pruebas de Pedrito); el aviso de apps desconocidas ya no se llama "alarma"; la tarjeta del comprobante va completa y el motor resalta los dígitos distintos; la hora del comprobante la calcula el motor; Faro ya no dice "no te pueden sacar dinero"; la web falsa lleva el icono de la Naranjita buena; Rolando habla del "árbitro asignado" en Disputas; el archivo llega por Bluetooth; Pedrito sale "por primera vez en persona"; Regalos Naranjita entra con el enlace de invitación; P1 y E1 ya no dicen "solo Sijú" (Zunzún también tenía la tarjeta); el minijuego 2 y el capítulo se han vuelto a contar.
@@ -686,7 +686,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 
 Al escribir el guion borrador, cada punto se cerró con la recomendación de la propia spec. **La persona puede cambiar cualquiera.**
 
-1. **Nombre del navegador**, en la línea crítica de TeVeoTodus pero al revés: este presume de una virtud, enseñarte a dónde vas. Propuestas: **"Pa'dónde"** (¿pa' dónde vas?: te enseña la dirección entera; id `padonde`) · **"MiraBien"** (lo que hay que hacer antes de entrar) · **"Entera"** (la dirección, sin recortar). **Recomendación:** "Pa'dónde". **¿Preinstalado o desde Apklisto?** **Recomendación:** preinstalado, como el navegador de cualquier Android y como Mensajes: ya estaba en el teléfono y este es el primer capítulo que lo usa. Bajarlo de Apklisto añadiría unos 40 s y un paso sin lección. **Decidido por la persona (10 de diciembre de 2026): Balsa** (corto, contundente, sirve para navegar; no se explica en pantalla). Id `browser`. **Decidido por defecto (10 de diciembre de 2026; la persona puede cambiarlo):** preinstalado.
+1. **Nombre del navegador**, en la línea crítica de TeVeoTodus pero al revés: este presume de una virtud, enseñarte a dónde vas. Propuestas: **"Pa'dónde"** (¿pa' dónde vas?: te enseña la dirección entera; id `padonde`) · **"MiraBien"** (lo que hay que hacer antes de entrar) · **"Entera"** (la dirección, sin recortar). **Recomendación:** "Pa'dónde". **¿Preinstalado o desde Apklisto?** **Recomendación:** preinstalado, como el navegador de cualquier Android y como Mensajes: ya estaba en el teléfono y este es el primer capítulo que lo usa. Bajarlo de Apklisto añadiría unos 40 s y un paso sin lección. **Decidido por la persona (10 de diciembre de 2026): Balsa** (corto, contundente, sirve para navegar; no se explica en pantalla). Id `browser`. **Decidido por defecto (10 de diciembre de 2026; la persona puede cambiarlo):** preinstalado. **Decidido por la persona (10 de diciembre de 2026):** preinstalado desde el Prólogo, con Mensajes; primer uso guiado en el capítulo 3.
 2. **El teléfono de pruebas de Pedrito** (nuevo en esta versión, para enseñar los permisos sin instalar nada en el teléfono del jugador). Riesgo: que se lea como "instala para probar". **Recomendación:** dejarlo, con la línea de Pedrito *"Bien borrada"* antes y el manual *"tú, si el sello no cuadra, no la instales"*. Alternativa: que Pedrito solo lo cuente con palabras, sin pantalla (más corto, menos claro). **Decidido por defecto (10 de diciembre de 2026; la persona puede cambiarlo):** se queda, con *"Bien borrada"* antes y la línea del manual.
 3. **Tía Marta avisa en el grupo** (*"Si alguien les escribe con mi foto…"*, E3; nuevo, +5 s). **Recomendación:** que se quede: enseña a avisar a los demás. **Decidido por defecto (10 de diciembre de 2026; la persona puede cambiarlo):** se queda.
 4. **El glosario** (anzuelo, comprobante, sello, permiso, impostor). **Recomendación:** añadirlos al aprobar la spec. **Decidido por defecto (10 de diciembre de 2026; la persona puede cambiarlo):** se añaden al canon al aprobar la spec (no antes; el manual del capítulo ya los explica).
@@ -732,7 +732,7 @@ Al escribir el guion borrador, cada punto se cerró con la recomendación de la 
 
 ### 16.5 Un guiño en el taller (decidido por la persona, 10 de diciembre de 2026)
 
-En E5, en la viñeta del taller de Pedrito, un cuadrito en la pared, junto a las baterías (pieza del kit `cuadrito-pared`). **Es tocable y opcional** (cambio de la persona, 10 de diciembre de 2026): ninguna línea lo anuncia y la historia no espera. Si el jugador lo toca, se abre la placa con la frase de José Martí `marti-culto` (*"Ser culto es el único modo de ser libre."*; José Martí, "Maestros ambulantes", 1884) y su firma (`hotspots`, esquema §8.5). Sin comentario. Queda separado del chiste de TeVeoTodus por el minijuego entero. El manual lo cuenta en "Un guiño en el barrio" (sección 11), con un "si te fijaste". Spec: `specs/easter-eggs.md`. Sin imagen nueva de escena; la pieza `cuadrito-pared` del kit es común a los cuadritos. **Duración:** no suma (≈ 18:18).
+En E5, en la viñeta del taller de Pedrito, un cuadrito en la pared, junto a las baterías (pieza del kit `cuadrito-pared`). **Es tocable y opcional** (cambio de la persona, 10 de diciembre de 2026): ninguna línea lo anuncia y la historia no espera. Si el jugador lo toca, se abre la placa con la frase de José Martí `marti-culto` (*"Ser culto es el único modo de ser libre."*; José Martí, "Maestros ambulantes", 1884) y su firma (`hotspots`, esquema §8.5). Sin comentario. Queda separado del chiste de TeVeoTodus por el minijuego entero. El manual lo cuenta en "Un guiño en el barrio" (sección 11), con un "si te fijaste". Spec: `specs/easter-eggs.md`. Sin imagen nueva de escena; la pieza `cuadrito-pared` del kit es común a los cuadritos. **Duración:** no suma (≈ 18:23).
 
 - **El sitio del cuadrito:** junto a las baterías, no junto a los paneles, porque en IMG-001 los paneles están en el techo y no se ven; en la pared están el inversor y las baterías. El `rect` se elige con la imagen final.
 

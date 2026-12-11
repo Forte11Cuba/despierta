@@ -87,7 +87,7 @@ En las dos mensajerías **los mensajes se quedan**: no hay borrado automático.
 - **Barra de estado** siempre visible: hora y batería, que pone cada escena con `clock` y `battery` (empieza en 6:40 y 23 %), sin datos o datos intermitentes. La hora no corre sola.
 - **Pantalla de bloqueo:** muestra solo la hora y la batería (en grande) y las notificaciones. **No narra:** "Sin corriente" y el amanecer van en la viñeta de antes (IMG-001).
 - **Panel de objetivos:** una línea arriba con lo que el protagonista quiere hacer ahora ("Saca efectivo en el cajero"). Cambia a lo largo del día. Ver 4.8 y esquema §10.
-- **Pantalla de inicio**, como en Android: los iconos de las apps instaladas. Al empezar el juego vienen instaladas **TeVeoTodus, TuZona, Apklisto y Ajustes**. No hay barra inferior de apps.
+- **Pantalla de inicio**, como en Android: los iconos de las apps instaladas. Al empezar el juego vienen instaladas **TeVeoTodus, TuZona, Apklisto, Ajustes, Mensajes y Balsa** (el navegador; Mensajes y Balsa añadidas por decisión de la persona el 10 de diciembre de 2026, como en cualquier Android). En el Prólogo no se usan Mensajes ni Balsa; si el jugador abre Balsa, sale en blanco, y si escribe una dirección del catálogo común de webs (por ejemplo `tuzona.kvola`), la abre (esquema §2.10.1). No hay barra inferior de apps.
 - **Botón Atrás:** retrocede una pantalla, como en Android. En TeVeoTodus y Susurro, desde una conversación vuelve a la lista de chats de esa app, y desde la lista, a la pantalla de inicio. En las demás apps vuelve a la pantalla de inicio. No hace avanzar la historia. No hay texto que lo indique: cuando el guion espera que el jugador vuelva al inicio, el motor resalta el botón en cada pantalla hasta llegar (desde un chat, dos toques). En la pantalla de bloqueo no hay Atrás.
 - **El aro naranja de las guías late:** crece y se encoge suavemente para llamar la atención; no parpadea. Si el sistema pide reducir animaciones, queda fijo. Solo motor (esquema §2.2).
 - **Pistas:** si el jugador se queda parado en una acción, aparece un globo de ayuda breve. Ver 4.7.
@@ -266,7 +266,7 @@ No se juzga la decisión en el momento. Ignorar es una opción válida del juego
 - **Cierre: el faro** (`s7-faro`). Viñeta IMG-009: el faro de El Morro en una noche de tormenta, con el haz naranja. Es la recompensa por seguir la luz: por fin se ve quién escribe y que hay alguien guiando. Sin `grayscale` y **sin indicador** (`hud`): la viñeta se ve limpia. Solo se llega por este camino, nunca desde la derrota.
   - `system`: *"Esa noche hay tormenta. El barrio sigue a oscuras."* · *"Pero sobre el mar gira una luz naranja."* · *"Ahora ves quién te escribe. Alguien alumbra el camino."*
 - **"Fin del Prólogo"** (`s7-fin`): pantalla de título (`title_card`, esquema §8.3): fondo oscuro, el texto centrado y grande, sin imagen.
-- **Portada del capítulo 1** (`s7-capitulo1`): viñeta IMG-010 (la imprenta que no para de sacar billetes) con el texto *"Capítulo 1: El dinero que se derrite"* abajo, **sobre una banda oscura del motor** (la imagen está llena hasta abajo; esquema §8.1). Sin indicador ni objetivo.
+- **Portada del capítulo 1** (`s7-capitulo1`): viñeta IMG-010 (la imprenta que no para de sacar billetes) con el texto *"Capítulo 1: Lo que no alcanza"* abajo, **sobre una banda oscura del motor** (la imagen está llena hasta abajo; esquema §8.1). Sin indicador ni objetivo.
 - Fin del capítulo (`next: end`) y paso al capítulo 1. **El motor ya no pone pantalla de cierre propia**: las dos pantallas finales están en el guion.
 
 ### 4.7 Pistas para no trabarse
@@ -454,14 +454,14 @@ Botón: **Empezar otra vez**.
 
 | # | Capítulo | Qué mide |
 |---|---|---|
-| 1 | 1 El dinero que se derrite | Por qué suben los precios cuando se imprime mucho dinero |
+| 1 | 1 Lo que no alcanza | Por qué suben los precios cuando se imprime mucho dinero |
 | 2 | 2 El libro de todos | Enunciado: *"Existe un dinero digital del que solo habrá 21 millones de monedas. ¿Quién puede decidir crear más?"* Opciones: el gobierno · quien lo creó · los mineros · nadie por su cuenta: haría falta que casi todos los que usan la red aceptaran cambiar las reglas (correcta) · No lo sé |
-| 3 | 3 Las 12 palabras | Qué hacer si alguien te pide tu semilla (las 12 palabras de tu wallet) o una palabra de ella |
-| 4 | 4 El rayo | Para qué sirve Lightning (pagos pequeños, rápidos y baratos) |
-| 5 | 5 El apagón | Qué riesgo tiene guardar dinero en una mint de Cashu |
-| 6 | 6 La plaza | A quién protege la garantía en un intercambio entre personas (sobre todo a quien compra: lo que compra queda bloqueado antes de que pague) |
-| 7 | 7 Los Agentes | Reconocer una señal de estafa (urgencia, enlace, pedir la semilla) |
-| 8 | 8 La fortaleza | Por qué una transacción on-chain paga comisión |
+| 3 | 3 El poder de las palabras | Qué hacer si alguien te pide tu semilla (las 12 palabras de tu wallet) o una palabra de ella |
+| 4 | 4 Rayo | Para qué sirve Lightning (pagos pequeños, rápidos y baratos) |
+| 5 | 5 Apagón | Qué riesgo tiene guardar dinero en una mint de Cashu |
+| 6 | 6 Timbiriche | A quién protege la garantía en un intercambio entre personas (sobre todo a quien compra: lo que compra queda bloqueado antes de que pague) |
+| 7 | 7 Anzuelo | Reconocer una señal de estafa (urgencia, enlace, pedir la semilla) |
+| 8 | 8 Fortaleza | Por qué una transacción on-chain paga comisión |
 
 El Prólogo y el capítulo 9 no tienen pregunta propia. La prueba mide lo aprendido del capítulo 1 al 8.
 
@@ -483,7 +483,7 @@ Reglas para todas: ilustración plana o cómic; **primera persona**; el protagon
 | IMG-009 | Cierre (`s7-faro`) | El faro de El Morro de La Habana en una noche de tormenta, con el haz naranja atravesando la lluvia y las olas rompiendo contra la fortaleza. El haz y los bordes iluminados son el único naranja: es la luz de Faro. Vertical 9:16. **Excepción consciente** a "sin monumentos reconocibles": Faro es un símbolo. Ya está en la app (`assets/images/IMG-009.webp`). |
 | IMG-010 | Portada del capítulo 1 (`s7-capitulo1`) | **La imprenta:** una vieja imprenta que escupe una tira de billetes sin parar; los billetes se amontonan por el suelo y un hombre los barre con una escoba como si fueran basura; fajos apilados al fondo. Billetes estilizados, sin cifras, rostros ni textos legibles. Sin naranja. El título "Capítulo 1: El dinero que se derrite" va en el guion y el motor lo pone sobre una banda oscura abajo. **Aceptada** (hecha por la persona). |
 
-**Iconos y avatar, ya en la app:** la persona los hizo con ChatGPT; están como imágenes de 192 px en `app/assets/icons/` (`tuzona`, `teveotodus`, `susurro`, `faro`) y los originales, en el estudio. El avatar de Faro es un recorte de IMG-009 (la linterna de El Morro con el haz naranja) en un círculo oscuro. TeVeoTodus es un pájaro rojo con cara de sospecha y pico negro; Susurro, una silueta blanca que susurra tapándose la boca, sobre violeta oscuro; TuZona, un círculo azul con "TZ". Ninguno se parece a un banco ni a una mensajería real. **Falta el icono de Apklisto** (una oruga; lo hace la persona, sin copiar el logo de Apklis). Ajustes puede usar un icono genérico de engranaje del propio motor. Los saltos y la pantalla de derrota reutilizan imágenes con filtros: no piden imágenes nuevas.
+**Iconos y avatar, ya en la app:** la persona los hizo con ChatGPT; están como imágenes de 192 px en `app/assets/icons/` (`tuzona`, `teveotodus`, `susurro`, `faro`), y los originales se guardan fuera del repositorio. El avatar de Faro es un recorte de IMG-009 (la linterna de El Morro con el haz naranja) en un círculo oscuro. TeVeoTodus es un pájaro rojo con cara de sospecha y pico negro; Susurro, una silueta blanca que susurra tapándose la boca, sobre violeta oscuro; TuZona, un círculo azul con "TZ". Ninguno se parece a un banco ni a una mensajería real. **Falta el icono de Apklisto** (una oruga; lo hace la persona, sin copiar el logo de Apklis). Ajustes puede usar un icono genérico de engranaje del propio motor. Los saltos y la pantalla de derrota reutilizan imágenes con filtros: no piden imágenes nuevas.
 
 ## 9. Cambios necesarios en el esquema
 
@@ -569,7 +569,7 @@ No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hast
 - [ ] Ninguna imagen tiene texto ni muestra al protagonista.
 - [ ] Las tarjetas de precio del mercado están en una zona fija de la interfaz y se ven bien en pantallas 16:9, 18:9 y 20:9.
 - [ ] La viñeta del faro (IMG-009) sale solo al final del camino de seguir la luz, después de `s7-cierre`, sin indicador encima, y nunca en la derrota ni al empezar.
-- [ ] Tras el faro salen "Fin del Prólogo" (pantalla de título) y la portada "Capítulo 1: El dinero que se derrite" con IMG-010, los dos textos leídos del guion.
+- [ ] Tras el faro salen "Fin del Prólogo" (pantalla de título) y la portada "Capítulo 1: Lo que no alcanza" con IMG-010, los dos textos leídos del guion.
 
 **Indicador**
 - [ ] Aparece en E4 y se queda fijo hasta el final del Prólogo, salvo en la viñeta del faro y las dos pantallas finales.
@@ -619,9 +619,9 @@ No hace falta tocar el esquema para el nombre del contacto: habla `unknown` hast
 
 **Decidido (8 de diciembre de 2026):** en el Prólogo, la mensajería de todos los días y por la que Faro escribe primero es **TeVeoTodus**. Desde el 10 de diciembre de 2026 es también la única mensajería común del juego.
 
-**Decidido (8 de diciembre de 2026), tras jugar la primera versión:** el teléfono funciona como un Android (pantalla de inicio con iconos y botón Atrás, sin barra inferior). Al empezar vienen instaladas TeVeoTodus, TuZona, Apklisto y Ajustes. Susurro se instala desde **Apklisto** (parodia de Apklis; su icono es una oruga). Las apps se irán instalando así en todo el juego: el teléfono es el mapa del progreso. TeVeoTodus y Susurro abren en su lista de chats y los mensajes se quedan: Susurro ya no borra mensajes. TeVeoTodus, sin contadores "99+".
+**Decidido (8 de diciembre de 2026), tras jugar la primera versión:** el teléfono funciona como un Android (pantalla de inicio con iconos y botón Atrás, sin barra inferior). Al empezar vienen instaladas TeVeoTodus, TuZona, Apklisto y Ajustes (y, desde el 10 de diciembre de 2026, Mensajes y Balsa). Susurro se instala desde **Apklisto** (parodia de Apklis; su icono es una oruga). Las apps se irán instalando así en todo el juego: el teléfono es el mapa del progreso. TeVeoTodus y Susurro abren en su lista de chats y los mensajes se quedan: Susurro ya no borra mensajes. TeVeoTodus, sin contadores "99+".
 
-**Decidido (8 de diciembre de 2026), cierre:** "Trae tus preguntas. Yo traigo las mías." pasa a ser el último mensaje de Faro en Susurro (final de `s7-cierre`). La viñeta del faro termina con "Capítulo 1: El dinero que se derrite.", que es también el texto de la pantalla de cierre, leído del guion. La viñeta del faro va sin indicador.
+**Decidido (8 de diciembre de 2026), cierre:** "Trae tus preguntas. Yo traigo las mías." pasa a ser el último mensaje de Faro en Susurro (final de `s7-cierre`). La viñeta del faro termina con "Capítulo 1: Lo que no alcanza" (título cambiado el 10 de diciembre de 2026; antes "El dinero que se derrite"), que es también el texto de la pantalla de cierre, leído del guion. La viñeta del faro va sin indicador.
 
 **Decidido (8 de diciembre de 2026), E3:** lo que se intenta pagar en TuZona es un cartón de huevos (después, tras jugar, un paquete de pollo) que anuncia Yunior en *Compra y venta del barrio*; sin efectivo, se le transfiere por TuZona y falla, y por eso en E4 vas al mercado con los billetes de la semana pasada. TuZona imita una app bancaria real (cuadrícula → Transferir → A una tarjeta / A un amigo → formulario → ACEPTAR). Las viñetas se leen como un cómic: imagen sola y, al tocar, oscurecida con el texto abajo. Los mensajes de grupo muestran quién los escribe (Mayra, Yoandri, Mercy, Yunior).
 

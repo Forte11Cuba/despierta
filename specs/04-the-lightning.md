@@ -1,4 +1,4 @@
-# Spec del capítulo 4: "El rayo"
+# Spec del capítulo 4: "Rayo"
 
 > **Aprobada el 9 de diciembre de 2026** (borrador y revisión del 9 de diciembre de 2026). **Rehecha el mismo día por decisión de la persona** (§16.6 a §16.12): el jugador abre su propio canal, la factura de la tía primero no cabe, y la metáfora son **cubos de agua**. Desaparecen la apertura automática y la comisión de apertura de 1 500. La sección 16 queda como historial de decisiones. **Minijuegos rehechos tras jugarlos** (9 de diciembre de 2026, §16.18 a §16.25): caja fuerte de dos llaves antes de los cubos, cubos de tamaños, agua azul, "La ruta" con nodos y gotas, y "La cadena" como hoja. **La explicación pasa a viñetas** (9 de diciembre de 2026, §16.26): la caja y los cubos de tamaños se cuentan en tres viñetas antes de "Dos cubos", que queda para practicar. **Segunda vuelta de "La ruta" tras jugarla** (9 de diciembre de 2026, §16.27 a §16.30): dos carriles por canal, el jugador por su nombre y un nivel nuevo, el pago dividido; la persona acepta pasar de 17 minutos por ese nivel.
 >
@@ -343,10 +343,10 @@ Todo en `content/schema/script.md` (§2.5, §6, §12.8, §12.9 y "Capítulo 4" e
 
 ## 15. Ganchos para capítulos futuros
 
-- **Capítulo 5 (El apagón):** *"¿Y si un día no hay ni datos?"* La custodia prepara la mint que desaparece. Hereda un canal de 9 800 lleno de su lado (# REVISAR cap. 5, §7.3).
+- **Capítulo 5 (Apagón):** *"¿Y si un día no hay ni datos?"* La custodia prepara la mint que desaparece. Hereda un canal de 9 800 lleno de su lado (# REVISAR cap. 5, §7.3).
 - **Capítulo 6 (Timbiriche):** dónde cambiar sats por pesos.
 - **Capítulo 7 (Los Agentes):** facturas falsas y "comprueba el importe antes de pagar".
-- **Capítulo 8 (La fortaleza):** comisiones on-chain y mempool en detalle; Rolando y su comisión baja pueden volver.
+- **Capítulo 8 (Fortaleza):** comisiones on-chain y mempool en detalle; Rolando y su comisión baja pueden volver.
 - **"La ruta", niveles 3–5 y 8–10:** elegir ruta, comisiones, canales que se gastan, nodo caído, rebalanceo y modo constructor. (Los pagos divididos ya salen aquí, en el nivel D.)
 - **Glosario (propuesta, no se añade sin decisión):** *factura*, *canal*, *nodo*, *custodia*.
 

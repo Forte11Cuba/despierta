@@ -31,15 +31,15 @@ Los detalles técnicos están en [architecture.md](architecture.md).
 | Cap. | Título | Tema | Notas |
 |---|---|---|---|
 | 0 | **Despierta** | Prólogo | Cajero sin dinero, TuZona caída, el dinero se derrite (ver abajo) |
-| 1 | **El dinero que se derrite** | Dinero e inflación | Trueque y "la imprenta" |
+| 1 | **Lo que no alcanza** | Dinero e inflación | Trueque y "la imprenta" |
 | 2 | **El libro de todos** | Cadena de bloques, minería, 21M | "El libro de todos", minar con dados |
-| 3 | **Las 12 palabras** | Claves, semillas, autocustodia | Recuperar la wallet tras "perder el móvil" |
-| 4 | **El rayo** | Lightning | Serie de minijuegos "La ruta" (ver abajo) |
-| 5 | **El apagón** | Cashu y ElCaju sin internet | Giro: Rolando no puede sacar de Happy Pay (exchange de custodia inventado) |
+| 3 | **El poder de las palabras** | Claves, semillas, autocustodia | Recuperar la wallet tras "perder el móvil" |
+| 4 | **Rayo** | Lightning | Serie de minijuegos "La ruta" (ver abajo) |
+| 5 | **Apagón** | Cashu y ElCaju sin internet | Giro: Rolando no puede sacar de Happy Pay (exchange de custodia inventado) |
 | 6 | **Timbiriche** | P2P sin KYC con Mostro; dirección Lightning | **Prioritario.** Elegir nodo (Timbiriche), comprar, vender y una disputa como jefe final; al cerrar, crear tu dirección Lightning para que Tía Carmen te reponga |
-| 7 | **El anzuelo** | Estafas y phishing | Capítulo propio con Los Agentes, que recoge lo que ya se repartió (Naranjita Max en el 1, la palabra 3 en el 3, Sijú en el 6) |
-| 8 | **La fortaleza** | On-chain, comisiones, hardware wallet | "La subasta de la mempool" |
-| 9 | **El faro** | Graduación: llevarte lo tuyo, la despedida de Faro y despertar a otro | Antes "Fuera del Simulador" (título cambiado el 9 de diciembre de 2026). Borrador en [specs/09-the-lighthouse.md](../specs/09-the-lighthouse.md); sustituiría la "Mecánica de las 12 palabras" (pendiente de decisión) |
+| 7 | **Anzuelo** | Estafas y phishing | Capítulo propio con Los Agentes, que recoge lo que ya se repartió (Naranjita Max en el 1, la palabra 3 en el 3, Sijú en el 6) |
+| 8 | **Fortaleza** | On-chain, comisiones, hardware wallet | La cajita de Pedrito, una hardware wallet hecha a mano; "La chapa", "La firma", "La subasta de la mempool" y "Dos botones" |
+| 9 | **Faro** | Graduación: llevarte lo tuyo, la despedida de Faro y despertar a otro | Antes "Fuera del Simulador" (título cambiado el 9 de diciembre de 2026). Borrador en [specs/09-the-lighthouse.md](../specs/09-the-lighthouse.md). Propuesta, sin aprobar: "La maleta", la estafa del cebo, la contraseña de señuelo, la cajita vacía en el viaje con las palabras en la cabeza (la chapa se queda) y recuperada al llegar, de memoria ("La chapa entera" y "Las palabras viajan"); sustituiría la "Mecánica de las 12 palabras" (pendiente de decisión) |
 
 ## Prólogo "Despierta": primer borrador
 
@@ -112,6 +112,8 @@ La dificultad sube nivel a nivel. Cada nivel introduce **un solo concepto nuevo*
 
 ## Mecánica de las 12 palabras
 
+> **Sustituida en la propuesta de la spec 09** ([specs/09-the-lighthouse.md](../specs/09-the-lighthouse.md), sin aprobar): los capítulos escritos no dan palabras (el 3 lo decidió así, su decisión 12) y el capítulo 9 enseña lo mismo con la estafa del cebo: una semilla que te dan nunca es tuya. Mover los fondos de una semilla comprometida queda en el manual y en el capítulo 3. Hasta que se apruebe la spec, la idea anterior se deja aquí:
+
 - En cada capítulo el jugador gana una palabra.
 - Con las 12 abre una wallet del Simulador que tiene un "premio".
 - **Giro final:** esa semilla la vio otra persona (el juego), así que está comprometida. El último reto es mover los fondos a una wallet nueva propia.
@@ -126,7 +128,7 @@ La dificultad sube nivel a nivel. Cada nivel introduce **un solo concepto nuevo*
 - **Ilustración plana o cómic para las escenas del mundo real** (el cajero, la cola, el mercado que se derrite, el apagón). Funcionan como escenas de corte entre momentos de teléfono.
   - **En primera persona:** se ven las manos, la pantalla del cajero, la cola delante. **Nunca se dibuja al protagonista**, así que la elección chico, chica o prefiero no decirlo no obliga a hacer viñetas en tres versiones.
   - **El fiat se ve desaturado y lo que es Bitcoin, naranja.** Los glitches del fallo son destellos breves.
-- **El minimapa es una app de mapa dentro del teléfono**, en estilo plano coherente con el cómic. Muestra un barrio ficticio inspirado en Cuba que se va volviendo naranja con cada capítulo. En **El rayo**, las calles se convierten en canales de Lightning y "La ruta" se juega sobre el mapa.
+- **El minimapa es una app de mapa dentro del teléfono**, en estilo plano coherente con el cómic. Muestra un barrio ficticio inspirado en Cuba que se va volviendo naranja con cada capítulo. En el capítulo 4, **Rayo**, las calles se convierten en canales de Lightning y "La ruta" se juega sobre el mapa.
 - **Coherencia visual:** una guía de estilo con paleta, trazo y fichas de personajes, para que la IA o un ilustrador produzcan viñetas consistentes.
 - **Peso:** imágenes WebP ligeras, porque van dentro del APK. No hay un tope fijo de tamaño, pero cada megabyte cuenta para repartirlo por datos o de teléfono en teléfono: se vigila con `tools/check-apk-size` (la app vacía ocupa unos 15 MB).
 
@@ -142,5 +144,5 @@ El detalle, las alternativas descartadas y los costes están en [architecture.md
 ## Preguntas abiertas
 
 - **Guías locales:** quién guía cada capítulo. Se decide en la spec de cada uno.
-- ~~**Los Agentes:** ¿capítulo propio o repartido por la historia?~~ Decidido (9 de diciembre de 2026): **capítulo propio**, el 7, "El anzuelo".
+- ~~**Los Agentes:** ¿capítulo propio o repartido por la historia?~~ Decidido (9 de diciembre de 2026): **capítulo propio**, el 7, "Anzuelo".
 - **Apps reales para el Modo Simulador real:** comprobar LaChispa con el LNbits del curso, ElCaju o una wallet Cashu con la mint del curso, y Mostro móvil con un mostrod y un relay propios. No bloquea el MVP.

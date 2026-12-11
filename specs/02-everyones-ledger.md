@@ -169,7 +169,7 @@ Susurro (10:55, 55 %), con el indicador. Faro no sabe lo que vio el jugador en N
 5. Faro: *"Una cosa más. Un bloque cada diez minutos es lento para pagar un café, ¿no?"* · *"Eso tiene arreglo. Otro día."* (gancho del capítulo 4)
 6. Faro: *"Hoy aprendiste a no creerle a nadie. Ni a mí."* · *"Mañana, algo que no se da nunca."* (gancho del capítulo 3, sin nombrar la semilla)
 7. Pensamiento: *"Sigue sin corriente. Y el teléfono, a 55."* Objetivo oculto (`objective: null`).
-8. **"Fin del capítulo 2"** (`title_card`) → **portada del capítulo 3**: IMG-005 con *"Capítulo 3: Las 12 palabras"*. `next: end`.
+8. **"Fin del capítulo 2"** (`title_card`) → **portada del capítulo 3**: IMG-005 con *"Capítulo 3: El poder de las palabras"*. `next: end`.
 
 ### 4.8 Objetivos visibles
 
@@ -386,7 +386,7 @@ Reglas de siempre: ilustración plana o cómic, primera persona, el protagonista
 | IMG-002 | E2 · el portal de Rolando (y fondo del minijuego 1) | El portal de una casa de barrio, de noche, en apagón. La única luz es una **lámpara recargable** sobre una mesa de madera (luz blanca cálida, nada de bombillo ni cables). Sobre la mesa, varios **cuadernos iguales**, abiertos, del mismo tamaño; **ningún cuaderno central ni más grande** (nadie lleva el libro "oficial"). Alrededor, manos de vecinos distintos (edades y tonos de piel variados) con lápices; los vecinos, de espaldas, de lado o en penumbra, **sin rasgos**; nadie mira a cámara y a nadie se le ve la cara. Detrás, la cuadra oscura. Ninguna escritura legible: rayas. **Centro con poco detalle** en la mitad superior, porque encima va el minijuego; el motor la oscurece. | Un brillo naranja tenue en las páginas |
 | IMG-003 | E3–E4 · los dados | Primer plano de la misma mesa del portal (la de IMG-002): sobre la madera, dos dados blancos sencillos, un vaso de plástico para tirarlos y unos cuadernos cerrados apilados a un lado; la lámpara recargable en el borde, encendida; una tacita de café. **Centro con poco detalle**, porque encima van las tarjetas del minijuego; el motor la oscurece. Dados sin marcas, solo puntos. | Un reflejo tenue de la lámpara |
 | IMG-004 | E5 · de vuelta en casa | El cuarto del Prólogo y del capítulo 1 (misma persiana, mesita, ventilador parado), **de noche**, totalmente a oscuras salvo la luz de la pantalla del móvil, que sostienen dos manos en primer plano (pantalla vacía o borrosa). En la mesita, el hueco donde estaba la lámpara. | La pantalla del móvil, un brillo suave |
-| IMG-005 | E7 · portada del capítulo 3 ("Las 12 palabras") | Sobre una acera mojada de barrio, de noche, un teléfono caído boca arriba con la pantalla rajada y apagada. Al lado, un papel doblado y un lápiz, sin nada escrito o con rayas ilegibles. No se ve a nadie. Anticipa el capítulo 3 (pierdes el móvil y aprendes la copia de seguridad) sin mostrar palabras. El título va en el guion, sobre la banda oscura del motor. | Un brillo naranja tenue en el borde del papel |
+| IMG-005 | E7 · portada del capítulo 3 ("El poder de las palabras") | Sobre una acera mojada de barrio, de noche, un teléfono caído boca arriba con la pantalla rajada y apagada. Al lado, un papel doblado y un lápiz, sin nada escrito o con rayas ilegibles. No se ve a nadie. Anticipa el capítulo 3 (pierdes el móvil y aprendes la copia de seguridad) sin mostrar palabras. El título va en el guion, sobre la banda oscura del motor. | Un brillo naranja tenue en el borde del papel |
 
 **Sin reutilizadas.** `01-melting-money/IMG-005` es solo la portada del capítulo 2 (ya se ve al final del capítulo 1): no sirve para E2 porque muestra un bombillo encendido en apagón, una cara visible y un cuaderno central que sugiere un libro maestro.
 
@@ -466,9 +466,9 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 ## 15. Ganchos para capítulos futuros
 
 - **Capítulo 3 (Las 12 palabras):** Faro cierra con *"Mañana, algo que no se da nunca."* La portada (IMG-005) anticipa el móvil perdido. Sigue en pie lo decidido: el jugador pierde el móvil con sus 21 000 sats sin copia de seguridad.
-- **Capítulo 4 (El rayo):** *"Un bloque cada diez minutos es lento para pagar un café."* Lightning como respuesta.
+- **Capítulo 4 (Rayo):** *"Un bloque cada diez minutos es lento para pagar un café."* Lightning como respuesta.
 - **Capítulo 7 (Los Agentes):** la actualización falsa por enlace (frente a la buena de Apklisto) y Naranjita Max. Yosvany puede volver como vecino que avisa de una estafa: el bromista que sabe reconocer otra trampa.
-- **Capítulo 8 (La fortaleza):** cuando el premio sea casi cero, a los mineros les pagan las comisiones; "La subasta de la mempool" puede jugarse en el portal de Rolando, con los mismos cuadernos.
+- **Capítulo 8 (Fortaleza):** cuando el premio sea casi cero, a los mineros les pagan las comisiones; "La subasta de la mempool" puede jugarse en el portal de Rolando, con los mismos cuadernos.
 - **Privacidad:** *"Cualquiera con un nodo puede ver este bloque."* Se matiza en el capítulo de privacidad.
 - **Nodos:** *"Computadoras de gente normal."* Idea para más adelante: que algún vecino tenga un nodo, o que el jugador monte el suyo (curso especializado).
 - **Hoja de ruta de Naranjita:** la 1.1 queda como *"Recibir y ver bloques"*.
