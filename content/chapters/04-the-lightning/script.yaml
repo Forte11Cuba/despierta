@@ -3,7 +3,7 @@
 # el jugador abre su propio canal y la metáfora son cubos de agua). Esquema: content/schema/script.md.
 # Reglas del capítulo:
 #   - Faro guía por Susurro (E2, E3 y E5) y ordena lo que el jugador vio. Guía local: Tomás, el
-#     rebobinador, solo en viñetas (`system` con raya), en el grupo del barrio (`from`) y en los
+#     rebobinador, solo en viñetas (`system`, `"Tomás: …"` sin raya), en el grupo del barrio (`from`) y en los
 #     minijuegos. No está en el canon de personajes (spec §3).
 #   - Faro solo sabe lo que el jugador le cuenta: el rayo, la turbina, Tomás, Rolando, la tía, el
 #     canal, la factura que no cabía. Sí sabe lo que hizo Faro (los 1 000 + 9 000 sats del
@@ -48,7 +48,7 @@
 #   Pago a Tomás:     8 000, comisión 0 (el nodo de Naranjita hoy no cobra por pasar pagos).
 #                     Cubo: mandar 1 800 · recibir 8 000.
 #   Factura a la tía: 8 000 → cabe justo. Cubo: mandar 9 800 · recibir 0.
-#   Final:            cadena 0 · Lightning 9 800. (El capítulo 5 heredaba "unos 5 500": REVISAR cap. 5.)
+#   Final:            cadena 0 · Lightning 9 800.
 # REVISAR: en Lightning real, cada lado guarda una pequeña reserva del canal (en torno al 1 %) y
 #   no se puede vaciar ni llenar el cubo del todo: "cabe justo" simplifica. Lo cuenta el manual.
 # REVISAR: comisión de la cadena al abrir. Una apertura con dos entradas (1 000 y 9 000) ocupa

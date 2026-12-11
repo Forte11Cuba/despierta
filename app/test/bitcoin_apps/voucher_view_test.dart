@@ -115,7 +115,7 @@ void main() {
     expect(find.text(UiStrings.voucherAmount(500)), findsNothing);
   });
 
-  testWidgets('en la viñeta, sin screen: tarjeta al 80 % del ancho, girada y con sombra', (tester) async {
+  testWidgets('en la viñeta, sin screen: entra doblado y se abre a tarjeta al 80 % del ancho', (tester) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -126,6 +126,10 @@ void main() {
         ),
       ),
     );
+    // Entra doblado (`vale-doblado`) y se abre tras una pausa breve.
+    final folded = tester.widget<VoucherPaper>(find.byKey(const ValueKey('comic-voucher-folded')));
+    expect(folded.kit, 'vale-doblado');
+    await tester.pump(VoucherCard.unfoldDelay + const Duration(milliseconds: 300));
     final paper = tester.widget<VoucherPaper>(find.byKey(const ValueKey('comic-voucher')));
     expect(paper.width, closeTo(320, 1e-6));
     expect(paper.shadow, isTrue);
@@ -136,5 +140,20 @@ void main() {
     expect(VoucherCard.tilt.abs(), inInclusiveRange(0.02, 0.12));
     // Una viñeta apaisada y baja: cabe en alto, sin salirse.
     expect(VoucherPaper.widthToFit(const Size(320, 100)), closeTo(100 * VoucherLayouts.vale.aspect, 1e-6));
+  });
+
+  testWidgets('en la viñeta, con animaciones reducidas: sale ya abierto', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(size: Size(400, 800), disableAnimations: true),
+          child: SizedBox.expand(
+            child: VoucherCard(voucher: voucher, box: const Size(400, 800)),
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const ValueKey('comic-voucher')), findsOneWidget);
+    expect(find.byKey(const ValueKey('comic-voucher-folded')), findsNothing);
   });
 }

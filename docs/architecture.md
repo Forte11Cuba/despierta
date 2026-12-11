@@ -26,7 +26,7 @@
 7. **Los guiones se escriben en YAML**, separados del código, en `content/` (ver la sección 7, punto 9).
 8. **El APK se prueba en un Android real de 2–3 GB de RAM desde la primera pantalla.** Linux sirve para iterar, no para validar.
 
-**Próximo paso:** comprobar si se puede reutilizar código del cliente Flutter de Mostro (`MostroP2P/mobile` o `mobilev2`) para el simulador del capítulo 6, revisando su licencia y cuál es el repositorio principal.
+**Estado (10 de diciembre de 2026):** los capítulos 0 al 7 ya están programados y jugables sin conexión en Flutter (incluido **Mostrón**, con código propio imitando el diseño de Mostro con permiso de su equipo, sin código AGPL). Quedan por construir los capítulos 8 y 9 (specs en revisión/aprobación) y, en una segunda fase, el Modo Simulador real en Rust.
 
 ---
 
@@ -174,12 +174,12 @@ En el curso queremos que el alumno practique flujos concretos de herramientas re
 
 Con las decisiones de la sección 0 tomadas, estas son las pruebas que quedan:
 
-1. **Reutilizar el cliente de Mostro:** revisar `MostroP2P/mobile` y `mobilev2` (licencia, repositorio principal y qué pantallas sirven) para el simulador del capítulo 6.
+1. **Reutilizar el cliente de Mostro (resuelto el 9 de diciembre de 2026):** descartado reutilizar código AGPL; con permiso del equipo de Mostro se imita el diseño y las etiquetas cortas con código propio en **Mostrón** (capítulo 6, ya programado).
 2. **Peso y fluidez del APK en un Android modesto:** probar un prototipo mínimo (pantalla de chat y un nivel de *"La ruta"* con `CustomPainter` o Flame) en un teléfono barato con 2–3 GB de RAM. Medir el tamaño del APK y la memoria usada.
 3. **Apps reales en regtest (solo para el nivel B, no bloquea el MVP):** probar LaChispa con el LNbits del curso, *ElCaju* o una wallet Cashu con la mint del curso, y *Mostro móvil* con un `mostrod` y un relay propios, incluido el pago de la garantía (hold invoice) desde una wallet regtest.
-4. **Flujos simulados de Mostro y Jade:** diseñar en papel (wireframe rápido) una orden con disputa de Mostro y una firma PSBT tipo Jade dentro del juego, y comprobar si transmiten bien la experiencia real.
+4. **Flujos simulados de Mostro y Jade:** la orden con disputa y clave del chat de Mostrón ya está programada (capítulo 6); queda implementar el flujo de firma PSBT de la cajita (capítulo 8, spec en `specs/08-the-fortress.md`).
 5. **Distribución real en Cuba:** confirmar con la comunidad cómo prefieren recibir el APK (Telegram, Zapya, Zapstore) y comprobar que el hosting elegido es accesible desde Cuba.
-6. **Corte vertical (MVP):** decidir qué capítulos construir primero. La propuesta es **Prólogo + Cap. 6 Mostro**, porque es el capítulo prioritario y el que mejor pone a prueba si una app simulada enseña tan bien como la real.
+6. **Corte vertical (MVP):** superado; los capítulos 0 al 7 ya están programados y jugables en Flutter. Quedan las pruebas de rendimiento y legibilidad en un Android real de 2–3 GB de RAM.
 
 ---
 
@@ -193,4 +193,4 @@ Con las decisiones de la sección 0 tomadas, estas son las pruebas que quedan:
 6. **Certificado.** Si los retos se verifican en el teléfono, alguien puede saltárselos. Como el premio es simbólico no es grave, pero el certificado "oficial" podría emitirse solo en un taller. (La prueba final se quitó: decisión de la persona, 10 de diciembre de 2026.)
 7. **Sanciones.** Nada de servicios de terceros en tiempo de ejecución (fuentes, CDNs, analítica): todo va dentro del APK. Comprobar desde Cuba que el servidor es accesible.
 8. **Actualizaciones.** Cada versión del APK se descarga entera. Conviene agrupar las actualizaciones o permitir descargar el contenido nuevo (guiones e imágenes) por separado.
-9. **Formato de los guiones: decidido, YAML.** Se genera fácilmente con IA, se revisa en Git y se valida con `lint-content`. Se descarta Ink porque no hay garantía de un motor usable en Dart. Hay que diseñar un esquema pequeño para las ramas de diálogo, que en YAML se alargan rápido.
+9. **Formato de los guiones: decidido, YAML.** Se genera fácilmente con IA, se revisa en Git y se valida con `tools/lint-content` (que también comprueba `app/lib/phone/ui_strings.dart`, con batería de pruebas en `tools/tests/run`). Se descarta Ink porque no hay garantía de un motor usable en Dart. Hay que diseñar un esquema pequeño para las ramas de diálogo, que en YAML se alargan rápido.

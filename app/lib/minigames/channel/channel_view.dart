@@ -44,8 +44,9 @@ const _move = Duration(milliseconds: 450);
 
 // Dónde va cada cosa en el lienzo de 360×640.
 const _otherHands = Rect.fromLTWH(126, 0, 200, 151);
-// Las manos del jugador van en el lienzo de abajo (TableStage.bottom): x y ancho.
-const _youHandsLeft = 60.0, _youHandsWidth = 240.0;
+// Las manos del jugador van en el lienzo de abajo (TableStage.bottom): x y ancho (en proporción
+// con las de Tomás y como en "La lata con candado", para no invadir los globos en 16:9).
+const _youHandsLeft = 90.0, _youHandsWidth = 180.0;
 const _chain = Rect.fromLTWH(4, 6, 120, 142);
 const _otherKey = Rect.fromLTWH(318, 100, 28, 51);
 const _youKey = Rect.fromLTWH(30, 432, 34, 63);
@@ -377,7 +378,7 @@ class _ChannelViewState extends State<ChannelView> {
                           child: bubble == null
                               ? const SizedBox.shrink()
                               : ConstrainedBox(
-                                  constraints: const BoxConstraints(maxHeight: 150),
+                                  constraints: const BoxConstraints(maxHeight: 120),
                                   child: SingleChildScrollView(child: bubble),
                                 ),
                         ),

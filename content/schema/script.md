@@ -16,7 +16,7 @@ Las pruebas (`kind: quiz`) tienen su propio formato: [questions.md](questions.md
 >
 > **Capítulo 3 (9 de diciembre de 2026):** el efecto `crack` (§5), el teléfono nuevo dentro de la historia (`new_phone`, §2.6), Naranjita 1.2 (§2.5: `verify_words`, `thoughts`, `fallback.version`, la línea `seed_word` y las acciones `create_wallet`, `wipe_wallet` y `restore_wallet`, §6), el avatar de un contacto con icono de app (`phone.contacts[].icon`, §2.1.1) y el minijuego `type: backup` ("La hoja", §12.7). Lo comprueba `lint-content`: ver "Capítulo 3" en las reglas.
 >
-> **Capítulo 4 (9 de diciembre de 2026; rehecho el mismo día):** Naranjita 1.3 con Lightning y el canal como un cubo (§2.5: `lightning`, `fallback` con la 1.2 y `verified`, las líneas `receive_ln`, `receive_ln_fail` e `invoice`, la línea `block` que confirma la apertura del canal y las acciones `open_channel`, `create_invoice`, `scan`, `pay_invoice` y `ln_details`, §6), `paste` de una factura y en una conversación de `from` (§6) y los minijuegos `type: channel` ("Dos cubos", con caja fuerte y cubos de tamaños, §12.8) y `type: route` ("La ruta", con nodos, dos carriles por canal, `layout` y el nivel `split` del pago dividido, §12.9). Lo comprueba `lint-content`: ver "Capítulo 4" en las reglas.
+> **Capítulo 4 (9 de diciembre de 2026; rehecho el mismo día):** Naranjita 1.3 con Lightning y el canal como un cubo (§2.5: `lightning`, `fallback` con la 1.2 y `verified`, las líneas `receive_ln`, `receive_ln_fail` e `invoice`, la línea `block` que confirma la apertura del canal y las acciones `open_channel`, `create_invoice`, `scan`, `pay_invoice` y `ln_details`, §6), `paste` de una factura y en una conversación de `from` (§6) y los minijuegos `type: channel` ("Dos cubos", con caja fuerte y cubos de tamaños, §12.8) y `type: route` ("La ruta", con nodos, un tubo por canal, `layout` y el nivel `split` del pago dividido, §12.9). Lo comprueba `lint-content`: ver "Capítulo 4" en las reglas.
 >
 > **Capítulo 5 (9 de diciembre de 2026):** sin datos dentro de la historia (la línea `network`, §2.7), la wallet de fichas Marañón (app `maranon` y bloque `maranon` con mints y vales, la línea `mint_down`, §2.8), `naranjita.fallback` con la 1.3 y un canal (§2.5), el enlace de una mint en un mensaje (`mint_link`, §7.2), los vales dibujados en viñetas y fotos (`voucher`, §7.2 y §8.4), las acciones `try_pay`, `add_mint`, `mint_tokens`, `paste_invoice`, `melt_quote` y `melt` (§6) y los minijuegos `type: blackout` ("La cuadra a oscuras", §12.10) y `type: vouchers` ("Los vales", §12.11). Lo comprueba `lint-content` (ver "Capítulo 5" en las reglas).
 
@@ -26,7 +26,7 @@ Las pruebas (`kind: quiz`) tienen su propio formato: [questions.md](questions.md
 
 > **Citas y piezas superpuestas (10 de diciembre de 2026; decidido por la persona):** el canon de citas `content/canon/quotes.yaml`, la línea `quote` que dibuja una tarjeta con una cita y su firma (§8.5; también como paso de "El sobre", §12.11.1) y las piezas del kit superpuestas en una viñeta (`props`, §8.6). Lo comprueba `lint-content`: ver "Citas y piezas superpuestas" en las reglas.
 >
-> **Cuadritos tocables (10 de diciembre de 2026; decidido por la persona):** las citas salen como guiños que el jugador **puede** tocar si se fija (`hotspots`, §8.5; también en la vista `envelope` de "El sobre", §12.11.1). La historia no los anuncia ni los espera. La línea `quote` y el paso `quote` quedan **obsoletos**. Pendiente en `lint-content` y en el motor: ver "Cuadritos tocables" en las reglas.
+> **Cuadritos tocables (10 de diciembre de 2026; decidido por la persona):** las citas salen como guiños que el jugador **puede** tocar si se fija (`hotspots`, §8.5; también en la vista `envelope` de "El sobre", §12.11.1). La historia no los anuncia ni los espera. La línea `quote` y el paso `quote` quedan **obsoletos**. Ya en el motor; pendiente en `lint-content`: ver "Cuadritos tocables" en las reglas.
 
 > **Capítulo 7 (10 de diciembre de 2026; NUEVO, pendiente en `lint-content` y en el motor):** el navegador **Balsa** (app `browser` y `phone.web`, §2.10), el enlace **Sitio web** de una ficha de Apklisto (`phone.store[].website`, §2.10), Mensajes (SMS, §2.11), el aviso de Bluetooth (`bluetooth`, §2.12), el sello de una app (`seal`, §2.13), el bloqueo de pantalla (`pin_set`, §2.14), el Historial redeclarado y el comprobante fuera de Mostrón (§2.15), los contactos de los Agentes (`number`, `copy_of`, §2.16), la tarjeta de Disputas y `mostron.fallback` (§2.9.7), lo nuevo de TeVeoTodus (`forwarded`, `link`, `call`, `joined`, `screenshot` y bloquear, §7.4), las acciones `block`, `call`, `hang_up`, `bluetooth`, `settings`, `{app: mostron, screen: disputes}` (§6, "Capítulo 7") y los minijuegos `type: hooks` ("Los anzuelos", §12.14) y `type: apk_check` ("El sello", §12.15). Reglas propuestas: "Capítulo 7" en las reglas. Spec: `specs/07-the-hook.md` §7 y §13.
 
@@ -2562,13 +2562,13 @@ minigames:
       - pass: { from: yunior, to: mercy, amount: 500 }
       - ask:
           thought: "¿Por qué no le valió a Mercy?"
-          options: [{ text: Quien llevó primero el QR a la mint, cobró., correct: true }, { text: La mint se equivocó. }]
+          options: [{ text: "Quien llevó primero el QR a la mint, cobró.", correct: true }, { text: "La mint se equivocó." }]
           wrong: { name: yunior, text: "El papel no es el dinero: el QR sí." }
       - keep:
           thought: Si mañana sigue el apagón, ¿cuánto dejo en fichas?
           balance: 1000
           options:
-            - { text: Todo, por si acaso., amount: 1000, reply: { name: yunior, text: "…" } }
+            - { text: "Todo, por si acaso.", amount: 1000, reply: { name: yunior, text: "…" } }
             - { text: "Lo del pan: 500.", amount: 500, correct: true, reply: { name: yunior, text: "Eso hago yo." } }
       - choice: { options: [{ text: Tú sabrás. }] }
       - finish: true

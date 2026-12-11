@@ -80,10 +80,11 @@ class RoutePlan {
   static double pipeNameSize(Size paper) => 12 + 2 * (pipeHouse(paper) - 18) / 6;
 
   /// Márgenes del encaje (del borde del papel al centro de las casas de ese lado, más el radio):
-  /// arriba y abajo; a los lados, con el nombre al costado o sin él.
-  static const fitMarginV = 26.0;
-  static const fitMarginNamed = 56.0;
-  static const fitMarginSide = 12.0;
+  /// arriba y abajo; a los lados, con el nombre al costado o sin él. Si un nombre o una cifra
+  /// sobresale, [_fitPipe] amplía solo ese lado; así en pantallas de 360×640 los tubos ganan sitio.
+  static const fitMarginV = 22.0;
+  static const fitMarginNamed = 48.0;
+  static const fitMarginSide = 8.0;
 
   /// Ningún tubo (de centro a centro) pasa de este tanto del alto del papel.
   static const maxTube = 0.75;
@@ -227,15 +228,16 @@ class RoutePlan {
   /// Mientras se colocan los primeros nombres (antes de elegir el lado de las cifras).
   bool _withoutFigures = false;
 
-  /// Cuánto sale del papel por cada lado lo que dibujan las casas ([outline]).
+  /// Cuánto sale del papel (con 2,5 dp de respiro en los bordes) lo que dibujan las casas ([outline]).
   EdgeInsets _overflow() {
+    const pad = 2.5;
     var l = 0.0, t = 0.0, r = 0.0, b = 0.0;
     for (final id in at.keys) {
       for (final rect in outline(id)) {
-        l = math.max(l, -rect.left);
-        t = math.max(t, -rect.top);
-        r = math.max(r, rect.right - size.width);
-        b = math.max(b, rect.bottom - size.height);
+        l = math.max(l, pad - rect.left);
+        t = math.max(t, pad - rect.top);
+        r = math.max(r, rect.right - (size.width - pad));
+        b = math.max(b, rect.bottom - (size.height - pad));
       }
     }
     return EdgeInsets.fromLTRB(l, t, r, b);
@@ -905,7 +907,7 @@ class _RouteViewState extends State<RouteView> with TickerProviderStateMixin {
         color: const Color(0xFF15181B),
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -965,7 +967,7 @@ class _RouteViewState extends State<RouteView> with TickerProviderStateMixin {
                     child: LayoutBuilder(builder: (context, box) => _plan(context, box.biggest)),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 IndexedStack(
                   children: [
                     Column(

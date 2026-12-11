@@ -985,7 +985,7 @@ class _CreateOrderState extends State<_CreateOrder> {
     final e = widget.e;
     final t = target;
     final sell = side == 'sell';
-    final method = t?.method ?? 'TuZona';
+    final method = t?.method ?? UiStrings.appNames['tuzona']!;
     final suggestSats = targetSats;
     // Con la orden del guion (`create_order`), acepta tanto confirmar los CUP equivalentes en modo
     // Mercado (a prima 0 %) como fijar los sats exactos en modo Fijo, con el lado y método correctos.
@@ -1317,7 +1317,7 @@ class _CreateOrderState extends State<_CreateOrder> {
                             ),
                             Row(
                               children: [
-                                const Text('−10 %', style: TextStyle(color: MoColors.muted, fontSize: 11.5)),
+                                Text(UiStrings.moPremiumSigned(-10), style: const TextStyle(color: MoColors.muted, fontSize: 11.5)),
                                 Expanded(
                                   child: Text(
                                     premiumCaption,
@@ -1326,7 +1326,7 @@ class _CreateOrderState extends State<_CreateOrder> {
                                     style: const TextStyle(color: MoColors.text2, fontSize: 12),
                                   ),
                                 ),
-                                const Text('+10 %', style: TextStyle(color: MoColors.muted, fontSize: 11.5)),
+                                Text(UiStrings.moPremiumSigned(10), style: const TextStyle(color: MoColors.muted, fontSize: 11.5)),
                               ],
                             ),
                           ],

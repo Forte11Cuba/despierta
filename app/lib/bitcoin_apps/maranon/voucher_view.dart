@@ -6,6 +6,7 @@
 // dibuja con la proporción real de su PNG (sin estirar) y lo impreso va en zonas definidas como
 // fracciones del papel ([VoucherLayout]), que se deforman hasta las esquinas del papel del dibujo.
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -207,8 +208,9 @@ class _Print extends StatelessWidget {
 }
 
 /// El vale en una viñeta sin `screen` (script.md §8.4): una tarjeta en primer plano, ~80 % del
-/// ancho, algo girada y con sombra, un poco por encima del centro (abajo va el texto).
-class VoucherCard extends StatelessWidget {
+/// ancho, algo girada y con sombra, un poco por encima del centro (abajo va el texto). Entra
+/// doblado (`vale-doblado`) y se abre con un fundido breve; con animaciones reducidas, sale abierto.
+class VoucherCard extends StatefulWidget {
   const VoucherCard({super.key, required this.voucher, required this.box});
 
   final VoucherDrawing voucher;
@@ -222,14 +224,68 @@ class VoucherCard extends StatelessWidget {
   /// Ancho de la tarjeta, como fracción del de la viñeta.
   static const widthFraction = 0.8;
 
+  /// Tiempo que pasa doblado antes de abrirse (con animaciones activas).
+  static const unfoldDelay = Duration(milliseconds: 350);
+
+  @override
+  State<VoucherCard> createState() => _VoucherCardState();
+}
+
+class _VoucherCardState extends State<VoucherCard> {
+  Timer? _timer;
+  bool _open = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reduce) {
+      _timer?.cancel();
+      _open = true;
+    } else if (!_open && _timer == null) {
+      _timer = Timer(VoucherCard.unfoldDelay, () {
+        if (mounted) setState(() => _open = true);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final w = VoucherPaper.widthToFit(Size(box.width * widthFraction, box.height * 0.5));
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final w = VoucherPaper.widthToFit(
+      Size(widget.box.width * VoucherCard.widthFraction, widget.box.height * 0.5),
+    );
+    final wFolded = VoucherPaper.widthToFit(
+      Size(widget.box.width * VoucherCard.widthFraction * 0.65, widget.box.height * 0.45),
+      kit: 'vale-doblado',
+    );
     return Align(
       alignment: const Alignment(0, -0.3),
       child: Transform.rotate(
-        angle: tilt,
-        child: VoucherPaper(key: const ValueKey('comic-voucher'), voucher: voucher, width: w, shadow: true),
+        angle: VoucherCard.tilt,
+        child: AnimatedSwitcher(
+          duration: reduce ? Duration.zero : const Duration(milliseconds: 280),
+          child: _open
+              ? VoucherPaper(
+                  key: const ValueKey('comic-voucher'),
+                  voucher: widget.voucher,
+                  width: w,
+                  shadow: true,
+                )
+              : VoucherPaper(
+                  key: const ValueKey('comic-voucher-folded'),
+                  voucher: widget.voucher,
+                  width: wFolded,
+                  kit: 'vale-doblado',
+                  shadow: true,
+                ),
+        ),
       ),
     );
   }

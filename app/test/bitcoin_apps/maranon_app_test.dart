@@ -139,6 +139,33 @@ void main() {
       lessThan(tester.getCenter(find.byKey(const ValueKey('mr-receive-ln'))).dy),
     );
     await shot('recibir-sin-datos');
+    // Recibir › Fichas, sin datos: Pegar y Escanear funcionan sin error de sin conexión.
+    await tester.tap(find.byKey(const ValueKey('mr-receive-tokens')));
+    await tester.pump();
+    expect(find.text(UiStrings.mrNoConnection), findsNothing);
+    expect(tester.widget<FilledButton>(find.byKey(const ValueKey('mr-receive-paste'))).onPressed, isNotNull);
+    expect(tester.widget<FilledButton>(find.byKey(const ValueKey('mr-receive-scan'))).onPressed, isNotNull);
+    e.clipboard = 'cashuBtesttoken';
+    await tester.tap(find.byKey(const ValueKey('mr-receive-paste')));
+    await tester.pump();
+    expect(find.text(UiStrings.mrStored), findsOneWidget);
+    expect(find.text(UiStrings.mrNoConnection), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('mr-receive-scan')));
+    await tester.pump();
+    expect(has('mr-viewfinder'), isTrue);
+    expect(find.text(UiStrings.mrNoConnection), findsNothing);
+    await tester.tap(find.byTooltip(UiStrings.back));
+    await tester.pump();
+    await tester.tap(find.byTooltip(UiStrings.back));
+    await tester.pump();
+    await tester.tap(find.byTooltip(UiStrings.back));
+    await tester.pump();
+
+    // Escanear desde inicio, sin datos: abre el visor sin error de sin conexión.
+    await tester.tap(find.byKey(const ValueKey('mr-scan')));
+    await tester.pump();
+    expect(has('mr-viewfinder'), isTrue);
+    expect(find.text(UiStrings.mrNoConnection), findsNothing);
     await tester.tap(find.byTooltip(UiStrings.back));
     await tester.pump();
 

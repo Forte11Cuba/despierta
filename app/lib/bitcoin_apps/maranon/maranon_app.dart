@@ -93,7 +93,9 @@ class MaranonApp extends StatefulWidget {
 
 class _MaranonAppState extends State<MaranonApp> {
   MrPage _page = MrPage.home;
+  MrPage _scanBack = MrPage.home;
   String? _bill;
+  String? _receiveNotice;
 
   // Enviar › Lightning
   String? _meltCode;
@@ -112,7 +114,11 @@ class _MaranonAppState extends State<MaranonApp> {
 
   void _go(MrPage p) => setState(() {
     if (_page == MrPage.home && p != MrPage.home) e.maranonReceivedSeen();
-    if (p != _page) _amount.clear();
+    if (p != _page) {
+      _amount.clear();
+      _receiveNotice = null;
+    }
+    if (p == MrPage.scan) _scanBack = _page;
     _page = p;
     if (p != MrPage.melt) {
       _meltCode = null;
@@ -493,7 +499,8 @@ class _MaranonAppState extends State<MaranonApp> {
     ]);
   }
 
-  /// Recibir › Fichas: Pegar o Escanear. Con datos y la mint caída, no se puede comprobar nada.
+  /// Recibir › Fichas: Pegar o Escanear. Sin datos funcionan ambos (se guarda sin comprobar con la
+  /// mint); con datos y la mint caída, no se puede comprobar nada.
   Widget _receiveTokens() {
     return _page2(UiStrings.mrViaTokens, MrPage.receive, [
       const Text(UiStrings.mrReceiveTokensSub, style: TextStyle(color: MrColors.text, fontSize: 15.5, height: 1.4)),
@@ -505,18 +512,32 @@ class _MaranonAppState extends State<MaranonApp> {
           style: const TextStyle(color: MrColors.text, fontSize: 15),
         )
       else ...[
-        // Pegar: en gris, porque en el juego nadie te pasa fichas copiadas todavía (en el capítulo
-        // 5, el vuelto llega en "La cuadra" y el vale se escanea en "Los vales").
-        _button('mr-receive-paste', UiStrings.mrPaste, null, icon: Icons.content_paste),
+        _button('mr-receive-paste', UiStrings.mrPaste, _pasteTokens, icon: Icons.content_paste),
         const SizedBox(height: 10),
         _button('mr-receive-scan', UiStrings.mrScan, () => _go(MrPage.scan), icon: Icons.qr_code_scanner),
+        if (_receiveNotice != null) ...[
+          const SizedBox(height: 14),
+          Text(
+            _receiveNotice!,
+            key: const ValueKey('mr-receive-notice'),
+            style: const TextStyle(color: MrColors.text, fontSize: 15, height: 1.4),
+          ),
+        ],
       ],
     ]);
   }
 
-  /// La cámara de Marañón, dentro de la historia (no usa la del teléfono). En el capítulo 5 no hay
-  /// nada que leer con ella en el teléfono: el vale se escanea en la mesa ("Los vales").
-  Widget _scan() => _page2(UiStrings.mrScan, MrPage.home, [
+  void _pasteTokens() {
+    final c = (e.clipboard ?? '').trim();
+    if (c.startsWith('cashu') && e.offline) {
+      setState(() => _receiveNotice = UiStrings.mrStored);
+    }
+  }
+
+  /// La cámara de Marañón, dentro de la historia (no usa la del teléfono). Funciona también sin
+  /// datos. En el capítulo 5 no hay nada que leer con ella en el teléfono: el vale se escanea en la
+  /// mesa ("Los vales").
+  Widget _scan() => _page2(UiStrings.mrScan, _scanBack, [
     Center(
       child: Container(
         key: const ValueKey('mr-viewfinder'),

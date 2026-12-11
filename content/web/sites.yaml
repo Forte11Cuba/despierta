@@ -178,3 +178,17 @@ sites:
       - text: Compra y vende sats por pesos con otras personas.
       - version: mostron
       - text: Descárgala en Apklisto. La publica Equipo Mostrón.
+
+  # --- Capítulo 8 --------------------------------------------------------------------
+
+  # Programa libre de la cajita (spec 08 §9.7). Sin `app`: la cajita no es una app del teléfono.
+  # Cuando el guion del capítulo 8 añada bloques propios (`boards`, `limits`, sello del código),
+  # esa página sustituirá a esta en su capítulo o ampliará esta ficha.
+  - url: llavecita.kvola
+    chapter: 8
+    title: Llavecita
+    blocks:
+      - heading: Llavecita
+      - text: Programa libre para hardware wallets.
+      - text: Funciona en placas baratas, desde unos 10 dólares, sin internet.
+      - text: Estas placas no traen un chip de seguridad. Guarda la tuya como guardas el dinero.

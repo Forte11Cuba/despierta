@@ -85,7 +85,7 @@ abstract final class UiStrings {
   static String hintGoTo(String app) => 'Vuelve a $app para seguir.';
   // Revisión del cap. 4, punto 19. REVISAR: pendiente de aprobación.
   static String hintOpen(String app) => 'Abre $app para seguir.';
-  static String hintGoToChat(String name) => 'Vuelve al chat $name para seguir.';
+  static String hintGoToChat(String name) => 'Vuelve al chat de $name para seguir.';
   static const hintGoToOtherChat = 'Vuelve a la otra conversación para seguir.'; // contacto sin nombre
   static const hintGoHome = 'Vuelve al inicio para seguir.';
   static const hintGoBack = 'Vuelve atrás para seguir.'; // app sin nombre conocido (no debería pasar)
@@ -218,8 +218,8 @@ abstract final class UiStrings {
   static const njVerified = 'Copia comprobada.';
   static const njNoBackup = 'Sin copia de seguridad';
   static const njDoBackup = 'Hacerla';
-  static const njBackupOk = 'Copia de seguridad: comprobada';
-  static const njBackupNo = 'Copia de seguridad: sin comprobar';
+  static const njBackupOk = 'Copia de seguridad comprobada';
+  static const njBackupNo = 'Copia de seguridad sin comprobar';
   static const njCheckBackup = 'Comprobar mi copia';
   static const njWipe = 'Borrar la wallet de este teléfono';
   // Ajustes de Naranjita por secciones (tras jugar el capítulo 3). REVISAR
@@ -288,7 +288,7 @@ abstract final class UiStrings {
   static String njFeeRate(int n) => '~$n sats por unidad de espacio'; // 1.3: en el detalle
   static String njFeeShort(int n) => '~$n'; // 1.3: en el cubo en espera (la unidad, en la leyenda)
   // 1.3: debajo de la tira, con bloques en espera. REVISAR (pendiente de aprobación).
-  static const njPendingLegend = '~N: comisión en sats por unidad de espacio. Sale antes quien paga más.';
+  static const njPendingLegend = '~N es la comisión en sats por unidad de espacio. Sale antes quien paga más.';
   static String njPendingIn(int minutes) => 'En ~$minutes minutos'; // 1.3
 
   // Naranjita 1.3: Lightning (diseño de la persona del 9 dic 2026: el jugador abre el canal con el
@@ -305,7 +305,7 @@ abstract final class UiStrings {
       'Pones sats de la cadena en un canal con el nodo de Naranjita. Abrirlo es una transacción en la '
       'cadena. Queda "Pendiente" hasta el próximo bloque.'; // REVISAR
   static const njOpenAmount = 'Importe'; // script.md §2.5
-  static String njWith(String peer) => 'Con: $peer'; // script.md §2.5
+  static String njWith(String peer) => 'Con $peer'; // script.md §2.5
   static const njFeeNames = {'low': 'Baja', 'normal': 'Normal', 'high': 'Alta'}; // script.md §2.5
   static const njFeeSpeeds = {'low': 'más lento', 'normal': 'lo normal', 'high': 'más rápido'}; // script.md §2.5
   static const njChannelWillHave = 'El canal tendrá'; // script.md §2.5
@@ -318,7 +318,7 @@ abstract final class UiStrings {
   static String njOpenAvailable(int n) => 'Tienes ${sats(n)} en la cadena'; // REVISAR
   // Abrir canal tras jugar el capítulo 4 (9 dic 2026: la persona no sabía qué importe poner).
   static const njOpenAmountHelp = 'Los sats de la cadena que pasan al canal. La comisión sale de ahí.'; // REVISAR
-  static String njOpenAll(String n) => 'Todo: $n'; // REVISAR (botón: todo lo de la cadena)
+  static String njOpenAll(String n) => 'Todo ($n)'; // REVISAR (botón: todo lo de la cadena)
   static const njChannelWillHaveEmpty = '—'; // Sin importe todavía. REVISAR
   static const njOpenFee = 'Comisión de la cadena'; // REVISAR
   static const njCapacity = 'Capacidad del canal'; // REVISAR
@@ -343,6 +343,7 @@ abstract final class UiStrings {
   static const njCheckEnd = 'Al pegarla, comprueba que termina igual.'; // REVISAR (spec §7.7, paso 3)
   static const njScan = 'Escanear'; // spec §7.4
   static const njPasteInvoice = 'Pegar factura'; // spec §7.4
+  // Prefijo regtest deliberado por seguridad: nunca una factura real (como .kvola y tarjetas 0000…).
   static const njPasteHint = 'lnbcrt…'; // REVISAR
   static const njScanAim = 'Apunta al código de la factura.'; // REVISAR
   static const njScanRead = 'Leer el código'; // REVISAR
@@ -397,7 +398,7 @@ abstract final class UiStrings {
   static const mrNoConnection = 'Sin conexión'; // spec §7.2.6
   static const mrActiveMint = 'Mint activa'; // spec §7.2.8
   static const mrInTokens = 'En fichas'; // spec §7.2.3
-  static const mrYourTokensLabel = 'Tus fichas:'; // spec §7.2.4
+  static const mrYourTokensLabel = 'Tus fichas ·'; // spec §7.2.4
   static String mrYourTokens(List<int> tokens) =>
       '$mrYourTokensLabel ${tokens.map(groupThousands).join(' · ')}'; // spec §7.2.4
   static const mrOfflineOnlyOwn = 'Sin conexión. Solo puedes dar fichas que ya tienes.'; // spec §7.2.5
@@ -410,13 +411,13 @@ abstract final class UiStrings {
   static const mrAmount = 'Importe (sats)'; // REVISAR
   static const mrCreateInvoice = 'Crear factura'; // spec §7.2 (como en Naranjita)
   static const mrPayThis = 'Paga esta factura'; // spec §4.2, paso 10
-  static String mrReceived(int sats) => 'Fichas recibidas: ${UiStrings.sats(sats)}'; // spec §7.2
+  static String mrReceived(int sats) => 'Fichas recibidas · ${UiStrings.sats(sats)}'; // spec §7.2
   static String mrQuote(int amount, int fee) =>
       'Para pasar ${groupThousands(amount)} en fichas, la comisión será de unos ${groupThousands(fee)}. '
       'Pide ${groupThousands(amount - fee)}.'; // schema §6
   static const mrPasteInvoice = 'Pegar factura'; // spec §7.2
   static String mrMeltSummary(int amount, int fee, int out) =>
-      '${UiStrings.sats(amount)} · Comisión: ${groupThousands(fee)} · Salen ${groupThousands(out)} en fichas'; // spec §7.2.5
+      '${UiStrings.sats(amount)} · Comisión ${groupThousands(fee)} · Salen ${groupThousands(out)} en fichas'; // spec §7.2.5
   static const mrPaying = 'Pagando por Lightning…'; // schema §6
   static const mrPaid = 'Pagado'; // schema §6
   static String mrNoExact(int amount, int give) =>
@@ -440,7 +441,7 @@ abstract final class UiStrings {
   static const enSlip = 'Papelito con tu secreto';
   static const enEnvelopeOpen = 'Sobre abierto'; // REVISAR: la spec no lo fija (el sobre antes de cerrarlo)
   static const enEnvelope = 'Sobre cerrado';
-  static String enEnvelopeStamped(int amount) => 'Sobre sellado: ${groupThousands(amount)}';
+  static String enEnvelopeStamped(int amount) => 'Sobre sellado · ${groupThousands(amount)}';
   static const enBooth = 'Ventanilla de la caseta';
   static const enBook = 'Cuaderno del banquero';
   static const enPhoto = 'Foto del papelito';
@@ -453,7 +454,7 @@ abstract final class UiStrings {
   static String voucherAmount(int n) => sats(n);
 
   /// Nombre accesible de un vale de papel. REVISAR
-  static String voucherLabel(String mint, int n) => 'Vale de $mint: ${sats(n)}';
+  static String voucherLabel(String mint, int n) => 'Vale de $mint · ${sats(n)}';
 
   /// La factura cobrada, en el teléfono de quien cobra (viñeta del capítulo 4, encargo IMG-013). REVISAR
   static String njInvoiceReceived(int n) => 'Recibidos ${sats(n)}';
@@ -513,7 +514,7 @@ abstract final class UiStrings {
 
   static const understood = 'Entendido';
   static const credits = 'Créditos';
-  static const creditsLicense = 'Código: licencia MIT. Contenido: CC BY-SA 4.0.';
+  static const creditsLicense = 'Código con licencia MIT. Contenido bajo CC BY-SA 4.0.';
   static const creditsBy = 'Cuba Bitcoin';
   static const appTitle = 'Despierta';
 
@@ -529,8 +530,8 @@ abstract final class UiStrings {
   static const menuButton = 'Menú'; // Nombre accesible del botón de tres rayas de la barra de estado
   static const newGameTitle = '¿Empezar de nuevo?';
   static const newGameBody =
-      'Se borra tu partida: el capítulo por el que vas, el teléfono del juego, sus mensajes y sus '
-      'sats, y tus respuestas. No se puede deshacer.';
+      'Se borra tu partida. Pierdes el capítulo por el que vas, el teléfono del juego, sus mensajes, '
+      'sus sats y tus respuestas. No se puede deshacer.';
   static const newGameYes = 'Empezar de nuevo';
   static const deleteGameTitle = '¿Borrar tu partida?';
   static const deleteGameYes = 'Borrar';
@@ -556,7 +557,7 @@ abstract final class UiStrings {
     'self': 'Autocustodia',
     'custodial': 'Custodia',
     'noncustodial': 'Sin custodia',
-    'depends': 'Custodia: depende',
+    'depends': 'Custodia · depende',
   };
   static const realLayers = {'onchain': 'On-chain', 'lightning': 'Lightning', 'ecash': 'Ecash'};
 
@@ -731,7 +732,7 @@ abstract final class UiStrings {
   static const moCanceledAdmin = 'Cancelada por el árbitro';
   static const moDisputeWon = 'Disputa resuelta a tu favor.';
   static const moSatsStay = 'Tus sats siguen en tu wallet.';
-  static String moMarked(String alias) => '$alias marcó: Fiat enviado.';
+  static String moMarked(String alias) => '$alias marcó "Fiat enviado".';
   static const moYourTrade = 'Tu operación';
   static const moNeedAction = 'Requieren tu acción';
   static const moInProgress = 'En curso';
@@ -840,11 +841,11 @@ abstract final class UiStrings {
   // Mensajes (§2.11): de solo lectura.
 
   // Bluetooth (§2.12).
-  static String btOffer(String from, String file) => '$from quiere enviarte un archivo: $file'; // §2.12
+  static String btOffer(String from, String file) => '$from quiere enviarte el archivo $file'; // §2.12
   static const btAccept = 'Aceptar'; // §2.12
   static const btRefuse = 'Rechazar'; // §2.12
   static const btReceiving = 'Recibiendo…'; // REVISAR
-  static String btReceived(String file) => 'Archivo recibido: $file'; // §2.12
+  static String btReceived(String file) => 'Archivo recibido · $file'; // §2.12
 
   // Ajustes › Seguridad › Bloqueo de pantalla (§2.14).
   static const security = 'Seguridad'; // §2.14
@@ -894,7 +895,7 @@ abstract final class UiStrings {
   static const compareHistory = 'Comparar con mi Historial'; // §2.15
   static const tzDate = 'Fecha'; // REVISAR: Comparar
   static const tzTime = 'Hora'; // REVISAR: la hora del comprobante, aparte de la fecha, en Comparar
-  static String yourCard(String card) => 'Tu tarjeta: $card'; // §12.14
+  static String yourCard(String card) => 'Tu tarjeta · $card'; // §12.14
   static const closePhoto = 'Cerrar'; // REVISAR
   static String hooksCount(int n, int need) => '$n de $need';
   static String hooksCountSpoken(int n, int need) => '$n anzuelos de $need';

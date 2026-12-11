@@ -30,13 +30,13 @@ StoryEngine _inStoryChat() {
 }
 
 void main() {
-  test('en otra conversación de la misma app: "Vuelve al chat X"', () {
+  test('en otra conversación de la misma app: "Vuelve al chat de X"', () {
     final e = _inStoryChat();
     expect(e.fallbackHint, isNot(startsWith('Vuelve a ')));
     final name = e.conversationTitle(e.conversation(e.storyChat)!);
     e.goBack(); // a la lista de chats de la misma app
     expect(e.screenApp, e.storyApp);
-    expect(e.fallbackHint, 'Vuelve al chat $name para seguir.');
+    expect(e.fallbackHint, 'Vuelve al chat de $name para seguir.');
     expect(e.fallbackHint, UiStrings.hintGoToChat(name));
   });
 

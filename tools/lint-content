@@ -23,6 +23,7 @@ CANON = CONTENT / "canon"
 CHAPTERS = CONTENT / "chapters"
 ICONS = ROOT / "app/assets/icons"
 KIT = ROOT / "app/assets/images/kit"          # Kit común de objetos, señas y manos (script.md §2.1.1)
+UI_STRINGS = ROOT / "app/lib/phone/ui_strings.dart"
 KIT_ID_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 SURFACES = {"hule", "mesa", "losa"}          # Superficie de las fotos (script.md §7.1)
 
@@ -8031,11 +8032,11 @@ def main():
             print(f"No existe el archivo {p}")
             sys.exit(2)
     if paths:
-        # Solo los guiones indicados (por ejemplo, una copia de prueba fuera de content/).
-        scripts = paths
+        # Solo los guiones indicados (por ejemplo, una copia de prueba fuera de content/) o un .dart de textos.
+        scripts = [p for p in paths if p.suffix != ".dart"]
         for p in scripts:
             lint_script(p)
-        lint_angle_quotes(scripts)
+        lint_angle_quotes(paths)
     else:
         # El ejemplo del esquema también se valida: sirve de prueba del validador.
         scripts = [CONTENT / "schema/example.yaml"] + sorted(CHAPTERS.glob("*/script.yaml"))
@@ -8049,7 +8050,8 @@ def main():
             sorted(CHAPTERS.glob("*/script.yaml")) + sorted(CHAPTERS.glob("*/questions.yaml"))
             + sorted(CHAPTERS.glob("*/student-manual.md"))
             + [CANON / "apps.yaml", CANON / "glossary.yaml", CANON / "quotes.yaml"]
-            + ([SITES_PATH] if SITES_PATH.is_file() else []))
+            + ([SITES_PATH] if SITES_PATH.is_file() else [])
+            + ([UI_STRINGS] if UI_STRINGS.is_file() else []))
         for p in sorted(CHAPTERS.glob("*/*")):
             if p.name == "questions.yaml":
                 lint_questions(p)

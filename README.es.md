@@ -27,11 +27,12 @@ El curso es un juego con historia que se juega desde el teléfono. Algo falla en
 
 ## Contribuir con contenido
 
-Antes de proponer cambios en `content/`, pasa el validador (necesita Python 3 y PyYAML):
+Antes de proponer cambios en `content/` o en `app/lib/phone/ui_strings.dart`, pasa el validador y sus pruebas (necesita Python 3 y PyYAML):
 
 ```bash
 pip install pyyaml
 tools/lint-content
+tools/tests/run
 ```
 
 ## Licencia

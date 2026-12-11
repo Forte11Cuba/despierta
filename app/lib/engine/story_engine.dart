@@ -3489,7 +3489,7 @@ class StoryEngine {
       if (c != null && l.awaitSpec == null && _notifyChatOnScreen) return;
       banner = NotificationBanner(
         app: app,
-        sender: l.from ?? (app == 'mostron' ? (UiStrings.appNames['mostron'] ?? '') : speakerName(l.speaker!)),
+        sender: l.from ?? (l.speaker == 'system' ? (UiStrings.appNames[app] ?? speakerName(l.speaker!)) : speakerName(l.speaker!)),
         text: l.sender == null ? text(l.text!) : '${l.sender}: ${text(l.text!)}',
         opensApp: l.awaitSpec?.kind == AwaitKind.notification,
         chatKey: c?.key ?? (l.trade != null ? 'trade:${l.trade}' : null),

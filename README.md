@@ -29,11 +29,12 @@ The game is in Spanish and set in a fictional Cuban neighborhood.
 
 ## Contributing content
 
-Before proposing changes to `content/`, run the validator (requires Python 3 and PyYAML):
+Before proposing changes to `content/` or `app/lib/phone/ui_strings.dart`, run the validator and its tests (requires Python 3 and PyYAML):
 
 ```bash
 pip install pyyaml
 tools/lint-content
+tools/tests/run
 ```
 
 ## License

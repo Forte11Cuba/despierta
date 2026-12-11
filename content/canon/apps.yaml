@@ -46,7 +46,7 @@
 # Textos: español claro y frases cortas. Sin género del lector ("si te equivocas", no
 # "si estás seguro"). Lo que no se pudo confirmar lleva `# REVISAR`. Sin números de versión.
 
-checked: 2026-12-08
+checked: 2026-12-10
 # REVISAR: que la web oficial de cada proyecto enlace el GitHub que se pone en `get`
 # (varias webs solo funcionan con JavaScript y no se pudieron leer).
 
@@ -59,13 +59,13 @@ intro: >-
 
 tips:
   - Empieza con poco. Prueba recibir y enviar cantidades pequeñas antes de guardar más.
-  - Todas las apps de esta lista son para Android.
+  - Las apps de teléfono de esta lista son para Android (algunas también funcionan en el navegador).
   - >-
     En Cuba, Google Play casi nunca funciona sin VPN. Por eso damos la web oficial de cada
     proyecto.
-  - Descarga cada app solo desde la web oficial de su proyecto.
+  - Descarga cada app desde la web oficial de su proyecto o desde una tienda que compruebe quién la firma.
   - >-
-    Los bitcoiners usamos Zapstore, una tienda de apps para Android que te dice quién publica
+    También existe Zapstore, una tienda de apps para Android que te dice quién publica
     cada app y comprueba el archivo antes de instalarlo.
   - >-
     Nunca instales un APK que te pasen por Zapya o por chat si no puedes comprobarlo con lo
@@ -110,6 +110,7 @@ apps:
         note: >-
           A diferencia de Susurro, Signal sí pide un número de teléfono para registrarte.
           Después puedes crear un nombre de usuario y hacer que nadie vea tu número.
+          Con números de Cuba (+53), el SMS de verificación a veces no llega.
         # REVISAR: que el registro funcione con números cubanos (+53, llega el SMS de
         # verificación) y que Signal no tenga bloqueos para Cuba.
 
@@ -143,7 +144,7 @@ apps:
     # Decidido por la persona (10 dic 2026): elTope es una app desde el Prólogo, y su web
     # (eltope.kvola, catálogo de webs) remite a la app.
     does: >-
-      La app de la tasa informal del dólar. Faro te dice: "No me creas, compruébalo."
+      La app de la tasa informal del dólar. Faro te lo dice. "No me creas, compruébalo."
     parodies: elTOQUE
 
   # --- Teléfono --------------------------------------------------------------------
@@ -249,7 +250,7 @@ apps:
           instales desde un APK que te pasen.
           No usa 12 palabras. Su copia tiene dos partes, un código de recuperación y un
           "Kit de emergencia". El kit va cifrado, pero la app te propone guardarlo en la nube
-          o en tu correo. Guárdalo tú, en papel o sin conexión, junto con el código.
+          o en tu correo. Guárdalo tú, impreso o sin conexión, pero separado del código de recuperación.
           Paga por Lightning con intercambios desde la cadena, así que los pagos pequeños pueden
           salir caros.
         # Decidido por la persona (9 dic 2026): se queda, con estas advertencias.
@@ -397,13 +398,13 @@ apps:
           Hace falta un ordenador para instalarlo. La guía está en su GitHub. Viene con el
           Bluetooth encendido, y la guía explica cómo quitarlo. Sin chip de seguridad. Guárdala
           como guardas el dinero. Con PIN, para abrirla necesita un servidor
-          por internet. Sin guardar, le escribes las palabras cada vez.
+          por internet. En modo sin guardar, le escribes las palabras cada vez.
         # REVISAR: precio actual de las placas y si se consiguen en Cuba.
 
       - name: SeedSigner
         what: >-
           Hardware wallet que se arma con una Raspberry Pi Zero, una pantallita con botones y una
-          cámara. No guarda nada: lee la semilla de un QR o se la escribes cada vez.
+          cámara. No guarda nada. Lee la semilla de un QR o se la escribes cada vez.
         custody: self
         layer: [onchain]
         get:

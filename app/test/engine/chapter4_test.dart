@@ -119,7 +119,14 @@ void main() {
     final tip = e4.state.chain.tip!;
 
     var sawFail = false, sawPaid = false;
+    String? apklistoSender, naranjitaSender;
     for (var i = 0; i < 2000 && e4.phase == Phase.story; i++) {
+      if (e4.scene.id == 's4-abrir' && e4.currentLine?.id == 'l1' && e4.banner != null) {
+        apklistoSender = e4.banner!.sender;
+      }
+      if (e4.scene.id == 's4-remesa' && e4.currentLine?.id == 'r1' && e4.banner != null) {
+        naranjitaSender = e4.banner!.sender;
+      }
       chapter4Step(e4);
       if (w.lightning.failed != null) sawFail = true;
       if (w.lightning.payments.any((p) => !p.incoming)) sawPaid = true;
@@ -131,6 +138,8 @@ void main() {
       }
     }
     expect(e4.phase, isNot(Phase.story));
+    expect(apklistoSender, 'Apklisto');
+    expect(naranjitaSender, 'Naranjita');
     expect(sawFail, isTrue);
     expect(sawPaid, isTrue);
     expect(w.version, '1.3');

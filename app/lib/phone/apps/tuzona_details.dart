@@ -117,7 +117,10 @@ class TzTransferDetails extends StatelessWidget {
           SizedBox(height: 10 * k),
           row(UiStrings.tzOp, op, key: ValueKey('tz-op-$op')),
           if (!incoming)
-            row(UiStrings.tzRecipientPhone, mobile == null || mobile!.isEmpty ? UiStrings.tzEmpty : mobile!),
+            row(
+              UiStrings.tzRecipientPhone,
+              mobile == null || mobile!.trim().isEmpty ? UiStrings.tzEmpty : mobile!.trim(),
+            ),
           if (fromName != null || fromCard != null)
             Container(
               key: const ValueKey('tz-details-from'),

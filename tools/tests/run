@@ -66,5 +66,15 @@ if grep -qF -- "naranjita.kvola/ayuda" <<<"$out"; then
   echo "SOBRA: error con naranjita.kvola/ayuda (web del catálogo desde el capítulo 3)"
   fail=1
 fi
+# Comillas angulares prohibidas tanto en guiones YAML como en textos de interfaz (.dart).
+# Se generan al vuelo con escapes para que este archivo tampoco las lleve.
+tmp_dir=$(mktemp -d)
+trap 'rm -rf "$tmp_dir"' EXIT
+printf 'static const bad = '\''\xc2\xabhola\xc2\xbb'\'';\n' > "$tmp_dir/ui_strings.dart"
+out=$(tools/lint-content "$tmp_dir/ui_strings.dart" 2>&1)
+expect 'comillas angulares: usa comillas rectas "..." o ninguna'
+printf 'chapter: 0\nid: prueba\ntitle: Prueba\nscenes: []\n# \xc2\xabmal\xc2\xbb\n' > "$tmp_dir/script.yaml"
+out=$(tools/lint-content "$tmp_dir/script.yaml" 2>&1)
+expect 'comillas angulares: usa comillas rectas "..." o ninguna'
 if [ "$fail" -eq 0 ]; then echo "tools/tests: todo bien."; fi
 exit "$fail"

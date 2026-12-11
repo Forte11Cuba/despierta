@@ -122,11 +122,11 @@ La dificultad sube nivel a nivel. Cada nivel introduce **un solo concepto nuevo*
 ## Estilo (decidido en parte)
 
 - **Toda la historia se vive desde el teléfono.** La interfaz es **limpia y realista**, como un móvil de verdad.
-  - Apps ficticias propias: mensajería, TuZona, mapa, notas, cámara. Inspiradas en las reales, pero sin copiar marcas ni diseños de WhatsApp, Telegram o EnZona.
+  - Apps ficticias propias: mensajería (TeVeoTodus y Susurro), Mensajes (SMS), Balsa (navegador con catálogo `.kvola`), TuZona, Apklisto, elTope, mapa, notas, cámara y archivos. Inspiradas en las reales, pero sin copiar marcas ni diseños de WhatsApp, Telegram o EnZona. Balsa y Mensajes vienen preinstaladas desde el Prólogo.
   - **Apps de Bitcoin simuladas** dentro del teléfono (wallet, hardware wallet, Cashu, Mostro), fieles a los flujos de las reales. Pueden usar el nombre, el logo, el diseño o el código de la app real **si su licencia lo permite**; si no, llevan diseño propio.
   - **En el Modo Simulador real**, las apps reales se abren desde el juego con enlaces `lightning:`, `bitcoin:` o con códigos QR.
 - **Ilustración plana o cómic para las escenas del mundo real** (el cajero, la cola, el mercado que se derrite, el apagón). Funcionan como escenas de corte entre momentos de teléfono.
-  - **En primera persona:** se ven las manos, la pantalla del cajero, la cola delante. **Nunca se dibuja al protagonista**, así que la elección chico, chica o prefiero no decirlo no obliga a hacer viñetas en tres versiones.
+  - **En primera persona:** se ven las manos, la pantalla del cajero, la cola delante. **Nunca se dibuja la cara ni el cuerpo del protagonista**; las viñetas base son neutras y, cuando las manos del protagonista aparecen en primer plano, admiten variantes opcionales (`-m` / `-f`).
   - **El fiat se ve desaturado y lo que es Bitcoin, naranja.** Los glitches del fallo son destellos breves.
 - **El minimapa es una app de mapa dentro del teléfono**, en estilo plano coherente con el cómic. Muestra un barrio ficticio inspirado en Cuba que se va volviendo naranja con cada capítulo. En el capítulo 4, **Rayo**, las calles se convierten en canales de Lightning y "La ruta" se juega sobre el mapa.
 - **Coherencia visual:** una guía de estilo con paleta, trazo y fichas de personajes, para que la IA o un ilustrador produzcan viñetas consistentes.
