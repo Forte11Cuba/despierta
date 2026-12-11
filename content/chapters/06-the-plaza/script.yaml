@@ -611,15 +611,15 @@ minigames:
       # es obligatoria: con Cancelar, el jugador piensa y se vuelve a esperar el botón (en Mostro es
       # opcional; lo dice el manual).
       - say: { name: arbitro, text: "No conozco a ninguna de las dos partes. Decido con pruebas." }
-      - say: { name: arbitro, text: "Primero, comparta conmigo la clave del chat de la operación, con el botón de arriba. Sin ella no puedo leer lo que hablaron." }
+      - say: { name: arbitro, text: "En Mostrón el chat de la operación está cifrado y solo lo leen ustedes dos. Para que pueda revisarlo, comparta conmigo la clave del chat con el botón de arriba." }
       - share_key:
           title: ¿Compartir la clave del chat con el árbitro?
-          body: Si la compartes, el árbitro de esta disputa podrá leer el chat entre tú y la otra parte en esta venta. Solo ese chat, y solo para leerlo. No se puede deshacer.
+          body: El chat de esta venta está cifrado entre tú y la otra parte. Si compartes su clave, el árbitro podrá leer esa conversación para revisar el caso. Solo ese chat, y solo para leerlo. No toca tu wallet ni tus sats. No se puede deshacer.
           confirm: Compartir
           shared: Clave del chat compartida con el árbitro.
           refuse: { name: tu, thought: true, text: "Sin esa clave, el árbitro no puede leer lo que me escribió Sijú. Y ahí está toda su prisa." }
       - think: Esa clave solo abre el chat de esta venta, y la da la app con su botón. No son mis 12 palabras. Con ella nadie toca mis sats.
-      - say: { name: arbitro, text: "Gracias. Ya puedo leer el chat. Antes solo lo leían ustedes dos." }
+      - say: { name: arbitro, text: "Gracias. Ya puedo leer el chat." }
       - say: { name: arbitro, text: "La otra parte dice que pagó. ¿Qué pruebas tiene?" }
       # Una captura también se puede falsificar (problema 15 de la revisión). Lo que pesa es el
       # detalle de una transferencia en el banco, con su No.Operación: eso es lo que el árbitro le
@@ -645,7 +645,7 @@ minigames:
       # wallet." Naranjita: el pendiente pasa a `naranjita.hold.canceled`. Disponible otra vez 9 293.
       - result: cancel
       - think: Nunca salieron.
-      - think: Mañana se hará otra cuenta. "Nuevo", otra vez.
+      - think: En la próxima operación saldrá con otro nombre. Sin historial, otra vez.
       - finish: true
     hints:
       share_key: Toca el botón de la clave, arriba a la derecha.

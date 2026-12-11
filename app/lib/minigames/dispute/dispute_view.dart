@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import '../../bitcoin_apps/mostron/mostron_app.dart' show MoColors;
 import '../../engine/model.dart';
 import '../../phone/comic_view.dart' show ThoughtCloud;
+import '../../phone/guide_ring.dart';
+import '../../phone/theme.dart' show DColors;
 import '../../phone/ui_strings.dart';
 import '../../phone/apps/barter_chat_view.dart' show SignAvatar;
 import 'dispute_game.dart';
@@ -186,8 +188,8 @@ class _DisputeViewState extends State<DisputeView> {
     _do(ok == true ? g.shareKey : g.refuseKey);
   }
 
-  /// El botón de la llave (como en Mostro): sale cuando hay árbitro, resaltado mientras el paso
-  /// espera y verde cuando ya se compartió.
+  /// El botón de la llave (como en Mostro): sale cuando hay árbitro, con el aro naranja mientras el
+  /// paso espera y verde cuando ya se compartió.
   Widget _keyButton() {
     final shared = g.keyShared;
     final waiting = g.canShareKey;
@@ -198,22 +200,28 @@ class _DisputeViewState extends State<DisputeView> {
       excludeSemantics: true,
       child: Tooltip(
         message: label,
-        child: InkResponse(
-          key: const ValueKey('dp-key'),
-          radius: 24,
-          onTap: _keySheet,
-          child: Container(
-            width: 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: waiting
-                ? BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: MoColors.lime.withValues(alpha: 0.18),
-                    border: Border.all(color: MoColors.lime, width: 2),
-                  )
-                : null,
-            child: Icon(Icons.key_rounded, size: 22, color: shared != null || waiting ? MoColors.lime : MoColors.text),
+        preferBelow: true,
+        verticalOffset: 34,
+        child: GuideRing(
+          key: const ValueKey('dp-key-ring'),
+          active: waiting,
+          color: DColors.orange,
+          strokeWidth: 3.0,
+          shape: BoxShape.circle,
+          padding: const EdgeInsets.all(6),
+          child: InkResponse(
+            key: const ValueKey('dp-key'),
+            radius: 24,
+            onTap: _keySheet,
+            child: Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: waiting
+                  ? BoxDecoration(shape: BoxShape.circle, color: MoColors.lime.withValues(alpha: 0.18))
+                  : null,
+              child: Icon(Icons.key_rounded, size: 22, color: shared != null || waiting ? MoColors.lime : MoColors.text),
+            ),
           ),
         ),
       ),

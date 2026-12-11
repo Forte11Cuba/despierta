@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:despierta/bitcoin_apps/mostron/mostron_app.dart' show MoColors;
 import 'package:despierta/minigames/dispute/dispute_game.dart';
 import 'package:despierta/minigames/dispute/dispute_view.dart';
+import 'package:despierta/phone/guide_ring.dart';
+import 'package:despierta/phone/theme.dart' show DColors;
 import 'package:despierta/phone/ui_strings.dart';
 
 DisputeSpec spec({bool withKey = true}) => DisputeSpec.parse({
@@ -140,30 +142,47 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
     expect(find.byKey(const ValueKey('dp-key')), findsOneWidget);
-    // Antes del paso no abre nada.
+    // Antes del paso no abre nada y el aro naranja está apagado.
+    expect(tester.widget<GuideRing>(find.byKey(const ValueKey('dp-key-ring'))).active, isFalse);
     await tester.tap(find.byKey(const ValueKey('dp-key')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('dp-key-title')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('dispute-chat')));
     await tester.pump();
 
-    // Cancelar: el pensamiento.
+    // En el paso `share_key`: aro naranja circular activo y sin borde lima interior pegado.
+    final activeRing = tester.widget<GuideRing>(find.byKey(const ValueKey('dp-key-ring')));
+    expect(activeRing.active, isTrue);
+    expect(activeRing.color, DColors.orange);
+    expect(activeRing.strokeWidth, 3.0);
+    expect(activeRing.shape, BoxShape.circle);
+    final innerBox = tester.widget<Container>(
+      find.descendant(of: find.byKey(const ValueKey('dp-key')), matching: find.byType(Container)),
+    );
+    expect((innerBox.decoration as BoxDecoration).border, isNull);
+
+    // Cancelar: el pensamiento apaga el aro hasta que se cierra.
     await tester.tap(find.byKey(const ValueKey('dp-key')));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Compartir la clave?'), findsOneWidget);
     expect(find.text(UiStrings.moCancel), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('dp-key-cancel')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('dp-thought')), findsOneWidget);
     expect(find.text('Sin la clave no lee nada.'), findsOneWidget);
+    expect(tester.widget<GuideRing>(find.byKey(const ValueKey('dp-key-ring'))).active, isFalse);
     await tester.tap(find.byKey(const ValueKey('dp-thought')));
     await tester.pump();
+    expect(tester.widget<GuideRing>(find.byKey(const ValueKey('dp-key-ring'))).active, isTrue);
 
-    // Compartir: la tarjeta, la llave verde y su texto accesible.
+    // Compartir: la tarjeta, la llave verde, el aro apagado y su texto accesible.
     await tester.tap(find.byKey(const ValueKey('dp-key')));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.byKey(const ValueKey('dp-key-confirm')));
     await tester.pumpAndSettle();
+    expect(tester.widget<GuideRing>(find.byKey(const ValueKey('dp-key-ring'))).active, isFalse);
     expect(find.byKey(const ValueKey('dp-key-shared')), findsOneWidget);
     expect(find.bySemanticsLabel('Clave compartida.'), findsWidgets);
     final icon = tester.widget<Icon>(

@@ -154,13 +154,13 @@ En el libro, cada orden llevaba una franja como esta: *"★ 4,8 · 87 calificaci
 
 - **Las estrellas:** la media de las calificaciones.
 - **Cuántas calificaciones:** no es lo mismo ★ 4,8 con 87 que con 2.
-- **Desde cuándo:** una cuenta de hace meses tiene más que perder que una de esta semana.
+- **Desde cuándo:** una identidad de hace meses tiene más que perder que una de esta semana.
 
 Con cero calificaciones, sale **"★ Nuevo"**.
 
 **El primer voto cuenta la mitad.** Así nadie parece perfecto con un solo voto. Por eso Sijú tenía ★ 3,8 con dos calificaciones de 5. En Mostro se ve con dos decimales, ★ 3,75.
 
-**Quien estafa puede volver como "Nuevo".** Abre otra cuenta y empieza de cero. Pensaste: *"Mañana se hará otra cuenta. 'Nuevo', otra vez."* Por eso pesan las calificaciones y el tiempo. Y por eso, la primera vez, con quien tenga historia. Si algo sale mal con alguien sin calificaciones, es tu palabra contra la suya.
+**Quien estafa puede volver como "Nuevo".** Mostro no pide registro ni correo. Tu identidad son claves en tu teléfono, y cualquiera puede generar unas nuevas y empezar desde cero sin historial. Pensaste: *"En la próxima operación saldrá con otro nombre. Sin historial, otra vez."* Por eso pesan las calificaciones y el tiempo. Y por eso, la primera vez, con quien tenga historia. Si algo sale mal con alguien sin calificaciones, es tu palabra contra la suya.
 
 **El alias no es el nombre de nadie.** En cada operación, la app le pone a cada parte un nombre **al azar**. Cambia en cada operación, también para la gente honrada, y no sale en el libro. Tampoco al bloquear. Ahí quien toma tu orden sale como "Desconocido", con su reputación. En Mostro, como en Mostrón, el alias aparece cuando ya están bloqueados los sats y se abre el chat de la operación. En Mostrón son siempre un animal de Cuba y un adjetivo, como *tocororo-puntual* o *sijú-amable*. Salen al azar y le pueden tocar a cualquiera, así que no dicen nada de nadie. En Mostro los alias van en inglés, como *crisp-hippo*. Lo que sí acompaña a la persona es su **reputación**.
 
@@ -169,7 +169,7 @@ Con cero calificaciones, sale **"★ Nuevo"**.
 - **Modo reputación:** tus operaciones suman a tu reputación.
 - **Modo privacidad total:** cada operación usa una identidad nueva, sin reputación. Más privado, pero siempre eres "Nuevo".
 
-**Las 12 palabras de tu cuenta de Mostro.** Mostro crea sola tu identidad y te da 12 palabras para guardarla. **No guardan sats**, sino tu reputación. Aun así, se cuidan igual, en papel, sin foto, y **no se dan a nadie**, ni siquiera a alguien que diga ser del soporte de Mostro. Son otras palabras, distintas de las de tu wallet: **nunca escribas en Mostro las 12 palabras de tu wallet.** Mostrón no te las pidió. Es una simplificación del juego.
+**Las 12 palabras de tu identidad en Mostro.** Mostro crea sola tu identidad y te da 12 palabras para guardarla. **No guardan sats**, sino tu reputación. Aun así, se cuidan igual, en papel, sin foto, y **no se dan a nadie**, ni siquiera a alguien que diga ser del soporte de Mostro. Son otras palabras, distintas de las de tu wallet: **nunca escribas en Mostro las 12 palabras de tu wallet.** Mostrón no te las pidió. Es una simplificación del juego.
 
 Si ya usabas **lnp2pBot** (un bot de compraventa P2P en Telegram, del mismo tipo), Mostro te deja importar tu reputación de allí.
 
@@ -228,12 +228,12 @@ Ten a mano el número de operación de cada pago, y no borres el chat.
 
 **Lo que nunca pide un árbitro:**
 
-- **Tus 12 palabras.** Ni de tu wallet ni de tu cuenta. *"Las 12 palabras no se dan. Ni a un árbitro. Quien te las pide, te quiere robar."* La clave del chat sí se la das, desde el botón de la disputa. Las 12 palabras, nunca.
+- **Tus 12 palabras.** Ni de tu wallet ni de tu identidad en Mostro. *"Las 12 palabras no se dan. Ni a un árbitro. Quien te las pide, te quiere robar."* La clave del chat sí se la das, desde el botón de la disputa. Las 12 palabras, nunca.
 - **Que le escribas por fuera de la app.** El manual de Mostro avisa de que cualquier otra persona que te escriba sobre la disputa puede ser un impostor. En Mostro todo va cifrado por Nostr. Fuera de la app nadie sabe con quién comercias ni que tienes una disputa, salvo que lo cuentes tú. Por eso, no lo cuentes en público. Lo verás en el capítulo 7.
 
 **Tarda.** En el juego se resolvió en minutos. En la vida real, una disputa puede tardar **horas**. Mientras, tus sats siguen bloqueados.
 
-**Perder una disputa no deja una mala calificación.** Solo se califica cuando una operación se completa. Si la disputa acaba en cancelación, nadie califica a nadie. Sijú no recibió ninguna estrella mala por perder. Lo que sí puede pasar es que el nodo bloquee a quien intentó estafar. Y que vuelva con otra cuenta.
+**Perder una disputa no deja una mala calificación.** Solo se califica cuando una operación se completa. Si la disputa acaba en cancelación, nadie califica a nadie. Sijú no recibió ninguna estrella mala por perder. Lo que sí puede pasar es que el nodo bloquee a quien intentó estafar. Y que vuelva con una identidad nueva, sin historial.
 
 ## 11. Las estafas típicas del P2P
 
@@ -242,7 +242,7 @@ Sijú hizo tres cosas en un minuto. Mayra: *"Para engañarte no necesitan romper
 - **El comprobante falso.** Una captura, un SMS o un mensaje que dice que ya pagaron. Míralo de cerca: la tarjeta, la hora, el número de operación. Y aun así, **solo vale lo que llega a tu banco.** Los SMS falsos los verás en el capítulo 7.
 - **Salir de la app.** "Seguimos por otra mensajería, que aquí se demora." Fuera no hay garantía ni árbitro.
 - **La prisa y las historias.** "Libera ya, que me quedo sin datos." "Es para un enfermo." La prisa es suya, no tuya.
-- **La cuenta nueva y barata.** Sin calificaciones y más barato que nadie.
+- **La identidad nueva y barata.** Sin calificaciones y más barato que nadie.
 - **Pagar desde la tarjeta de otra persona** (la **triangulación**). Alguien engaña a una tercera persona para que te pague a ti. Tú liberas tus sats; después, el dueño de esa tarjeta reclama que nunca te compró nada, y el problema es tuyo. Desconfía si el pago llega por otro importe del acordado.
 - **El que pierde y vuelve** con otro nombre.
 

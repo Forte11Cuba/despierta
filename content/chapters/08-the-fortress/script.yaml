@@ -1,0 +1,1814 @@
+# Capítulo 8: "Fortaleza".
+# Fuente: specs/08-the-fortress.md (séptima versión del 10 de diciembre de 2026, con retoque del mismo día).
+# Guion BORRADOR escrito a partir de la spec v7. Pendiente de revisión y aprobación.
+# Esquema: content/schema/script.md. Este capítulo usa campos NUEVOS del capítulo 8 (hardware wallet
+# `cajita`, paleta Latón, Naranjita 1.5, `mempool`, `cajita_server`, Balsa con `searches` y bloques
+# `product`/`boards`/`limits`/`mempool`/`recent_blocks`/`your_tx`, acciones `hw_*`/`send_onchain`/`sign`/
+# `accelerate`/`browser_search`, y los minijuegos `hw_setup`, `plate`, `sign`, `mempool`, `hw_temporal`).
+#
+# Reglas del capítulo:
+#   - Ninguna marca real de hardware wallet ni de placa dentro de la historia (solo "la cajita" y
+#     `llavecita.kvola`, más las tres tiendas ficticias en Balsa).
+#   - La contraseña extra es obligatoria: minúsculas de 8 a 16 letras, ninguna de las 12 palabras,
+#     apuntada en un papel lejos de la chapa.
+#   - Las dos maneras de usar la cajita valen (`cajita_modo: stored | temporary`). Con PIN no se borra
+#     nada; sin guardar, se hace Restablecer y se vuelve a activar la contraseña extra.
+#   - Acelerar o Esperar en E7 valen las dos (`acelero: 1 | 0`). Ambas ramas pasan por `mempool: calm`
+#     y `block: 1` antes de E8.
+#   - Nadie ve las palabras ni la chapa (Rolando espera fuera, Pedrito se da la vuelta, tornillo de banco).
+#   - Nadie nombra el juego, el Simulador ni la práctica. Nadie comenta el precio de bitcoin.
+#   - Sin derrota ni pérdida.
+#
+# CIFRAS (spec §11). El mes se hereda (`salto`: 0 marzo, 1 junio, 2 septiembre). No se mueven pesos.
+# Naranjita 1.4 → 1.5: canal de 9 800 sats.
+#   - Al empezar: Lightning 9 293 (hueco 507) · On-chain 0 · Cajita — · Marañón 500 fichas.
+#   - E3 (7 000 a la cajita, 1 sat/vB = 140 sats, sale de Lightning):
+#     Lightning 2 153 (hueco 7 647) · On-chain 0 · Cajita 7 000 (confirmado tras block: 1).
+#   - E4 (1 000 de la cajita a Naranjita On-chain, 2 sat/vB = 280 sats, cola full):
+#     Lightning 2 153 · On-chain 1 000 Pendiente · Cajita 5 720 + 1 pendiente.
+#   - E7 con Acelerar (4 sat/vB = 560 sats): On-chain 1 000 · Cajita 5 440.
+#   - E7 con Esperar (entra pasadas las once, cola calm): On-chain 1 000 · Cajita 5 720.
+# Tamaño fijo de un pago on-chain en el juego: 140 vB.
+# Sello del código de Llavecita (8 símbolos de la paleta A-P, inventado): BPNKFADH.
+
+chapter: 8
+id: la-fortaleza
+title: Fortaleza
+status: draft
+
+# El mes viene del capítulo 7 (y del Prólogo): 0 = marzo, 1 = junio, 2 = septiembre.
+inherit: [salto]
+
+state:
+  salto: 0              # Heredado. Aquí no cambia.
+  alta_tentado: 0       # 1 si intentó elegir Normal o Alta en E3 con la cola tranquila.
+  foto_tentado: 0       # 1 si intentó tocar el teléfono durante las palabras (minijuego 1).
+  golpe_tentado: 0      # 1 si intentó golpear una letra equivocada en la chapa (minijuego 2).
+  trampa_tentado: 0     # 1 si eligió Firmar en la trampa de Pedrito (minijuego 3).
+  d1_fallo: 0           # 1 si falló la pregunta de Pedrito en el taller (D1).
+  extra_corta: 0        # 1 si escribió una contraseña extra corta o igual a una de las 12.
+  extra_fallo: 0        # 1 si se equivocó al escribir la contraseña extra en "Dos botones".
+  acelero: 0            # Heredable al cap. 9: 1 = aceleró el pago de prueba · 0 = esperó.
+  # REVISAR: `cajita_modo` usa valores de cadena (`stored` | `temporary`) según spec §15.9b.
+  # Si `lint-content` solo admite enteros en `state`, ampliar el validador para enums de cadena.
+  cajita_modo: stored   # Heredable al cap. 9: stored (con PIN) | temporary (sin guardar).
+
+# --- Teléfono (esquema §2.1 y §13) -------------------------------------------------
+# Llega del capítulo 7 con el bloqueo de pantalla activado (`pin_set: true`), Balsa preinstalada
+# y Naranjita 1.4. Hoy Apklisto ofrece la actualización a Naranjita 1.5.
+phone:
+  installed: [teveotodus, tuzona, apklisto, settings, messages, browser, susurro, naranjita, maranon, mostron]
+  # Bloqueo de pantalla (`pin_set`): heredado del capítulo 7; el motor pide el PIN al arrancar en lockscreen.
+  store:
+    - app: naranjita
+      publisher: Equipo Naranjita
+      version: "1.5"
+      text: Wallet de Bitcoin.
+  contacts:
+    - { name: Rolando, sign: rolando }   # Taza de peltre · manga de cuadros
+    - { name: Mayra, sign: mayra }       # Libreta con elástico · pulsera de cuentas
+    - { name: Mercy, sign: mercy }       # Jaba de malla · uñas pintadas
+    - { name: Yosvany, sign: yosvany }   # Cubilete de cuero · anillo
+    - { name: Pedrito, sign: kiko }      # Panel solar (id interno sin cambios)
+  # Rellenan los chats si se juega el capítulo suelto.
+  chats:
+    teveotodus:
+      - { name: Grupo del barrio, preview: "Borré la captura. Y borré el archivo.", sender: Yosvany }
+      - { name: Rolando, preview: "Hoy casi pago una fianza falsa. ¿No hay algo más fuerte que el teléfono para guardar lo mío?" }
+    susurro:
+      - { name: Pedrito, preview: "Mañana pásate por el taller con Rolando. Estoy armando una cajita." }
+  # Balsa, el navegador (spec §9.6, §9.7 y §15.8b).
+  # REVISAR: añadir `naranjita: { 8: "1.5" }` a `published` en `content/web/sites.yaml`.
+  web:
+    searches:
+      - id: hardware-wallet
+        query: hardware wallet
+        results: [llaverofrio.kvola, bovedaplus.kvola, titaniomax.kvola]
+      - id: programa-libre
+        query: programa libre hardware wallet
+        results: [llavecita.kvola]
+    pages:
+      # Tres tiendas ficticias de hardware wallets (E1). Ninguna imita una marca real.
+      # REVISAR: confirmar que las tiendas reales no envían a Cuba; si no, quitar `ships_to_cuba`.
+      - url: llaverofrio.kvola
+        title: Llavero Frío
+        blocks:
+          - heading: Llavero Frío
+          - product:
+              name: Llavero Frío
+              tagline: La más vendida. Fácil de usar.
+              price_usd: 40
+              device: small
+              ships_to_cuba: false
+      - url: bovedaplus.kvola
+        title: Bóveda Plus
+        blocks:
+          - heading: Bóveda Plus
+          - product:
+              name: Bóveda Plus
+              tagline: Con chip de seguridad y pantalla grande.
+              price_usd: 180
+              device: touch
+              ships_to_cuba: false
+      - url: titaniomax.kvola
+        title: Titanio Max
+        blocks:
+          - heading: Titanio Max
+          - product:
+              name: Titanio Max
+              tagline: Para quien guarda en serio.
+              price_usd: 320
+              device: metal
+              ships_to_cuba: false
+      # Web del programa libre de la cajita (E2). Sustituye a la ficha básica del catálogo.
+      - url: llavecita.kvola
+        title: Llavecita
+        blocks:
+          - heading: Llavecita
+          - text: Programa libre para hardware wallets.
+          - boards:
+              - { device: small, label: "Con pantallita y dos botones", price_usd: 10 }
+              - { device: large, label: "Con pantalla más grande", price_usd: 15 }
+              - { device: camera, label: "Con cámara, para firmar por QR", price_usd: 50 }
+          - seal: { label: Sello del código, value: BPNKFADH }
+          - limits: "Estas placas no traen un chip de seguridad. Si alguien se la lleva un rato, puede cambiarle el programa. Guárdala como guardas el dinero."
+      # La Cola, el explorador de bloques y mempool (E3 a E5). Bloques dinámicos del motor.
+      - url: lacola.kvola
+        title: La Cola
+        blocks:
+          - heading: La Cola
+          - mempool: true
+          - recent_blocks: true
+          - your_tx: true
+
+# --- Naranjita 1.5 (spec §9 y §15.2) -------------------------------------------------
+naranjita:
+  version: "1.5"
+  whats_new: "Enviar por la cadena, eligiendo la comisión. Guardar con una hardware wallet."
+  verify_words: 3
+  lightning:
+    peer: Nodo de Naranjita
+    no_room: "No cabe. Tu canal está lleno de tu lado."
+    fee_note: "Hoy, el nodo de Naranjita no cobra por pasar tus pagos. Normalmente se paga una comisión pequeña."
+  onchain:
+    vsize: 140
+    swap_note: "Hoy, el nodo de Naranjita no cobra por el cambio. Solo pagas la comisión de la cadena."
+  hw:
+    name: Cajita
+  ln_address:
+    domain: naranjita.kvola
+    nicknames: [mamey27, guayaba14, caimito08, mango52, zapote63, guanabana19]
+  thoughts:
+    fee_too_high: "¿Pagar de más para llegar antes a guardar? Hoy no hay cola."
+    wrong_source: "En la cadena todavía no tienes sats. Salen de Lightning."
+  fallback:
+    version: "1.4"
+    channel: 9800
+    local: 9293
+    verified: true
+    ln_address: mamey27@naranjita.kvola
+
+# --- Marañón 1.0, sin uso (para jugar el capítulo suelto) ----------------------------
+maranon:
+  version: "1.0"
+  mints:
+    - id: la-esquina
+      name: La Esquina
+      url: https://mint.laesquina.kvola
+      units: [sat]
+  fallback:
+    mint: la-esquina
+    tokens: [256, 128, 64, 4, 32, 4, 8, 4]    # = 500 sats en fichas
+
+# --- Mostrón 1.0, sin uso (para jugar el capítulo suelto) ----------------------------
+mostron:
+  version: "1.0"
+  node: Timbiriche
+  fee_pct: 0.6
+  price:
+    usd_btc: 100000
+    date: "Cifra de referencia del juego, diciembre de 2026"
+  welcome:
+    - Mostrón no te pide nombre, ni teléfono, ni carné. No guarda tus sats; quien vende los bloquea en su propia wallet hasta que se completa la operación.
+  node_note: El nodo no guarda tus sats, pero sus árbitros deciden las disputas. Elige un nodo de confianza.
+  fallback:
+    disputes:
+      - { alias: sijú-amable, result: cancel }
+
+# --- Indicador "Tu dinero" (spec §11) ------------------------------------------------
+# Copia del bloque del capítulo 7 (momento `-compra`, sin cambios en este capítulo).
+salary:
+  title: Tu dinero
+  rate_label: Tasa informal en elTope
+  usd_label: En dólares
+  buys_label: Alcanza para
+  source_note: "Cifras aproximadas, basadas en la tasa informal publicada y en la ONEI."
+  cup: 7074
+  products:
+    - { id: huevo, label: huevos }
+    - { id: arroz, label: lb de arroz }
+  sources:
+    cup:
+      value: 7074
+      unit: CUP (saldo del protagonista en TuZona)
+      source: "Estimación del juego: igual al salario medio mensual de abril de 2026 (ONEI). Igual que en el Prólogo"   # REVISAR
+      date: "abril de 2026"
+    rate:
+      value: 515
+      unit: CUP por 1 USD
+      source: "Valor de referencia del juego (elTope, ficticio)."
+      date: "marzo de 2026"
+    huevo:
+      value: 127
+      unit: CUP la unidad
+      source: "Estimación del juego. Cartón de 30 huevos."   # REVISAR
+      date: "2026"   # REVISAR
+    arroz:
+      value: 319
+      unit: CUP la libra
+      source: "Estimación del juego."   # REVISAR
+      date: "sin dato"   # REVISAR
+    months:
+      2026-03: { rate: interpolado }
+      2026-06: { rate: interpolado }
+      2026-09: { rate: "interpolado (entre 13 may y finales de sep)" }
+  moments:
+    - { id: 2026-03, label: Marzo de 2026, rate: 515, usd: 13.73, prices: { huevo: 140, arroz: 355 }, units: { huevo: 50, arroz: 19 } }
+    - { id: 2026-03-compra, label: Marzo de 2026, rate: 515, cup: 6304, usd: 12.24, prices: { huevo: 140, arroz: 355 }, units: { huevo: 45, arroz: 17 } }
+    - { id: 2026-06, label: Junio de 2026, rate: 590, usd: 11.98, prices: { huevo: 180, arroz: 460 }, units: { huevo: 39, arroz: 15 } }
+    - { id: 2026-06-compra, label: Junio de 2026, rate: 590, cup: 6184, usd: 10.48, prices: { huevo: 180, arroz: 460 }, units: { huevo: 34, arroz: 13 } }
+    - { id: 2026-09, label: Septiembre de 2026, rate: 730, usd: 9.69, prices: { huevo: 240, arroz: 620 }, units: { huevo: 29, arroz: 11 } }
+    - { id: 2026-09-compra, label: Septiembre de 2026, rate: 730, cup: 5974, usd: 8.18, prices: { huevo: 240, arroz: 620 }, units: { huevo: 24, arroz: 9 } }
+
+# --- Minijuegos (spec §5, §6, §7, §7.2 y §14) ----------------------------------------
+minigames:
+
+  # Minijuego 1 (primera parte): "La cajita" — encender, activar contraseña extra, crear wallet y
+  # ver las 12 palabras de cuatro en cuatro antes de pasar a la chapa (spec §5.1, pasos 1 a 5).
+  la-cajita:
+    type: hw_setup
+    phase: create
+    device: cajita
+    link: cable
+    palette: laton
+    guide: { id: pedrito, name: Pedrito, sign: kiko }
+    words_per_screen: 4
+    steps:
+      # Paso 1: Encender con el cable.
+      - say: { name: pedrito, text: "El cable, a tu teléfono." }
+      - await: hw_cable
+      # Paso 1b: Activar contraseña extra (Opciones › Contraseña extra › Frecuencia › Siempre).
+      - say: { name: pedrito, text: "Primero, lo de tu contraseña extra." }
+      - await: hw_passphrase_on
+      - think: Que me la pida siempre. Cada vez que la abra.
+      # Paso 2: Configurar › Empezar › Crear wallet nueva › 12 palabras.
+      - configure:
+          advanced_disabled: { name: pedrito, text: "Lo avanzado, otro día." }
+          new_prompt: { name: pedrito, text: "Nueva. Que nazca aquí." }
+          recover_wrong: { name: pedrito, text: "¿Recuperar qué? Esta todavía no tiene nada. Nueva." }
+          words_prompt: { name: pedrito, text: "Doce, como las de Naranjita." }
+          words_24_wrong: { name: pedrito, text: "Con doce basta. Doce." }
+      # Paso 3: Aviso y privacidad (teléfono boca abajo, Pedrito de espaldas).
+      - notice:
+          screen_text: "Estas palabras son tu wallet. Guárdalas protegidas y sin conexión."
+          before: { name: pedrito, text: "Las ves aquí. No en el teléfono. Y el teléfono, boca abajo." }
+          turn_away: { name: pedrito, text: "Y yo me doy la vuelta. Tus palabras no las ve nadie. Ni yo." }
+          think: Rolando, fuera. Pedrito, de espaldas. Solo yo.
+      # Paso 4: Las palabras (cuatro por pantalla).
+      - words:
+          exit_wrong: { name: pedrito, text: "¿Salir? Si sales, esas palabras se pierden y hay que crear otras. Sigue." }
+          phone_tap_think: "¿Una foto? No. Ni una foto ni una nota."
+          phone_tap_set: { foto_tentado: 1 }
+      # Paso 5: Antes de estampar.
+      - say: { name: pedrito, text: "Ahora no las apuntes en papel. Van directas a la chapa." }
+    hints:
+      cable: Conecta el cable de la cajita a tu teléfono.
+      passphrase_on: "En la cajita, Opciones, Contraseña extra, Siempre."
+      configure: "Configurar, Empezar y Crear wallet nueva."
+      buttons: "Arriba y abajo para moverte; los dos a la vez para elegir."
+      next_page: "Los dos botones a la vez, sobre Siguiente, pasan de página."
+      words: "Las palabras, en la pantallita. No en el teléfono."
+
+  # Minijuego 2: "La chapa" (spec §6). Estampar las cuatro primeras letras de cada palabra (las de
+  # tres, enteras) en acero, en orden y numeradas. Fondo IMG-003 en tres variantes (-m/-f/-n).
+  la-chapa:
+    type: plate
+    background: IMG-003
+    guide: { id: pedrito, name: Pedrito, sign: kiko }
+    letters: 4
+    rows: 12
+    minimal_rows: 3
+    intro:
+      - { name: pedrito, text: "El papel se moja, se quema y se lo comen las cucarachas. El acero, no." }
+      - { name: pedrito, text: "Y no hace falta la palabra entera. Con las cuatro primeras letras basta. En la lista no hay dos con esas cuatro letras iguales. Las de tres letras, enteras." }
+      - { name: pedrito, text: "La chapa está en el tornillo. Yo sigo de espaldas." }
+    wrong_letter:
+      think:
+        m: "Quieto. Mira antes de golpear. En el acero no se borra."
+        f: "Quieta. Mira antes de golpear. En el acero no se borra."
+        n: "Espera. Mira antes de golpear. En el acero no se borra."
+      set: { golpe_tentado: 1 }
+    three_letter_word:
+      think: Esta tiene tres. Entera.
+    on_row:
+      5: { name: pedrito, text: "El número de cada fila va delante, ¿no? Sin orden, no sirve." }
+    done:
+      - { name: pedrito, text: "Ahora, la prueba." }
+    hints:
+      letter: Toca la primera letra de la palabra que enseña la cajita.
+      four: "Cuatro letras por palabra. Las de tres, enteras."
+      next_page: "Los dos botones a la vez, sobre Siguiente, pasan de página."
+
+  # Minijuego 1 (segunda parte): comprobar la chapa en la cajita (4 rondas, elegir entre 6) y
+  # escribir la contraseña extra + apuntarla en un papel aparte (spec §5.1, pasos 6, 6b y 7).
+  la-cajita-comprobar:
+    type: hw_setup
+    phase: verify
+    device: cajita
+    link: cable
+    palette: laton
+    guide: { id: pedrito, name: Pedrito, sign: kiko }
+    verify_rounds: 4
+    verify_options: 6
+    passphrase:
+      min: 8
+      max: 16
+      lowercase_only: true
+      not_in_seed: true
+      short_error: "Mínimo 8 letras."
+      in_seed_error: "Esa ya está en tu chapa. Inventa otra."
+      error_set: { extra_corta: 1 }
+    steps:
+      # Paso 6: Comprobar en cuatro rondas.
+      - verify:
+          mid_aside: { name: pedrito, text: "¿Ves? Con cuatro letras, la reconoces." }
+          wrong_screen: "Incorrecto. Mira tus palabras y vuelve a intentarlo."
+      # Paso 6b: Escribir y confirmar la contraseña extra; papelito con FLAG_SECURE.
+      - passphrase_entry:
+          after_confirm:
+            - { name: pedrito, text: "No me la digas. Y no la estampes." }
+            - { name: pedrito, text: "Apúntala en un papel, con tu letra." }
+          paper_think: Las 12 en el acero. La contraseña, en el papel. Y cada uno en su sitio.
+      # Paso 7: Lista para conectar con Naranjita.
+      - ready:
+          screen_text: "Abre tu app de wallet. Si hace falta, te pedirá conectar por el cable."
+    hints:
+      verify: Busca en la chapa la fila que te pide y elige esa palabra.
+      passphrase: "Inventa tu contraseña extra. Larga, y que no tenga que ver contigo."
+
+  # Minijuego 3: "La firma" (spec §7). Primero la trampa en el teléfono de pruebas de Pedrito;
+  # después el pago de prueba real de 1 000 sats a Naranjita On-chain con comisión baja (2 sat/vB).
+  la-firma:
+    type: sign
+    device: cajita
+    link: cable
+    palette: laton
+    guide: { id: pedrito, name: Pedrito, sign: kiko }
+    trap:
+      from: Pedrito
+      amount: 500
+      differ: tail
+      intro:
+        - { name: pedrito, text: "Antes, mira esto. En mi teléfono de pruebas sigue la copia de Mostrón de ayer. Y esta es mi cajita de pruebas." }
+        - { name: pedrito, text: "Te mando 500 a tu Naranjita. Mándame tu dirección por Susurro." }
+      ask: { name: pedrito, text: "Tú decides. ¿Le doy?" }
+      sign_wrong: { name: pedrito, text: "Mira el final. Compáralo con la que mandaste." }
+      sign_wrong_set: { trampa_tentado: 1 }
+      after_reject:
+        - { name: pedrito, text: "La copia de ayer hace eso. Cuando copias una dirección, la cambia por la suya." }
+        - { name: pedrito, text: "El teléfono te puede enseñar lo que quiera. La cajita te enseña lo que vas a firmar de verdad." }
+        - { name: pedrito, text: "Por eso se mira aquí. Siempre. Principio, medio y final. O entera." }
+    tx:
+      to: naranjita
+      amount: 1000
+      fee: low               # 2 sat/vB · 280 sats (cola full, sin mirar La Cola)
+      fee_prompt: { name: pedrito, text: "Para probar, sin prisa." }
+      fee_too_high:
+        name: pedrito
+        text:
+          m: "¿Prisa por mandarte a ti mismo?"
+          f: "¿Prisa por mandarte a ti misma?"
+          n: "¿Prisa por mandar a tu propio teléfono?"
+      auto_lock_aside: { name: pedrito, text: "Se cierra sola cuando no la usas. Mejor así." }
+      check_address_aside: { name: pedrito, text: "¿Es tu dirección?" }
+      change_aside: { name: pedrito, text: "¿Y el cambio, lo que sobra? Ese no te lo enseña. Comprueba ella sola que vuelve a una dirección suya. Naranjita sí te lo dice, 5 720." }
+      done_aside: { name: pedrito, text: "La llave no salió de la cajita. Salió una firma, y una firma solo sirve para ese pago." }
+    hints:
+      compare: "Compara la dirección con la que mandaste, principio, medio y final."
+      prepare: "En Naranjita, la tarjeta Cajita y Enviar."
+      passphrase: Tu contraseña extra está en tu papel.
+      sign: "Mira la pantallita de la cajita y firma. Los dos botones a la vez en el ✓."
+      send: En Naranjita, Enviar.
+
+  # Minijuego 4: "La subasta de la mempool" (spec §14). En el portal de Rolando, sin corriente.
+  # Ronda 1: 8 líneas, 10 papelitos (14 líneas). Máximo único = 33 (deja fuera a Ernesto, Yosvany
+  # y Rolando). Ronda 2: ofrecer 1 / 4 / 10. Ronda 3: subir la oferta de 1 a 4.
+  la-subasta:
+    type: mempool
+    background: 02-everyones-ledger/IMG-002
+    guide: { id: mayra, name: Mayra, sign: mayra }
+    lines: 8
+    goal: 33
+    left_out: Rolando
+    round1_intro:
+      - { name: mayra, text: "Supón que ganaste la tirada." }
+      - { name: mayra, text: "Hoy escribes tú la página. El premio es lo que ofrecen los papelitos que metas." }
+    slips:
+      - { id: a, who: Clara, amount: 1200, lines: 1, offer: 6 }
+      - { id: b, who: Tomás, amount: 3000, lines: 1, offer: 5 }
+      - { id: c, who: Lázaro, amount: 800, lines: 1, offer: 5 }
+      - { id: d, who: Marta, amount: 4500, lines: 2, offer: 8 }
+      - { id: f, who: Ariel, amount: 2000, lines: 1, offer: 4 }
+      - { id: g, who: Sonia, amount: 1500, lines: 1, offer: 3 }
+      - { id: mercy, who: Mercy, amount: 900, lines: 1, offer: 2 }
+      - { id: e, who: Ernesto, amount: 15000, lines: 3, offer: 8 }
+      - { id: yosvany, who: Yosvany, amount: 1000000, lines: 2, offer: 2 }
+      - { id: rolando, who: Rolando, amount: 6000, lines: 1, offer: 1 }
+    yosvany_trap: { name: mercy, text: "¿Y a ti qué te da que mande un millón? Te paga 1." }
+    round1_done: { name: mayra, text: "¿Ves? Rolando se queda fuera. No por llegar tarde. Por ofrecer poco." }
+    round2:
+      prompt: { name: mayra, text: "¿Cuánto ofreces para entrar en la próxima página?" }
+      your_offer_options:
+        - { offer: 1, result: retry, reply: { name: mayra, text: "Te quedaste en la cola. Para la próxima, o la otra." } }
+        - { offer: 4, result: ok }
+        - { offer: 10, result: overpay, reply: { name: mayra, text: "Entraste. Pero con 4 bastaba. Mira la cola antes." } }
+    round3:
+      start_offer: 1
+      bump_to: 4
+      after_bump: { name: mayra, text: "El mismo pago. No se cobra dos veces. El viejo se rompe." }
+      zero_question: { name: yosvany, text: "¿Y si ofrezco cero?" }
+      zero_answer: { name: mayra, text: "Con cero, ni te ponen en la cola. Nadie te apunta." }
+    closing:
+      - { name: mercy, text: "¿Y el premio del dado, el de los 25?" }
+      - { name: mayra, text: "Cada vez es menos. Algún día, el que escribe la página vivirá de esto." }
+      - { name: rolando, text: "Pues que el mío espere. Hoy no hay turbina." }
+    hints:
+      inspect: Toca un papelito y mira lo que ofrece por línea.
+      space: Lo que manda no importa. Importa lo que te paga por su sitio.
+      line: Mira dónde está la raya de la página.
+      bump: Toca Subir la oferta en tu papelito.
+
+  # Minijuego 5: "Dos botones" (spec §7.2). Usar la cajita sin guardar nada: escribir la palabra 1
+  # con los dos botones, elipsis "Cinco minutos después.", y luego la contraseña extra.
+  dos-botones:
+    type: hw_temporal
+    device: cajita
+    link: cable
+    palette: laton
+    buttons_only: true
+    by_hand: 1
+    minimal_by_hand: 0
+    ellipsis: "Cinco minutos después."   # REVISAR: tiempo real de escribir 12 palabras con dos botones en una placa.
+    number_option_think: "¿El número de cada palabra en la lista? No lo tengo. Tengo las letras."
+    wrong_word_screen: "Esa no es la de la fila 1. Mira la chapa."
+    after_word_1_think: Once más, igual. Despacio.
+    passphrase:
+      mismatch_naranjita: "Esta no es tu Cajita. 0 sats. ¿Escribiste bien la contraseña extra?"
+      mismatch_think: Las mismas 12 palabras. Y otra wallet, vacía.
+      mismatch_set: { extra_fallo: 1 }
+      paper_think: Por eso está apuntada.
+    ready_naranjita: "Es tu Cajita."
+    done_think: Doce así es un buen rato. Pero no le pido permiso a nadie.
+    hints:
+      menu: "En la cajita, Opciones, Sin guardar."
+      buttons: "Arriba y abajo para moverte; los dos a la vez para elegir."
+      word: Busca en la lista la palabra de la fila 1 de tu chapa.
+      passphrase: Tu contraseña extra está en tu papel.
+
+scenes:
+
+  # === E0 y E1. La mañana (spec §4.1) =================================================
+  # Pantalla de bloqueo con PIN (`pin_set` heredado del cap. 7). Indicador en `<mes>-compra`.
+  - id: s1-manana
+    kind: phone
+    app: lockscreen
+    hud: salary
+    clock: "7:40"
+    battery: 81
+    skippable: false
+    lines:
+      - id: m1
+        if: "salto == 0"
+        salary: 2026-03-compra
+      - id: m2
+        if: "salto == 1"
+        salary: 2026-06-compra
+      - id: m3
+        if: "salto == 2"
+        salary: 2026-09-compra
+
+      # E0: Desbloquear el teléfono con el PIN (seis toques).
+      - id: pin1
+        await: unlock_pin
+        hint: Pon el PIN de tu teléfono para desbloquearlo.
+
+      # Banner de Apklisto: Naranjita 1.5.
+      - id: a1
+        speaker: system
+        notify: apklisto
+        text: Naranjita tiene una actualización.
+        await: notification
+        hint: Toca el aviso de Apklisto y Actualizar.
+      - id: a2
+        await: { update: naranjita }
+        hint: Toca Actualizar en la ficha de Naranjita.
+      - id: a3
+        await: { app: naranjita }
+        hint: Toca Abrir para ver las novedades de Naranjita 1.5.
+      - id: t1
+        speaker: player
+        thought: true
+        text: Enviar, On-chain ya no está en gris.
+        objective: null
+
+      # Pedrito (Susurro) y Rolando (TeVeoTodus).
+      - id: p1
+        speaker: system
+        notify: susurro
+        from: Pedrito
+        text: Las cajitas están listas. Una para Rolando y otra para ti.
+      - id: p2
+        speaker: system
+        notify: susurro
+        from: Pedrito
+        text: A las diez, en el taller. Trae tu teléfono con batería.
+      - id: r1
+        speaker: system
+        notify: teveotodus
+        from: Rolando
+        text: ¿Tú vas? Yo voy con la taza.
+
+      # Balsa: buscar "hardware wallet" y ver las tres tiendas.
+      - id: t2
+        speaker: player
+        thought: true
+        text: Una hardware wallet. Naranjita lo dice como si todo el mundo tuviera una. A ver qué es.
+      - id: b1
+        await: { app: browser }
+        hint: Abre Balsa y busca hardware wallet.
+      - id: b2
+        await: { browser_search: hardware-wallet }
+        hint: Toca el cuadro Buscar y elige hardware wallet.
+      - id: b3
+        await: { browser: llaverofrio.kvola }   # REVISAR: aceptar cualquiera de las tres tiendas en el motor
+        hint: Abre una de las tiendas y mira el precio y el envío a Cuba.
+      - id: t3
+        speaker: player
+        thought: true
+        text: La más barata, unos meses de salario. La buena, más de un año.
+      - id: t4
+        speaker: player
+        thought: true
+        text: Y ni siquiera llegan aquí.
+      - id: t5
+        speaker: player
+        thought: true
+        text: Esto de la fortaleza es para quien tiene dinero.
+
+      # Susurro a Pedrito.
+      - id: s1
+        await: { app: susurro }
+        hint: Abre Susurro y escríbele a Pedrito.
+      - id: s2
+        speaker: player
+        from: Pedrito
+        text: Pedrito, busqué esas cajitas. La más barata cuesta meses de salario. Y no mandan a Cuba.
+      - id: s3
+        speaker: system
+        from: Pedrito
+        text: ¿Y quién te dijo que la compré?
+      - id: s4
+        speaker: system
+        from: Pedrito
+        text: La tuya costó más o menos lo que un cartón de huevos. Ven y te enseño.
+      - id: t6
+        speaker: player
+        thought: true
+        text: ¿Un cartón de huevos?
+
+      # Susurro a Faro + P1 (spec §10).
+      - id: f1
+        speaker: player
+        text: Pedrito armó una cajita para guardar sats. Dice que es más fuerte que el teléfono.
+      - id: f2
+        speaker: player
+        text: Y que cuesta como un cartón de huevos. Hoy vamos Rolando y yo.
+      - id: q1
+        speaker: guide
+        text: ¿Y qué vas a guardar ahí? ¿Y qué vas a dejar en el teléfono?
+      - id: c1
+        choices:
+          - text: Todo en la cajita, que es más segura.
+            goto: p1b
+          - text: Lo que ahorro, en la cajita. Lo del día, en el teléfono.
+            goto: p1a
+          - text: Todo en el teléfono, que es más cómodo.
+            goto: p1c
+      - id: p1a
+        speaker: player
+        text: Lo que ahorro, en la cajita. Lo del día, en el teléfono.
+        goto: p1ok
+      - id: p1b
+        speaker: player
+        text: Todo en la cajita, que es más segura.
+      - id: p1b2
+        speaker: guide
+        text: ¿Y para el pan sacas de la fortaleza?
+        goto: c1
+      - id: p1c
+        speaker: player
+        text: Todo en el teléfono, que es más cómodo.
+      - id: p1c2
+        speaker: guide
+        text: El teléfono se pierde, se rompe y te lo quitan. Ya te pasó.
+        goto: c1
+      - id: p1ok
+        speaker: guide
+        text: Eso. Lo del pan, en el bolsillo. Lo del día, en el teléfono. Lo que ahorras, en una fortaleza.
+      - id: f3
+        speaker: guide
+        text: Y una fortaleza no se le compra a cualquiera. Mira cómo nace.
+        objective: Ve al taller de Pedrito
+    next: s2-taller
+
+  # === E2. El taller (spec §4.2) ======================================================
+  # Viñeta IMG-001 con la pieza de calendario superpuesta (spec §17.3 y §15.12).
+  - id: s2-taller
+    kind: comic
+    image: IMG-001
+    props:
+      - kit: calendario-pared
+        rect: [0.70, 0.08, 0.18, 0.22]   # REVISAR: medir coordenadas exactas cuando llegue IMG-001
+        calendar: { month: Julio, first_column: 5, days: 31 }
+    lines:
+      - id: l1
+        speaker: system
+        text: El taller de Pedrito, por la mañana.
+      - id: l2
+        speaker: system
+        text: "Pedrito: Ahí están. Una placa de las que se venden para cualquier invento. Unos diez dólares."
+      - id: l3
+        speaker: system
+        text: "Pedrito: Y el que me la vendió no sabe para qué es."
+      - id: l4
+        speaker: system
+        text: "Pedrito: Una pantallita, dos botones y aquí entra el cable. Sin internet. El programa lo armé yo, sin el Bluetooth y sin el modo de pruebas."
+      - id: l5
+        speaker: system
+        text: "Pedrito: El cable le da corriente y le lleva el pago para firmar. Las palabras no pasan por él. Nacen aquí dentro y de aquí no salen. Ni al teléfono."
+      - id: l6
+        speaker: system
+        text: "Rolando: ¿Y con diez dólares se guarda dinero?"
+      - id: l7
+        speaker: system
+        text: "Pedrito: Lo que la hace fortaleza no es la caja. Es el programa. Y ese es libre. El código está publicado entero, cualquiera lo puede leer y mucha gente lo revisa."
+      - id: l8
+        speaker: system
+        text: "Pedrito: Pero no te lo creas porque lo digo yo. Búscalo."
+    next: s2-balsa
+
+  # Balsa: buscar el programa libre (llavecita.kvola), revisar la dirección entera y el sello.
+  - id: s2-balsa
+    kind: phone
+    app: home
+    clock: "10:15"
+    battery: 76
+    lines:
+      - id: b1
+        await: { app: browser }
+        hint: En Balsa, busca el programa que dice Pedrito. Mira la dirección entera.
+      - id: b2
+        await: { browser_search: programa-libre }
+        hint: Toca el cuadro Buscar y elige programa libre hardware wallet.
+      - id: b3
+        await: { browser: llavecita.kvola }
+        hint: Abre Llavecita en los resultados.
+      - id: a1
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Antes que nada, la dirección. Entera."
+      - id: b4
+        await: { browser_bar: llavecita.kvola }
+        hint: Toca la barra de arriba para leer la dirección entera.
+      - id: a2
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Ese sello es el del código que bajé. Lo comparé entero, como tú ayer con Mostrón. Después lo armé yo, sin el Bluetooth."
+      - id: a3
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Y mira lo de abajo. Quien lo hace te dice lo que no protege. Eso también da confianza."
+      - id: t1
+        speaker: player
+        thought: true
+        text: Diez dólares. Lo de un cartón de huevos. No es poco, pero no es un año de salario.
+    next: s2-limites
+
+  # De vuelta en el banco de Pedrito: D1, los límites, las dos maneras, el PIN olvidado y la
+  # contraseña extra (obligatoria + anuncio del señuelo para el cap. 9).
+  - id: s2-limites
+    kind: comic
+    image: IMG-001
+    props:
+      - kit: calendario-pared
+        rect: [0.70, 0.08, 0.18, 0.22]
+        calendar: { month: Julio, first_column: 5, days: 31 }
+    skippable: false
+    lines:
+      # Decisión D1 (Pedrito, spec §10).
+      - id: d1q
+        speaker: system
+        text: "Pedrito: Entonces, ¿por qué te vas a fiar de una placa de diez dólares?"
+      - id: d1c
+        choices:
+          - text: Porque la armaste tú, Pedrito.
+            goto: d1b
+          - text: Por el programa. Es libre, el código salió de su web de verdad y su sello coincide.
+            goto: d1a
+          - text: Porque es tan barata que nadie la va a querer robar.
+            goto: d1c2
+      - id: d1a
+        speaker: system
+        text: "Pedrito: Eso. La caja es barata. Lo que vale es lo que lleva dentro, y eso lo puede revisar cualquiera."
+        goto: lim1
+      - id: d1b
+        speaker: system
+        text: "Pedrito: No te fíes de mí. Fíate de lo que puedes comprobar."
+        set: { d1_fallo: 1 }
+        goto: d1c
+      - id: d1c2
+        speaker: system
+        text: "Pedrito: Al ladrón le da igual lo que costó la cajita. Le importa lo que guarda."
+        set: { d1_fallo: 1 }
+        goto: d1c
+
+      # Los límites, sin esconderlos.
+      - id: lim1
+        speaker: system
+        text: "Rolando: ¿Y es igual de buena que las de la tienda?"
+      - id: lim2
+        speaker: system
+        text: "Pedrito: Para un ladrón de guagua, sí. Sin el PIN no le sirve."
+      - id: lim3
+        speaker: system
+        text: "Pedrito: Pero muchas de las caras traen un chip que se defiende si alguien la abre con aparatos. Esta no. Alguien con medios y tiempo podría ponerle un programa trucado o sacarle las palabras."
+      - id: lim4
+        speaker: system
+        text: "Pedrito: Por eso no se presta y no se deja tirada. Y si te la quitan, no esperes. Con las palabras la levantas en otra y mueves los sats."
+      - id: lim5
+        speaker: system
+        text: "Rolando: O sea, que la de diez dólares sirve. Pero hay que cuidarla."
+      - id: lim6
+        speaker: system
+        text: "Pedrito: Como la cartera. Ni más ni menos."
+
+      # Las dos maneras y el PIN olvidado (en el diálogo, no jugado).
+      - id: m1
+        speaker: system
+        text: "Pedrito: Este programa tiene dos maneras de usarla."
+      - id: m2
+        speaker: system
+        text: "Pedrito: Una, con PIN. Las palabras se quedan guardadas dentro, cerradas. Para abrirla, tu teléfono le pregunta a un servidor por internet."
+      - id: m3
+        speaker: system
+        text: "Pedrito: Y ojo con el PIN. Tres veces mal y se borra lo de dentro."
+      - id: m4
+        speaker: system
+        text: "Rolando: ¿Y si un día se me olvida? Con la edad, uno se olvida hasta del café."
+      - id: m5
+        speaker: system
+        text: "Pedrito: Entonces, la chapa. Con las palabras la vuelves a llenar. La chapa lo recupera todo."
+      - id: m6
+        speaker: system
+        text: "Pedrito: La otra, sin guardar nada. Cada vez que la usas le escribes las palabras, firma y, al apagarla, lo olvida todo."
+      - id: m7
+        speaker: system
+        text: "Pedrito: Hoy las ponemos con PIN, que es la cómoda. La otra, cuando haga falta."
+      - id: m8
+        speaker: player
+        thought: true
+        text: ¿Y él cuál usa?
+      - id: m9
+        speaker: system
+        text: "Pedrito: La mía no guarda nada. Ya te contaré."
+
+      # La contraseña extra (obligatoria) + anuncio del señuelo para el capítulo 9.
+      - id: ex1
+        speaker: system
+        text: "Pedrito: Y a las dos les ponemos una contraseña extra."
+      - id: ex2
+        speaker: system
+        text: "Pedrito: Esa la inventas tú. No te la doy yo ni nadie, y no va en la chapa. Las 12 con tu contraseña extra abren tu wallet. Sin ella, o con una letra cambiada, abren otra, vacía. Y la cajita no te avisa."
+      - id: ex3
+        speaker: system
+        text: "Pedrito: Así, si alguien encuentra la chapa, sin tu contraseña no se lleva nada. Pero si la olvidas tú, tú tampoco."
+      - id: ex4
+        speaker: system
+        text: "Pedrito: Que sea larga y que no tenga que ver contigo. Ni tu nombre ni tu fecha."
+      - id: ex5
+        speaker: system
+        text: "Pedrito: Y no me la digas. Apúntala en un papel y guárdalo lejos de la chapa."
+      - id: ex6
+        speaker: system
+        text: "Pedrito: Y tiene otro uso. Con otra contraseña, las mismas doce abren otra wallet, de señuelo. Eso te lo enseño otro día."
+
+      # Las palabras nacen delante de ti. Rolando sale al portal.
+      - id: n1
+        speaker: system
+        text: "Pedrito: Y no te fíes de mí tampoco. Las palabras nacen hoy, delante de ti. Si alguien te da una cajita con las palabras ya puestas, la cajita es suya, no tuya."
+      - id: n2
+        speaker: system
+        text: "Pedrito: Ahora, uno por uno. Rolando, espera fuera, que esto no se mira."
+      - id: n3
+        speaker: system
+        text: "Rolando: Voy al portal. Avísame."
+      - id: t1
+        speaker: player
+        thought: true
+        text: Como las 12 de Naranjita. Pero en una caja que nunca toca internet.
+        objective: Prepara tu cajita
+    next: s2-cajita
+
+  # Minijuego 1 (parte 1): encender, activar contraseña extra, crear wallet, ver las 12 palabras.
+  - id: s2-cajita
+    kind: minigame
+    minigame: la-cajita
+    next: s2-chapa
+
+  # Minijuego 2: estampar las cuatro primeras letras de cada palabra en la chapa de acero.
+  - id: s2-chapa
+    kind: minigame
+    minigame: la-chapa
+    next: s2-comprobar
+
+  # Minijuego 1 (parte 2): comprobar la chapa en cuatro rondas y escribir la contraseña extra.
+  - id: s2-comprobar
+    kind: minigame
+    minigame: la-cajita-comprobar
+    next: s2-conectar
+
+  # Conectar la cajita a Naranjita por cable y poner el PIN (el teléfono pregunta al servidor).
+  - id: s2-conectar
+    kind: phone
+    app: naranjita
+    device: cajita
+    link: cable
+    clock: "10:50"
+    battery: 71
+    skippable: false
+    lines:
+      - id: p1
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Esta chapa, con tu papel, es tu wallet. La cajita la puedes perder. Esto no lo puede ver nadie."
+      - id: p2
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Ahora, que tu teléfono la vea. Solo verla."
+      - id: h1
+        await: hw_add
+        hint: En Naranjita, Ajustes, Hardware wallet, Añadir. En la cajita, pon un PIN nuevo.
+      - id: p3
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Otro distinto al del teléfono."
+      - id: h2
+        await: hw_pin
+        hint: Pon un PIN de seis puntos en la cajita y repítelo.
+      - id: p4
+        speaker: system
+        aside: kiko
+        text: "Pedrito: ¿Viste? Para guardar el PIN, tu teléfono ha hablado con un servidor. Hoy hay datos."
+      - id: p5
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Lo que le pasó al teléfono deja mirar, no gastar. Con eso, tu teléfono ve lo que entra y lo que sale."
+      - id: p6
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Pero tampoco se enseña. Quien lo tenga ve todo lo que guardas."
+      - id: t1
+        speaker: player
+        thought: true
+        text: Si me roban el teléfono, ven cuánto tengo en la cajita. Pero no pueden sacarlo.
+      - id: p7
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Rolando, tu turno."
+      - id: t2
+        speaker: player
+        thought: true
+        text: Ahora me toca a mí esperar fuera.
+    next: s3-guardar
+
+  # === E3. Guardar (spec §4.3) ========================================================
+  # Cola tranquila (`calm`). 7 000 sats desde Lightning a la dirección de la cajita (comisión baja:
+  # 1 sat/vB = 140 sats). Comparar lo pegado con la pantallita (empieza en ✗).
+  - id: s3-guardar
+    kind: phone
+    app: naranjita
+    device: cajita
+    link: cable
+    clock: "11:10"
+    battery: 68
+    skippable: false
+    lines:
+      - id: m0
+        mempool: calm
+      - id: p1
+        speaker: system
+        aside: kiko
+        text: "Pedrito: ¿Cuánto vas a guardar?"
+      - id: p2
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Deja en el teléfono lo del día."
+      - id: p3
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Con mucho, se prueba primero con poco. Hoy, con esto, vale."
+        objective: Manda tus ahorros a la cajita
+
+      # Copiar la dirección de la tarjeta Cajita.
+      - id: a1
+        await: { copy_address: cajita }
+        hint: En la tarjeta Cajita, toca Recibir y Copiar.
+
+      # Enviar › On-chain › pegar › 7 000 › Lightning. Antes de elegir comisión, mirar La Cola.
+      - id: p4
+        speaker: system
+        aside: kiko
+        text: "Pedrito: ¿Tienes prisa?"
+      - id: t1
+        speaker: player
+        thought: true
+        text: No. Son ahorros. Pero antes de elegir, miro la cola.
+      - id: a2
+        await: { browser: lacola.kvola }
+        hint: Toca Ver la cola antes de elegir.
+      - id: t2
+        speaker: player
+        thought: true
+        text: Lo mismo que dice Naranjita. Con poca cola, hasta la baja entra pronto.
+      - id: p5
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Eso de sat/vB es lo que pagas por cada trocito de espacio que ocupa tu pago en el bloque. Mandes 7 000 o mandes un millón, ocupa lo mismo."
+
+      # Resumen: el motor encadena Enviar › On-chain (desde `a2` tras volver de La Cola) hasta el
+      # Resumen, donde se comprueba la dirección en la cajita (`a3`, empieza en ✗) antes de confirmar
+      # el envío (`a4`, `send_onchain`).
+      - id: p6
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Esa es la que pegaste. ¿Y si el teléfono la cambió al copiar? Pídesela a la cajita."
+      - id: a3
+        await: hw_receive_check
+        hint: En el Resumen, toca Ver en la cajita. Compara lo que pegaste con la pantallita.
+      - id: t3
+        speaker: player
+        thought: true
+        text: La misma. La que pegué es la de la cajita.
+      - id: a4
+        await:
+          send_onchain:
+            to: cajita
+            amount: 7000
+            source: lightning
+            fee: low
+            fee_wrong_set: { alta_tentado: 1 }
+        hint: Toca Enviar para mandar los 7 000 sats a tu cajita.
+      - id: t4
+        speaker: player
+        thought: true
+        text: Pendiente. Como lo de Rolando con Tomás. Pero hoy nadie espera por esto.
+
+      # Entra el bloque.
+      - id: b1
+        block: 1
+        speaker: system
+        text: Un rato después.
+      - id: t5
+        speaker: player
+        thought: true
+        text: En la cajita. Y la llave, dentro.
+
+      # Rolando hará lo mismo después de almorzar.
+      - id: r1
+        speaker: system
+        aside: rolando
+        text: "Rolando: Yo lo mando después de almorzar. Con la más baja."
+      - id: r2
+        speaker: system
+        aside: rolando
+        text: "Rolando: ¿Qué me miras? Hoy no hay turbina esperando."
+      - id: t6
+        speaker: player
+        thought: true
+        text: Tiene razón. Esta vez, la baja está bien.
+    next: s4-sacar
+
+  # === E4. Probar que se puede sacar (spec §4.4) ======================================
+  # La cola ya se llena (`full`) sin aviso; el jugador no vuelve a mirarla.
+  - id: s4-sacar
+    kind: phone
+    app: naranjita
+    device: cajita
+    link: cable
+    clock: "1:15"
+    battery: 61
+    lines:
+      - id: m0
+        mempool: full
+      - id: p1
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Una cajita de la que nunca has sacado, no sabes si te deja sacar."
+      - id: p2
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Manda un poco de vuelta a tu teléfono. A la cadena de tu Naranjita."
+        objective: Prueba a sacar de la cajita
+    next: s4-firma
+
+  # Minijuego 3: "La firma" (la trampa del teléfono de pruebas + 1 000 sats a Naranjita con baja).
+  - id: s4-firma
+    kind: minigame
+    minigame: la-firma
+    next: s4-despues-firma
+
+  - id: s4-despues-firma
+    kind: phone
+    app: naranjita
+    lines:
+      - id: t1
+        speaker: player
+        thought: true
+        text: El resto vuelve a la cajita, a otra dirección suya. Ahora, a esperar el bloque.
+    next: s5-tarde
+
+  # === E5. La tarde (spec §4.5) =======================================================
+  # Tres bloques de la tarde salen sin el pago de prueba (cola `full`, ofrece 2 y la raya es 4).
+  - id: s5-tarde
+    kind: phone
+    app: home
+    clock: "5:30"
+    battery: 52
+    skippable: false
+    lines:
+      - id: b0
+        block: 3
+        objective: null
+      - id: r1
+        speaker: system
+        notify: teveotodus
+        from: Rolando
+        text: Lo mío sigue en Pendiente. ¿El tuyo?
+      - id: r2
+        speaker: system
+        notify: teveotodus
+        from: Rolando
+        text: Otra vez lo mismo. Con la más baja.
+      - id: g1
+        speaker: system
+        notify: teveotodus
+        from: Grupo del barrio
+        sender: Mayra
+        text: Esta noche cortan la luz otra vez. Pasamos el rato en el portal de Rolando. Traigan los cuadernos.
+
+      # Ver el pendiente en la tarjeta Cajita y abrir La Cola.
+      - id: a1
+        await: { app: naranjita }
+        hint: Abre Naranjita y entra en la tarjeta Cajita.
+      - id: a2
+        await: { browser: lacola.kvola }
+        hint: Abre la tarjeta Cajita, toca el pago pendiente y toca Ver en La Cola.
+      - id: t1
+        speaker: player
+        thought: true
+        text: Esta mañana con 1 entraba. Ahora hacen falta 4.
+      - id: t2
+        speaker: player
+        thought: true
+        text: La miré esta mañana, no ahora. Antes de pagar, se mira la cola de ese momento.
+      - id: t3
+        speaker: player
+        thought: true
+        text: Ya han salido tres bloques, y ninguno me llevó. Los que pagan más le pasan por delante.
+
+      # TeVeoTodus con Rolando.
+      - id: r3
+        speaker: system
+        notify: teveotodus
+        from: Rolando
+        text: ¿Lo perdí?
+        await: notification
+        hint: Toca el aviso de Rolando.
+      - id: r4
+        speaker: player
+        from: Rolando
+        text: No. Sigue en la cola. No es pagado, pero tampoco perdido.
+      - id: r5
+        speaker: system
+        from: Rolando
+        text: Pues que espere. Hoy no le debo a nadie.
+
+      # Susurro con Faro + P2 (spec §10).
+      - id: s1
+        await: { app: susurro }
+        hint: Abre Susurro y cuéntale a Faro lo que pasó.
+      - id: f1
+        speaker: player
+        text: Mandé por la cadena una prueba con la comisión baja. Miré la cola por la mañana, cuando estaba vacía, y no la volví a mirar. Ahora está llena y mi pago no entra.
+      - id: f2
+        speaker: player
+        text: A Rolando le pasa igual.
+      - id: q2
+        speaker: guide
+        text: ¿Y quién decide qué entra en el bloque?
+      - id: c2
+        choices:
+          - text: El que llegó primero a la cola.
+            goto: p2b
+          - text: Los que mandan más sats.
+            goto: p2c
+          - text: Quien escribe el bloque, el minero. Mete primero los pagos que más ofrecen por cada trocito de espacio.
+            goto: p2a
+      - id: p2a
+        speaker: player
+        text: Quien escribe el bloque, el minero. Mete primero los pagos que más ofrecen por cada trocito de espacio.
+        goto: p2ok
+      - id: p2b
+        speaker: player
+        text: El que llegó primero a la cola.
+      - id: p2b2
+        speaker: guide
+        text: En esta cola no cuenta quién llegó antes. Salen bloques nuevos y el que paga poco sigue esperando.
+        goto: c2
+      - id: p2c
+        speaker: player
+        text: Los que mandan más sats.
+      - id: p2c2
+        speaker: guide
+        text: El tamaño del importe no te pone delante. Si ofrece poco por su espacio, espera igual.
+        goto: c2
+      - id: p2ok
+        speaker: guide
+        text: Exacto. Es una cola. Pero en esta cola no se pregunta quién es el último.
+      - id: f3
+        speaker: guide
+        text: Esta noche, en el portal, míralo con los cuadernos.
+    next: s6-portal
+
+  # === E6. El portal (spec §4.6) ======================================================
+  # Sin corriente. Reutiliza el fondo del portal del capítulo 2.
+  - id: s6-portal
+    kind: comic
+    image: 02-everyones-ledger/IMG-002
+    lines:
+      - id: l1
+        speaker: system
+        text: Sin corriente. En el portal de Rolando, la lámpara y los cuadernos.
+      - id: l2
+        speaker: system
+        text: "Mayra: Aquí se fue la luz. La cadena sigue."
+      - id: l3
+        speaker: system
+        text: "Mayra: Vamos a jugar a la cola de los pagos. Pero la página solo tiene sitio para ocho líneas."
+      - id: l4
+        speaker: system
+        text: "Yosvany: ¿Y quién es el último?"
+      - id: l5
+        speaker: system
+        text: "Mayra: Aquí no hay último. Ya verás."
+    next: s6-subasta
+
+  # Minijuego 4: "La subasta de la mempool" (rondas 1, 2 y 3).
+  - id: s6-subasta
+    kind: minigame
+    minigame: la-subasta
+    next: s7-no-abre
+
+  # === E7. La cajita no abre, acelerar o esperar, la carta y la chapa (spec §4.7) =====
+  # El servidor de la cajita no contesta (`cajita_server: down`), pero el teléfono sí tiene datos.
+  - id: s7-no-abre
+    kind: phone
+    app: home
+    device: cajita
+    link: cable
+    clock: "9:30"
+    battery: 42
+    skippable: false
+    lines:
+      - id: srv0
+        cajita_server: down
+        speaker: system
+        text: En casa. Volvió la corriente.
+      - id: r1
+        speaker: system
+        notify: teveotodus
+        from: Rolando
+        text: Fui a mirar la cajita y no abre. Y el PIN lo puse bien, te lo juro.
+      - id: r2
+        speaker: system
+        notify: teveotodus
+        from: Rolando
+        text: ¿La tuya abre?
+        objective: Mira si abre tu cajita
+
+      # Conectar el cable e intentar abrir la cajita con el PIN (el servidor no contesta).
+      - id: a1
+        await: hw_cable
+        hint: Conecta el cable y pon el PIN de la cajita.
+      - id: a2
+        await: hw_unlock
+        hint: Pon el PIN de la cajita. Si no contesta el servidor, prueba a reintentar y luego elige No.
+      - id: t1
+        speaker: player
+        thought: true
+        text: El PIN está bien. Y no abre.
+      - id: t2
+        speaker: player
+        thought: true
+        text: ¿Y lo que hay dentro?
+
+      # Susurro a Pedrito. Dos causas posibles y una salida (VPN), sin afirmar bloqueo.
+      - id: s1
+        await: { app: susurro }
+        hint: Abre Susurro y escríbele a Pedrito.
+      - id: j1
+        speaker: player
+        from: Pedrito
+        text: Pedrito, la cajita no abre. El PIN está bien. A Rolando le pasa igual.
+      - id: p1
+        speaker: system
+        from: Pedrito
+        text: No es la cajita. Es el servidor, que esta noche no contesta. Puede estar caído, o que desde aquí no lo dejen pasar, o que necesites una VPN.
+      - id: p2
+        speaker: system
+        from: Pedrito
+        text: No perdiste nada. Lo de dentro sigue ahí, y tus palabras están en la chapa.
+      - id: p3
+        speaker: system
+        from: Pedrito
+        text: Y no gastaste intentos. Sin respuesta del servidor, la cajita ni siquiera prueba tu PIN.
+      - id: p4
+        speaker: system
+        from: Pedrito
+        text: Por eso la mía no guarda nada. Opciones, Sin guardar. Le escribes las palabras con los botones, firma y, al apagarla, se le olvidan.
+      - id: p5
+        speaker: system
+        from: Pedrito
+        text: Coge la chapa y tu papel. La primera vez se tarda.
+      - id: p6
+        speaker: system
+        from: Pedrito
+        text: Lo de Rolando se lo miro mañana en el taller.
+        objective: Usa la cajita sin guardar
+    next: s7-dos-botones
+
+  # Minijuego 5: "Dos botones" (entrar sin guardar: palabra 1 a mano, elipsis, contraseña extra).
+  - id: s7-dos-botones
+    kind: minigame
+    minigame: dos-botones
+    next: s7-acelerar
+
+  # Acelerar o esperar el pago de prueba (desde la tarjeta Cajita). Las dos opciones valen.
+  - id: s7-acelerar
+    kind: phone
+    app: naranjita
+    device: cajita
+    link: cable
+    clock: "9:40"
+    battery: 40
+    skippable: false
+    lines:
+      - id: t1
+        speaker: player
+        thought: true
+        text: Sin servidor y sin PIN. La chapa, mi papel y yo.
+        objective: Decide qué haces con tu pago atascado
+      - id: t2
+        speaker: player
+        thought: true
+        text: Como en el portal. El mismo pago, con más comisión.
+      - id: c1
+        choices:
+          - text: Acelerar el pago en la tarjeta Cajita
+            goto: ac1
+          - text: Esperar a que baje la cola
+            goto: es1
+
+      # Rama Acelerar: 4 sat/vB (560 sats). Firma en la cajita sin PIN (ya abierta).
+      - id: ac1
+        set: { acelero: 1 }
+        await:
+          accelerate:
+            fee: normal
+            high_think: "¿El doble, para mandarme 1 000 a mí? Con 4 entra."
+        hint: En la tarjeta Cajita, toca el pago pendiente, Acelerar y elige Normal (4 sat/vB).
+      - id: ac2
+        await: { sign: { device: cajita } }
+        hint: Mira la pantallita de la cajita, firma con los dos botones a la vez en ✓ y toca Enviar.
+      - id: ac3
+        block: 1
+      - id: ac4
+        speaker: player
+        thought: true
+        text: Firmado otra vez. Y la llave sin salir de la cajita.
+        goto: fin
+
+      # Rama Esperar: el pago entrará pasadas las once, cuando baje la cola.
+      - id: es1
+        set: { acelero: 0 }
+        speaker: player
+        thought: true
+        text: No tengo prisa. Es mío y va a mi teléfono.
+      - id: es2
+        speaker: player
+        thought: true
+        text: Cuando baje la cola, entra.
+      - id: es3
+        speaker: player
+        thought: true
+        text: Por lo menos ya sé que abre sin el servidor.
+
+      - id: fin
+        objective: null
+    next: s7-modo
+
+  # Decisión D2: ¿cómo dejas la cajita desde mañana? Las dos valen (spec §10 y §17.5).
+  # Con PIN (`stored`): no se borra nada. Sin guardar (`temporary`): Restablecer + volver a
+  # activar la contraseña extra (`hw_passphrase_on`).
+  - id: s7-modo
+    kind: phone
+    app: naranjita
+    device: cajita
+    link: cable
+    clock: "9:50"
+    battery: 38
+    skippable: false
+    lines:
+      - id: t1
+        speaker: player
+        thought: true
+        text: ¿Y mañana? ¿La dejo con PIN o sin guardar?
+      - id: d2
+        choices:
+          - text: Con PIN, como esta mañana
+            goto: pin1
+          - text: Sin guardar nada. Cada vez, con la chapa, mi papel y los dos botones
+            goto: tmp1
+
+      # Rama Con PIN (`stored`).
+      - id: pin1
+        set: { cajita_modo: stored }
+        speaker: system
+        notify: susurro
+        from: Pedrito
+        text: Vale. Es la cómoda. Pero ya sabes de quién depende.
+      - id: pin2
+        speaker: system
+        notify: susurro
+        from: Pedrito
+        text: Si otra noche no abre, Opciones, Sin guardar, la chapa y tu papel.
+      - id: pin3
+        speaker: player
+        thought: true
+        text: Cuando la desenchufe, se olvida lo de esta noche. Lo guardado sigue dentro, con su PIN.
+        goto: fin
+
+      # Rama Sin guardar (`temporary`): Restablecer y volver a activar la contraseña extra.
+      - id: tmp1
+        set: { cajita_modo: temporary }
+        speaker: system
+        notify: susurro
+        from: Pedrito
+        text: Eso. Más lenta, pero no le pides permiso a nadie.
+      - id: tmp2
+        speaker: system
+        notify: susurro
+        from: Pedrito
+        text: Pero quítale lo guardado. Si no, sigue dentro, cerrado, y quien se la lleve tiene algo que intentar.
+      - id: tmp3
+        speaker: system
+        notify: susurro
+        from: Pedrito
+        text: Opciones, Dispositivo, Restablecer. Te pide un número, para que no lo hagas sin querer.
+      - id: tmp4
+        speaker: system
+        notify: susurro
+        from: Pedrito
+        text: Y no la dejes por ahí. Si alguien le cambia el programa, la próxima vez que le escribas las palabras se las lleva.
+        objective: Restablece tu cajita y vuelve a activar la contraseña extra
+      # REVISAR: permitir Opciones › Dispositivo › Restablecer desde Activa (o desenchufar primero,
+      # coherente con spec 09).
+      - id: tmp5
+        await: hw_reset
+        hint: En la cajita, Opciones, Dispositivo, Restablecer. Escribe el número que te enseña.
+      - id: tmp6
+        speaker: player
+        thought: true
+        text: Dentro, nada. Las palabras, en la chapa.
+      - id: tmp7
+        speaker: system
+        notify: susurro
+        from: Pedrito
+        text: Restablecer también le quita lo de la contraseña extra. Opciones, Contraseña extra, Siempre.
+      - id: tmp8
+        await: hw_passphrase_on
+        hint: En la cajita, Opciones, Contraseña extra, Siempre.
+
+      - id: fin
+        objective: null
+    next: s7-carta-aviso
+
+  # Rolando piensa en su hijo: la carta cerrada, sin las palabras.
+  - id: s7-carta-aviso
+    kind: phone
+    app: home
+    clock: "10:10"
+    battery: 36
+    lines:
+      - id: r1
+        speaker: system
+        notify: teveotodus
+        from: Rolando
+        text: El mío no lo toco. Que entre cuando quiera.
+      - id: r2
+        speaker: system
+        notify: teveotodus
+        from: Rolando
+        text: Oye, {nombre}, ¿y si un día me pasa algo? Mi hijo no sabe nada de esto.
+        await: notification
+        hint: Toca el aviso de Rolando.
+    next: s7-carta
+
+  # Viñeta IMG-002: la mano de Rolando escribiendo la carta junto a su taza.
+  # El jugador elige dos cosas buenas para poner en la carta; las 12 palabras se frenan siempre.
+  - id: s7-carta
+    kind: comic
+    image: IMG-002
+    skippable: false
+    lines:
+      - id: l1
+        speaker: system
+        text: "Rolando: Le voy a dejar una carta, cerrada."
+      - id: l2
+        speaker: system
+        text: "Rolando: ¿Qué le pongo?"
+
+      # Primera elección (cualquiera de las tres buenas pasa a elegir una segunda).
+      - id: c1
+        choices:
+          - text: Que hay una cajita con sats, y para qué sirve.
+            goto: r_s1
+          - text: Dónde están la chapa y el papel de la contraseña extra, cada uno en su sitio.
+            goto: r_s2
+          - text: Que pregunte a Pedrito cómo se usa.
+            goto: r_s3
+          - text: Las 12 palabras, por si acaso.
+            goto: r_mal1
+      - id: r_mal1
+        speaker: player
+        thought: true
+        text: Entonces la carta es otra chapa. Y una carta se abre.
+        goto: c1
+
+      # Segunda elección según lo elegido primero.
+      - id: r_s1
+        speaker: system
+        text: "Rolando: Apuntado. ¿Y qué más le pongo?"
+      - id: c2a
+        choices:
+          - text: Dónde están la chapa y el papel de la contraseña extra, cada uno en su sitio.
+            goto: ok
+          - text: Que pregunte a Pedrito cómo se usa.
+            goto: ok
+          - text: Las 12 palabras, por si acaso.
+            goto: r_mal2a
+      - id: r_mal2a
+        speaker: player
+        thought: true
+        text: Entonces la carta es otra chapa. Y una carta se abre.
+        goto: c2a
+
+      - id: r_s2
+        speaker: system
+        text: "Rolando: Apuntado. ¿Y qué más le pongo?"
+      - id: c2b
+        choices:
+          - text: Que hay una cajita con sats, y para qué sirve.
+            goto: ok
+          - text: Que pregunte a Pedrito cómo se usa.
+            goto: ok
+          - text: Las 12 palabras, por si acaso.
+            goto: r_mal2b
+      - id: r_mal2b
+        speaker: player
+        thought: true
+        text: Entonces la carta es otra chapa. Y una carta se abre.
+        goto: c2b
+
+      - id: r_s3
+        speaker: system
+        text: "Rolando: Apuntado. ¿Y qué más le pongo?"
+      - id: c2c
+        choices:
+          - text: Que hay una cajita con sats, y para qué sirve.
+            goto: ok
+          - text: Dónde están la chapa y el papel de la contraseña extra, cada uno en su sitio.
+            goto: ok
+          - text: Las 12 palabras, por si acaso.
+            goto: r_mal2c
+      - id: r_mal2c
+        speaker: player
+        thought: true
+        text: Entonces la carta es otra chapa. Y una carta se abre.
+        goto: c2c
+
+      - id: ok
+        speaker: system
+        text: "Rolando: Que exista, que tiene contraseña extra y dónde buscar cada cosa. Las palabras y la contraseña, no."
+      - id: ok2
+        speaker: system
+        text: "Rolando: Y la carta, en casa de mi hermana. La chapa y el papel, cada uno en su sitio."
+    next: s7-chapa-papel
+
+  # Dónde guardas tu chapa y tu papel; pasadas las once baja la cola; desenchufar la cajita.
+  - id: s7-chapa-papel
+    kind: phone
+    app: home
+    device: cajita
+    link: cable
+    clock: "11:10"
+    battery: 35
+    skippable: false
+    lines:
+      # Dónde va tu chapa.
+      - id: ch0
+        speaker: player
+        thought: true
+        text: ¿Y la mía, dónde?
+      - id: ch1
+        choices:
+          - text: En la misma bolsa que la cajita
+            goto: ch_mal1
+          - text: Lejos de la cajita, en un sitio seco que solo sepa yo
+            goto: ch_ok
+          - text: En casa de Rolando, que es de confianza
+            goto: ch_mal2
+      - id: ch_mal1
+        speaker: player
+        thought: true
+        text: Si se llevan una, se llevan las dos. Y la chapa es la mitad de mi wallet.
+        goto: ch1
+      - id: ch_mal2
+        speaker: player
+        thought: true
+        text: Cada sitio más es otra puerta. Y Rolando ya tiene bastante con la suya.
+        goto: ch1
+      - id: ch_ok
+        speaker: player
+        thought: true
+        text: En una bolsa de nailon, que no la toque la humedad. La saco cuando tenga que firmar. Y la cajita, en otro sitio.
+
+      # Dónde va el papel de la contraseña extra.
+      - id: pa0
+        speaker: player
+        thought: true
+        text: ¿Y la contraseña extra?
+      - id: pa1
+        choices:
+          - text: Estamparla en la chapa, debajo de las palabras
+            goto: pa_mal1
+          - text: Solo en mi cabeza, sin papel
+            goto: pa_mal2
+          - text: En un papel, lejos de la chapa, en otro sitio
+            goto: pa_ok
+      - id: pa_mal1
+        speaker: player
+        thought: true
+        text: Entonces la chapa sola lo abre todo otra vez.
+        goto: pa1
+      - id: pa_mal2
+        speaker: player
+        thought: true
+        text: ¿Y si un día se me olvida? Sin ella, las 12 abren otra wallet, vacía.
+        goto: pa1
+      - id: pa_ok
+        speaker: player
+        thought: true
+        text: En la cabeza y en el papel. Y el papel, donde no esté la chapa.
+
+      # Pasadas las once, la cola baja (en las dos ramas, spec §4.7 paso 13).
+      - id: b1
+        mempool: calm
+        block: 1
+        speaker: system
+        text: Pasadas las once de la noche, la cola baja.
+      - id: b2
+        if: "acelero == 0"
+        speaker: player
+        thought: true
+        text: Entró. Sin tocar nada.
+
+      # Desenchufar la cajita.
+      - id: u1
+        await: hw_unplug
+        hint: Desenchufa el cable de la cajita.
+      - id: u2
+        if: "cajita_modo == temporary"
+        speaker: player
+        thought: true
+        text: Apagada. Y dentro, nada.
+      - id: u3
+        if: "cajita_modo == stored"
+        speaker: player
+        thought: true
+        text: Apagada. Lo de esta noche, olvidado. Lo guardado, con su PIN.
+    next: s8-faro
+
+  # === E8. Faro lo ordena y cierre (spec §4.8) ========================================
+  - id: s8-faro
+    kind: phone
+    app: susurro
+    hud: salary
+    clock: "11:30"
+    battery: 33
+    skippable: false
+    lines:
+      - id: m1
+        if: "salto == 0"
+        salary: 2026-03-compra
+      - id: m2
+        if: "salto == 1"
+        salary: 2026-06-compra
+      - id: m3
+        if: "salto == 2"
+        salary: 2026-09-compra
+
+      # El jugador le cuenta el día a Faro.
+      - id: j1
+        speaker: player
+        text: Ya tengo cajita. Las palabras nacieron dentro y las estampé en una chapa de acero.
+      - id: j2
+        speaker: player
+        text: Y le puse una contraseña extra. Está en un papel, lejos de la chapa.
+      - id: j3
+        speaker: player
+        text: Mandé mis ahorros por la cadena, con la baja. Había poca cola. Y saqué una prueba firmando en la cajita, sin volver a mirar la cola.
+      - id: j4a
+        if: "acelero == 1"
+        speaker: player
+        text: La prueba se quedó atascada y la aceleré.
+      - id: j4b
+        if: "acelero == 0"
+        speaker: player
+        text: La prueba se quedó atascada. Esperé y entró.
+      - id: j5a
+        if: "cajita_modo == temporary"
+        speaker: player
+        text: Y esta noche la cajita no abría con el PIN, porque un servidor no contestaba. Ahora no guarda nada. Le escribo las palabras cuando la uso.
+      - id: j5b
+        if: "cajita_modo == stored"
+        speaker: player
+        text: Y esta noche la cajita no abría con el PIN, porque un servidor no contestaba. La dejé con PIN. Pero ya sé abrirla sin servidor, con la chapa y mi papel.
+
+      # P3 (spec §10).
+      - id: q3
+        speaker: guide
+        text: Si mañana se rompe la cajita, ¿qué pierdes?
+      - id: c3
+        choices:
+          - text: Todo lo que tenía dentro.
+            goto: p3b
+          - text: Nada. Con la chapa y mi contraseña extra, la uso en otra.
+            goto: p3a
+          - text: Lo que no tenía confirmado.
+            goto: p3c
+      - id: p3a
+        speaker: player
+        text: Nada. Con la chapa y mi contraseña extra, la uso en otra.
+        goto: p3ok
+      - id: p3b
+        speaker: player
+        text: Todo lo que tenía dentro.
+      - id: p3b2
+        speaker: guide
+        text: Lo que importa está en la chapa y en tu papel. La cajita se cambia por otra.
+        goto: c3
+      - id: p3c
+        speaker: player
+        text: Lo que no tenía confirmado.
+      - id: p3c2
+        speaker: guide
+        text: Lo que importa está en la chapa y en tu papel. La cajita se cambia por otra.
+        goto: c3
+      - id: p3ok
+        speaker: guide
+        text: Eso.
+
+      # P4 (spec §10).
+      - id: q4
+        speaker: guide
+        text: ¿Y si alguien encuentra la chapa?
+      - id: c4
+        choices:
+          - text: Nada. Sin el PIN de la cajita no puede.
+            goto: p4b
+          - text: Se lo lleva todo, aunque no tenga mi contraseña extra.
+            goto: p4c
+          - text: Sin mi contraseña extra abre una wallet vacía. Igual va escondida, una contraseña fácil se adivina.
+            goto: p4a
+      - id: p4a
+        speaker: player
+        text: Sin mi contraseña extra abre una wallet vacía. Igual va escondida, una contraseña fácil se adivina.
+        goto: p4ok
+      - id: p4b
+        speaker: player
+        text: Nada. Sin el PIN de la cajita no puede.
+      - id: p4b2
+        speaker: guide
+        text: El PIN es de la cajita. Con las palabras, se hace otra.
+        goto: c4
+      - id: p4c
+        speaker: player
+        text: Se lo lleva todo, aunque no tenga mi contraseña extra.
+      - id: p4c2
+        speaker: guide
+        text: Las 12 sin tu contraseña extra abren otra wallet, vacía.
+        goto: c4
+      - id: p4ok
+        speaker: guide
+        text: Exacto.
+
+      # P5 (spec §10).
+      - id: q5
+        speaker: guide
+        text: ¿Y para qué firmar en la cajita y no en el teléfono?
+      - id: c5
+        choices:
+          - text: Porque es más rápido.
+            goto: p5b
+          - text: Porque así no se paga comisión.
+            goto: p5c
+          - text: Porque la llave nunca sale de la cajita, y su pantalla me enseña a dónde va el pago de verdad.
+            goto: p5a
+      - id: p5a
+        speaker: player
+        text: Porque la llave nunca sale de la cajita, y su pantalla me enseña a dónde va el pago de verdad.
+        goto: p5ok
+      - id: p5b
+        speaker: player
+        text: Porque es más rápido.
+      - id: p5b2
+        speaker: guide
+        text: Más rápido no es. Y lo que protege no es el tiempo, es que la llave no sale de ahí.
+        goto: c5
+      - id: p5c
+        speaker: player
+        text: Porque así no se paga comisión.
+      - id: p5c2
+        speaker: guide
+        text: Comisión pagaste igual. La cajita no quita comisiones, te enseña lo que firmas.
+        goto: c5
+      - id: p5ok
+        speaker: guide
+        text: Eso. La cajita se puede romper. La chapa no se puede enseñar.
+
+      # Gancho del capítulo 9 y banner final de Rolando.
+      - id: f4
+        speaker: guide
+        text: Ya sabes recibir, enviar, guardar y desconfiar. Te queda lo último.
+      - id: r1
+        speaker: system
+        notify: teveotodus
+        from: Rolando
+        text: Entró. Pasadas las once de la noche. Sin turbina y sin prisa.
+      - id: t1
+        speaker: player
+        thought: true
+        text: ¿Lo último?
+        objective: null
+    next: s8-fin
+
+  - id: s8-fin
+    kind: comic
+    title_card: true
+    lines:
+      - id: l1
+        speaker: system
+        text: Fin del capítulo 8
+    next: s8-capitulo9
+
+  # Portada del capítulo 9, "Faro" (IMG-005, provisional hasta aprobar la spec del capítulo 9):
+  # amanecer sobre el barrio con ventanas naranjas y un faro al fondo. Sin figuras ni texto.
+  - id: s8-capitulo9
+    kind: comic
+    image: IMG-005
+    lines:
+      - id: l1
+        speaker: system
+        text: "Capítulo 9: Faro"
+    next: end

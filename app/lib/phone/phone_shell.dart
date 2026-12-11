@@ -404,7 +404,11 @@ class PhoneShell extends StatelessWidget {
                         _Choices(
                           choices: choices,
                           onChoose: e.choose,
-                          dark: e.scene.kind == 'comic' || e.screenApp == 'susurro',
+                          style: e.scene.kind == 'comic' || e.screenApp == 'susurro'
+                              ? _ChoicesStyle.susurro
+                              : e.screenApp == 'mostron'
+                              ? _ChoicesStyle.mostron
+                              : _ChoicesStyle.teveotodus,
                         ),
                       if (phoneNav)
                         _NavBar(
@@ -1133,18 +1137,80 @@ class _Banner extends StatelessWidget {
   }
 }
 
+class _ChoicesStyle {
+  const _ChoicesStyle({
+    required this.bg,
+    required this.fg,
+    required this.border,
+    this.borderWidth = 1,
+    this.buttonBg,
+    this.overlay,
+    this.topBorder,
+    this.padding = const EdgeInsets.fromLTRB(12, 10, 12, 6),
+    this.buttonPadding,
+    this.fontWeight,
+  });
+
+  final Color bg, fg, border;
+  final double borderWidth;
+  final Color? buttonBg, overlay, topBorder;
+  final EdgeInsets padding;
+  final EdgeInsets? buttonPadding;
+  final FontWeight? fontWeight;
+
+  static const teveotodus = _ChoicesStyle(bg: DColors.tvtBg, fg: DColors.tvtRedDark, border: DColors.tvtRed);
+
+  static const susurro = _ChoicesStyle(bg: DColors.susBar, fg: DColors.susText, border: Color(0xFF4A5056));
+
+  static final mostron = _ChoicesStyle(
+    bg: MoColors.bg,
+    fg: MoColors.text,
+    border: MoColors.lime.withValues(alpha: 0.7),
+    borderWidth: 1.4,
+    buttonBg: MoColors.card,
+    overlay: MoColors.lime.withValues(alpha: 0.12),
+    topBorder: MoColors.muted.withValues(alpha: 0.22),
+    padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+    buttonPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+    fontWeight: FontWeight.w500,
+  );
+}
+
 class _Choices extends StatelessWidget {
-  const _Choices({required this.choices, required this.onChoose, required this.dark});
+  const _Choices({required this.choices, required this.onChoose, required this.style});
 
   final List<String> choices;
   final void Function(int) onChoose;
-  final bool dark;
+  final _ChoicesStyle style;
 
   @override
   Widget build(BuildContext context) {
+    final buttonStyle =
+        OutlinedButton.styleFrom(
+          backgroundColor: style.buttonBg,
+          foregroundColor: style.fg,
+          side: BorderSide(color: style.border, width: style.borderWidth),
+          minimumSize: const Size.fromHeight(46),
+          padding: style.buttonPadding,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        ).copyWith(
+          overlayColor: style.overlay == null
+              ? null
+              : WidgetStateProperty.resolveWith(
+                  (s) => s.contains(WidgetState.pressed) || s.contains(WidgetState.focused)
+                      ? style.overlay
+                      : s.contains(WidgetState.hovered)
+                      ? style.overlay!.withValues(alpha: 0.08)
+                      : null,
+                ),
+        );
     return Container(
-      color: dark ? DColors.susBar : DColors.tvtBg,
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+      key: const ValueKey('choices-tray'),
+      decoration: BoxDecoration(
+        color: style.bg,
+        border: style.topBorder == null ? null : Border(top: BorderSide(color: style.topBorder!, width: 1)),
+      ),
+      padding: style.padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1153,14 +1219,13 @@ class _Choices extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 6),
               child: OutlinedButton(
                 key: ValueKey('choice-$i'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: dark ? DColors.susText : DColors.tvtRedDark,
-                  side: BorderSide(color: dark ? const Color(0xFF4A5056) : DColors.tvtRed),
-                  minimumSize: const Size.fromHeight(46),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-                ),
+                style: buttonStyle,
                 onPressed: () => onChoose(i),
-                child: Text(choices[i], style: const TextStyle(fontSize: 15.5)),
+                child: Text(
+                  choices[i],
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 15.5, fontWeight: style.fontWeight),
+                ),
               ),
             ),
         ],

@@ -33,7 +33,7 @@
 # capítulo en curso. Sin entrada para ese capítulo o antes, el bloque no sale. Cada versión es la
 # que ofrece Apklisto en ese capítulo (`phone.store[].version` o `copies[].version`).
 published:
-  naranjita: { 1: "1.0", 2: "1.1", 3: "1.2", 4: "1.3", 6: "1.4" }
+  naranjita: { 1: "1.0", 2: "1.1", 3: "1.2", 4: "1.3", 6: "1.4", 8: "1.5" }
   naranjita-max: { 1: "6.6" }
   maranon: { 5: "1.0" }
   mostron: { 6: "1.0" }

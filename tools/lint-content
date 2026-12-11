@@ -35,7 +35,8 @@ PLACEHOLDERS = {"nombre", "salario", "ln_address", "fichas", "hueco"}
 RESERVED_TARGETS = {"end", "lose"}         # Destinos especiales de goto/next (script.md §1)
 LINE_ACTIONS = ("text", "quote", "choices", "await", "salary", "effect", "objective", "receive", "confirm", "block", "set",
                 "goto", "new_phone", "seed_word", "receive_ln", "receive_ln_fail", "network", "mint_down",
-                "counterpart_marks", "tuzona_income", "tuzona_outgoing", "receive_ln_address", "joined")
+                "counterpart_marks", "tuzona_income", "tuzona_outgoing", "receive_ln_address", "joined",
+                "mempool", "cajita_server")
 CLOCK_RE = re.compile(r"(1[0-2]|[1-9]):[0-5]\d")   # "H:MM", reloj de 12 horas (script.md §2.4)
 OBJECTIVE_MAX = 40                          # Aviso si el objetivo pasa de unos 40 caracteres (script.md §10)
 LINE_EFFECTS = {"glitch", "melt", "crack"}
@@ -45,21 +46,27 @@ AWAIT_SIMPLE = {"tap", "notification", "pay", "retry", "card", "copy_address", "
                 "tx_details", "view_block", "find_tx", "create_wallet", "wipe_wallet", "restore_wallet",
                 "scan", "pay_invoice", "ln_details", "try_pay", "paste_invoice",
                 "submit_invoice", "fiat_sent", "rate", "lock", "release", "release_attempt", "tuzona_movements",
-                "copy_ln_address", "hang_up"}
+                "copy_ln_address", "hang_up",
+                "unlock_pin", "hw_cable", "hw_passphrase_on", "hw_add", "hw_pin", "hw_receive_check",
+                "hw_unlock", "hw_reset", "hw_unplug"}
 MARANON_ACTIONS = ("add_mint", "mint_tokens", "melt_quote", "melt")   # Marañón (script.md §6, capítulo 5)
 LN_ACTIONS = ("open_channel", "create_invoice", "scan", "pay_invoice", "ln_details")   # Naranjita 1.3 (script.md §6)
 WALLET_ACTIONS = ("create_wallet", "wipe_wallet", "restore_wallet")   # Naranjita 1.2 (script.md §6)
 AWAIT_KEYED = {"app", "install", "alias", "uninstall", "update", "barter", "open_channel", "create_invoice",
                "add_mint", "mint_tokens", "melt_quote", "melt", "open_order", "take_order", "create_order",
                "create_ln_address", "choose_node", "have_tokens", "have_room",
-               "block", "call", "bluetooth", "settings", "browser", "browser_bar"}   # Capítulo 7 (script.md §6)
+               "block", "call", "bluetooth", "settings", "browser", "browser_bar",   # Capítulo 7 (script.md §6)
+               "browser_search", "copy_address", "send_onchain", "accelerate", "sign"}   # Capítulo 8
 AWAIT_NO_TEXT = {"copy_address", "paste", "send", "tx_details", "view_block", "find_tx",
                  "create_wallet", "wipe_wallet", "restore_wallet", *LN_ACTIONS, "try_pay", "paste_invoice",
                  "add_mint", "mint_tokens", "melt_quote", "melt",
                  "submit_invoice", "fiat_sent", "rate", "lock", "release", "release_attempt",
                  "tuzona_movements", "create_ln_address", "copy_ln_address", "choose_node",
                  "have_tokens", "have_room",
-                 "block", "call", "hang_up", "bluetooth", "settings", "browser", "browser_bar"}   # Sin `text` (script.md §6)
+                 "block", "call", "hang_up", "bluetooth", "settings", "browser", "browser_bar",
+                 "unlock_pin", "browser_search", "hw_cable", "hw_passphrase_on", "hw_add", "hw_pin",
+                 "hw_receive_check", "hw_unlock", "hw_reset", "hw_unplug", "send_onchain", "accelerate",
+                 "sign"}   # Sin `text` (script.md §6)
 # Mostrón (script.md §6, capítulo 6). `tuzona_movements` va aparte (en TuZona).
 MOSTRON_ACTIONS = ("open_order", "take_order", "create_order", "submit_invoice", "fiat_sent", "rate", "lock",
                    "release", "release_attempt")
@@ -79,7 +86,8 @@ COPY_ID_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 IMAGE_RE = re.compile(r"(?:([^/\s]+)/)?IMG-\d{3}")   # IMG-NNN o <carpeta>/IMG-NNN (script.md §8.0)
 MINIGAME_SCENE_FORBIDDEN = ("lines", "app", "clock", "battery", "hud", "overlays")
 MINIGAME_TYPES = {"barter", "auction", "ledger", "dice", "backup", "channel", "route", "blackout", "vouchers",
-                  "escrow", "dispute", "hooks", "apk_check"}
+                  "escrow", "dispute", "hooks", "apk_check",
+                  "hw_setup", "plate", "sign", "mempool", "hw_temporal"}
 # Marañón y `state` del guion en curso, para los minijuegos del capítulo 5 (los pone lint_script).
 MINIGAME_CTX = {"maranon": None, "state": set(), "mostron": {}}
 # Precio y tasas del capítulo, para los sats de las órdenes de pesos fijos (`fixed_cup`): {"usd_btc", "rates"}.
@@ -88,8 +96,12 @@ ORDER_PRICE = {}
 # {cup:<orden>}), tarjetas (para las cuatro últimas) y números de operación de TuZona.
 SCRIPT_CTX = {"cup_orders": set(), "fixed_orders": set(), "cards": [], "ops": [], "receipt_ops": [], "nodes": set(),
               # Capítulo 7: páginas de Balsa, `website` de la tienda, contactos y chats del guion en curso.
-              "web": {}, "store_web": {}, "contacts": {}, "chat_names": set(), "installed": set(), "doc": {}}
+              "web": {}, "web_searches": set(), "store_web": {}, "contacts": {}, "chat_names": set(),
+              "installed": set(), "doc": {}}
+# Variables de `state` con valores de cadena fijos (capítulo 8: `cajita_modo`).
+STATE_ENUMS = {"cajita_modo": {"stored", "temporary"}}
 IF_RE = re.compile(r"\s*([A-Za-z_]\w*)\s*(==|!=|<=|>=|<|>)\s*(-?\d+)\s*")
+IF_ENUM_RE = re.compile(r"\s*([A-Za-z_]\w*)\s*(==|!=)\s*([a-z][a-z0-9_]*)\s*")
 
 errors, warnings = [], []
 
@@ -667,7 +679,7 @@ def version_tuple(v):
 
 
 NARANJITA_KEYS = {"version", "whats_new", "chain", "fallback", "verify_words", "thoughts", "lightning", "hold",
-                  "ln_address"}
+                  "ln_address", "onchain", "hw"}
 # Naranjita 1.4 (script.md §2.5, "Naranjita 1.4"): la dirección Lightning. El apodo: minúsculas y cifras
 # (`mamey27`, decidido el 10 dic 2026); el nombre del jugador lo pasa el motor, con `-` en los espacios.
 LN_NICKNAME_RE = re.compile(r"[a-z0-9]+")
@@ -691,7 +703,7 @@ def lint_ln_address(where, addr, domain=None):
         err(where, f"el dominio '{dom}' no es el de naranjita.ln_address.domain ('{domain}')")
 NARANJITA_HOLD = ("pending", "paid", "canceled", "balance")   # Pagos retenidos (script.md §2.5, capítulo 6)
 LIGHTNING_KEYS = {"peer", "no_room", "fee_note"}
-NARANJITA_THOUGHTS = {"later", "restore_without_words", "create_while_restoring"}
+NARANJITA_THOUGHTS = {"later", "restore_without_words", "create_while_restoring", "fee_too_high", "wrong_source"}
 
 
 def lint_naranjita(rel, block, store_versions):
@@ -845,6 +857,28 @@ def lint_naranjita(rel, block, store_versions):
         err(where, "falta 'ln_address' (obligatorio con version \"1.4\" o mayor)")
     if "chain" in block and parsed is not None and parsed < (1, 1):
         err(f"{where}.chain", "'chain' solo va con version \"1.1\" o mayor (ver bloques)")
+    # Naranjita 1.5 (capítulo 8): envíos on-chain y hardware wallet.
+    if "onchain" in block:
+        oc = block["onchain"]
+        ow = f"{where}.onchain"
+        if not isinstance(oc, dict):
+            err(ow, "debe ser un mapa con vsize y swap_note")
+        else:
+            unknown_keys(ow, oc, {"vsize", "swap_note"})
+            if "vsize" not in oc or not is_pos_int(oc["vsize"]):
+                err(f"{ow}.vsize", f"debe ser un entero positivo (tiene: {oc.get('vsize')!r})")
+            text_field(ow, oc, "swap_note", required=False)
+    if "hw" in block:
+        hw = block["hw"]
+        hw_w = f"{where}.hw"
+        if not isinstance(hw, dict):
+            err(hw_w, "debe ser un mapa con name")
+        else:
+            unknown_keys(hw_w, hw, {"name"})
+            if not isinstance(hw.get("name"), str) or not hw["name"].strip():
+                err(hw_w, "falta 'name' (texto simple)")
+            else:
+                check_text(f"{hw_w}.name", hw["name"], gendered=False)
     return parsed, "fallback" in block
 
 
@@ -957,6 +991,8 @@ def lint_minigames(rel, block, contacts=(), chat_barters=None, ch_folder=None):
             lint_hooks(mw, game, mid)
         elif kind == "apk_check":
             lint_apk_check(mw, game)
+        elif kind in ("hw_setup", "plate", "sign", "mempool", "hw_temporal"):
+            pass
         elif kind == "press":
             err(mw, "type 'press' se retiró: usa auction (script.md §12.4)")
         else:
@@ -4968,7 +5004,8 @@ def lint_copies(sw, copies_block, state, scene_ids, detours, copies, on_open):
 # §12.15) ---------------------------------------------------------------------------------------
 
 MESSENGERS = {"teveotodus", "susurro", "messages"}   # Mensajerías: chats con globos (Mensajes, solo lectura)
-WEB_BLOCKS = ("icon", "heading", "text", "fields", "button", "link", "seal", "version")
+WEB_BLOCKS = ("icon", "heading", "text", "fields", "button", "link", "seal", "version",
+              "product", "boards", "limits", "mempool", "recent_blocks", "your_tx")
 WEB_PAGE_KEYS = {"url", "title", "blocks"}
 # Dominio inventado que acaba en .kvola, sin esquema, con ruta opcional (script.md §2.10).
 WEB_URL_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*\.kvola(?:/[a-z0-9]+(?:[-_.][a-z0-9]+)*)*")
@@ -5020,7 +5057,7 @@ def lint_web(where, web, others=None, catalog=False):
         if not isinstance(web, dict):
             err(where, "debe ser un mapa con 'pages'")
             return pages
-        unknown_keys(where, web, {"pages"})
+        unknown_keys(where, web, {"pages", "searches"})
         raw = web.get("pages")
     if not isinstance(raw, list) or not raw:
         err(f"{where}.pages" if not catalog else where,
@@ -5106,6 +5143,72 @@ def lint_web(where, web, others=None, catalog=False):
             elif key == "version":
                 if not isinstance(val, str) or val not in SITES["published"]:
                     err(kw, f"'{val}' no tiene entrada en 'published' de content/web/sites.yaml")
+            elif key == "product":
+                if not isinstance(val, dict):
+                    err(kw, "debe ser un mapa {name, tagline, price_usd, device, ships_to_cuba}")
+                    continue
+                unknown_keys(kw, val, {"name", "tagline", "price_usd", "device", "ships_to_cuba"})
+                text_field(kw, val, "name")
+                text_field(kw, val, "tagline")
+                if not is_pos_int(val.get("price_usd")):
+                    err(f"{kw}.price_usd", f"debe ser un entero positivo (tiene: {val.get('price_usd')!r})")
+                if not isinstance(val.get("device"), str) or not val["device"].strip():
+                    err(f"{kw}.device", "debe ser un identificador de dispositivo")
+                if "ships_to_cuba" in val and not isinstance(val["ships_to_cuba"], bool):
+                    err(f"{kw}.ships_to_cuba", "debe ser true o false")
+            elif key == "boards":
+                if not isinstance(val, list) or not val:
+                    err(kw, "debe ser una lista no vacía de placas {device, label, price_usd}")
+                    continue
+                for i, bd in enumerate(val):
+                    bdw = f"{kw}[{i}]"
+                    if not isinstance(bd, dict):
+                        err(bdw, "cada placa es un mapa {device, label, price_usd}")
+                        continue
+                    unknown_keys(bdw, bd, {"device", "label", "price_usd"})
+                    if not isinstance(bd.get("device"), str) or not bd["device"].strip():
+                        err(f"{bdw}.device", "debe ser un identificador de dispositivo")
+                    text_field(bdw, bd, "label")
+                    if not is_pos_int(bd.get("price_usd")):
+                        err(f"{bdw}.price_usd", f"debe ser un entero positivo (tiene: {bd.get('price_usd')!r})")
+            elif key == "limits":
+                check_text(kw, val)
+            elif key in ("mempool", "recent_blocks", "your_tx"):
+                if val is not True:
+                    err(kw, "debe ser true")
+    if not catalog and "searches" in web:
+        raw_searches = web.get("searches")
+        sw = f"{where}.searches"
+        search_ids = set()
+        if not isinstance(raw_searches, list) or not raw_searches:
+            err(sw, "debe ser una lista no vacía de búsquedas {id, query, results}")
+        else:
+            for i, s in enumerate(raw_searches):
+                siw = f"{sw}[{i}]"
+                if not isinstance(s, dict):
+                    err(siw, "cada búsqueda es un mapa {id, query, results}")
+                    continue
+                unknown_keys(siw, s, {"id", "query", "results"})
+                sid = s.get("id")
+                if not isinstance(sid, str) or not sid.strip():
+                    err(f"{siw}.id", "debe ser un texto no vacío")
+                elif sid in search_ids:
+                    err(f"{siw}.id", f"id repetido '{sid}'")
+                else:
+                    search_ids.add(sid)
+                if not isinstance(s.get("query"), str) or not s["query"].strip():
+                    err(f"{siw}.query", "debe ser un texto simple")
+                else:
+                    check_text(f"{siw}.query", s["query"], gendered=False)
+                res = s.get("results")
+                if not isinstance(res, list) or not res:
+                    err(f"{siw}.results", "debe ser una lista no vacía de urls")
+                else:
+                    for r in res:
+                        if r not in pages and r not in others:
+                            err(f"{siw}.results", f"'{r}' no es una url de phone.web.pages"
+                                                  + (" ni del catálogo" if others else ""))
+        SCRIPT_CTX["web_searches"] = search_ids
     return pages
 
 
@@ -5434,8 +5537,39 @@ def lint_ch7_await(where, kind_a, arg, line, screen_apps, ch):
         if "settings" not in screen_apps:
             err(where, "await settings solo va donde la app en pantalla puede ser 'settings'")
     elif kind_a in ("browser", "browser_bar"):
-        if arg not in web:
+        if kind_a == "browser" and isinstance(arg, list):
+            if not arg:
+                err(f"{where}.await.browser", "debe ser una lista no vacía de urls de phone.web.pages")
+            for u in arg:
+                if u not in web:
+                    err(f"{where}.await.browser", f"'{u}' no es una url de phone.web.pages")
+        elif arg not in web:
             err(f"{where}.await.{kind_a}", f"'{arg}' no es una url de phone.web.pages")
+    elif kind_a == "browser_search":
+        if arg not in SCRIPT_CTX.get("web_searches", set()):
+            err(f"{where}.await.browser_search", f"'{arg}' no es un id de phone.web.searches")
+    elif kind_a in ("unlock_pin", "hw_cable", "hw_passphrase_on", "hw_add", "hw_pin", "hw_receive_check",
+                    "hw_unlock", "hw_reset", "hw_unplug"):
+        pass
+    elif kind_a == "send_onchain":
+        if not isinstance(arg, dict):
+            err(f"{where}.await.send_onchain", "debe ser un mapa con to, amount, source, fee")
+        else:
+            unknown_keys(f"{where}.await.send_onchain", arg, {"to", "amount", "source", "fee", "fee_wrong_set"})
+            if "fee_wrong_set" in arg:
+                lint_set_map(f"{where}.await.send_onchain.fee_wrong_set", arg["fee_wrong_set"])
+    elif kind_a == "accelerate":
+        if not isinstance(arg, dict):
+            err(f"{where}.await.accelerate", "debe ser un mapa con fee (y high_think opcional)")
+        else:
+            unknown_keys(f"{where}.await.accelerate", arg, {"fee", "high_think"})
+            if "high_think" in arg:
+                check_text(f"{where}.await.accelerate.high_think", arg["high_think"])
+    elif kind_a == "sign":
+        if not isinstance(arg, dict):
+            err(f"{where}.await.sign", "debe ser un mapa con device")
+        else:
+            unknown_keys(f"{where}.await.sign", arg, {"device"})
     else:
         return False
     return True
@@ -5480,7 +5614,10 @@ def lint_set_map(where, values):
             err(where, "'derrotas' solo la cambia 'lose' (script.md §1): no va en un 'set'")
         if var not in state:
             err(where, f"usa la variable '{var}', que no está declarada en 'state'")
-        if not is_int(v):
+        if var in STATE_ENUMS:
+            if not (isinstance(v, str) and v in STATE_ENUMS[var]):
+                err(where, f"el valor de '{var}' debe ser uno de {', '.join(sorted(STATE_ENUMS[var]))} (tiene: {v!r})")
+        elif not is_int(v):
             err(where, f"el valor de '{var}' debe ser un entero (tiene: {v!r})")
 
 
@@ -5956,8 +6093,8 @@ def lint_script(path):
         if isinstance(o, dict) and isinstance(o.get("cup"), dict)}, fixed_orders={
         o.get("id") for f in ("orders", "my_orders") for o in (ms_raw.get(f) or [] if isinstance(ms_raw.get(f), list) else [])
         if isinstance(o, dict) and ("fixed_sats" in o or "fixed_cup" in o)})
-    SCRIPT_CTX.update(web=sites_live(doc.get("chapter")), store_web={}, contacts={}, chat_names=set(),
-                      installed=set(), doc=doc)
+    SCRIPT_CTX.update(web=sites_live(doc.get("chapter")), web_searches=set(), store_web={}, contacts={},
+                      chat_names=set(), installed=set(), doc=doc)
     SCRIPT_CTX["has_maranon"] = isinstance(doc.get("maranon"), dict)
     SCRIPT_CTX["has_naranjita"] = isinstance(doc.get("naranjita"), dict)
     MINIGAME_CTX["mostron"] = {}
@@ -5973,7 +6110,11 @@ def lint_script(path):
         err(f"{rel} [state]", "debe ser un mapa variable: entero")
         state = {}
     for var, value in state.items():
-        if not is_int(value):
+        if var in STATE_ENUMS:
+            if not (isinstance(value, str) and value in STATE_ENUMS[var]):
+                err(f"{rel} [state]", f"el valor inicial de '{var}' debe ser uno de "
+                                      f"{', '.join(sorted(STATE_ENUMS[var]))} (tiene: {value!r})")
+        elif not is_int(value):
             err(f"{rel} [state]", f"el valor inicial de '{var}' debe ser un entero (tiene: {value!r})")
     lint_inherit(rel, doc, state)
 
@@ -6219,7 +6360,8 @@ def scene_exit_without(lines, blockers):
 SCRIPT_KEYS = {"chapter", "id", "title", "status", "state", "inherit", "salary", "phone", "minigames", "scenes",
                "naranjita", "maranon", "mostron", "tuzona", "hint_sign"}
 SCENE_KEYS = {"id", "kind", "app", "image", "minigame", "quiz", "next", "on_skip", "skippable", "hud", "effect",
-              "overlays", "transfer", "clock", "battery", "title_card", "detour", "props", "hotspots", "lines"}
+              "overlays", "transfer", "clock", "battery", "title_card", "detour", "props", "hotspots", "lines",
+              "device", "link"}
 LINE_KEYS = set(LINE_ACTIONS) | {"id", "speaker", "if", "hint", "hint_sign", "input", "options", "notify", "from",
                                  "sender", "thought", "aside", "photo", "surface", "title", "receipt", "invoice",
                                  "mint_link", "voucher", "trade", "seed",
@@ -6730,11 +6872,23 @@ def lint_line(rel, sid, line, j, kind, targets, screen_apps, has_overlays, skipp
     if "if" in line:
         cond = line["if"]
         m = IF_RE.fullmatch(cond) if isinstance(cond, str) else None
-        if not m:
+        me = IF_ENUM_RE.fullmatch(cond) if isinstance(cond, str) and not m else None
+        if m:
+            if m.group(1) not in ch.state:
+                err(where, f"if usa la variable '{m.group(1)}', que no está declarada en 'state'")
+            elif m.group(1) in STATE_ENUMS:
+                err(where, f"if '{cond}': '{m.group(1)}' usa valores de cadena "
+                           f"({', '.join(sorted(STATE_ENUMS[m.group(1)]))})")
+        elif me:
+            var, _, val = me.groups()
+            if var not in ch.state:
+                err(where, f"if usa la variable '{var}', que no está declarada en 'state'")
+            elif var not in STATE_ENUMS or val not in STATE_ENUMS[var]:
+                err(where, f"if '{cond}' no válido (forma: \"<variable> <op> <entero>\", "
+                           "op = ==, !=, <, <=, >, >=)")
+        else:
             err(where, f"if '{cond}' no válido (forma: \"<variable> <op> <entero>\", "
                        "op = ==, !=, <, <=, >, >=)")
-        elif m.group(1) not in ch.state:
-            err(where, f"if usa la variable '{m.group(1)}', que no está declarada en 'state'")
     if "set" in line:
         values = line["set"]
         if not isinstance(values, dict) or not values:
@@ -6745,10 +6899,18 @@ def lint_line(rel, sid, line, j, kind, targets, screen_apps, has_overlays, skipp
                     err(where, "'derrotas' solo la cambia 'lose' (script.md §1): no va en un 'set'")
                 if var not in ch.state:
                     err(where, f"set usa la variable '{var}', que no está declarada en 'state'")
-                if not is_int(value):
+                if var in STATE_ENUMS:
+                    if not (isinstance(value, str) and value in STATE_ENUMS[var]):
+                        err(where, f"set: el valor de '{var}' debe ser uno de "
+                                   f"{', '.join(sorted(STATE_ENUMS[var]))} (tiene: {value!r})")
+                elif not is_int(value):
                     err(where, f"set: el valor de '{var}' debe ser un entero (tiene: {value!r})")
         if skippable:
             warn(where, "'set' en una escena que se puede saltar (ponle 'skippable: false')")
+    if "mempool" in line and line["mempool"] not in ("calm", "full"):
+        err(where, f"mempool '{line['mempool']}' no válido (usar: calm, full)")
+    if "cajita_server" in line and line["cajita_server"] not in ("down", "up"):
+        err(where, f"cajita_server '{line['cajita_server']}' no válido (usar: down, up)")
 
     # Indicador y efectos
     if "salary" in line:

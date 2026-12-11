@@ -26,7 +26,7 @@
 7. **Los guiones se escriben en YAML**, separados del código, en `content/` (ver la sección 7, punto 9).
 8. **El APK se prueba en un Android real de 2–3 GB de RAM desde la primera pantalla.** Linux sirve para iterar, no para validar.
 
-**Estado (10 de diciembre de 2026):** los capítulos 0 al 7 ya están programados y jugables sin conexión en Flutter (incluido **Mostrón**, con código propio imitando el diseño de Mostro con permiso de su equipo, sin código AGPL). Quedan por construir los capítulos 8 y 9 (specs en revisión/aprobación) y, en una segunda fase, el Modo Simulador real en Rust.
+**Estado (11 de diciembre de 2026):** los capítulos 0 al 7 ya están programados y jugables sin conexión en Flutter (incluido **Mostrón**, con código propio imitando el diseño de Mostro con permiso de su equipo, sin código AGPL). El capítulo 8 ("Fortaleza") ya tiene spec aprobada y guion escrito y revisado (`content/chapters/08-the-fortress/script.yaml`), pendiente de programación; el capítulo 9 tiene su spec lista para aprobación; y el Modo Simulador real en Rust queda para una segunda fase.
 
 ---
 

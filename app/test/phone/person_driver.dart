@@ -8,6 +8,7 @@ import 'package:despierta/engine/model.dart';
 import 'package:despierta/engine/storage/save_store.dart';
 import 'package:despierta/main.dart';
 import 'package:despierta/phone/game_controller.dart';
+import 'package:despierta/phone/phone_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,7 +78,29 @@ Future<void> tapKey(WidgetTester tester, String key) async {
 
 Future<void> tapCenter(WidgetTester tester) async {
   await dismissHint(tester);
-  await tester.tapAt(const Offset(180, 330));
+  final shell = find.byType(PhoneShell);
+  final box = shell.evaluate().isNotEmpty
+      ? tester.getRect(shell.first)
+      : Offset.zero & (tester.view.physicalSize / tester.view.devicePixelRatio);
+  // Evita tocar por azar enlaces u otros InkWell pequeños (p. ej. un enlace de un chat en 420×876
+  // con letra grande que cae justo en el centro al avanzar un diálogo).
+  final avoid = <Rect>[];
+  for (final e in find.byType(InkWell).evaluate()) {
+    final ro = e.renderObject;
+    if (ro is RenderBox && ro.hasSize) {
+      final r = ro.localToGlobal(Offset.zero) & ro.size;
+      if (r.width < box.width * 0.9 || r.height < box.height * 0.5) avoid.add(r);
+    }
+  }
+  final candidates = [
+    box.center,
+    Offset(box.right - 12, box.center.dy),
+    Offset(box.left + 12, box.center.dy),
+    Offset(box.center.dx, box.top + 120),
+    Offset(box.center.dx, box.bottom - 120),
+  ];
+  final target = candidates.firstWhere((p) => !avoid.any((r) => r.contains(p)), orElse: () => box.center);
+  await tester.tapAt(target);
   await wait(tester, 200);
 }
 

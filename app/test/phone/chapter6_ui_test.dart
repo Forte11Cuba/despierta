@@ -9,6 +9,7 @@
 
 import 'dart:io';
 
+import 'package:despierta/bitcoin_apps/mostron/mostron_app.dart' show MoColors;
 import 'package:despierta/engine/debug_start.dart';
 import 'package:despierta/engine/loader.dart';
 import 'package:despierta/engine/model.dart';
@@ -19,6 +20,7 @@ import 'package:despierta/minigames/escrow/escrow_view.dart';
 import 'package:despierta/phone/game_controller.dart';
 import 'package:despierta/phone/guide_ring.dart';
 import 'package:despierta/phone/phone_shell.dart';
+import 'package:despierta/phone/theme.dart' show DColors;
 import 'package:despierta/phone/ui_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -265,5 +267,73 @@ void main() {
     await tester.pump();
     expect(e.mostronPage, 'book');
     expect(find.byKey(const ValueKey('mo-my-order-venta2')), findsOneWidget);
+  });
+
+  testWidgets('Bandeja de opciones de respuesta: Mostrón usa su paleta oscura/lima y TeVeoTodus/Susurro la suya', (
+    tester,
+  ) async {
+    // 1. Mostrón (capítulo 6, s4-tarde hasta las opciones `c1` en el chat de la venta).
+    final st = debugStateAt(chapters, ch6, 's4-tarde')!;
+    final e = StoryEngine(chapter: ch6, state: st)..start();
+    final tried = <String>{};
+    for (var i = 0; i < 200 && !(e.screenApp == 'mostron' && e.choices != null); i++) {
+      step(e, tried);
+    }
+    expect(e.screenApp, 'mostron');
+    expect(e.choices, isNotNull);
+
+    await tester.pumpWidget(_shellApp(e, chapters));
+    await tester.pump();
+
+    final moTray = tester.widget<Container>(find.byKey(const ValueKey('choices-tray')));
+    final moDeco = moTray.decoration! as BoxDecoration;
+    expect(moDeco.color, MoColors.bg);
+    expect(moDeco.border!.top.color, MoColors.muted.withValues(alpha: 0.22));
+    expect(moDeco.border!.top.width, 1);
+
+    final moBtn = tester.widget<OutlinedButton>(find.byKey(const ValueKey('choice-0')));
+    expect(moBtn.style!.backgroundColor!.resolve({}), MoColors.card);
+    expect(moBtn.style!.foregroundColor!.resolve({}), MoColors.text);
+    expect(moBtn.style!.overlayColor!.resolve({WidgetState.pressed}), MoColors.lime.withValues(alpha: 0.12));
+    final moSide = moBtn.style!.side!.resolve({})!;
+    expect(moSide.color, MoColors.lime.withValues(alpha: 0.7));
+    expect(moSide.width, 1.4);
+
+    // 2. TeVeoTodus y Susurro conservan sus respectivas paletas.
+    StoryEngine choicesIn(String app) {
+      final ch = parseChapter('''
+chapter: 99
+title: Test
+scenes:
+  - id: s1
+    kind: phone
+    app: $app
+    contact: test
+    lines:
+      - id: c1
+        choices:
+          - text: Opcion
+            goto: end
+      - id: end
+        speaker: player
+        text: Listo
+''', speakers: {'player', 'test'});
+      return StoryEngine(chapter: ch)..start();
+    }
+
+    await tester.pumpWidget(_shellApp(choicesIn('teveotodus'), chapters));
+    await tester.pump();
+    final tvtTray = tester.widget<Container>(find.byKey(const ValueKey('choices-tray')));
+    expect((tvtTray.decoration! as BoxDecoration).color, DColors.tvtBg);
+    final tvtBtn = tester.widget<OutlinedButton>(find.byKey(const ValueKey('choice-0')));
+    expect(tvtBtn.style!.foregroundColor!.resolve({}), DColors.tvtRedDark);
+    expect(tvtBtn.style!.side!.resolve({})!.color, DColors.tvtRed);
+
+    await tester.pumpWidget(_shellApp(choicesIn('susurro'), chapters));
+    await tester.pump();
+    final susTray = tester.widget<Container>(find.byKey(const ValueKey('choices-tray')));
+    expect((susTray.decoration! as BoxDecoration).color, DColors.susBar);
+    final susBtn = tester.widget<OutlinedButton>(find.byKey(const ValueKey('choice-0')));
+    expect(susBtn.style!.foregroundColor!.resolve({}), DColors.susText);
   });
 }

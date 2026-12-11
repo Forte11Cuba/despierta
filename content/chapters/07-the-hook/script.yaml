@@ -925,7 +925,11 @@ scenes:
       - id: j1
         speaker: player
         from: Grupo del barrio
-        text: No entren. Nadie regala sats, y las 12 palabras no se escriben en ninguna web.
+        text: No entren. Nadie regala sats. Para enviarte sats nadie necesita tus 12 palabras, solo tu dirección on-chain o tu dirección Lightning.
+      - id: j2
+        speaker: player
+        from: Grupo del barrio
+        text: Las 12 palabras son el acceso a tus sats, y no se escriben en ninguna web.
       - id: t1
         speaker: player
         thought: true
