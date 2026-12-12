@@ -1496,6 +1496,8 @@ scenes:
       # historia espera aquí (esquema §6, `have_room`).
       - id: k3b
         await: { have_room: { lock: venta2 } }
+        hint: Haz hueco en tu canal de Naranjita para recibir los sats de Tía Carmen.
+        hint_sign: none
       # Un cobro a la dirección, sin factura previa del jugador: el servidor de Naranjita hizo una
       # factura nueva para este pago. Movimiento "Recibido · a tu dirección Lightning".
       # Marzo: Lightning 4 424 → 9 293; hueco 5 376 → 507.

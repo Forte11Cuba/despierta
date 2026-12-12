@@ -398,9 +398,9 @@ abstract final class UiStrings {
   static const mrNoConnection = 'Sin conexión'; // spec §7.2.6
   static const mrActiveMint = 'Mint activa'; // spec §7.2.8
   static const mrInTokens = 'En fichas'; // spec §7.2.3
-  static const mrYourTokensLabel = 'Tus fichas ·'; // spec §7.2.4
+  static const mrYourTokensLabel = 'Tus fichas'; // spec §7.2.4
   static String mrYourTokens(List<int> tokens) =>
-      '$mrYourTokensLabel ${tokens.map(groupThousands).join(' · ')}'; // spec §7.2.4
+      '$mrYourTokensLabel · ${tokens.map(groupThousands).join(' · ')}'; // spec §7.2.4
   static const mrOfflineOnlyOwn = 'Sin conexión. Solo puedes dar fichas que ya tienes.'; // spec §7.2.5
   static const mrMeltAsk = '¿Cuánto quieres pasar a tu wallet?'; // spec §7.2.5
   static const mrPayLn = 'Pagar'; // spec §7.2.5
@@ -669,7 +669,11 @@ abstract final class UiStrings {
   static String moReceive(int sats, int fee) =>
       'Vas a recibir ${groupThousands(sats)} sats (${groupThousands(sats + fee)} menos $fee de comisión). '
       'Pega una factura por ese importe.';
+  static String moReceiveWithAddress(int sats, int fee) =>
+      'Vas a recibir ${groupThousands(sats)} sats (${groupThousands(sats + fee)} menos $fee de comisión). '
+      'Pega una factura o tu dirección Lightning.';
   static const moPasteHere = 'PEGA TU FACTURA AQUÍ';
+  static const moPasteHereOrAddress = 'Pega una factura o tu dirección Lightning.';
   static const moPaste = 'Pegar';
   static String moInvoiceOk(int sats) => '✓ Factura válida · ${groupThousands(sats)} sats';
   static const moSendInvoice = 'Enviar factura';
@@ -922,4 +926,208 @@ abstract final class UiStrings {
   static String testPhoneOf(String guide) => 'El teléfono viejo de $guide';
   static const homeScreen = 'Inicio'; // REVISAR
   static const finish = 'Terminar'; // §12.15
+
+  // --- Capítulo 8 (specs/08-the-fortress.md §9.6, §9.7 y §15) ----------------------------------
+
+  // Balsa: Buscar y nuevos bloques web (§9.6 y §9.7).
+  static const webSearchHint = 'Buscar en Balsa'; // REVISAR
+  static const webSearchButton = 'Buscar'; // §9.7
+  static const webSearchResults = 'Resultados'; // REVISAR
+  static String webPriceUsd(int usd) => '$usd USD'; // §9.7
+  static String webApproxCup(int cup) => '≈ ${groupThousands(cup)} CUP al cambio de hoy'; // §9.7
+  static const webShipping = 'Envío'; // §9.7
+  static const webShippingPick = 'Envío: elige tu país'; // §4.1
+  static const webShippingCountryCuba = 'Cuba'; // §4.1
+  static const webShippingNoCuba = 'No enviamos a tu país.'; // §4.1 y §9.7
+  static const webBuy = 'Comprar'; // §9.7
+  static const webBoardsTitle = 'Placas que sirven'; // §9.7
+  static String webBoardPrice(int usd) => 'unos $usd USD'; // §4.2 y §9.7
+  static const webLimitsTitle = 'Lo que no hace'; // §9.7
+
+  // La Cola, explorador de bloques y mempool (§9.6).
+  static const webMempoolTitle = 'La cola'; // §9.6
+  static String webMempoolNextBlock(int satVb) => 'Para entrar en el próximo bloque: desde $satVb sat/vB.'; // §9.6
+  static const webMempoolWaitingFew = 'Pagos esperando: pocos'; // §9.6
+  static const webMempoolWaitingMany = 'Pagos esperando: muchos'; // §9.6
+  static const webMempoolCutoff = 'Próximo bloque'; // REVISAR: raya de corte en La Cola
+  static const webRecentBlocksTitle = 'Últimos bloques'; // §9.6
+  static String webBlockNumber(int height) => 'Bloque ${groupThousands(height)}'; // REVISAR
+  static const webBlockWithoutTx = 'Sin tu pago'; // REVISAR
+  static const webBlockWithTx = 'Con tu pago'; // REVISAR
+  static const webYourTxTitle = 'Tu pago'; // §9.6
+  static String webYourTxPending(int satVb, bool manyAhead) => manyAhead
+      ? 'En la cola · ofrece $satVb sat/vB · Delante tiene muchos que ofrecen más.'
+      : 'En la cola · ofrece $satVb sat/vB · Entra pronto.'; // §9.6
+  static String webYourTxConfirmed(int block, int confs) => confs == 1
+      ? 'En el bloque ${groupThousands(block)} · 1 confirmación'
+      : 'En el bloque ${groupThousands(block)} · $confs confirmaciones'; // §9.6
+
+  // Naranjita 1.5: enviar por la cadena, comisiones dinámicas, Acelerar y hardware wallet
+  // (specs/08-the-fortress.md §9).
+  static const njSendChainSub = 'Por la cadena, a una dirección.'; // §9.2
+  static const njOnchainTo = 'A quién'; // §9.2
+  static const njOnchainAmount = 'Importe (sats)'; // §9.2
+  static const njOnchainSource = 'Sale de'; // §9.2
+  static const njOnchainFee = 'Comisión'; // §9.2
+  static const njOnchainSwapLine = 'El nodo de Naranjita lo manda por la cadena. Tú se lo pagas por Lightning.'; // §9.2
+  static const njOnchainViewQueue = 'Ver la cola'; // §9.2
+  static const njOnchainViewInQueue = 'Ver en La Cola'; // §9.3
+  static const njOnchainSummary = 'Resumen'; // §9.2
+  static const njOnchainTotal = 'Total'; // §9.2
+  static const njOnchainChange = 'Cambio (vuelve a tu cajita)'; // §7.1 y §9.3
+  static const njOnchainSent = 'Enviado'; // §9.2
+  static const njOnchainReceiving = 'Recibiendo'; // §9.3
+  static String njOnchainFeeLine(int feeSats) => 'comisión ${groupThousands(feeSats)}'; // §9.2
+  static String njOnchainFeeDetail(int rate, int sats) => '$rate sat/vB (${groupThousands(sats)} sats)'; // §9.3
+  static String njSatVb(int rate) => '$rate sat/vB'; // §9.2
+  static const njPendingWaitBlock = 'Pendiente · esperando un bloque'; // §9.3
+  static const njAccelerate = 'Acelerar'; // §9.3
+  static const njAccelerateTitle = 'Acelerar el pago'; // §9.3
+  static const njAccelerateReplaces = 'Sustituye a tu pago pendiente.'; // §9.3
+  static const njAccelerateNodeNote = 'Este pago lo manda el nodo de Naranjita.'; // §9.3
+  static const njFeeLabelCalm = {
+    'low': 'hoy hay poca cola, entra pronto',
+    'normal': 'entra pronto',
+    'high': 'en el próximo bloque',
+  };
+  static const njFeeLabelFull = {
+    'low': 'puede tardar horas',
+    'normal': 'en el próximo bloque o el siguiente',
+    'high': 'en el próximo bloque',
+  };
+
+  // Hardware wallet en Naranjita 1.5 (§9.4 y §9.5).
+  static const njHwSection = 'Hardware wallet'; // §9.5
+  static const njHwAdd = 'Añadir'; // §9.4
+  static const njHwRemove = 'Quitar'; // §9.5
+  static const njHwWatchOnly = 'solo mirar'; // §9.4
+  static String njHwPendingCount(int n) => n == 1 ? '1 pago pendiente' : '$n pagos pendientes'; // §9.4
+  static const njHwConnectCable = 'Conecta tu hardware wallet con el cable.'; // §9.4
+  static const njHwNameAsk = '¿Cómo la llamas?'; // §9.4
+  static const njHwSave = 'Guardar'; // §9.4
+  static const njHwCheckAlso = 'Compruébala también en la cajita.'; // §9.4
+  static const njHwViewOnDevice = 'Ver en la cajita'; // §9.4
+  static const njHwSignWithDevice = 'Firmar con la cajita'; // §9.3 y §9.4
+  static const njHwLookAtDevice = 'Mira tu hardware wallet.'; // §7.1
+  static const njHwSigReceived = 'Firma recibida.'; // §7.1
+  static const njHwAskingServer = 'Preguntando al servidor de la cajita…'; // §9.4
+  static const njHwServerDown = 'El servidor de la cajita no contesta.'; // §9.4
+  static const njHwMatchOk = 'Es tu Cajita.'; // §9.4
+  static const njHwMatchWrong = 'Esta no es tu Cajita. 0 sats. ¿Escribiste bien la contraseña extra?'; // §9.4
+  static const njHwVerified = 'Dirección comprobada en la cajita.'; // §4.3
+  static const njHwNoMoves = 'Sin movimientos todavía.';
+
+  // La cajita: pantallas, menús y botones (specs/08-the-fortress.md §8.1 y §8.2).
+  static const cjBrand = 'Llavecita'; // §8.1 (solo al encender)
+  static const cjVersion = 'v1.0'; // §8.1
+  static const cjCableConnect = 'Conectar el cable'; // §5.1
+  static const cjCableUnplug = 'Desenchufar el cable'; // §4.7
+  static const cjBtnUp = 'Arriba'; // §8.1
+  static const cjBtnDown = 'Abajo'; // §8.1
+  static const cjBtnBoth = 'Los dos'; // §8.1
+  static const cjConfigure = 'Configurar'; // §8.2
+  static const cjOptions = 'Opciones'; // §8.2
+  static const cjConnect = 'Conectar'; // §8.2
+  static const cjSession = 'Sesión'; // §8.2
+  static const cjExit = 'Salir'; // §8.2
+  static const cjPowerOff = 'Apagar'; // §8.2
+  static const cjConnectPrompt = 'Abre tu app de wallet. Si hace falta, te pedirá conectar por el cable.'; // §8.2
+  static const cjTemporary = 'Sin guardar'; // §8.2
+  static const cjPassphrase = 'Contraseña extra'; // §8.2
+  static const cjDevice = 'Dispositivo'; // §8.2
+  static const cjWallet = 'Wallet'; // §8.2
+  static const cjSecurity = 'Seguridad'; // §8.2
+  static const cjSettings = 'Ajustes'; // §8.2
+  static const cjReset = 'Restablecer'; // §8.2
+  static const cjInfo = 'Información'; // §8.2
+  static const cjInfoBody =
+      'Aparato del juego. No escribas aquí las palabras ni la contraseña extra de una wallet real.'; // §8.2
+  static const cjFrequency = 'Frecuencia'; // §8.2
+  static const cjMethod = 'Método'; // §8.2
+  static const cjDisabled = 'Desactivada'; // §8.2
+  static const cjAlways = 'Siempre'; // §8.2
+  static const cjManual = 'A mano'; // §8.2
+  static const cjBegin = 'Empezar'; // §8.2
+  static const cjAdvanced = 'Avanzado'; // §8.2
+  static const cjCreateNew = 'Crear wallet nueva'; // §8.2
+  static const cjRecover = 'Recuperar wallet'; // §8.2
+  static const cjWords12 = '12 palabras'; // §8.2
+  static const cjWords24 = '24 palabras'; // §8.2
+  static const cjWordsNotice = 'Estas palabras son tu wallet. Guárdalas protegidas y sin conexión.'; // §8.2
+  static const cjPrevious = 'Anterior'; // §8.2
+  static const cjNext = 'Siguiente'; // §8.2
+  static const cjCheck = 'Comprobar'; // §8.2
+  static String cjWordsRange(int from, int to) => 'Palabras $from a $to'; // §8.2
+  static String cjConfirmWord(int n) => 'Confirma la palabra $n'; // §8.2
+  static const cjVerifyWrong = 'Incorrecto. Mira tus palabras y vuelve a intentarlo.'; // §5.1
+  static String cjWriteWord(int n) => 'Escribe la palabra $n'; // §8.2
+  static String cjPickWord(int n) => 'Elige la palabra $n'; // §8.2
+  static const cjDelete = 'Borrar'; // §8.2
+  static const cjPassphraseWrite = 'Escribe tu contraseña extra'; // §8.2
+  static const cjPassphraseConfirm = 'Confirma la contraseña extra'; // §8.2
+  static const cjPassphraseMin = 'Mínimo 8 letras.'; // §8.3
+  static const cjPassphraseInSeed = 'Esa ya está en tu chapa. Inventa otra.'; // §8.3
+  static const cjPinNew = 'PIN nuevo'; // §8.2
+  static const cjPinRepeat = 'Repite el PIN'; // §8.2
+  static const cjPinUnlock = 'Abrir la cajita'; // §8.2
+  static const cjPinSaving = 'Guardando el PIN…'; // §8.2
+  static const cjPinChecking = 'Comprobando…'; // §8.2
+  static const cjPinRetrying = 'Reintentando…'; // §4.7
+  static const cjServerErrorAsk = 'Error de red. No se pudo hablar con el servidor. ¿Reintentar?'; // §8.2
+  static const cjServerFailed = 'Error de red o del servidor.'; // §8.2
+  static const cjTempAsk = '¿Entrar sin guardar, con tus palabras?'; // §8.2
+  static const cjHowToWrite = 'Cómo escribirlas'; // §8.2
+  static const cjByWord = 'Palabra'; // §8.2
+  static const cjByNumber = 'Número'; // §8.2
+  static const cjCheckAddress = 'Comprueba la dirección'; // §8.2
+  static String cjSendingTo(int sats) => 'Envías ${groupThousands(sats)} sats a'; // §8.2
+  static const cjSignPayment = 'Firmar el pago'; // §8.2
+  static String cjFeeSats(int sats) => 'Comisión ${groupThousands(sats)} sats'; // §8.2
+  static const cjResetWarn = '¿Borrar el PIN y la wallet de esta cajita? No se puede deshacer.'; // §8.2
+  static String cjResetConfirmCode(String code) => 'Para confirmar, escribe $code'; // §8.2
+  static const cjActiveNotToday = 'Eso no hace falta hoy.'; // §8.2
+
+  // Minijuegos del capítulo 8 ("Fortaleza", specs/08-the-fortress.md §5–7 y §14).
+  static const cjPhoneFaceDown = 'Teléfono boca abajo'; // §5.1
+  static const signYourAddress = 'Tu dirección de Naranjita'; // §7.1
+  static const signTrapAddress = 'Dirección en la cajita de pruebas'; // §7.1
+  static const signVerb = 'Firmar'; // §7.1
+  static const signLookAtPaper = 'Miro el papel'; // §7.2
+  static const tempRetryPassphrase = 'Volver a escribirla'; // §7.2
+  static String mempoolLines(int used, int total) => 'Líneas $used de $total'; // §14
+  static String mempoolReward(int got, int goal) => 'Premio $got / $goal'; // §14
+  static String mempoolPerLine(String who, double rate) =>
+      '$who · ${rate == rate.roundToDouble() ? '${rate.round()}' : rate.toStringAsFixed(1).replaceAll('.', ',')} por línea'; // §14
+  static String mempoolSlipMeta(int lines, int offer, String perLine) =>
+      '${lines == 1 ? '1 línea' : '$lines líneas'} · ofrece $offer ($perLine por línea)'; // §14
+  static String mempoolOfferChoice(int offer) => 'Ofrecer $offer por línea'; // §14
+  static const mempoolR2Ok = 'Entraste en la próxima página.'; // §14
+  static String mempoolYourSlip(int offer) => 'Tu pago · 1 línea · ofrece $offer ($offer por línea)'; // §14
+  static const mempoolBumpOffer = 'Subir la oferta'; // §14
+  static const mempoolHintButton = 'Pista';
+  static String mempoolFullLowGoal(int lines, int got) =>
+      'Llenaste las $lines líneas con $got sats. Toca alguno que pague poco por línea para sacarlo y mete uno que pague más.';
+  static String mempoolHintLowest(String who, String perLine) =>
+      'Elige los que más pagan por línea, no los que mandan más sats. Ahora $who solo paga $perLine por línea: tócalo para sacarlo.';
+  static const mempoolHintGeneral = 'Elige los que más pagan por línea, no los que mandan más sats.';
+  static const mempoolTapToRemove = 'Sacar';
+  static const mempoolBlockReady = '¡Bloque listo!';
+  static String mempoolRateBadge(String rate) => '$rate / línea';
+  static const njHwSignNote = 'Para enviar desde aquí hace falta firmar con la cajita.';
+  static const njViewMempool = 'Ver la cola (mempool)';
+  static const webMempoolNextBlockLabel = 'Próximo bloque';
+  static const njSwap = 'Cambiar';
+  static const njSwapTitle = 'Cambiar sats';
+  static const njSwapLnToChain = 'Lightning → On-chain';
+  static const njSwapChainToLn = 'On-chain → Lightning';
+  static const njSwapNote =
+      'El nodo de Naranjita cambia tus sats entre Lightning y la cadena. Hoy no cobra comisión por el cambio.';
+  static const njSwapNeedMoreOnchain =
+      'No te alcanza el saldo On-chain. Cambia primero sats desde Lightning en Cambiar.';
+  static const njSwapInsufficient = 'No te alcanza el saldo para ese cambio.';
+
+  // Capítulo 9 ("Faro", specs/09-the-lighthouse.md §6–7).
+  static String restoreWordProgress(int n, int total) => 'Palabra $n de $total';
+  static String restoreWordRetry(int n) => 'Esa no es la palabra $n. Intenta otra vez.';
+  static const restoreRecallHint = 'Hacer memoria';
 }

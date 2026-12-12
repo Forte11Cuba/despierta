@@ -384,7 +384,13 @@ class LnHome extends StatelessWidget {
     this.noBackup,
     this.guideSettings = false,
     this.guideReceive = false,
+    this.guideSend = false,
     this.guideTx = false,
+    this.hwCard,
+    this.pendingIncoming,
+    this.onOpenMempool,
+    this.onSwap,
+    this.guideSwap = false,
   });
 
   final NaranjitaState wallet;
@@ -399,7 +405,21 @@ class LnHome extends StatelessWidget {
   final VoidCallback? noBackup;
   final bool guideSettings;
   final bool guideReceive;
+  final bool guideSend;
   final bool guideTx;
+
+  /// Naranjita 1.5: tarjeta **Cajita · solo mirar** debajo de Lightning.
+  final Widget? hwCard;
+
+  /// Naranjita 1.5: pago on-chain entrante pendiente (sin botón Acelerar).
+  final int? pendingIncoming;
+
+  /// Naranjita 1.5: acceso discreto a La Cola (`lacola.kvola`) desde el inicio.
+  final VoidCallback? onOpenMempool;
+
+  /// Naranjita 1.5: botón **Cambiar** (swap explícito Lightning ↔ On-chain).
+  final VoidCallback? onSwap;
+  final bool guideSwap;
 
   @override
   Widget build(BuildContext context) {
@@ -438,7 +458,7 @@ class LnHome extends StatelessWidget {
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 92),
             children: [
               const Text(
                 UiStrings.njOnChain,
@@ -453,6 +473,7 @@ class LnHome extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               LightningCard(wallet: w, a: a, onOpenChannel: onOpenChannel),
+              if (hwCard != null) ...[const SizedBox(height: 10), hwCard!],
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -472,13 +493,62 @@ class LnHome extends StatelessWidget {
                       UiStrings.njSend,
                       icon: Icons.north_east,
                       outlined: true,
-                      guide: a.guidePay || a.guideScan,
+                      guide: guideSend || a.guidePay || a.guideScan,
                       onPressed: onPay,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              if (onSwap != null || onOpenMempool != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      if (onSwap != null)
+                        GuideRing(
+                          color: NjColors.bandText,
+                          active: guideSwap,
+                          shape: BoxShape.rectangle,
+                          radius: 20,
+                          child: OutlinedButton.icon(
+                            key: const ValueKey('nj-swap'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: NjColors.text,
+                              side: const BorderSide(color: Color(0xFF4A423A)),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                            onPressed: onSwap,
+                            icon: const Icon(Icons.swap_horiz, size: 17),
+                            label: const Text(UiStrings.njSwap, style: TextStyle(fontSize: 13)),
+                          ),
+                        ),
+                      if (onOpenMempool != null)
+                        TextButton.icon(
+                          key: const ValueKey('nj-home-mempool'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: NjColors.muted,
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          onPressed: onOpenMempool,
+                          icon: const Icon(Icons.layers_outlined, size: 16),
+                          label: const Text(UiStrings.njViewMempool, style: TextStyle(fontSize: 13)),
+                        ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 10),
+              if (pendingIncoming != null && pendingIncoming! > 0)
+                _Row(
+                  key: const ValueKey('nj-onchain-receiving-pending'),
+                  icon: Icons.south_west,
+                  title: '${UiStrings.njOnchainReceiving} · ${UiStrings.sats(pendingIncoming!)}',
+                  status: UiStrings.njPending,
+                  ok: false,
+                ),
               for (final item in lnTimeline(w))
                 switch (item) {
                   OnChainItem(movement: final m) when m.isChannelOpen => _Row(
@@ -966,13 +1036,23 @@ class ReceiveChoice extends StatelessWidget {
   );
 }
 
-/// Enviar en la 1.3: las mismas dos opciones que Recibir. **On-chain**, en gris y sin tocar ("Llega
-/// en una versión próxima": enviar por la cadena es del capítulo 8); **Lightning** → Escanear o Pegar.
+/// Enviar en la 1.3 y 1.5: las mismas dos opciones que Recibir. En la 1.3–1.4, **On-chain** sale
+/// en gris ("Llega en una versión próxima"); en la 1.5, [onChain] lo activa con "Por la cadena, a
+/// una dirección.".
 class SendChoice extends StatelessWidget {
-  const SendChoice({super.key, required this.onBack, required this.onLightning, this.guideLightning = false});
+  const SendChoice({
+    super.key,
+    required this.onBack,
+    required this.onLightning,
+    this.onChain,
+    this.guideChain = false,
+    this.guideLightning = false,
+  });
 
   final VoidCallback onBack;
   final VoidCallback onLightning;
+  final VoidCallback? onChain;
+  final bool guideChain;
   final bool guideLightning;
 
   @override
@@ -980,7 +1060,14 @@ class SendChoice extends StatelessWidget {
     title: UiStrings.njSend,
     onBack: onBack,
     options: [
-      ('nj-send-chain', Icons.link, UiStrings.njByChain, UiStrings.njSendLater, null, false),
+      (
+        'nj-send-chain',
+        Icons.link,
+        UiStrings.njByChain,
+        onChain == null ? UiStrings.njSendLater : UiStrings.njSendChainSub,
+        onChain,
+        guideChain,
+      ),
       ('nj-send-ln', Icons.bolt, UiStrings.njByLightning, UiStrings.njByLightningSub, onLightning, guideLightning),
     ],
   );

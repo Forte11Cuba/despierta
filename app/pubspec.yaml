@@ -45,6 +45,8 @@ flutter:
     - assets/content/chapters/05-the-blackout/     # Guion aprobado el 9 dic 2026
     - assets/content/chapters/06-the-plaza/        # Guion aprobado el 9 dic 2026
     - assets/content/chapters/07-the-hook/         # Registrado para probarlo seguido; guion en borrador
+    - assets/content/chapters/08-the-fortress/     # Guion aprobado el 11 dic 2026
+    - assets/content/chapters/09-the-lighthouse/   # Capítulo 9: Faro
     - assets/images/00-prologue/
     - assets/images/01-melting-money/
     - assets/images/02-everyones-ledger/
@@ -53,6 +55,7 @@ flutter:
     - assets/images/05-the-blackout/
     - assets/images/06-the-plaza/
     - assets/images/07-the-hook/
+    - assets/images/08-the-fortress/
     - assets/images/09-the-lighthouse/
     - assets/images/kit/
     - assets/icons/

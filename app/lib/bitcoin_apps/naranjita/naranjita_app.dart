@@ -14,6 +14,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../engine/cajita_state.dart';
 import '../../phone/app_icons.dart';
 import '../../phone/guide_ring.dart';
 import '../../phone/phone_navigator.dart';
@@ -27,6 +28,7 @@ import 'features.dart';
 import 'lightning/ln_address_screens.dart';
 import 'naranjita_blocks.dart';
 import 'naranjita_state.dart';
+import 'onchain/onchain_screens.dart';
 
 /// Colores de Naranjita: fondo oscuro y el naranja de la marca (es la única app naranja).
 abstract final class NjColors {
@@ -62,6 +64,16 @@ enum NjPage {
   // 1.4: la dirección Lightning.
   lnAddressCreate,
   lnAddress,
+  // 1.5: enviar on-chain y hardware wallet (solo mirar).
+  sendOnchain,
+  sendOnchainSummary,
+  hwWallet,
+  hwReceive,
+  hwSend,
+  hwTxDetails,
+  accelerate,
+  hwAdd,
+  swap,
 }
 
 class NaranjitaApp extends StatefulWidget {
@@ -90,9 +102,13 @@ class NaranjitaApp extends StatefulWidget {
     this.openPayCode,
     this.onTryPay,
     this.lnAddress,
+    this.v15,
     this.onWebsite,
     this.guideWebsite = false,
   });
+
+  /// Naranjita 1.5 (enviar on-chain, comisiones dinámicas, Acelerar y hardware wallet solo mirar).
+  final NjV15Actions? v15;
 
   /// Ajustes › Acerca de › **Sitio web** (script.md §2.10.1): abre la web de Naranjita en Balsa.
   /// Null si la web no existe en el capítulo o no hay navegador.
@@ -186,6 +202,11 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
   LnPayment? _payment;
   int _paidBefore = 0;
 
+  // 1.5: borrador de envío on-chain, movimiento seleccionado y si es la cuenta señuelo ("Pequeña").
+  OnchainDraft? _onchainDraft;
+  CajitaMovement? _hwMovement;
+  bool _hwDecoy = false;
+
   /// "Sin conexión. Lightning necesita internet…" (motor); al cerrarlo, [NaranjitaApp.onTryPay].
   Future<void> _offline() async {
     await showPhoneDialog<void>(
@@ -222,13 +243,56 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
   /// Pantallas de la 1.3 (y su inicio). Null: la de siempre.
   Widget? _lnPage(NaranjitaState w, NjLnActions a) {
     final v12 = widget.v12;
+    final v15 = widget.v15;
+    final pendingIncoming = v15 != null &&
+            v15.cajita.lastTx != null &&
+            !v15.cajita.lastTx!.confirmed &&
+            v15.cajita.lastTx!.to == 'naranjita'
+        ? v15.cajita.lastTx!.amount
+        : null;
     Widget home() => LnHome(
       wallet: w,
       a: a,
       noBackup: v12 != null && !w.verified ? () => _go(NjPage.verify) : null,
-      guideSettings: v12?.guideWipe ?? false,
+      guideSettings:
+          (v12?.guideWipe ?? false) ||
+          (v15?.guideHwAdd ?? false) ||
+          (v15?.guideHwRemoveCajita ?? false) ||
+          (v15?.guideHwRemovePequena ?? false),
       guideReceive: widget.guideReceive,
+      guideSend: v15?.guideSendOnchain ?? false,
       guideTx: widget.guideTx,
+      hwCard: v15 != null && (v15.cajita.addedToNaranjita || v15.cajita.decoyAdded)
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (v15.cajita.addedToNaranjita)
+                  CajitaHomeCard(
+                    cajita: v15.cajita,
+                    guide: v15.guideHwCard || v15.guideHwReceive || v15.guideAccelerate,
+                    onTap: () {
+                      _hwDecoy = false;
+                      _go(NjPage.hwWallet);
+                    },
+                  ),
+                if (v15.cajita.addedToNaranjita && v15.cajita.decoyAdded) const SizedBox(height: 10),
+                if (v15.cajita.decoyAdded)
+                  CajitaHomeCard(
+                    cajita: v15.cajita,
+                    decoy: true,
+                    guide: v15.guideDecoyCard,
+                    onTap: () {
+                      _hwDecoy = true;
+                      _go(NjPage.hwWallet);
+                    },
+                  ),
+              ],
+            )
+          : null,
+      pendingIncoming: pendingIncoming,
+      onOpenMempool: v15?.onOpenMempool,
+      onSwap: v15?.onSwap == null ? null : () => _go(NjPage.swap),
+      guideSwap: v15?.guideSwap ?? false,
       onReceive: () => _go(NjPage.receiveChoice),
       onPay: () => _go(NjPage.sendChoice),
       onOpenChannel: () => _go(NjPage.openChannel),
@@ -257,8 +321,75 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
       // Sin conexión, el aviso sale al elegir Lightning (en Enviar y en Recibir), no al tocar Enviar.
       NjPage.sendChoice => SendChoice(
         onBack: () => _go(NjPage.home),
+        onChain: v15 == null ? null : () => _go(NjPage.sendOnchain),
+        guideChain: v15?.guideSendOnchain ?? false,
         onLightning: widget.offline ? _offline : () => _go(NjPage.pay),
         guideLightning: a.guidePay || a.guideScan,
+      ),
+      NjPage.sendOnchain when v15 != null => SendOnchainScreen(
+        wallet: w,
+        a: v15,
+        onBack: () => _go(NjPage.sendChoice),
+        onReview: (draft) {
+          _onchainDraft = draft;
+          _go(NjPage.sendOnchainSummary);
+        },
+      ),
+      NjPage.hwSend when v15 != null => SendOnchainScreen(
+        wallet: w,
+        a: v15,
+        fromCajita: true,
+        onBack: () => _go(NjPage.hwWallet),
+        onReview: (draft) {
+          _onchainDraft = draft;
+          _go(NjPage.sendOnchainSummary);
+        },
+      ),
+      NjPage.sendOnchainSummary when v15 != null && _onchainDraft != null => SendOnchainSummaryScreen(
+        draft: _onchainDraft!,
+        a: v15,
+        onBack: () => _go(_onchainDraft!.source == 'cajita' ? NjPage.hwSend : NjPage.sendOnchain),
+        onSent: () => _go(_onchainDraft!.source == 'cajita' ? NjPage.hwWallet : NjPage.home),
+      ),
+      NjPage.hwWallet when v15 != null => HwWalletScreen(
+        a: v15,
+        decoy: _hwDecoy,
+        onBack: () => _go(NjPage.home),
+        onReceive: () => _go(NjPage.hwReceive),
+        onSend: () => _go(NjPage.hwSend),
+        onMovement: (mv) {
+          _hwMovement = mv;
+          _go(NjPage.hwTxDetails);
+        },
+      ),
+      NjPage.hwReceive when v15 != null => HwReceiveScreen(
+        a: v15,
+        decoy: _hwDecoy,
+        onBack: () => _go(NjPage.hwWallet),
+      ),
+      NjPage.hwTxDetails when v15 != null && _hwMovement != null => HwTxDetailsScreen(
+        movement: _hwMovement!,
+        a: v15,
+        tipHeight: w.tip,
+        onBack: () => _go(NjPage.hwWallet),
+        onAccelerate: () => _go(NjPage.accelerate),
+      ),
+      NjPage.accelerate when v15 != null && _hwMovement != null => AccelerateScreen(
+        movement: _hwMovement!,
+        a: v15,
+        onBack: () => _go(NjPage.hwTxDetails),
+        onDone: () => _go(NjPage.hwWallet),
+      ),
+      NjPage.hwAdd when v15 != null => HwAddScreen(
+        a: v15,
+        onBack: () => _go(NjPage.settings),
+        onSaved: () => _go(NjPage.home),
+      ),
+      NjPage.swap when v15 != null => SwapScreen(
+        wallet: w,
+        a: v15,
+        onBack: () => _go(NjPage.home),
+        onDone: () => _go(NjPage.home),
       ),
       NjPage.receiveLn => CreateInvoiceScreen(
         a: a,
@@ -447,7 +578,16 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
         NjPage.lnDetails ||
         NjPage.lnAddressCreate ||
         NjPage.lnAddress ||
-        NjPage.openDetails => _Home(
+        NjPage.openDetails ||
+        NjPage.sendOnchain ||
+        NjPage.sendOnchainSummary ||
+        NjPage.hwWallet ||
+        NjPage.hwReceive ||
+        NjPage.hwSend ||
+        NjPage.hwTxDetails ||
+        NjPage.accelerate ||
+        NjPage.hwAdd ||
+        NjPage.swap => _Home(
           wallet: w,
           guide: widget.guideReceive,
           blocks: widget.blocks,
@@ -467,6 +607,8 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
           lnBackup: widget.ln != null,
           lnAddress: widget.lnAddress?.address,
           onLnAddress: () => _go(NjPage.lnAddress),
+          v15: widget.v15,
+          onHwAdd: () => _go(NjPage.hwAdd),
           onWebsite: widget.onWebsite,
           guideWebsite: widget.guideWebsite,
           v12: v12,
@@ -767,9 +909,15 @@ class _Settings extends StatelessWidget {
     this.lnBackup = false,
     this.lnAddress,
     this.onLnAddress,
+    this.v15,
+    this.onHwAdd,
     this.onWebsite,
     this.guideWebsite = false,
   });
+
+  /// Naranjita 1.5: sección Hardware wallet (Añadir o Quitar).
+  final NjV15Actions? v15;
+  final VoidCallback? onHwAdd;
 
   /// Acerca de › **Sitio web** (script.md §2.10.1).
   final VoidCallback? onWebsite;
@@ -856,6 +1004,90 @@ class _Settings extends StatelessWidget {
           ),
         ],
         if (channels != null) ...[const _Section(UiStrings.njChannels), channels!],
+        if (v15 != null) ...[
+          const _Section(UiStrings.njHwSection),
+          if (v15!.cajita.addedToNaranjita)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+              child: Row(
+                children: [
+                  const Icon(Icons.memory_outlined, color: Color(0xFFE0C070), size: 22),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      '${v15!.cajita.hwName} · ${UiStrings.njHwWatchOnly}',
+                      style: const TextStyle(color: NjColors.text, fontSize: 15),
+                    ),
+                  ),
+                  GuideRing(
+                    color: NjColors.bandText,
+                    active: v15!.guideHwRemoveCajita,
+                    shape: BoxShape.rectangle,
+                    radius: 8,
+                    child: TextButton(
+                      key: const ValueKey('nj-settings-hw-remove'),
+                      onPressed: () {
+                        if (v15!.onHwRemoveById != null) {
+                          v15!.onHwRemoveById!('cajita');
+                        } else {
+                          v15!.onHwRemove();
+                        }
+                      },
+                      child: const Text(UiStrings.njHwRemove, style: TextStyle(color: _danger)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (v15!.cajita.decoyAdded)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+              child: Row(
+                children: [
+                  const Icon(Icons.memory_outlined, color: Color(0xFFE0C070), size: 22),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      '${v15!.cajita.decoyName} · ${UiStrings.njHwWatchOnly}',
+                      style: const TextStyle(color: NjColors.text, fontSize: 15),
+                    ),
+                  ),
+                  GuideRing(
+                    color: NjColors.bandText,
+                    active: v15!.guideHwRemovePequena,
+                    shape: BoxShape.rectangle,
+                    radius: 8,
+                    child: TextButton(
+                      key: const ValueKey('nj-settings-hw-remove-pequena'),
+                      onPressed: () => v15!.onHwRemoveById?.call('pequena'),
+                      child: const Text(UiStrings.njHwRemove, style: TextStyle(color: _danger)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (v15!.hwRemoveNote != null && (v15!.cajita.addedToNaranjita || v15!.cajita.decoyAdded))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(
+                v15!.hwRemoveNote!,
+                style: const TextStyle(color: NjColors.muted, fontSize: 12.5, height: 1.35),
+              ),
+            ),
+          if (!v15!.cajita.addedToNaranjita || (v15!.allowMultiple && !v15!.cajita.decoyAdded))
+            GuideRing(
+              color: NjColors.bandText,
+              active: v15!.guideHwAdd,
+              shape: BoxShape.rectangle,
+              radius: 12,
+              child: _Row(
+                key: const ValueKey('nj-settings-hw-add'),
+                icon: Icons.memory_outlined,
+                title: UiStrings.njHwAdd,
+                onTap: onHwAdd,
+              ),
+            ),
+        ],
         if (lnAddress != null) ...[
           const _Section(UiStrings.njSettingsLnAddress),
           _Row(

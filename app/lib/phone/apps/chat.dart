@@ -807,7 +807,7 @@ class _Bubble extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 2, right: 4),
               child: Icon(
-                m.pending ? Icons.schedule : Icons.done_all,
+                m.pending ? Icons.schedule : m.delivery == 'sent' ? Icons.done : Icons.done_all,
                 key: ValueKey('msg-${m.pending ? 'pending' : 'sent'}-${m.serial}'),
                 size: 13,
                 color: style.systemText,

@@ -79,6 +79,8 @@ final tableKit = <String>{
   ])
     o,
   for (final pose in ['llave', 'entrega', 'recibe']) 'hands-mayra-$pose',
+  // Capítulo 8 y 9: la cajita, la chapa, los punzones, el martillo y el cable USB.
+  for (final o in ['punzon', 'chapa', 'martillo', 'cable-usb', 'cajita-frente', 'cajita-espalda']) o,
 };
 
 /// Manos del jugador en una postura (`apoyadas`, `senala`, `escribe`, `tira`, `sujeta`, `ofrece`),

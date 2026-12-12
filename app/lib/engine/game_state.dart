@@ -3,6 +3,7 @@ import '../bitcoin_apps/mostron/mostron_state.dart';
 import 'tuzona_state.dart';
 import '../bitcoin_apps/naranjita/naranjita_chain.dart';
 import '../bitcoin_apps/naranjita/naranjita_state.dart';
+import 'cajita_state.dart';
 import 'model.dart';
 import 'phone_state.dart';
 
@@ -13,6 +14,7 @@ class GameState {
     required this.chapterId,
     required this.sceneId,
     required this.vars,
+    Map<String, String>? strVars,
     this.momentId,
     this.name,
     this.gender,
@@ -26,6 +28,7 @@ class GameState {
     NaranjitaState? naranjita,
     SimChain? chain,
     Map<String, int>? inherited,
+    Map<String, String>? inheritedStr,
     this.storeOpen = false,
     List<String>? objectiveLog,
     List<NotebookPage>? notebook,
@@ -39,10 +42,22 @@ class GameState {
     this.tuzona,
     Set<String>? quotesRead,
     this.pinPending = false,
-  }) : seen = seen ?? <String>{},
+    this.mempoolState = 'calm',
+    this.cajitaServer = 'up',
+    this.cajita,
+    this.hudHidden = false,
+    this.faroSilent = false,
+    this.checklistTitle,
+    List<Map<String, String>>? checklistItems,
+    Set<String>? checklistDone,
+  }) : strVars = strVars ?? {},
+       seen = seen ?? <String>{},
        quotesRead = quotesRead ?? <String>{},
+       checklistItems = checklistItems ?? [],
+       checklistDone = checklistDone ?? <String>{},
        phone = phone ?? PhoneState(),
        inherited = inherited ?? {},
+       inheritedStr = inheritedStr ?? {},
        objectiveLog = objectiveLog ?? [],
        notebook = notebook ?? [],
        chain = chain ?? SimChain() {
@@ -52,6 +67,7 @@ class GameState {
   String chapterId;
   String sceneId;
   Map<String, int> vars;
+  Map<String, String> strVars;
 
   /// Momento actual del indicador (`salary:`). Null: aún no hay momento.
   String? momentId;
@@ -66,6 +82,14 @@ class GameState {
 
   /// Citas de los guiños que el jugador ya abrió (script.md §8.5). Se hereda de capítulo en capítulo.
   Set<String> quotesRead;
+
+  // Capítulo 9 ("Faro"): HUD apagado (`hud: none`), silencio de Faro (`silent: true`) y lista
+  // "Antes de irme" en Mis notas (`checklist_done`).
+  bool hudHidden;
+  bool faroSilent;
+  String? checklistTitle;
+  final List<Map<String, String>> checklistItems;
+  final Set<String> checklistDone;
   bool ended;
 
   /// Última línea mostrada antes de `end` (`escena/línea`): al retomar, el final se queda en esa
@@ -117,6 +141,14 @@ class GameState {
   /// TuZona que funciona (script.md §2.3.1): el Historial de este capítulo. No se hereda.
   TuzonaState? tuzona;
 
+  /// Capítulo 8 (specs/08-the-fortress.md §15): estado de la mempool (`calm` | `full`) y del
+  /// servidor de la cajita (`up` | `down`). No se heredan entre capítulos.
+  String mempoolState;
+  String cajitaServer;
+
+  /// Capítulo 8: hardware wallet ("la cajita"). Null hasta el capítulo 8. Se hereda.
+  CajitaState? cajita;
+
   /// Wallet de Naranjita (semilla, dirección, movimientos). Null hasta que se instala.
   NaranjitaState? get naranjita => _naranjita;
   NaranjitaState? _naranjita;
@@ -141,6 +173,7 @@ class GameState {
   /// Valores de `inherit` que llegaron del capítulo anterior (script.md §13). Tras `lose`, esas
   /// variables vuelven a estos valores y no a los de `state`.
   Map<String, int> inherited;
+  Map<String, String> inheritedStr;
 
   /// Variables al empezar el capítulo (y tras `lose`): `state` más lo heredado.
   static Map<String, int> startVars(Chapter ch, Map<String, int> inherited) => {
@@ -149,10 +182,17 @@ class GameState {
       if (inherited.containsKey(v)) v: inherited[v]!,
   };
 
+  static Map<String, String> startStrVars(Chapter ch, Map<String, String> inheritedStr) => {
+    ...ch.initialStrState,
+    for (final v in ch.inherit)
+      if (inheritedStr.containsKey(v)) v: inheritedStr[v]!,
+  };
+
   factory GameState.start(Chapter ch) => GameState(
     chapterId: ch.id,
     sceneId: ch.scenes.first.id,
     vars: Map.of(ch.initialState),
+    strVars: Map.of(ch.initialStrState),
     clock: ch.initialClock,
     battery: ch.initialBattery,
     phone: PhoneState.initial(ch.phone),
@@ -166,11 +206,17 @@ class GameState {
       for (final v in ch.inherit)
         if (prev.vars.containsKey(v)) v: prev.vars[v]!,
     };
+    final inheritedStr = {
+      for (final v in ch.inherit)
+        if (prev.strVars.containsKey(v)) v: prev.strVars[v]!,
+    };
     return GameState(
       chapterId: ch.id,
       sceneId: ch.scenes.first.id,
       vars: startVars(ch, inherited),
+      strVars: startStrVars(ch, inheritedStr),
       inherited: inherited,
+      inheritedStr: inheritedStr,
       name: prev.name,
       gender: prev.gender,
       clock: ch.initialClock,
@@ -182,6 +228,7 @@ class GameState {
       phoneLook: prev.phoneLook,
       maranon: prev.maranon?.copy(),
       mostron: prev.mostron?.copy(),
+      cajita: prev.cajita?.copy(),
       quotesRead: Set.of(prev.quotesRead),
       pinPending: prev.phone.pinSet,
     );
@@ -191,6 +238,7 @@ class GameState {
     chapterId: chapterId,
     sceneId: sceneId,
     vars: Map.of(vars),
+    strVars: Map.of(strVars),
     momentId: momentId,
     name: name,
     gender: gender,
@@ -204,6 +252,7 @@ class GameState {
     naranjita: naranjita?.copy(),
     chain: chain.copy(),
     inherited: Map.of(inherited),
+    inheritedStr: Map.of(inheritedStr),
     storeOpen: storeOpen,
     objectiveLog: List.of(objectiveLog),
     notebook: List.of(notebook),
@@ -217,6 +266,14 @@ class GameState {
     tuzona: tuzona?.copy(),
     quotesRead: Set.of(quotesRead),
     pinPending: pinPending,
+    mempoolState: mempoolState,
+    cajitaServer: cajitaServer,
+    cajita: cajita?.copy(),
+    hudHidden: hudHidden,
+    faroSilent: faroSilent,
+    checklistTitle: checklistTitle,
+    checklistItems: [for (final i in checklistItems) Map.of(i)],
+    checklistDone: Set.of(checklistDone),
   );
 
   Map<String, Object?> toJson() => {
@@ -224,6 +281,7 @@ class GameState {
     'chapter': chapterId,
     'scene': sceneId,
     'vars': vars,
+    if (strVars.isNotEmpty) 'str_vars': strVars,
     'moment': momentId,
     'name': name,
     'gender': gender?.name,
@@ -237,6 +295,7 @@ class GameState {
     'naranjita': naranjita?.toJson(),
     'chain_tip': ?chain.tip,
     'inherited': inherited,
+    if (inheritedStr.isNotEmpty) 'inherited_str': inheritedStr,
     'store_open': storeOpen,
     'objectives': objectiveLog,
     'notebook': [for (final p in notebook) p.toJson()],
@@ -250,6 +309,14 @@ class GameState {
     'tuzona': ?tuzona?.toJson(),
     if (quotesRead.isNotEmpty) 'quotes_read': quotesRead.toList()..sort(),
     if (pinPending) 'pin_pending': true,
+    if (mempoolState != 'calm') 'mempool': mempoolState,
+    if (cajitaServer != 'up') 'cajita_server': cajitaServer,
+    'cajita': ?cajita?.toJson(),
+    if (hudHidden) 'hud_hidden': true,
+    if (faroSilent) 'faro_silent': true,
+    'checklist_title': ?checklistTitle,
+    if (checklistItems.isNotEmpty) 'checklist_items': checklistItems,
+    if (checklistDone.isNotEmpty) 'checklist_done': checklistDone.toList()..sort(),
   };
 
   /// Devuelve null si el guardado no es de este capítulo. Si la escena guardada ya no existe, se
@@ -261,9 +328,16 @@ class GameState {
       final inherited = {
         for (final e in ((j['inherited'] as Map?) ?? {}).entries) '${e.key}': (e.value as num).toInt(),
       };
+      final inheritedStr = {
+        for (final e in ((j['inherited_str'] as Map?) ?? {}).entries) '${e.key}': '${e.value}',
+      };
       final vars = GameState.startVars(ch, inherited);
       (j['vars'] as Map).forEach((k, v) {
         if (vars.containsKey(k)) vars[k as String] = (v as num).toInt();
+      });
+      final strVars = GameState.startStrVars(ch, inheritedStr);
+      ((j['str_vars'] as Map?) ?? {}).forEach((k, v) {
+        if (strVars.containsKey(k)) strVars['$k'] = '$v';
       });
       final moment = j['moment'] as String?;
       final g = j['gender'] as String?;
@@ -272,6 +346,7 @@ class GameState {
         chapterId: ch.id,
         sceneId: scene,
         vars: vars,
+        strVars: strVars,
         momentId: ch.salary?.momentIndex.containsKey(moment) == true ? moment : null,
         name: j['name'] as String?,
         gender: g == null ? null : Gender.values.byName(g),
@@ -286,6 +361,7 @@ class GameState {
         // Sin `chain_tip` (partidas anteriores): la de la wallet guardada, al engancharla.
         chain: SimChain((j['chain_tip'] as num?)?.toInt()),
         inherited: inherited,
+        inheritedStr: inheritedStr,
         storeOpen: (j['store_open'] as bool?) ?? false,
         objectiveLog: [
           for (final r in (j['objectives'] as List? ?? const []).cast<String>())
@@ -302,6 +378,16 @@ class GameState {
         tuzona: j['tuzona'] == null ? null : TuzonaState.fromJson(j['tuzona'] as Map),
         quotesRead: {...(j['quotes_read'] as List? ?? const []).cast<String>()},
         pinPending: j['pin_pending'] == true,
+        mempoolState: j['mempool'] == 'full' ? 'full' : 'calm',
+        cajitaServer: j['cajita_server'] == 'down' ? 'down' : 'up',
+        cajita: j['cajita'] == null ? null : CajitaState.fromJson(j['cajita'] as Map),
+        hudHidden: j['hud_hidden'] == true,
+        faroSilent: j['faro_silent'] == true,
+        checklistTitle: j['checklist_title'] as String?,
+        checklistItems: [
+          for (final item in (j['checklist_items'] as List? ?? const [])) (item as Map).cast<String, String>(),
+        ],
+        checklistDone: {...(j['checklist_done'] as List? ?? const []).cast<String>()},
       );
     } catch (_) {
       return null;

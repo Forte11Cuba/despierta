@@ -213,8 +213,10 @@ extension HookEngine on StoryEngine {
   /// La historia espera el bloqueo de pantalla: Ajustes resalta el camino.
   bool get guideScreenLock => awaits(AwaitKind.settings) && !pinSet;
 
-  /// Al empezar un capítulo con PIN, la pantalla de bloqueo lo pide (seis toques).
-  bool get pinLocked => state.pinPending && phase == Phase.story && scene.kind == 'phone';
+  /// Al empezar un capítulo con PIN (o en una línea `await: unlock_pin`), la pantalla de bloqueo
+  /// lo pide (seis toques).
+  bool get pinLocked =>
+      phase == Phase.story && scene.kind == 'phone' && (state.pinPending || awaits(AwaitKind.unlockPin));
 
   void unlockTap() {
     if (!pinLocked) return;
@@ -222,6 +224,11 @@ extension HookEngine on StoryEngine {
     if (unlockDots >= 6) {
       unlockDots = 0;
       state.pinPending = false;
+      if (awaits(AwaitKind.unlockPin)) {
+        _storyHere();
+        _finishLine();
+        return;
+      }
     }
     _changed();
   }
@@ -248,7 +255,10 @@ extension HookEngine on StoryEngine {
     screenApp = 'browser';
     openChatKey = null;
     // Sin datos, Balsa enseña "Sin conexión." en lugar de la página: la página no se ha visto.
-    if (!state.offline && awaits(AwaitKind.browser) && pendingAwait!.value == url) {
+    final want = awaits(AwaitKind.browser) ? pendingAwait!.value : null;
+    final activeRes = activeBrowserSearch?.results;
+    final matchesStoreGroup = want != null && activeRes != null && activeRes.contains(want) && activeRes.contains(url);
+    if (!state.offline && want != null && (want == url || matchesStoreGroup)) {
       _storyHere();
       _finishLine();
     } else {
@@ -298,10 +308,23 @@ extension HookEngine on StoryEngine {
     _changed();
   }
 
-  /// Atrás en Balsa: la página anterior o, si no hay, la app de antes.
+  /// Atrás en Balsa: la página anterior, los resultados de búsqueda, la página de inicio o la app
+  /// de antes.
   bool _browserBack() {
     if (_browserHistory.isNotEmpty) {
       browserUrl = _browserHistory.removeLast();
+      browserMissing = null;
+      browserBarOpen = false;
+      return true;
+    }
+    if ((browserUrl != null || browserMissing != null) && browserSearchId != null) {
+      browserUrl = null;
+      browserMissing = null;
+      browserBarOpen = false;
+      return true;
+    }
+    if (browserUrl == null && browserSearchId != null) {
+      browserSearchId = null;
       browserMissing = null;
       browserBarOpen = false;
       return true;
@@ -314,6 +337,9 @@ extension HookEngine on StoryEngine {
     final from = _browserFrom;
     _browserFrom = null;
     _browserHistory.clear();
+    browserUrl = null;
+    browserSearchId = null;
+    browserMissing = null;
     browserBarOpen = false;
     if (from != null && from.app != null && from.app != 'browser') {
       screenApp = from.app;

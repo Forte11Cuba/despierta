@@ -11,6 +11,7 @@ import '../engine/glossary.dart';
 import '../engine/loader.dart';
 import '../engine/model.dart';
 import '../engine/storage/save_store.dart';
+import '../bitcoin_apps/cajita/cajita_controller.dart';
 import '../bitcoin_apps/naranjita/wallet/naranjita_wallet.dart';
 import '../engine/story_engine.dart';
 import '../engine/quotes.dart';
@@ -33,6 +34,8 @@ const knownChapterFolders = [
   '05-the-blackout',
   '06-the-plaza',
   '07-the-hook',
+  '08-the-fortress',
+  '09-the-lighthouse',
 ];
 
 /// La ficha si no se puede leer `story.yaml` (un test con otro bundle): solo id y título.
@@ -112,6 +115,109 @@ class GameController extends ChangeNotifier {
 
   /// El globo de ayuda está a la vista (script.md §6.1). Lo publica la capa de pistas.
   final hintShown = ValueNotifier<bool>(false);
+
+  // Capítulo 8: controlador de la cajita y coordinación con Naranjita 1.5.
+  CajitaController? _cajita;
+  bool cajitaAddressVerified = false;
+  bool cajitaSignatureReceived = false;
+  String? cajitaServerStatus;
+
+  /// Controlador activo de la cajita (se crea bajo demanda cuando la escena usa `device: cajita`).
+  CajitaController get cajitaController {
+    final e = engine;
+    final c = e.ensureCajitaWallet();
+    final existing = _cajita;
+    if (existing != null && identical(existing.state, c)) {
+      existing.serverUp = e.cajitaServer == 'up';
+      return existing;
+    }
+    existing?.dispose();
+    return _cajita = CajitaController(
+      state: c,
+      serverUp: e.cajitaServer == 'up',
+      autoTimers: !_underTest,
+      onCableChanged: (connected) {
+        if (connected) {
+          e.hwConnectCable();
+          if (e.awaits(AwaitKind.hwUnlock) || e.awaits(AwaitKind.hwPassphrase)) {
+            _cajita?.requestPinForConnection(isNew: false);
+          }
+        } else {
+          e.hwUnplug();
+        }
+        notifyListeners();
+      },
+      onPassphraseEnabled: () {
+        e.hwEnablePassphrase();
+        notifyListeners();
+      },
+      onPinSaved: () {
+        cajitaServerStatus = null;
+        e.hwSetPin();
+        notifyListeners();
+      },
+      onUnlocked: (matches) {
+        if (e.awaits(AwaitKind.hwPassphrase)) {
+          final pass = _cajita?.passphraseDraft ?? '';
+          e.hwSubmitPassphrase(pass);
+        } else if (e.awaits(AwaitKind.hwTemporal)) {
+          e.hwCompleteTemporal();
+        } else {
+          cajitaServerStatus = matches ? UiStrings.njHwMatchOk : UiStrings.njHwMatchWrong;
+          e.hwUnlock();
+        }
+        notifyListeners();
+      },
+      onServerFailed: () {
+        cajitaServerStatus = UiStrings.njHwServerDown;
+        e.hwUnlock();
+        notifyListeners();
+      },
+      onAddressVerified: (accepted) {
+        if (accepted) {
+          cajitaAddressVerified = true;
+          e.hwConfirmReceiveAddress();
+          notifyListeners();
+        }
+      },
+      onSignResult: (signed) {
+        cajitaSignatureReceived = signed;
+        notifyListeners();
+      },
+      onReset: () {
+        e.hwReset();
+        notifyListeners();
+      },
+    );
+  }
+
+  /// ¿Debe mostrarse la cajita junto al teléfono en la escena actual?
+  bool get showCajitaDevice =>
+      started && engine.phase == Phase.story && engine.scene.kind == 'phone' && engine.scene.device == 'cajita';
+
+  void requestCajitaPin({bool isNew = false}) {
+    cajitaServerStatus = UiStrings.njHwAskingServer;
+    cajitaController.requestPinForConnection(isNew: isNew);
+    notifyListeners();
+  }
+
+  void requestCajitaVerifyAddress(String address) {
+    cajitaAddressVerified = false;
+    cajitaController.requestVerifyAddress(address);
+    notifyListeners();
+  }
+
+  void requestCajitaSign({required int amount, required String toAddress, required int feeSats}) {
+    cajitaSignatureReceived = false;
+    cajitaController.requestSign(CajitaSignRequest(amountSats: amount, toAddress: toAddress, feeSats: feeSats));
+    notifyListeners();
+  }
+
+  void confirmCajitaSignedSend() {
+    cajitaSignatureReceived = false;
+    engine.signWithCajita();
+    notifyListeners();
+  }
 
   /// Ya se aceptó el aviso de fuera del teléfono ("Entendido").
   bool noticeSeen = true;
@@ -650,6 +756,7 @@ class GameController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _cajita?.dispose();
     _loadingTimer?.cancel();
     _installTimer?.cancel();
     if (_engine != null) hud.dispose();
@@ -756,6 +863,11 @@ extension NotebookPages on GameController {
           for (final i in p.items) (text: e.fill(i[g] ?? i['n'] ?? ''), done: true),
         ]),
       NotebookSheet(UiStrings.chapterTitle(e.chapter.number, e.chapter.title), e.notebookPage),
+      if (e.state.checklistItems.isNotEmpty)
+        NotebookSheet(e.state.checklistTitle ?? 'Antes de irme', [
+          for (final item in e.state.checklistItems)
+            (text: item['text'] ?? '', done: e.state.checklistDone.contains(item['id'])),
+        ]),
     ];
   }
 

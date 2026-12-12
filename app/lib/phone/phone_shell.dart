@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../bitcoin_apps/naranjita/features.dart';
 import '../bitcoin_apps/naranjita/naranjita_app.dart';
+import '../bitcoin_apps/naranjita/onchain/onchain_screens.dart' show NjV15Actions;
 import '../engine/model.dart';
 import '../engine/story_engine.dart';
 import '../minigames/barter/barter_game.dart';
@@ -65,7 +66,18 @@ import '../minigames/hooks/hooks_game.dart';
 import '../minigames/hooks/hooks_view.dart';
 import '../minigames/apk_check/apk_check_game.dart';
 import '../minigames/apk_check/apk_check_view.dart';
+import '../menu/real_apps_page.dart';
+import '../minigames/fortress/fortress_specs.dart';
+import '../minigames/fortress/hw_setup_view.dart';
+import '../minigames/fortress/hw_temporal_view.dart';
+import '../minigames/fortress/mempool_view.dart';
+import '../minigames/fortress/plate_view.dart';
+import '../minigames/fortress/sign_view.dart';
+import '../minigames/lighthouse/hw_restore_view.dart';
+import '../minigames/lighthouse/lighthouse_specs.dart';
+import '../minigames/lighthouse/luggage_view.dart';
 import 'apps/balsa.dart';
+import 'end_card_view.dart';
 import 'theme.dart';
 import 'ui_strings.dart';
 
@@ -97,12 +109,15 @@ class _MenuScope extends InheritedWidget {
 }
 
 class PhoneFrame extends StatelessWidget {
-  const PhoneFrame({super.key, required this.child, this.onMenu, this.sheet});
+  const PhoneFrame({super.key, required this.child, this.onMenu, this.sheet, this.cajita});
 
   final Widget child;
 
   /// "Tu hoja" (las 12 palabras a mano): fuera del marco, como un papel en la mesa. Null: no se ve.
   final List<String>? sheet;
+
+  /// Capítulo 8: la cajita junto al teléfono (plano "teléfono + cajita", specs/08-the-fortress.md §8.1).
+  final Widget? cajita;
 
   /// Vuelve al menú de inicio (fuera del teléfono simulado, specs/menu.md §3.10). En pantallas
   /// anchas, tres rayas con la palabra "Menú" junto al marco; en un teléfono de verdad, unas
@@ -118,43 +133,59 @@ class PhoneFrame extends StatelessWidget {
         // usa), con la palabra "Menú" junto al marco.
         final info = onMenu == null || narrow
             ? null
-            : Semantics(
-                button: true,
-                label: UiStrings.menuButton,
-                excludeSemantics: true,
-                child: Tooltip(
-                  message: UiStrings.menuButton,
-                  child: GestureDetector(
-                    key: const ValueKey('menu-button'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onMenu,
-                    child: Container(
-                      height: 40,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      decoration: _menuPill,
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.menu, color: Colors.white, size: 20),
-                          SizedBox(width: 8),
-                          Text(
-                            UiStrings.menuButton,
-                            style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
-                          ),
-                        ],
+            : Material(
+                type: MaterialType.transparency,
+                child: Semantics(
+                  button: true,
+                  label: UiStrings.menuButton,
+                  excludeSemantics: true,
+                  child: Tooltip(
+                    message: UiStrings.menuButton,
+                    child: GestureDetector(
+                      key: const ValueKey('menu-button'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onMenu,
+                      child: Container(
+                        height: 40,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        decoration: _menuPill,
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.menu, color: Colors.white, size: 20),
+                            SizedBox(width: 8),
+                            Text(
+                              UiStrings.menuButton,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                decoration: TextDecoration.none,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               );
         final words = sheet;
+        final device = cajita;
         if (c.maxWidth < 600) {
-          // El teléfono se encoge un poco y la hoja ocupa el borde de abajo, siempre a la vista.
-          // Siempre la misma estructura: si la hoja apareciera envolviendo al teléfono, el teléfono
-          // se volvería a montar y perdería la pantalla en la que está.
+          // El teléfono se encoge un poco y la hoja o la cajita ocupan el borde de abajo, siempre
+          // con la misma estructura para que el teléfono no se vuelva a montar.
           final phone = Column(
             children: [
               Expanded(child: child),
+              if (device != null)
+                Container(
+                  width: double.infinity,
+                  color: const Color(0xFF0B0C0D),
+                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                  alignment: Alignment.center,
+                  child: device,
+                ),
               if (words != null)
                 SizedBox(
                   height: c.maxHeight * 0.2,
@@ -169,16 +200,28 @@ class PhoneFrame extends StatelessWidget {
           color: const Color(0xFF0B0C0D),
           child: Stack(
             children: [
-              // El teléfono arriba y "Tu hoja" debajo, como un papel en la mesa (siempre la misma
-              // estructura: el teléfono no se vuelve a montar al aparecer la hoja).
+              // El teléfono arriba y "Tu hoja" debajo, o la cajita al lado en pantallas anchas
+              // (siempre la misma estructura: el teléfono no se vuelve a montar).
               Column(
                 children: [
                   Expanded(
-                    child: Center(
-                      child: AspectRatio(
-                        aspectRatio: 9 / 19.5,
-                        child: ClipRRect(borderRadius: BorderRadius.circular(22), child: child),
-                      ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          child: Center(
+                            child: AspectRatio(
+                              aspectRatio: 9 / 19.5,
+                              child: ClipRRect(borderRadius: BorderRadius.circular(22), child: child),
+                            ),
+                          ),
+                        ),
+                        if (device != null)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 20),
+                            child: Center(child: device),
+                          ),
+                      ],
                     ),
                   ),
                   if (words != null)
@@ -340,6 +383,32 @@ class PhoneShell extends StatelessWidget {
                                     toggle: c.hintToggle,
                                     pulse: c.hintPulse,
                                     sign: e.hintSign,
+                                  ),
+                                ),
+                              if (e.activePaper == 'decoy' && e.cajita.decoyPassphrase != null)
+                                Positioned(
+                                  left: 24,
+                                  right: 24,
+                                  top: 28,
+                                  child: SecureScreen(
+                                    child: TablePaper(
+                                      key: const ValueKey('paper-decoy'),
+                                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            e.cajita.decoyName,
+                                            style: hand(14, color: TableInk.faded),
+                                          ),
+                                          const SizedBox(height: 6),
+                                          Text(
+                                            e.cajita.decoyPassphrase!,
+                                            style: hand(22),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 ),
                               if (caption != null)
@@ -508,6 +577,19 @@ class PhoneShell extends StatelessWidget {
         return EndView(scene: e.scene, text: e.endText, folder: e.chapter.folder, tapHint: c.canContinue);
       case Phase.story:
         if (e.scene.kind == 'comic') return ComicView(key: ValueKey('comic-${e.scene.id}'), c: c);
+        if (e.scene.kind == 'end_card') {
+          return EndCardView(
+            key: ValueKey('end-card-${e.scene.id}'),
+            scene: e.scene,
+            onButton: (id) {
+              if (id == 'real_apps') {
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RealAppsPage(c: c)));
+              } else if (id == 'menu') {
+                _MenuScope.of(context)?.call();
+              }
+            },
+          );
+        }
         final mg = e.minigame;
         if (mg is BarterSpec) {
           return BarterView(
@@ -680,6 +762,69 @@ class PhoneShell extends StatelessWidget {
             onComplete: (vars, deleted) => e.completeApkCheck(vars, file: mg.fileName, deleted: deleted),
           );
         }
+        if (mg is HwSetupSpec) {
+          return HwSetupView(
+            key: ValueKey('hw-setup-${e.scene.id}'),
+            spec: mg,
+            cajita: e.ensureCajitaWallet(),
+            text: e.text,
+            onComplete: e.completeFortressMinigame,
+          );
+        }
+        if (mg is PlateSpec) {
+          final c = e.ensureCajitaWallet();
+          return PlateView(
+            key: ValueKey('plate-${e.scene.id}'),
+            spec: mg,
+            words: (c.mnemonic ?? '').split(' '),
+            text: e.text,
+            onComplete: e.completeFortressMinigame,
+          );
+        }
+        if (mg is SignSpec) {
+          return SignView(
+            key: ValueKey('sign-${e.scene.id}'),
+            spec: mg,
+            cajita: e.ensureCajitaWallet(),
+            naranjitaAddress: e.naranjita?.address ?? 'bcrt1q7m3kx9fd2wq80hjslte4nv6yp5rcw2kd9qfea8u2',
+            text: e.text,
+            onComplete: e.completeFortressMinigame,
+          );
+        }
+        if (mg is MempoolSpec) {
+          return MempoolView(
+            key: ValueKey('mempool-${e.scene.id}'),
+            spec: mg,
+            text: e.text,
+            onComplete: e.completeFortressMinigame,
+          );
+        }
+        if (mg is HwTemporalSpec) {
+          return HwTemporalView(
+            key: ValueKey('hw-temporal-${e.scene.id}'),
+            spec: mg,
+            cajita: e.ensureCajitaWallet(),
+            text: e.text,
+            onComplete: e.completeFortressMinigame,
+          );
+        }
+        if (mg is LuggageSpec) {
+          return LuggageView(
+            key: ValueKey('luggage-${e.scene.id}'),
+            spec: mg,
+            text: e.text,
+            onComplete: () => e.completeLuggage(mg),
+          );
+        }
+        if (mg is HwRestoreSpec) {
+          return HwRestoreView(
+            key: ValueKey('hw-restore-${e.scene.id}'),
+            spec: mg,
+            cajita: e.ensureCajitaWallet(),
+            text: e.text,
+            onComplete: e.completeFortressMinigame,
+          );
+        }
         if (mg is ChannelSpec) {
           return ChannelView(
             key: ValueKey('channel-${e.scene.id}'),
@@ -821,12 +966,82 @@ class PhoneShell extends StatelessWidget {
                     guideCopy: e.awaits(AwaitKind.copyLnAddress),
                     guideShare: e.awaits(AwaitKind.copyLnAddress),
                   ),
+            // Naranjita 1.5: enviar por la cadena, comisiones dinámicas, Acelerar y Cajita solo mirar.
+            v15: !wallet.has(Feature.sendOnchain)
+                ? null
+                : NjV15Actions(
+                    cajita: e.ensureCajitaWallet(),
+                    mempoolState: e.mempoolState,
+                    vsize: e.chapter.naranjita?.onchainVsize ?? 140,
+                    swapNote: e.chapter.naranjita?.onchainSwapNote == null
+                        ? null
+                        : e.text(e.chapter.naranjita!.onchainSwapNote!),
+                    hwName:
+                        (e.awaits(AwaitKind.hwAdd) && e.pendingAwait?.data is HwAddAwait
+                            ? (e.pendingAwait!.data as HwAddAwait).name
+                            : null) ??
+                        (e.cajita.addedToNaranjita && !e.cajita.decoyAdded
+                            ? e.cajita.decoyName
+                            : e.chapter.naranjita?.hwName ?? 'Cajita'),
+                    allowMultiple: e.chapter.naranjita?.hwAllowMultiple ?? false,
+                    hwRemoveNote: e.chapter.naranjita?.hwRemoveNote == null
+                        ? null
+                        : e.text(e.chapter.naranjita!.hwRemoveNote!),
+                    cajitaServer: e.cajitaServer,
+                    serverStatus: c.cajitaServerStatus,
+                    suggestAmount: e.onchainSuggestAmount,
+                    addressVerified: c.cajitaAddressVerified,
+                    signatureReceived: c.cajitaSignatureReceived,
+                    paste: () => e.clipboard,
+                    onCopyCajitaAddress: (addr) {
+                      final isDecoy = e.cajita.decoyAddress != null && addr == e.cajita.decoyAddress;
+                      e.copyCajitaAddress(isDecoy ? 'pequena' : 'cajita');
+                      Clipboard.setData(ClipboardData(text: addr));
+                    },
+                    onOpenMempool: () => e.openUrl('lacola.kvola'),
+                    onVerifyAddressOnDevice: c.requestCajitaVerifyAddress,
+                    onSendOnchain: ({required to, required amount, required source, required fee}) =>
+                        e.sendOnchain(to: to, amount: amount, source: source, fee: fee),
+                    onWrongSource: e.naranjitaWrongSource,
+                    onAccelerate: e.accelerateOnchain,
+                    onRequestSign: c.requestCajitaSign,
+                    onConfirmSignedSend: c.confirmCajitaSignedSend,
+                    onHwAddStart: () {
+                      if (!e.cajita.pinSet && !e.cajita.addedToNaranjita) c.requestCajitaPin(isNew: true);
+                    },
+                    onHwAddSave: e.hwAddToWallet,
+                    onHwRemove: e.hwRemoveFromWallet,
+                    onHwRemoveById: e.hwRemoveFromWallet,
+                    guideHwAdd: e.awaits(AwaitKind.hwAdd),
+                    guideHwCard:
+                        (e.awaits(AwaitKind.copyAddress) && e.pendingAwait?.value == 'cajita') ||
+                        e.awaits(AwaitKind.accelerate) ||
+                        (e.awaits(AwaitKind.browser) && e.pendingAwait?.value == 'lacola.kvola'),
+                    guideDecoyCard: e.awaits(AwaitKind.copyAddress) && e.pendingAwait?.value == 'pequena',
+                    guideHwReceive:
+                        e.awaits(AwaitKind.copyAddress) &&
+                        (e.pendingAwait?.value == 'cajita' || e.pendingAwait?.value == 'pequena'),
+                    guideHwCopy:
+                        e.awaits(AwaitKind.copyAddress) &&
+                        (e.pendingAwait?.value == 'cajita' || e.pendingAwait?.value == 'pequena'),
+                    guideHwRemoveCajita: e.awaits(AwaitKind.hwRemove) && e.pendingAwait?.value == 'cajita',
+                    guideHwRemovePequena: e.awaits(AwaitKind.hwRemove) && e.pendingAwait?.value == 'pequena',
+                    guideSendOnchain: e.awaits(AwaitKind.sendOnchain),
+                    guideViewQueue: e.awaits(AwaitKind.browser) && e.pendingAwait?.value == 'lacola.kvola',
+                    guideVerifyOnDevice: e.awaits(AwaitKind.hwReceiveCheck),
+                    guideAccelerate: e.awaits(AwaitKind.accelerate),
+                    guideSign: e.awaits(AwaitKind.sign),
+                    onSwap: e.swapSats,
+                    suggestSwapAmount: e.swapSuggestAmount,
+                    suggestSwapDirection: e.swapSuggestDirection,
+                    guideSwap: e.awaits(AwaitKind.swap),
+                  ),
             onCopy: (a) {
               e.copyAddress();
               Clipboard.setData(ClipboardData(text: a));
             },
-            guideReceive: e.awaits(AwaitKind.copyAddress),
-            guideCopy: e.awaits(AwaitKind.copyAddress),
+            guideReceive: e.awaits(AwaitKind.copyAddress) && e.pendingAwait?.value != 'cajita',
+            guideCopy: e.awaits(AwaitKind.copyAddress) && e.pendingAwait?.value != 'cajita',
           );
         }
         return switch (e.screenApp) {

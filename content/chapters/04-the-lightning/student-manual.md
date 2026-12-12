@@ -131,7 +131,7 @@ Para cobrar por Lightning, quien cobra hace una **factura**. Tú hiciste una par
 
 **Una factura se paga una vez.** Si se cobra, ya no vale más. Si no se cobra, sigue valiendo hasta que caduca. Por eso tu tía pudo reintentar la misma factura cuando hubo hueco. Si caduca, se hace otra.
 
-**Cómo es.** Una factura es un texto largo que, en la red real, empieza por `lnbc`, seguido del importe. Por ejemplo, las de 8 000 sats suelen empezar por `lnbc80u1p`. En el juego empiezan por `lnbcrt`, porque son del Simulador. Se comparte copiándola o con un QR.
+**Cómo es.** Una factura es un texto largo que, en la red real, empieza por `lnbc` (`ln` de Lightning y `bc` de Bitcoin), seguido del importe. Por ejemplo, las de 8 000 sats suelen empezar por `lnbc80u1p`. En el juego empiezan por `lnbcrt`, porque son del Simulador. Se comparte copiándola o con un QR.
 
 **Comprueba el final.** El principio es igual en todas las facturas del mismo importe. Lo que cambia es el resto. Por eso, al pegar una factura en un chat, se mira **el final**, como hiciste con la de tu tía. Hay programas maliciosos que cambian lo que copias por una factura suya.
 

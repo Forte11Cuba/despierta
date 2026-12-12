@@ -26,7 +26,11 @@ class ChatMessage {
     this.forwarded,
     this.link,
     this.screenshot,
+    this.delivery,
   });
+
+  /// Estado de entrega del capítulo 9 (`sent`: una sola palomita, sin leer).
+  final String? delivery;
 
   /// La línea del guion de la que sale (`escena/línea`): el minijuego `hooks` parte sus trozos.
   final String? line;
@@ -95,6 +99,7 @@ class ChatMessage {
     'fw': ?forwarded?.toJson(),
     'lk': ?link,
     'sh': ?screenshot?.toJson(),
+    'dlv': ?delivery,
   };
 
   static ChatMessage fromJson(Map j) =>
@@ -115,6 +120,7 @@ class ChatMessage {
           forwarded: j['fw'] == null ? null : ForwardedSpec.fromJson(j['fw'] as Map),
           link: j['lk'] as String?,
           screenshot: j['sh'] == null ? null : ScreenshotSpec.fromJson(j['sh'] as Map),
+          delivery: j['dlv'] as String?,
         )
         ..receiptAt = j['rca'] as String?
         ..receiptCup = (j['rcc'] as num?)?.toInt();

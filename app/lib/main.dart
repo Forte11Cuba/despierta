@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'bitcoin_apps/cajita/cajita_device.dart';
 import 'bitcoin_apps/naranjita/lightning/ln_lab.dart';
+import 'engine/model.dart' show AwaitKind;
 import 'phone/comic_view.dart' show SceneImageScope;
 import 'phone/game_controller.dart';
 import 'phone/credits.dart' show NoticeScreen;
@@ -57,6 +59,14 @@ class DespiertaApp extends StatelessWidget {
             onMenu: controller.openMenu,
             // "Tu hoja", fuera del marco del teléfono (specs/03-twelve-words.md §7.5).
             sheet: controller.engine.sheetVisible ? controller.engine.naranjita?.sheet : null,
+            // Capítulo 8: la cajita junto al teléfono cuando la escena declara `device: cajita`.
+            cajita: controller.showCajitaDevice
+                ? CajitaDevice(
+                    controller: controller.cajitaController,
+                    guideCable: controller.engine.awaits(AwaitKind.hwCable),
+                    guideUnplug: controller.engine.awaits(AwaitKind.hwUnplug),
+                  )
+                : null,
             // Los avisos de las apps del teléfono, dentro de su marco.
             child: PhoneNavigator(child: PhoneShell(c: controller)),
           );

@@ -1848,6 +1848,7 @@ class _ReceiveInvoiceState extends State<_ReceiveInvoice> {
     final sats = e.mostronReceive(id);
     final fee = e.mostronFee(e.orderSats(id) ?? 0);
     final ok = e.mostronInvoiceOk(id, pasted);
+    final hasLnAddr = (e.naranjita?.lnAddress ?? '').isNotEmpty;
     return Column(
       children: [
         _TopBar(e: e, title: UiStrings.moReceiveTitle, back: true),
@@ -1856,7 +1857,7 @@ class _ReceiveInvoiceState extends State<_ReceiveInvoice> {
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
             children: [
               Text(
-                UiStrings.moReceive(sats, fee),
+                hasLnAddr ? UiStrings.moReceiveWithAddress(sats, fee) : UiStrings.moReceive(sats, fee),
                 style: const TextStyle(fontSize: 16, height: 1.4, fontFeatures: _num),
               ),
               const SizedBox(height: 14),
@@ -1870,7 +1871,7 @@ class _ReceiveInvoiceState extends State<_ReceiveInvoice> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      pasted ?? UiStrings.moPasteHere,
+                      pasted ?? (hasLnAddr ? UiStrings.moPasteHereOrAddress : UiStrings.moPasteHere),
                       key: const ValueKey('mo-invoice-box'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,

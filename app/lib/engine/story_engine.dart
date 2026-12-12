@@ -7,12 +7,15 @@
 
 import 'dart:math' show max, min;
 
+import '../bitcoin_apps/cajita/cajita_wallet.dart';
 import '../bitcoin_apps/naranjita/naranjita_state.dart';
 import '../bitcoin_apps/naranjita/features.dart';
 import '../bitcoin_apps/naranjita/lightning/ln_address.dart';
 import '../bitcoin_apps/maranon/maranon_state.dart';
 import '../bitcoin_apps/mostron/mostron_state.dart';
 import '../minigames/dispute/dispute_game.dart' show DisputeSpec;
+import '../minigames/fortress/fortress_specs.dart';
+import '../minigames/lighthouse/lighthouse_specs.dart';
 import 'tuzona_state.dart';
 import '../bitcoin_apps/naranjita/lightning/invoice.dart' show gameMinutes, normalizeInvoice;
 import '../bitcoin_apps/naranjita/lightning/ln_state.dart';
@@ -24,6 +27,7 @@ import '../minigames/barter/barter_chat.dart';
 import '../phone/ui_strings.dart';
 import '../minigames/barter/barter_game.dart';
 import 'card.dart';
+import 'cajita_state.dart';
 import 'game_state.dart';
 import 'model.dart';
 import 'phone_state.dart';
@@ -32,6 +36,7 @@ export 'phone_state.dart' show ChatMessage, Conversation, chatApps;
 import 'quiz.dart';
 
 part 'story_engine_hook.dart';
+part 'story_engine_fortress.dart';
 
 enum Phase { setup, story, quizIntro, quiz, quizDone, ended }
 
@@ -215,8 +220,9 @@ class StoryEngine {
   /// Puntos del PIN al desbloquear el teléfono al empezar un capítulo.
   int unlockDots = 0;
 
-  /// Balsa: la página a la vista, la barra abierta (dirección entera) y una dirección que no abre.
+  /// Balsa: la página a la vista, la búsqueda activa, la barra abierta y una dirección que no abre.
   String? browserUrl;
+  String? browserSearchId;
   bool browserBarOpen = false;
   String? browserMissing;
   ({String? app, String? chat})? _browserFrom;
@@ -282,8 +288,11 @@ class StoryEngine {
   /// Momento actual del indicador.
   Moment? get moment => chapter.salary?.momentIndex[state.momentId];
 
-  /// `hud` de la escena en curso.
-  String? get hud => scene.hud;
+  /// `hud` de la escena en curso (oculto si el capítulo ya mandó `hud: none`).
+  String? get hud => state.hudHidden ? null : scene.hud;
+
+  /// Papel en pantalla (`paper: decoy` en el cap. 9).
+  String? get activePaper => phase == Phase.story ? currentLine?.paper : null;
 
   /// Hora y batería de la barra de estado y de la pantalla de bloqueo (script.md §2.4).
   String get clock => state.clock;
@@ -1437,6 +1446,11 @@ class StoryEngine {
     AwaitKind.pasteInvoice: 'naranjita',
     AwaitKind.createLnAddress: 'naranjita',
     AwaitKind.copyLnAddress: 'naranjita',
+    AwaitKind.hwAdd: 'naranjita',
+    AwaitKind.hwRemove: 'naranjita',
+    AwaitKind.sendOnchain: 'naranjita',
+    AwaitKind.accelerate: 'naranjita',
+    AwaitKind.swap: 'naranjita',
     AwaitKind.addMint: 'maranon',
     AwaitKind.mintTokens: 'maranon',
     AwaitKind.meltQuote: 'maranon',
@@ -1497,7 +1511,10 @@ class StoryEngine {
     if (spec == null) return;
     // Solo al empezar el capítulo suelto: tras `new_phone` (o al retomar más adelante) no hay
     // Naranjita y no se vuelve a poner.
-    if ((spec.fallbackReceive != null || spec.fallbackChannel != null) &&
+    if ((spec.fallbackReceive != null ||
+            spec.fallbackChannel != null ||
+            spec.fallbackOnchain != null ||
+            spec.fallbackHwBalance.isNotEmpty) &&
         state.naranjita == null &&
         state.seen.isEmpty &&
         state.phoneLook == null) {
@@ -1508,6 +1525,8 @@ class StoryEngine {
         movements: [
           if (spec.fallbackReceive != null)
             NaranjitaMovement(spec.fallbackReceive!, confirmed: true, day: chapter.number - 1),
+          if (spec.fallbackOnchain != null)
+            NaranjitaMovement(spec.fallbackOnchain!, confirmed: true, day: chapter.number - 1),
         ],
       );
       // `fallback.channel` (1.3): el canal ya confirmado, todo de tu lado (script.md §2.5).
@@ -1525,6 +1544,24 @@ class StoryEngine {
       state.naranjita = w;
       if (!isInstalled('naranjita')) state.phone.installedExtra.add('naranjita');
       _requestAddress(w);
+      // Capítulo 9 jugado suelto: Cajita ya vinculada con su saldo heredado del cap. 8.
+      if (spec.fallbackHwBalance.isNotEmpty || spec.fallbackCajitaPassphraseOn) {
+        final hwMap = spec.fallbackHwBalance;
+        final hwBal = hwMap.isEmpty
+            ? 0
+            : (state.vars['acelero'] == 1 ? hwMap['acelero_1'] : hwMap['acelero_0']) ?? hwMap.values.first;
+        final mode = state.strVars['cajita_modo'] ?? 'stored';
+        final c = CajitaState(
+          mode: mode,
+          passphraseOn: spec.fallbackCajitaPassphraseOn,
+          pinSet: mode == 'stored',
+          addedToNaranjita: true,
+          balanceSats: hwBal,
+          movements: [if (hwBal > 0) CajitaMovement(amount: hwBal, incoming: true, blockHeight: 1)],
+        );
+        state.cajita = c;
+        ensureCajitaWallet();
+      }
     }
     final c = spec.confirmations;
     if (c != null && naranjitaHas(spec.version, Feature.blocks)) state.naranjita?.ensureChain(c);
@@ -2540,7 +2577,10 @@ class StoryEngine {
     if (!o.takeable) {
       _asideQueue
         ..clear()
-        ..addAll(o.refuse);
+        ..addAll(o.refuse.where((r) => r.sign.isNotEmpty));
+      _thoughtQueue
+        ..clear()
+        ..addAll(o.refuse.where((r) => r.sign.isEmpty).map((r) => r.text));
       _changed();
       return;
     }
@@ -2583,15 +2623,22 @@ class StoryEngine {
   }
 
   /// La factura pegada en Recibir tus sats vale: es del jugador, sin cobrar y de ese importe.
+  bool _isOwnLnAddress(String? code) {
+    final addr = state.naranjita?.lnAddress;
+    if (code == null || addr == null || addr.isEmpty) return false;
+    return code.trim().toLowerCase() == addr.trim().toLowerCase();
+  }
+
   bool mostronInvoiceOk(String id, String? code) {
     if (code == null) return false;
+    if (_isOwnLnAddress(code)) return true;
     final inv = state.naranjita?.lightning.find(code);
     // De Naranjita o de Marañón (Recibir › Lightning: la factura de la mint).
     final ofMaranon = state.maranon?.bills.containsKey(normalizeInvoice(code)) ?? false;
     return inv != null && (inv.mine || ofMaranon) && !inv.paid && inv.sats == mostronReceive(id);
   }
 
-  /// **Pegar**: lo copiado (la factura de Naranjita).
+  /// **Pegar**: lo copiado (la factura de Naranjita o tu dirección Lightning).
   String? get mostronPaste => clipboard;
 
   /// **Enviar factura** (`submit_invoice`): la operación pasa a esperar el bloqueo del vendedor.
@@ -2601,7 +2648,17 @@ class StoryEngine {
       return false;
     }
     t.status = TradeStatus.waitingPayment;
-    t.invoiceCode = normalizeInvoice(code);
+    if (_isOwnLnAddress(code)) {
+      t.invoiceCode = code.trim().toLowerCase();
+      // Genera en segundo plano la factura en Naranjita para que `receive_ln` la liquide al llegar.
+      final w = state.naranjita;
+      final sats = mostronReceive(id);
+      if (w != null && sats > 0) {
+        w.createInvoice(sats, 'Mostrón', day: chapter.number, clock: state.clock);
+      }
+    } else {
+      t.invoiceCode = normalizeInvoice(code);
+    }
     if (awaits(AwaitKind.submitInvoice)) {
       _storyHere();
       _finishLine();
@@ -2847,9 +2904,13 @@ class StoryEngine {
   /// Los Detalles se abrieron solos tras "Transferencia realizada".
   bool _tzDetailsAfterPay = false;
 
-  /// El importe del formulario: el de `transfer.amount` o el `cup` de `transfer.order`.
+  /// El importe del formulario: todo el saldo (`transfer.all`), el `cup` de `transfer.order` o `transfer.amount`.
   String? get transferAmount {
     final t = transfer;
+    if (t?.all == true) {
+      final cup = chapter.salary?.cupAt(state.momentId);
+      return cup != null ? '$cup' : null;
+    }
     if (t?.order != null) return '${cupOf(t!.order!).firstOrNull ?? ''}';
     return t?.amount;
   }
@@ -3106,7 +3167,7 @@ class StoryEngine {
   /// sin animación (script.md §1). La hora y la batería ya se aplicaron al entrar.
   void skipScene() {
     if (!canSkip) return;
-    bool ok(Line l) => l.condition == null || l.condition!.eval(state.vars);
+    bool ok(Line l) => l.condition == null || l.condition!.eval(state.vars, state.strVars);
     final last = scene.lines.lastWhere((l) => l.salary != null && ok(l), orElse: () => Line(id: ''));
     if (last.salary != null) {
       state.momentId = last.salary;
@@ -3282,6 +3343,10 @@ class StoryEngine {
         // Espera a [completeMinigame]: no tiene líneas (script.md §12.1).
         phase = Phase.story;
         _changed();
+      case 'end_card':
+        // Tarjeta final del juego (capítulo 9): fuera de la historia, sin líneas.
+        phase = Phase.story;
+        _changed();
       default:
         phase = Phase.story;
         _run();
@@ -3301,7 +3366,7 @@ class StoryEngine {
       }
       final l = scene.lines[_index];
       _awaitDone = false;
-      if (l.condition != null && !l.condition!.eval(state.vars)) {
+      if (l.condition != null && !l.condition!.eval(state.vars, state.strVars)) {
         _index++;
         continue;
       }
@@ -3326,10 +3391,29 @@ class StoryEngine {
         if (w.receive(l.receive!, day: chapter.number, clock: state.clock)) _requestAddress(w);
       }
       if (l.confirm && w != null) w.confirmLast();
-      if (l.block != null && w != null) w.addBlocks(l.block!);
+      if (l.block != null) {
+        if (w != null) {
+          w.addBlocks(l.block!);
+        } else {
+          state.chain.advance(l.block!);
+        }
+        _applyFortressBlock();
+      }
       // Capítulo 5: datos y mint caída (script.md §2.7 y §2.8).
       if (l.network != null) setNetwork(online: l.network == 'online');
       if (l.mintDown != null) state.maranon?.down.add(l.mintDown!);
+      // Capítulo 8: estado de la mempool y del servidor de la cajita (specs/08-the-fortress.md §15).
+      if (l.mempool != null) state.mempoolState = l.mempool!;
+      if (l.cajitaServer != null) {
+        state.cajitaServer = l.cajitaServer!;
+        if (l.cajitaServer == 'down' && state.cajita != null) {
+          state.cajita!.unlocked = false;
+        }
+      }
+      // Capítulo 9: ocultar indicador, tachar lista de viaje y silencio de Faro.
+      if (l.hud == 'none') state.hudHidden = true;
+      if (l.checklistDone != null) state.checklistDone.add(l.checklistDone!);
+      if (l.silent) state.faroSilent = true;
       // Naranjita 1.3 (script.md §2.5): cobros de Lightning y la factura de otra persona.
       if (l.receiveLnFail != null) lnReceive(l.receiveLnFail!);
       if (l.receiveLn != null) lnReceive(l.receiveLn!);
@@ -3409,7 +3493,9 @@ class StoryEngine {
               (a?.kind == AwaitKind.fiatSent && _alreadyFiatSent) ||
               // Capítulo 7: el PIN ya puesto y el chat ya bloqueado pasan solos.
               (a?.kind == AwaitKind.settings && state.phone.pinSet) ||
-              (a?.kind == AwaitKind.block && state.phone.blocked.contains(a!.value)))) {
+              (a?.kind == AwaitKind.block && state.phone.blocked.contains(a!.value)) ||
+              // Capítulo 8: si el cable de la cajita ya estaba enchufado, `hw_cable` pasa solo.
+              (a?.kind == AwaitKind.hwCable && (state.cajita?.connected ?? false)))) {
         if (!_applySetAndGoto(l)) return;
         continue;
       }
@@ -3544,6 +3630,7 @@ class StoryEngine {
         forwarded: l.forwarded,
         link: l.link,
         screenshot: l.screenshot,
+        delivery: l.delivery,
       )
       ..receiptAt = r == null ? null : now24(r.timeOffsetMin)
       // Fuera de Mostrón (capítulo 7, script.md §2.15), el importe va en el comprobante.
@@ -3644,6 +3731,11 @@ class StoryEngine {
   /// Devuelve true si hay que seguir ejecutando esta escena; false si ya se fue a otra.
   bool _applySetAndGoto(Line l) {
     state.vars.addAll(l.set);
+    if (l.setStr.isNotEmpty) {
+      state.strVars.addAll(l.setStr);
+      final mode = l.setStr['cajita_modo'];
+      if (mode != null && state.cajita != null) state.cajita!.mode = mode;
+    }
     final g = l.goto;
     if (g == null) {
       _index++;
@@ -3682,6 +3774,7 @@ class StoryEngine {
       state.seen.add(scene.id);
       final derrotas = (state.vars['derrotas'] ?? 0) + 1;
       state.vars = GameState.startVars(chapter, state.inherited)..['derrotas'] = derrotas;
+      state.strVars = GameState.startStrVars(chapter, state.inheritedStr);
       state.momentId = null;
       state.objectiveLine = null;
       state.objectiveLog.clear();

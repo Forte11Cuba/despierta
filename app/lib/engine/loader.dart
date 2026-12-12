@@ -17,7 +17,9 @@ import '../minigames/dice/dice_game.dart';
 import '../minigames/ledger/ledger_game.dart';
 import '../minigames/escrow/escrow_game.dart';
 import '../minigames/dispute/dispute_game.dart';
+import '../minigames/fortress/fortress_specs.dart';
 import '../minigames/hooks/hooks_game.dart';
+import '../minigames/lighthouse/lighthouse_specs.dart';
 import '../minigames/apk_check/apk_check_game.dart';
 import 'card.dart';
 import 'model.dart';
@@ -57,7 +59,15 @@ Chapter parseChapter(
 
   final quizzes = questionsYaml == null ? <String, QuizSet>{} : _parseQuizzes(questionsYaml, errors);
 
-  final state = <String, int>{for (final e in ((doc['state'] as Map?) ?? {}).entries) '${e.key}': e.value as int};
+  final state = <String, int>{};
+  final strState = <String, String>{};
+  for (final e in ((doc['state'] as Map?) ?? {}).entries) {
+    if (e.value is int) {
+      state['${e.key}'] = e.value as int;
+    } else if (e.value is String) {
+      strState['${e.key}'] = e.value as String;
+    }
+  }
 
   final salary = doc['salary'] == null ? null : _parseSalary(doc['salary'] as Map);
   final phone = _parsePhone((doc['phone'] as Map?) ?? const {}, sites, doc['chapter'] as int);
@@ -97,6 +107,20 @@ Chapter parseChapter(
           minigames['${e.key}'] = HooksSpec.parse(m);
         case 'apk_check':
           minigames['${e.key}'] = ApkCheckSpec.parse(m);
+        case 'hw_setup':
+          minigames['${e.key}'] = HwSetupSpec.parse('${e.key}', m);
+        case 'plate':
+          minigames['${e.key}'] = PlateSpec.parse('${e.key}', m);
+        case 'sign':
+          minigames['${e.key}'] = SignSpec.parse('${e.key}', m);
+        case 'mempool':
+          minigames['${e.key}'] = MempoolSpec.parse('${e.key}', m);
+        case 'hw_temporal':
+          minigames['${e.key}'] = HwTemporalSpec.parse('${e.key}', m);
+        case 'luggage':
+          minigames['${e.key}'] = LuggageSpec.parse('${e.key}', m);
+        case 'hw_restore':
+          minigames['${e.key}'] = HwRestoreSpec.parse('${e.key}', m);
         default:
           errors.add('minigames/${e.key}: type no válido: ${m['type']}');
       }
@@ -110,6 +134,7 @@ Chapter parseChapter(
     id: '${doc['id']}',
     title: '${doc['title']}',
     initialState: state,
+    initialStrState: strState,
     phone: phone,
     salary: salary,
     scenes: scenes,
@@ -157,6 +182,15 @@ Scene _parseScene(Map s, List<String> errors) {
     titleCard: (s['title_card'] as bool?) ?? false,
     detour: (s['detour'] as bool?) ?? false,
     quoteSpots: [for (final q in ((s['hotspots'] as List?) ?? const [])) ?QuoteSpot.parse(q)],
+    device: s['device']?.toString(),
+    link: s['link']?.toString(),
+    title: s['title']?.toString(),
+    body: [for (final p in (s['body'] as List? ?? const [])) '$p'],
+    buttons: [
+      for (final b in (s['buttons'] as List? ?? const []))
+        if (b is Map) EndCardButton(id: '${b['id']}', label: '${b['label']}'),
+    ],
+    credits: s['credits']?.toString(),
     props: [
       for (final p in ((s['props'] as List?) ?? const []).whereType<Map>())
         if (p['rect'] case final List r when r.length == 4)
@@ -187,6 +221,7 @@ Scene _parseScene(Map s, List<String> errors) {
             bank: tr['bank']?.toString(),
             op: tr['op']?.toString(),
             mobile: tr['mobile']?.toString(),
+            all: tr['all'] == true,
           ),
     lines: [for (final l in ((s['lines'] as List?) ?? const []).cast<Map>()) _parseLine(id, l, errors)],
   );
@@ -214,7 +249,14 @@ Line _parseLine(String sceneId, Map l, List<String> errors) {
         ? null
         : [for (final c in (l['choices'] as List).cast<Map>()) Choice(_gtext(c['text'])!, '${c['goto']}')],
     awaitSpec: l['await'] == null ? null : _parseAwait(sceneId, id, l['await'], errors),
-    set: {for (final e in ((l['set'] as Map?) ?? {}).entries) '${e.key}': e.value as int},
+    set: {
+      for (final e in ((l['set'] as Map?) ?? {}).entries)
+        if (e.value is int) '${e.key}': e.value as int,
+    },
+    setStr: {
+      for (final e in ((l['set'] as Map?) ?? {}).entries)
+        if (e.value is String) '${e.key}': e.value as String,
+    },
     condition: cond,
     goto: l['goto'] as String?,
     salary: l['salary']?.toString(),
@@ -311,6 +353,13 @@ Line _parseLine(String sceneId, Map l, List<String> errors) {
       ),
       _ => null,
     },
+    mempool: l['mempool']?.toString(),
+    cajitaServer: l['cajita_server']?.toString(),
+    hud: l['hud']?.toString(),
+    checklistDone: l['checklist_done']?.toString(),
+    paper: l['paper']?.toString(),
+    silent: l['silent'] == true,
+    delivery: l['delivery']?.toString(),
   );
 }
 
@@ -379,6 +428,82 @@ AwaitSpec? _parseAwait(String sceneId, String lineId, Object raw, List<String> e
     if (key == 'settings') return AwaitSpec(AwaitKind.settings, '${raw[key]}');
     if (key == 'browser') return AwaitSpec(AwaitKind.browser, '${raw[key]}');
     if (key == 'browser_bar') return AwaitSpec(AwaitKind.browserBar, '${raw[key]}');
+    // Capítulo 8 (specs/08-the-fortress.md §15).
+    if (key == 'browser_search') return AwaitSpec(AwaitKind.browserSearch, '${raw[key]}');
+    if (key == 'copy_address') return AwaitSpec(AwaitKind.copyAddress, '${raw[key]}');
+    if (key == 'swap' && raw[key] is Map) {
+      final v = raw[key] as Map;
+      final dir = '${v['direction'] ?? 'ln_to_onchain'}';
+      return AwaitSpec(
+        AwaitKind.swap,
+        dir,
+        SwapAwait(direction: dir, amount: (v['amount'] as num).toInt()),
+      );
+    }
+    if (key == 'send_onchain' && raw[key] is Map) {
+      final v = raw[key] as Map;
+      return AwaitSpec(
+        AwaitKind.sendOnchain,
+        '${v['to'] ?? ''}',
+        SendOnchainAwait(
+          to: '${v['to'] ?? ''}',
+          amount: (v['amount'] as num).toInt(),
+          source: '${v['source'] ?? ''}',
+          fee: '${v['fee'] ?? ''}',
+          feeWrongSet: _ints(v['fee_wrong_set']),
+        ),
+      );
+    }
+    if (key == 'accelerate' && raw[key] is Map) {
+      final v = raw[key] as Map;
+      return AwaitSpec(
+        AwaitKind.accelerate,
+        '${v['fee'] ?? ''}',
+        AccelerateAwait(fee: '${v['fee'] ?? ''}', highThink: _gtext(v['high_think'])),
+      );
+    }
+    if (key == 'sign' && raw[key] is Map) {
+      final v = raw[key] as Map;
+      return AwaitSpec(AwaitKind.sign, '${v['device'] ?? ''}', SignAwait(device: '${v['device'] ?? ''}'));
+    }
+    if (key == 'hw_passphrase' && raw[key] is Map) {
+      final v = raw[key] as Map;
+      return AwaitSpec(
+        AwaitKind.hwPassphrase,
+        '${v['role'] ?? 'real'}',
+        HwPassphraseAwait(
+          role: '${v['role'] ?? 'real'}',
+          mismatchSet: _ints(v['mismatch_set']),
+          sameAsRealError: v['same_as_real_error']?.toString(),
+          inSeedError: v['in_seed_error']?.toString(),
+          shortError: v['short_error']?.toString(),
+          readyNaranjita: v['ready_naranjita']?.toString(),
+        ),
+      );
+    }
+    if (key == 'hw_temporal' && raw[key] is Map) {
+      final v = raw[key] as Map;
+      return AwaitSpec(
+        AwaitKind.hwTemporal,
+        null,
+        HwTemporalAwait(
+          minimal: v['minimal'] != false,
+          skipPassphrase: v['skip_passphrase'] == true,
+          mismatchSet: _ints(v['mismatch_set']),
+        ),
+      );
+    }
+    if (key == 'hw_add' && raw[key] is Map) {
+      final v = raw[key] as Map;
+      return AwaitSpec(
+        AwaitKind.hwAdd,
+        '${v['id'] ?? 'cajita'}',
+        HwAddAwait(id: '${v['id'] ?? 'cajita'}', name: '${v['name'] ?? 'Cajita'}'),
+      );
+    }
+    if (key == 'hw_remove') {
+      return AwaitSpec(AwaitKind.hwRemove, '${raw[key]}');
+    }
     if (key == 'install') return AwaitSpec(AwaitKind.install, '${raw['install']}');
     if (key == 'alias') return AwaitSpec(AwaitKind.alias, '${raw['alias']}');
     if (key == 'uninstall') return AwaitSpec(AwaitKind.uninstall, '${raw['uninstall']}');
@@ -478,6 +603,11 @@ const _awaitWithValue = {
   AwaitKind.settings,
   AwaitKind.browser,
   AwaitKind.browserBar,
+  AwaitKind.browserSearch,
+  AwaitKind.sendOnchain,
+  AwaitKind.accelerate,
+  AwaitKind.sign,
+  AwaitKind.swap,
 };
 
 NaranjitaSpec _parseNaranjita(Map n) => NaranjitaSpec(
@@ -513,6 +643,19 @@ NaranjitaSpec _parseNaranjita(Map n) => NaranjitaSpec(
     ),
     _ => null,
   },
+  onchainVsize: ((n['onchain'] as Map?)?['vsize'] as num?)?.toInt(),
+  onchainSwapNote: _gtext((n['onchain'] as Map?)?['swap_note']),
+  hwName: (n['hw'] as Map?)?['name']?.toString(),
+  hwAllowMultiple: (n['hw'] as Map?)?['allow_multiple'] == true,
+  hwRemoveNote: _gtext((n['hw'] as Map?)?['remove_note']),
+  thoughtFeeTooHigh: _gtext((n['thoughts'] as Map?)?['fee_too_high']),
+  thoughtWrongSource: _gtext((n['thoughts'] as Map?)?['wrong_source']),
+  thoughtFeeTooLow: _gtext((n['thoughts'] as Map?)?['fee_too_low']),
+  thoughtDecoyWrongSource: _gtext((n['thoughts'] as Map?)?['decoy_wrong_source']),
+  thoughtDecoyFeeTooHigh: _gtext((n['thoughts'] as Map?)?['decoy_fee_too_high']),
+  fallbackOnchain: ((n['fallback'] as Map?)?['onchain'] as num?)?.toInt(),
+  fallbackHwBalance: _ints((n['fallback'] as Map?)?['hw_balance']),
+  fallbackCajitaPassphraseOn: (n['fallback'] as Map?)?['cajita_passphrase_on'] == true,
 );
 
 MostronOrder _parseOrder(Map o, {required bool mine}) {
@@ -541,8 +684,7 @@ MostronOrder _parseOrder(Map o, {required bool mine}) {
     alias: o['alias']?.toString(),
     card: o['card'] == null ? null : cardDigits('${o['card']}'),
     refuse: [
-      for (final r in ((o['refuse'] as List?) ?? const []).cast<Map>())
-        AsideLine('${r['aside'] ?? ''}', _gtext(r['text']) ?? const GText.plain('')),
+      for (final r in ((o['refuse'] as List?) ?? const []).cast<Map>()) _asideOrThought(r),
     ],
     prefill: o['prefill']?.toString(),
     cancelThought: _gtext(o['cancel_thought']),
@@ -665,7 +807,19 @@ PhoneSpec _parsePhone(Map p, WebCatalog sites, int chapter) {
       WebPage(
         url: '${w['url']}',
         title: '${w['title'] ?? ''}',
+        theme: w['theme']?.toString(),
+        accent: w['accent']?.toString(),
+        dark: w['dark'] as bool?,
         blocks: [for (final b in ((w['blocks'] as List?) ?? const []).cast<Map>()) ?_webBlock(b)],
+      ),
+  ];
+  final webSearches = [
+    for (final s in ((((p['web'] as Map?) ?? const {})['searches'] as List?) ?? const []).cast<Map>())
+      WebSearch(
+        id: '${s['id']}',
+        query: '${s['query'] ?? ''}',
+        summary: gtextOf(s['summary']),
+        results: [for (final r in (s['results'] as List? ?? const [])) '$r'],
       ),
   ];
   final live = [
@@ -702,6 +856,7 @@ PhoneSpec _parsePhone(Map p, WebCatalog sites, int chapter) {
       sites,
       chapter,
     ),
+    webSearches: webSearches,
     websites: {
       for (final s in live) ...{?s.app: s.page.url, ?s.copy: s.page.url},
     },
@@ -752,6 +907,9 @@ List<WebPage> _resolveWeb(List<WebPage> pages, WebCatalog sites, int chapter) {
       WebPage(
         url: p.url,
         title: p.title,
+        theme: p.theme,
+        accent: p.accent,
+        dark: p.dark,
         blocks: [
           for (final b in p.blocks)
             if (b.kind == WebBlockKind.version)
@@ -783,6 +941,9 @@ WebCatalog parseWebCatalog(String yamlText) {
           page: WebPage(
             url: '${s['url']}',
             title: '${s['title'] ?? ''}',
+            theme: s['theme']?.toString(),
+            accent: s['accent']?.toString(),
+            dark: s['dark'] as bool?,
             blocks: [for (final b in ((s['blocks'] as List?) ?? const []).cast<Map>()) ?_webBlock(b)],
           ),
         ),
@@ -809,6 +970,32 @@ WebBlock? _webBlock(Map b) {
     'seal' => WebBlock(WebBlockKind.seal, value: '${(v as Map)['value'] ?? ''}', text: gtextOf(v['label'])),
     // script.md §2.10.1: el id de la app o la copia; [_resolveWeb] pone la versión publicada.
     'version' => WebBlock(WebBlockKind.version, value: '$v'),
+    // Capítulo 8 (specs/08-the-fortress.md §9.6, §9.7 y §15.8b).
+    'product' => WebBlock(
+      WebBlockKind.product,
+      product: WebProduct(
+        name: gtextOf((v as Map)['name']) ?? const GText.plain(''),
+        tagline: gtextOf(v['tagline']) ?? const GText.plain(''),
+        priceUsd: (v['price_usd'] as num?)?.toInt() ?? 0,
+        device: '${v['device'] ?? 'small'}',
+        shipsToCuba: v['ships_to_cuba'] == true,
+      ),
+    ),
+    'boards' => WebBlock(
+      WebBlockKind.boards,
+      boards: [
+        for (final bd in ((v as List?) ?? const []).cast<Map>())
+          WebBoard(
+            device: '${bd['device'] ?? 'small'}',
+            label: gtextOf(bd['label']) ?? const GText.plain(''),
+            priceUsd: (bd['price_usd'] as num?)?.toInt() ?? 0,
+          ),
+      ],
+    ),
+    'limits' => WebBlock(WebBlockKind.limits, text: gtextOf(v)),
+    'mempool' => const WebBlock(WebBlockKind.mempool),
+    'recent_blocks' => const WebBlock(WebBlockKind.recentBlocks),
+    'your_tx' => const WebBlock(WebBlockKind.yourTx),
     _ => null,
   };
 }
@@ -941,13 +1128,16 @@ void _validate(Chapter ch, Set<String>? speakers, List<String> errors) {
       if ((a?.kind == AwaitKind.browser || a?.kind == AwaitKind.browserBar) && ch.phone.page(a!.value) == null) {
         errors.add('$lw: ${a.value} no es una página de phone.web');
       }
+      if (a?.kind == AwaitKind.browserSearch && ch.phone.search(a!.value) == null) {
+        errors.add('$lw: ${a.value} no es una búsqueda de phone.web.searches');
+      }
       if (l.link != null && ch.phone.page(l.link) == null) errors.add('$lw: link ${l.link} no está en phone.web');
       if (a?.kind == AwaitKind.bluetooth && l.bluetooth == null) errors.add('$lw: await bluetooth sin bluetooth');
       if (a?.kind == AwaitKind.uninstall && ch.phone.copy(a!.value!) == null) {
         errors.add('$lw: ${a.value} no es una copia de phone.store');
       }
-      for (final v in [...l.set.keys, ?l.condition?.variable]) {
-        if (!ch.initialState.containsKey(v)) errors.add('$lw: variable no declarada $v');
+      for (final v in [...l.set.keys, ...l.setStr.keys, ?l.condition?.variable]) {
+        if (!ch.hasVar(v)) errors.add('$lw: variable no declarada $v');
       }
     }
     if (s.kind == 'minigame') {
@@ -956,7 +1146,7 @@ void _validate(Chapter ch, Set<String>? speakers, List<String> errors) {
     }
   }
   for (final v in ch.inherit) {
-    if (!ch.initialState.containsKey(v)) errors.add('inherit: variable no declarada $v');
+    if (!ch.hasVar(v)) errors.add('inherit: variable no declarada $v');
   }
   for (final i in ch.phone.store) {
     for (final c in i.copies) {

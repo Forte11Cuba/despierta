@@ -10,6 +10,28 @@ import '../ui_strings.dart';
 /// Pantalla de inicio, como en Android: los iconos de las apps instaladas en cuadrícula.
 /// Sin contadores ni globos. El icono que espera el guion se marca con un aro naranja
 /// (en el canon, el naranja es lo que guía).
+const _pinnedFirst = ['apklisto', 'browser'];
+const _preinstalledAlpha = ['settings', 'messages', 'notes', 'susurro', 'teveotodus', 'tuzona'];
+
+/// Orden de los iconos en la pantalla de inicio:
+/// 1. Apklisto y Balsa.
+/// 2. Resto de apps preinstaladas en orden alfabético (Ajustes, Mensajes, Mis notas, Susurro, TeVeoTodus, TuZona).
+/// 3. Apps instaladas durante la historia al final, en el orden en que se instalan.
+List<String> homeApps(List<String> installed) {
+  final set = installed.toSet();
+  final out = <String>[
+    for (final a in _pinnedFirst)
+      if (set.contains(a)) a,
+    for (final a in _preinstalledAlpha)
+      if (set.contains(a)) a,
+  ];
+  final placed = out.toSet();
+  for (final a in installed) {
+    if (!placed.contains(a)) out.add(a);
+  }
+  return out;
+}
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.engine});
 
@@ -35,7 +57,7 @@ class HomeScreen extends StatelessWidget {
         mainAxisSpacing: 18,
         childAspectRatio: 0.78,
         children: [
-          for (final app in engine.installedApps)
+          for (final app in homeApps(engine.installedApps))
             _HomeIcon(
               app: app,
               name: appLabel(engine, app),

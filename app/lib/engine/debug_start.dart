@@ -4,11 +4,14 @@
 // (apps instaladas, Faro en Susurro, las señas de los vecinos, Naranjita con sus movimientos).
 // Dart puro.
 
+import '../bitcoin_apps/cajita/cajita_wallet.dart';
 import '../bitcoin_apps/maranon/maranon_state.dart';
 import '../bitcoin_apps/mostron/mostron_state.dart';
 import '../minigames/dispute/dispute_game.dart';
 import '../minigames/hooks/hooks_game.dart';
 import '../minigames/apk_check/apk_check_game.dart';
+import '../minigames/fortress/fortress_specs.dart';
+import '../minigames/lighthouse/lighthouse_specs.dart';
 import 'tuzona_state.dart';
 import '../bitcoin_apps/naranjita/naranjita_chain.dart';
 import '../minigames/blackout/blackout_game.dart';
@@ -16,6 +19,7 @@ import '../minigames/vouchers/vouchers_game.dart';
 import '../bitcoin_apps/naranjita/naranjita_state.dart';
 import '../bitcoin_apps/naranjita/features.dart';
 import '../bitcoin_apps/naranjita/wallet/naranjita_wallet.dart';
+import 'cajita_state.dart';
 import 'game_state.dart';
 import 'model.dart';
 import 'phone_state.dart';
@@ -49,6 +53,16 @@ GameState? debugStateAt(List<Chapter> chapters, Chapter target, String sceneId, 
   final blocked = <String>{};
   final files = <String>[];
   var pin = false;
+  // Capítulo 8: mempool, servidor de la cajita y estado base de la cajita.
+  var mempoolState = 'calm';
+  var cajitaServer = 'up';
+  CajitaState? cajita;
+  // Capítulo 9: HUD oculto, silencio de Faro y lista "Antes de irme".
+  var hudHidden = false;
+  var faroSilent = false;
+  String? checklistTitle;
+  final checklistItems = <Map<String, String>>[];
+  final checklistDone = <String>{};
 
   // Lo que hace un capítulo (o el trozo jugado del de destino): instalar, recibir, confirmar…
   String? clockNow;
@@ -81,6 +95,51 @@ GameState? debugStateAt(List<Chapter> chapters, Chapter target, String sceneId, 
       }
       if (mg is HooksSpec) hooked.add(mg.markAgent);
       if (mg is ApkCheckSpec) files.remove(mg.fileName);
+      if (mg is HwSetupSpec || mg is PlateSpec || mg is SignSpec || mg is HwTemporalSpec) {
+        final c = cajita ??= CajitaState();
+        c.mnemonic ??= generateCajitaMnemonic();
+        if (c.address == null || c.watchFingerprint == null) {
+          final acct = deriveCajitaAccount(c.mnemonic!, passphrase: c.passphrase ?? '', addressIndex: c.addressIndex);
+          c.address ??= acct.address;
+          c.watchFingerprint ??= acct.fingerprint;
+        }
+        if (mg is HwSetupSpec && mg.phase == 'create') {
+          c
+            ..connected = true
+            ..passphraseOn = true;
+        } else if (mg is SignSpec) {
+          c
+            ..balanceSats = (c.balanceSats - 1280).clamp(0, c.balanceSats)
+            ..lastTx = PendingOnchainTx(
+              amount: 1000,
+              feeRate: 2,
+              feeSats: 280,
+              to: 'naranjita',
+              source: 'cajita',
+              toAddress: wallet?.address,
+            );
+          c.movements.add(const CajitaMovement(amount: 1000, incoming: false, feeRate: 2, feeSats: 280));
+        } else if (mg is HwTemporalSpec) {
+          c
+            ..connected = true
+            ..unlocked = true
+            ..temporaryOpen = true
+            ..activeFingerprint = c.watchFingerprint;
+        } else if (mg is HwRestoreSpec) {
+          c
+            ..connected = true
+            ..unlocked = true
+            ..addedToNaranjita = true
+            ..pinSet = c.mode == 'stored'
+            ..activeFingerprint = c.watchFingerprint;
+        }
+      }
+      if (mg is LuggageSpec) {
+        checklistTitle = mg.checklistTitle;
+        checklistItems
+          ..clear()
+          ..addAll([for (final e in mg.checklistItems) {'id': e.id, 'text': e.text}]);
+      }
       if (mg is VouchersSpec && mr != null) {
         for (final st in mg.steps.where((x) => x.kind == VouchersStepKind.scan)) {
           mr!.add(mg.mint, ch.maranon?.voucher(st.voucher!)?.tokens ?? const []);
@@ -104,6 +163,131 @@ GameState? debugStateAt(List<Chapter> chapters, Chapter target, String sceneId, 
           );
         }
         if (l.network != null) offline = l.network == 'offline';
+        if (l.mempool != null) mempoolState = l.mempool!;
+        if (l.cajitaServer != null) cajitaServer = l.cajitaServer!;
+        if (l.hud == 'none') hudHidden = true;
+        if (l.checklistDone != null) checklistDone.add(l.checklistDone!);
+        if (l.silent) faroSilent = true;
+        if (a?.kind == AwaitKind.hwPassphraseOn) (cajita ??= CajitaState()).passphraseOn = true;
+        if (a?.kind == AwaitKind.hwPassphrase) {
+          final c = cajita ??= CajitaState();
+          c.mnemonic ??= generateCajitaMnemonic();
+          final role = a?.data is HwPassphraseAwait ? (a!.data as HwPassphraseAwait).role : 'decoy';
+          if (role == 'decoy') {
+            c.decoyPassphrase ??= 'cafe26';
+            final acct = deriveCajitaAccount(c.mnemonic!, passphrase: c.decoyPassphrase!, addressIndex: 0);
+            c
+              ..decoyAddress = acct.address
+              ..decoyFingerprint = acct.fingerprint
+              ..unlocked = true
+              ..activeFingerprint = acct.fingerprint;
+          }
+        }
+        if (a?.kind == AwaitKind.hwAdd) {
+          final c = cajita ??= CajitaState();
+          final spec = a?.data is HwAddAwait ? a!.data as HwAddAwait : null;
+          if (spec?.id == 'pequena') {
+            c.decoyAdded = true;
+            final nm = spec?.name;
+            if (nm != null) c.decoyName = nm;
+          } else {
+            c.addedToNaranjita = true;
+          }
+        }
+        if (a?.kind == AwaitKind.hwRemove) {
+          final c = cajita ??= CajitaState();
+          if (a?.value == 'pequena') {
+            c.decoyAdded = false;
+          } else {
+            c.addedToNaranjita = false;
+          }
+        }
+        if (a?.kind == AwaitKind.hwPin) {
+          final c = cajita ??= CajitaState();
+          c
+            ..pinSet = true
+            ..unlocked = true
+            ..connected = true
+            ..activeFingerprint = c.watchFingerprint;
+        }
+        if (a?.kind == AwaitKind.swap && a?.data is SwapAwait && wallet != null && wallet!.channel != null) {
+          final spec = a!.data as SwapAwait;
+          if (spec.direction == 'ln_to_onchain') {
+            wallet!.channel!.local = (wallet!.channel!.local - spec.amount).clamp(0, wallet!.channel!.capacity);
+            wallet!.movements.add(NaranjitaMovement(spec.amount, confirmed: true, day: ch.number));
+          } else if (spec.direction == 'onchain_to_ln') {
+            wallet!.movements.add(NaranjitaMovement(-spec.amount, confirmed: true, day: ch.number));
+            wallet!.channel!.local = (wallet!.channel!.local + spec.amount).clamp(0, wallet!.channel!.capacity);
+          }
+        }
+        if (a?.kind == AwaitKind.sendOnchain && a?.data is SendOnchainAwait) {
+          final spec = a!.data as SendOnchainAwait;
+          final c = cajita ??= CajitaState();
+          final rate = switch (spec.fee) {
+            'high' => mempoolState == 'full' ? 8 : 4,
+            'normal' => mempoolState == 'full' ? 4 : 2,
+            _ => mempoolState == 'full' ? 2 : 1,
+          };
+          final feeSats = rate * 140;
+          c.lastTx = PendingOnchainTx(
+            amount: spec.amount,
+            feeRate: rate,
+            feeSats: feeSats,
+            to: spec.to,
+            source: spec.source,
+            toAddress: spec.to == 'pequena' ? c.decoyAddress : c.address,
+          );
+          if (spec.source == 'lightning' && wallet?.channel != null) {
+            wallet!.channel!.local = (wallet!.channel!.local - spec.amount - feeSats).clamp(0, wallet!.channel!.capacity);
+          } else if (spec.source == 'onchain' && wallet != null) {
+            wallet!.movements.add(NaranjitaMovement(-(spec.amount + feeSats), confirmed: true, day: ch.number));
+          }
+          if (spec.to == 'cajita') {
+            c.pendingInSats += spec.amount;
+            c.movements.add(
+              CajitaMovement(amount: spec.amount, incoming: true, feeRate: rate, feeSats: feeSats, fromLightning: spec.source == 'lightning'),
+            );
+          } else if (spec.to == 'pequena') {
+            c.decoyPendingInSats += spec.amount;
+            c.decoyMovements.add(
+              CajitaMovement(amount: spec.amount, incoming: true, feeRate: rate, feeSats: feeSats),
+            );
+          }
+        }
+        if (l.block != null && cajita?.lastTx != null && !cajita!.lastTx!.confirmed) {
+          final floor = mempoolState == 'full' ? 4 : 1;
+          if (cajita!.lastTx!.feeRate >= floor) {
+            final h = (chain.tip ?? 100) + l.block!;
+            cajita!.lastTx = cajita!.lastTx!.copyWith(blockHeight: h);
+            if (cajita!.lastTx!.to == 'cajita') {
+              cajita!.balanceSats += cajita!.pendingInSats;
+              cajita!.pendingInSats = 0;
+              for (var i = cajita!.movements.length - 1; i >= 0; i--) {
+                if (!cajita!.movements[i].confirmed && cajita!.movements[i].incoming) {
+                  cajita!.movements[i] = cajita!.movements[i].copyWith(blockHeight: h);
+                  break;
+                }
+              }
+            } else if (cajita!.lastTx!.to == 'pequena') {
+              cajita!.decoyBalanceSats += cajita!.decoyPendingInSats;
+              cajita!.decoyPendingInSats = 0;
+              for (var i = cajita!.decoyMovements.length - 1; i >= 0; i--) {
+                if (!cajita!.decoyMovements[i].confirmed && cajita!.decoyMovements[i].incoming) {
+                  cajita!.decoyMovements[i] = cajita!.decoyMovements[i].copyWith(blockHeight: h);
+                  break;
+                }
+              }
+            }
+          }
+        }
+        if (a?.kind == AwaitKind.hwReset) {
+          (cajita ??= CajitaState())
+            ..pinSet = false
+            ..passphraseOn = false
+            ..unlocked = false
+            ..temporaryOpen = false
+            ..mode = 'temporary';
+        }
         if (a?.kind == AwaitKind.block) blocked.add(a!.value!);
         if (a?.kind == AwaitKind.settings) pin = true;
         if (l.bluetooth != null && !files.contains(l.bluetooth!.fileName)) files.add(l.bluetooth!.fileName);
@@ -242,6 +426,7 @@ GameState? debugStateAt(List<Chapter> chapters, Chapter target, String sceneId, 
     chapterId: target.id,
     sceneId: sceneId,
     vars: GameState.startVars(target, const {}),
+    strVars: GameState.startStrVars(target, const {}),
     name: 'Prueba',
     gender: gender,
     seen: {for (final s in target.scenes.take(at)) s.id},
@@ -256,6 +441,14 @@ GameState? debugStateAt(List<Chapter> chapters, Chapter target, String sceneId, 
     mostron: ms,
     tuzona: tz,
     momentId: moment,
+    mempoolState: mempoolState,
+    cajitaServer: cajitaServer,
+    cajita: cajita,
+    hudHidden: hudHidden,
+    faroSilent: faroSilent,
+    checklistTitle: checklistTitle,
+    checklistItems: checklistItems,
+    checklistDone: checklistDone,
     storeOpen: target.scenes
         .take(at)
         .any((s) => s.lines.any((l) => l.awaitSpec?.kind == AwaitKind.install || l.notify == 'apklisto')),

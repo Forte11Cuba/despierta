@@ -410,18 +410,25 @@ terms:
 
   # --- Capítulo 8: Fortaleza (spec en borrador) ---------------------------------------
 
+  - term: firmware
+    avoid: []
+    notes: 'El programa que corre dentro de un aparato (como una hardware wallet). Lo explica Pedrito en el capítulo 8, s2-taller.'
+    definition: El programa que corre dentro de un aparato, como una hardware wallet. Si es libre, cualquiera puede leer su código y comprobar su sello antes de instalarlo.
+    learned_in: { chapter: 8, scene: s2-taller }
+    image_idea: 'kit/placa: una placa electrónica sencilla con un detalle dorado.'
+
   - term: contraseña extra
     avoid: [palabra extra, frase de paso]
     notes: 'La passphrase de BIP-39 (decisión de la persona, 10 dic 2026: se llama así, como en el manual del capítulo 3; antes "palabra extra"). En la historia y en pantalla, siempre "contraseña extra"; "passphrase" solo en el manual, como el nombre que se ve en las apps reales (no va en avoid porque el manual del capítulo 3 la usa). En el capítulo 8 es obligatoria: la elige y la escribe el jugador en la cajita (en el juego, minúsculas, de 8 a 16, ninguna de las 12 palabras), no va en la chapa y se apunta en un papel aparte. Protege la chapa si alguien la encuentra. En el capítulo 9 se enseña su segundo uso, la contraseña de señuelo: con otra contraseña, las 12 abren una wallet pequeña para quien te obligue, siempre con la vida primero (tone.md, decisión de la persona del 10 dic 2026). Sin ella, o con una letra distinta, las 12 palabras abren otra wallet, vacía si no la llenaste tú, sin aviso.'
     definition: Una contraseña que inventas tú y que se suma a tus 12 palabras. Las 12 con ella abren tu wallet; sin ella, o con una letra distinta, abren otra, vacía si no la llenaste tú. No va con las palabras, se apunta aparte.
-    learned_in: { chapter: 8, spec: E2, draft: true }
+    learned_in: { chapter: 8, scene: s2-limites }
     image_idea: 'Motor: el papelito de la contraseña, escrito a mano y sin letras legibles. Alternativa: kit/chapa con un papel doblado al lado.'
 
   - term: restablecer
     avoid: [resetear, factory reset]
     notes: 'Borrar todo lo que guarda la cajita (el PIN, la wallet y sus ajustes, también el de la contraseña extra): Opciones › Dispositivo › Restablecer, con un número de seis cifras para confirmar. No borra los sats, que siguen en la cadena: con la chapa y la contraseña extra se vuelve a llenar. Después hay que volver a activar la contraseña extra (Opciones › Contraseña extra › Siempre). Capítulo 8, E7 (si el jugador elige "sin guardar"), y capítulo 9, E6 (con PIN, antes de viajar). Se desbloquea en el capítulo 9, E6, porque al llegar ahí todo el mundo lo ha hecho, en una rama o en la otra (revisión del 10 dic 2026); si el motor llega a desbloquear por rama, puede adelantarse al capítulo 8, E7, con "sin guardar". "Factory reset" solo en el manual, en la fila Jade de "Proyectos reales". Decidido por la persona el 10 dic 2026.'
     definition: Borrar todo lo que guarda una hardware wallet y dejarla como nueva. Tus sats no se borran, siguen en la cadena, y con tus palabras y tu contraseña extra la vuelves a llenar.
-    learned_in: { chapter: 9, spec: E6, draft: true }
+    learned_in: { chapter: 9, scene: s6-pequena }
     image_idea: 'Motor: la pantallita de la cajita con el aviso en coral y su triángulo, sin letras legibles.'
 
   # --- Capítulo 9: Faro (spec en borrador) -----------------------------------------
@@ -430,7 +437,7 @@ terms:
     avoid: [palabra señuelo, passphrase señuelo, contraseña falsa]
     notes: 'Una segunda contraseña extra, distinta de la de verdad y de las 12 palabras, que con la misma semilla abre una wallet pequeña con unos sats (la pequeña). Decisión de la persona, 10 dic 2026 (tone.md): se enseña en el capítulo 9, E6, en el taller de Pedrito; en el capítulo 8 solo se anuncia. Si alguien te obliga, das las 12 y esta; sirve si se la cree. Se puede apuntar, pero bien guardada, nunca en la cartera ni a la vista. Siempre con la vida primero: ante un peligro físico real, se da todo. "Wallet señuelo" vale para hablar de la pequeña. "Decoy" solo en el manual, si hace falta.'
     definition: Otra contraseña extra que, con tus mismas 12 palabras, abre una wallet pequeña con unos sats. Si alguien te obliga, es la que das; y si la cosa se pone fea de verdad, la vida primero.
-    learned_in: { chapter: 9, spec: E6, draft: true }
+    learned_in: { chapter: 9, scene: s6-pequena }
     image_idea: 'Motor: el papelito de la de señuelo, doblado, sin letras legibles.'
 
   # --- Fuera del diccionario --------------------------------------------------------

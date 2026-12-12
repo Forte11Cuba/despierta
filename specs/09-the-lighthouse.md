@@ -258,7 +258,7 @@ E12 El final: {contacto} escribe (por decidir) → "Despierta, {contacto}." · "
    - **La chapa, facturada en la maleta** → *"Pedrito: ¿Y si la maleta no llega? ¿O llega abierta?"* y se vuelve a elegir.
    - **Una foto de la chapa en el teléfono** → *"Pedrito: ¿En el teléfono? Lo primero que se pierde o te quitan."* y se vuelve a elegir.
    - **Se las mando a Tía Carmen por Susurro, para que me las guarde** → *"Pedrito: Entonces las tiene Tía Carmen. Y su teléfono. Las palabras no se mandan."* y se vuelve a elegir.
-9. Pensamientos: *"La contraseña de verdad, también en la cabeza. Y su papel, con la abuela, en otra casa, lejos de la chapa. Se lo dejo esta tarde, de camino."* · *"Y la hoja de Mayra, conmigo, lejos del teléfono. Con eso, lo del día también se recupera."*
+9. Pensamientos: *"La contraseña de verdad, también en la cabeza. Y su papel, con la abuela, en otra casa, lejos de la chapa. Se lo dejo esta tarde, de camino."* · *"Y la hoja de Naranjita se queda guardada aquí también. En el teléfono solo va lo del día."* (Confirmado por la persona: la hoja de Naranjita se queda en Cuba.)
 10. Pedrito, para cerrar (`system`):
     - *"Pedrito: Una cosa más. Si te preguntan qué es la cajita, es lo que es. Una plaquita para cacharrear. Hasta jueguitos le puedes poner."*
     - *"Pedrito: Y si un día alguien te obliga, las doce y la de la pequeña. Si se la cree, se lleva eso y se va."*
@@ -353,12 +353,12 @@ Sin prueba final (decisión de la persona, 10 de diciembre de 2026): de los mens
 
 ### 4.12 E12 — El final
 
-**Quién es `{contacto}` está abierto** (sección 16.2, pregunta 8): Yosvany ya tiene Naranjita y sats desde el capítulo 7, y Mercy usa LaChispa, así que la primera versión (*"Lo de los sats… ¿cómo era?"*) no cuadra. Opciones: **el hijo de Rolando** (vive fuera, como el jugador; Rolando se lo pidió en E7), **Tía Marta** (presume, pero no sabe lo que es) o **Yosvany preguntando por la cajita** (ya despierto a medias). El esqueleto es el mismo:
+**Confirmado por la persona:** `{contacto}` es **Tía Marta** (espejo más limpio del Prólogo: vive en Cuba, presume en el grupo, pero todavía no usa Bitcoin, y *"Aquí no. Instala Susurro."* cierra su lección pendiente de privacidad del capítulo 7).
 
-1. Unos días después (sin fecha). Banners de `{contacto}` por TeVeoTodus: alguien a quien el dinero se le derrite o se le queda en manos de otro (ejemplo, Tía Marta: *"Mi amor, el dólar otra vez por las nubes."* · *"Y lo que me mandas por la tarjeta tarda una semana."* · *"¿Eso tuyo de los sats cómo es?"*).
+1. Unos días después (sin fecha). Banners de **Tía Marta** por TeVeoTodus: *"Mi amor, el dólar otra vez por las nubes."* · *"Y lo que me mandas por la tarjeta tarda una semana."* · *"¿Eso tuyo de los sats cómo es?"*
 2. Pensamiento: *"Así empecé yo."* · *"Ahora me toca a mí."*
-3. El jugador escribe (texto fijo, tocando para enviar): *"Despierta, {contacto}."* · *"Aquí no. Instala Susurro."*
-4. Una línea de respuesta, según quién sea.
+3. El jugador escribe (texto fijo, tocando para enviar): *"Despierta, Tía Marta."* · *"Aquí no. Instala Susurro."*
+4. Respuesta de Tía Marta: *"¿Susurro? ¿Y eso qué es, mi amor? Ya la busco."*
 5. **Viñeta `00-prologue/IMG-008`** (la calle a oscuras y una ventana con luz naranja; reutilizada). `system`: *"En el barrio, en un apagón, alguien mira su teléfono."* · *"Y al fondo de la calle, una ventana naranja."*
 6. **"Fin"** (`title_card`) → **tarjeta final** fuera de la historia (sección 9.6) → menú, con la historia **"Terminada"** y la portada del Prólogo (`specs/menu.md`, 3.4 y 3.6). `next: end`.
 
@@ -411,7 +411,7 @@ Sin prueba final (decisión de la persona, 10 de diciembre de 2026): de los mens
 | 5 | **Los sats de Lightning** | En el teléfono, solo lo del día. Lo demás, a la cajita | *Todo en el teléfono, que es más cómodo* → *"El teléfono se pierde, se rompe o te lo quitan. Ya me pasó."* |
 | 6 | **La cajita** | La decido en el taller, con Pedrito | (sin error: la decisión se juega en E6) |
 | 7 | **La chapa** | Se queda, escondida en casa de alguien de confianza. Las palabras, en la cabeza | *Conmigo, en el equipaje de mano* → *"Si me abren el bolso, ahí están las doce. En la cabeza no las ve nadie."* · *Facturada en la maleta* → *"¿Y si la maleta no llega? ¿O llega abierta?"* · *Una foto, por si acaso* → *"Si se va el teléfono, se va la chapa con él."* |
-| 8 | **La hoja de Naranjita** | Conmigo, lejos del teléfono | *En la funda del teléfono* → *"Si se llevan el teléfono, se llevan la hoja."* |
+| 8 | **La hoja de Naranjita** | Se queda en Cuba, guardada en casa | *En la funda del teléfono* → *"Si se llevan el teléfono, se llevan la hoja."* · *Conmigo, en el bolso* → *"En el teléfono solo va lo del día. Mejor no viajar con palabras en papel."* |
 | 9 | **El papel de la contraseña extra** | Se queda también, en otra casa, lejos de la chapa. La contraseña, en la cabeza | *Pegado a la chapa, para no perderlo* → *"Si alguien encuentra la chapa, se lleva también el papel."* · *Una foto en el teléfono* → *"En el teléfono, no. Ni la chapa ni el papel."* |
 
 - Al terminar: la maleta cerrada a medias, pensamiento: *"Lo que pesa, en la maleta. Lo que vale, en la cabeza."* (Dónde se quedan la chapa y el papel se decide en E6; aquí basta con "se queda".) → la lista **"Antes de irme"** en Mis notas (sección 9.4).
@@ -797,7 +797,7 @@ Lo mínimo para este capítulo. Todo va también a `lint-content`. **Sin persona
 - **Documentos:** `docs/curriculum.md` (fila y objetivo 9) y `docs/game-design.md` (fila 9) enseñan la propuesta al día, sin aprobar. `glossary.yaml`: **contraseña de señuelo** (borrador, capítulo 9, E6) y, en contraseña extra, *"vacía si no la llenaste tú"*.
 - **Menores:** sin "prueba final" en la pregunta 1; la cita de la spec 08, literal; desenchufar al final de E5; la nota del botón de mandar todo; "tan al azar"; *"si olvidas la de verdad y pierdes su papel"*; la línea del manual sobre la puerta y la vida primero; *"Se lo dejo esta tarde, de camino."*; E7 y E9 recontadas; sin dos puntos en las líneas de Pedrito.
 - **Sin efecto con la aduana nueva:** la pregunta de la revisión sobre la credibilidad de la pequeña frente al historial (pregunta 20) y la de borrar el chat con Faro antes de la aduana. Nadie mira el teléfono, así que el historial no se enseña y el chat no corre peligro en la puerta.
-- **Pendiente de la persona, sin aplicar:** la hoja de Naranjita (se queda o viaja; sección 5, tarjeta 8, y E6, paso 9) y la redacción de "esquivar los controles de dentro" (sección 8.1 y `tone.md`).
+- **Confirmado por la persona (11 de diciembre de 2026):** la hoja de Naranjita se queda en Cuba (sección 5, tarjeta 8, y E6, paso 9) y E12 usa **Tía Marta** (sección 4.12 y pregunta 8). Pendiente: la redacción de "esquivar los controles de dentro" (sección 8.1 y `tone.md`).
 - **Duración:** ≈ 35:25 con PIN y ≈ 34:58 sin guardar (sección 4.0).
 
 ### 16.2 Abiertas (para la persona; con recomendación)

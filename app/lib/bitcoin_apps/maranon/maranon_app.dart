@@ -59,6 +59,7 @@ class TokenList extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(UiStrings.mrYourTokensLabel, style: style),
+        if (tokens.isNotEmpty) Text('·', style: style),
         for (var i = 0; i < tokens.length; i++) ...[
           if (i > 0) Text('·', style: style),
           if (left.remove(tokens[i]))

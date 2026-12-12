@@ -1,0 +1,1912 @@
+# Capítulo 9: "Faro".
+# Fuente: specs/09-the-lighthouse.md (sexta versión del 10 de diciembre de 2026).
+# Guion BORRADOR escrito a partir de la spec v6. Pendiente de revisión y aprobación.
+# Esquema: content/schema/script.md. Este capítulo usa campos NUEVOS del capítulo 9 (minijuego
+# `luggage`, `hw_restore`, `hw_passphrase` con `role: decoy`, `hw_add` con `name`, `hw_remove`,
+# `memory: true`, `memory_rounds`, `notes.checklist`, `delivery: sent` / `silent: true`, `hud: none`
+# en línea, `hooks` con `kind: bait_seed`, `transfer.all: true`, y escena `kind: end_card`).
+#
+# Reglas del capítulo:
+#   - Sin prueba final (no hay questions.yaml). Lo aprendido se comprueba con P1-P3 y los minijuegos.
+#   - En la aduana no piden el teléfono al jugador. Enseña los billetes del camino y pasa sin llamar
+#     la atención. A la señora de delante le cuentan los billetes y la apartan.
+#   - La cajita viaja vacía. Las 12 palabras y la contraseña extra de verdad viajan en la cabeza.
+#     La chapa se le da a Rolando aparte (E7) y el papel de la contraseña real se queda con la abuela.
+#     La hoja de Naranjita se queda en Cuba (opción recomendada, pendiente de confirmar).
+#   - Contraseña extra de señuelo (E6): abre la wallet "Pequeña" con 720 sats. Siempre con "la vida
+#     primero" (ante un peligro físico real, se da todo).
+#   - Ningún texto nombra al gobierno, a personas reales ni a instituciones reales.
+#   - Ningún texto dentro de la historia nombra el juego, el Simulador ni la práctica. Solo la tarjeta
+#     final (`s12-tarjeta-final`, `kind: end_card`) está fuera de la historia.
+#   - Sin derrota ni pérdida.
+#
+# CIFRAS (spec §11 y §11.1). El mes se hereda (`salto`: 0 marzo, 1 junio, 2 septiembre).
+# Naranjita 1.5 (canal de 9 800 sats). Cajita: A = aceleró en cap. 8 (5 440) · E = esperó (5 720).
+#   - Al empezar: Lightning 2 153 (hueco 7 647) · On-chain 1 000 · Cajita A 5 440 / E 5 720 · Fichas 500.
+#   - E3 compra en Mostrón (6 000 sats, comisión 18 → recibe 5 982):
+#     Lightning 8 135 (hueco 1 665) · On-chain 1 000 · Fichas 500.
+#   - E4 fichas en Marañón (500 fichas, comisión 2 → recibe 498):
+#     Lightning 8 633 (hueco 1 167) · On-chain 1 000 · Fichas 0.
+#   - E5 envío a la cajita (6 000 sats, comisión Normal 4 sat/vB = 560, sale de Lightning, cola full):
+#     Lightning 2 073 (hueco 7 727) · On-chain 1 000 · tras block: 1 → Cajita A 11 440 / E 11 720.
+#   - E6 envío a Pequeña (720 sats, comisión Baja 2 sat/vB = 280, sale de On-chain, cola full):
+#     Lightning 2 073 (hueco 7 727) · On-chain 0 · Pequeña 720 (confirmada al llegar en E11).
+#   - Comisiones totales: 18 + 2 + 560 + 280 = 860 sats.
+#
+# TuZona (CUP, heredado del cap. 6-8 en `<mes>-compra`):
+#   - Marzo (tasa 515): saldo 6 304 − compra 3 090 = 3 214 → todo a la abuela → 0 CUP.
+#   - Junio (tasa 590): saldo 6 184 − compra 3 540 = 2 644 → todo a la abuela → 0 CUP.
+#   - Septiembre (tasa 730): saldo 5 974 − compra 4 380 = 1 594 → todo a la abuela → 0 CUP.
+#
+# Tarjetas (todas `0000 0000 0000 NNNN`, Luhn inválido):
+#   - Jugador: 0000 0000 0000 4821 (suma Luhn mod 10 = 1 ≠ 0, Banco Único).
+#   - La abuela: 0000 0000 0000 5086 (suma Luhn mod 10 = 4 ≠ 0, Banco Unánime).
+#   - manatí-bonachón (Mostrón): 0000 0000 0000 6194 (4 + 9 + 1 + 3 = 17, mod 10 = 7 ≠ 0, Banco Unido).
+# Números de operación inventados (11 caracteres): TZ9104C3817 (compra), TZ9105E7420 (abuela).
+
+chapter: 9
+id: faro
+title: Faro
+status: draft
+
+# Heredados del capítulo 8: mes (`salto`), rama de aceleración (`acelero`) y modo de la cajita (`cajita_modo`).
+inherit: [salto, acelero, cajita_modo]
+
+state:
+  salto: 0              # Heredado: 0 marzo, 1 junio, 2 septiembre.
+  acelero: 0            # Heredado: 1 = aceleró en cap. 8 (5 440) · 0 = esperó (5 720).
+  # REVISAR: `cajita_modo` usa valores de cadena (`stored` | `temporary`), como en el cap. 8.
+  cajita_modo: stored   # Heredado: stored (con PIN) | temporary (sin guardar).
+  senuelo_set: 0        # 1 cuando se crea la contraseña extra de señuelo en E6.
+  extra_fallo: 0        # 1 si se equivocó al escribir la contraseña extra en E5, E6 o E11.
+  cebo_tentado: 0       # 1 si intentó pagar o pedir las palabras al Agente del cebo en E3.
+
+# --- Teléfono (esquema §2.1 y §13) -------------------------------------------------
+# Llega del capítulo 8 con el PIN del teléfono (`pin_set: true`), Naranjita 1.5, Marañón 1.0
+# (500 fichas), Mostrón 1.0 (Timbiriche), Balsa y Mis notas.
+phone:
+  installed: [teveotodus, tuzona, apklisto, settings, messages, browser, susurro, naranjita, maranon, mostron, notes]
+  contacts:
+    - { name: Rolando, sign: rolando }         # Taza de peltre · manga de cuadros
+    - { name: Mayra, sign: mayra }             # Libreta con elástico · pulsera de cuentas
+    - { name: Mercy, sign: mercy }             # Jaba de malla · uñas pintadas
+    - { name: Yosvany, sign: yosvany }         # Cubilete de cuero · anillo
+    - { name: Pedrito, sign: kiko }            # Panel solar
+    - { name: Tía Marta, sign: marta }         # Seña de Tía Marta (kit/sign-marta.webp)
+    - { name: Tía Carmen, sign: tia-carmen }   # Provisional: manga de blusa de flores grises
+    - { name: "00064218", number: "00064218" } # Agente del cebo (número 00, inexistente fuera del juego)
+  chats:
+    teveotodus:
+      - { name: Grupo del barrio, preview: "Borré la captura. Y borré el archivo.", sender: Yosvany }
+      - { name: Tía Carmen, preview: "En cuanto salga algo de los papeles, te escribo." }
+      - { name: Rolando, preview: "Entró. Pasadas las once de la noche. Sin turbina y sin prisa." }
+    susurro:
+      - { name: Pedrito, preview: "Cualquier cosa con la cajita, me escribes." }
+  web:
+    pages:
+      - url: lacola.kvola
+        title: La Cola
+        blocks:
+          - heading: La Cola
+          - mempool: true
+          - recent_blocks: true
+          - your_tx: true
+
+# --- Naranjita 1.5 (sin versión nueva) ---------------------------------------------
+naranjita:
+  version: "1.5"
+  whats_new: "Enviar vía on-chain, cambiar entre Lightning y la cadena, y soporte para hardware wallets."
+  verify_words: 3
+  lightning:
+    peer: Nodo de Naranjita
+    no_room: "No cabe. Tu canal está lleno de tu lado."
+    fee_note: "Hoy, el nodo de Naranjita no cobra por pasar tus pagos. Normalmente se paga una comisión pequeña."
+  onchain:
+    vsize: 140
+    swap_note: "Hoy, el nodo de Naranjita no cobra por el cambio. Solo pagas la comisión de la cadena."
+  hw:
+    name: Cajita
+    # REVISAR: confirmar en el motor que Naranjita 1.5 admite dos tarjetas a la vez (Cajita y Pequeña).
+    allow_multiple: true
+    remove_note: "Naranjita deja de mirar esta hardware wallet. No se borra nada en ella."
+  ln_address:
+    domain: naranjita.kvola
+    nicknames: [mamey27, guayaba14, caimito08, mango52, zapote63, guanabana19]
+  thoughts:
+    fee_too_low: "¿Horas? Quiero verlo en la cajita antes de cerrar la maleta."
+    fee_too_high: "Con 4 ya llego a la raya. El doble, para nada."
+    decoy_wrong_source: "Pedrito: Lo del día no se toca."
+    decoy_fee_too_high: "Pedrito: ¿Prisa? La pequeña puede esperar."
+  # Para jugar el capítulo suelto (con 1 000 en la cadena en un solo pago, para que salgan 720 justos).
+  fallback:
+    version: "1.5"
+    channel: 9800
+    local: 2153
+    onchain: 1000
+    verified: true
+    ln_address: mamey27@naranjita.kvola
+    hw_balance: { acelero_0: 5720, acelero_1: 5440 }
+    cajita_passphrase_on: true
+
+# --- Marañón 1.0 (500 en fichas de La Esquina) -------------------------------------
+maranon:
+  version: "1.0"
+  mints:
+    - id: la-esquina
+      name: La Esquina
+      url: https://mint.laesquina.kvola
+      units: [sat]
+  fallback:
+    mint: la-esquina
+    tokens: [256, 128, 64, 4, 32, 4, 8, 4]    # = 500 sats en fichas
+
+# --- TuZona (funciona, lenta; Recientes trae a la abuela del cap. 6) ----------------
+tuzona:
+  loading: 1
+  my_card: "0000 0000 0000 4821"          # NO pasa Luhn (1).
+  my_bank: Banco Único
+  movements:
+    - { day: anteayer, time: "10:26", amount: { 2026-03: -770, 2026-06: -890, 2026-09: -1100 }, to_card: "0000 0000 0000 2093", bank: Banco Unido, op: "TZ8790A5512" }
+    - { day: anteayer, time: "17:06", amount: 2500, income: true, op: "TZ8823F0951" }
+    - { day: anteayer, time: "17:12", amount: -2500, to_card: "0000 0000 0000 5086", bank: Banco Unánime, label: Para la abuela, op: "TZ8824H2210" }
+
+# --- Mostrón 1.0 (Timbiriche; libro de E3) -----------------------------------------
+mostron:
+  version: "1.0"
+  node: Timbiriche
+  fee_pct: 0.6
+  price:
+    usd_btc: 100000
+    date: "Cifra de referencia del juego, diciembre de 2026"
+  welcome:
+    - Mostrón no te pide nombre, ni teléfono, ni carné. No guarda tus sats; quien vende los bloquea en su propia wallet hasta que se completa la operación.
+  node_note: El nodo no guarda tus sats, pero sus árbitros deciden las disputas. Elige un nodo de confianza.
+  lock_note: La factura caduca en unos minutos.
+  orders:
+    - id: manati
+      side: sell
+      fixed_sats: 6000
+      method: TuZona
+      rating: 4.9
+      reviews: 112
+      since_months: 11
+      cup: { 2026-03: 3090, 2026-06: 3540, 2026-09: 4380 }
+      takeable: true
+      alias: manatí-bonachón
+      card: "0000 0000 0000 6194"         # NO pasa Luhn (7). La pasa por el chat (s3-comprar/c1).
+    - id: barata9
+      side: sell
+      premium: -5.5
+      min: 5000
+      max: 15000
+      method: TuZona
+      new: true
+      cup: { 2026-03: [2430, 7300], 2026-06: [2790, 8360], 2026-09: [3450, 10350] }
+      takeable: false
+      refuse:
+        - { thought: true, text: "Sin una sola calificación. Hoy no estoy para sustos." }
+    - id: efectivo9
+      side: sell
+      premium: 1.0
+      min: 3000
+      max: 10000
+      method: Efectivo
+      rating: 4.7
+      reviews: 44
+      since_months: 8
+      cup: { 2026-03: [1560, 5200], 2026-06: [1790, 5960], 2026-09: [2210, 7370] }
+      takeable: false
+      refuse:
+        - { thought: true, text: "Esa es en efectivo. Lo que tengo está en TuZona." }
+    - id: grande9
+      side: sell
+      premium: 0.5
+      min: 40000
+      max: 120000
+      method: TuZona
+      rating: 4.8
+      reviews: 95
+      since_months: 12
+      cup: { 2026-03: [20700, 62110], 2026-06: [23720, 71150], 2026-09: [29350, 88040] }
+      takeable: false
+      refuse:
+        - { thought: true, text: "Esa vende mínimo 40 000. No me alcanza." }
+  fallback:
+    disputes:
+      - { alias: sijú-amable, result: cancel }
+
+# --- Indicador "Tu dinero" (spec §11) ----------------------------------------------
+# Empieza en `<mes>-compra`, baja en `<mes>-compra9` y se apaga (`hud: none`) cuando TuZona llega a 0.
+salary:
+  title: Tu dinero
+  rate_label: Tasa informal en elTope
+  usd_label: En dólares
+  buys_label: Alcanza para
+  source_note: "Cifras aproximadas, basadas en la tasa informal publicada y en la ONEI."
+  cup: 7074
+  products:
+    - { id: huevo, label: huevos }
+    - { id: arroz, label: lb de arroz }
+  sources:
+    cup:
+      value: 7074
+      unit: CUP (saldo del protagonista en TuZona)
+      source: "Estimación del juego: igual al salario medio mensual de abril de 2026 (ONEI). Igual que en el Prólogo"   # REVISAR
+      date: "abril de 2026"
+    rate:
+      value: 515
+      unit: CUP por 1 USD
+      source: "Valor de referencia del juego (elTope, ficticio)."
+      date: "marzo de 2026"
+    huevo:
+      value: 127
+      unit: CUP la unidad
+      source: "Estimación del juego. Cartón de 30 huevos."   # REVISAR
+      date: "2026"   # REVISAR
+    arroz:
+      value: 319
+      unit: CUP la libra
+      source: "Estimación del juego."   # REVISAR
+      date: "sin dato"   # REVISAR
+    months:
+      2026-03: { rate: interpolado }
+      2026-06: { rate: interpolado }
+      2026-09: { rate: "interpolado (entre 13 may y finales de sep)" }
+  moments:
+    - { id: 2026-03, label: Marzo de 2026, rate: 515, usd: 13.73, prices: { huevo: 140, arroz: 355 }, units: { huevo: 50, arroz: 19 } }
+    - { id: 2026-03-compra, label: Marzo de 2026, rate: 515, cup: 6304, usd: 12.24, prices: { huevo: 140, arroz: 355 }, units: { huevo: 45, arroz: 17 } }
+    - { id: 2026-03-compra9, label: Marzo de 2026, rate: 515, cup: 3214, usd: 6.24, prices: { huevo: 140, arroz: 355 }, units: { huevo: 22, arroz: 9 } }
+    - { id: 2026-06, label: Junio de 2026, rate: 590, usd: 11.98, prices: { huevo: 180, arroz: 460 }, units: { huevo: 39, arroz: 15 } }
+    - { id: 2026-06-compra, label: Junio de 2026, rate: 590, cup: 6184, usd: 10.48, prices: { huevo: 180, arroz: 460 }, units: { huevo: 34, arroz: 13 } }
+    - { id: 2026-06-compra9, label: Junio de 2026, rate: 590, cup: 2644, usd: 4.48, prices: { huevo: 180, arroz: 460 }, units: { huevo: 14, arroz: 5 } }
+    - { id: 2026-09, label: Septiembre de 2026, rate: 730, usd: 9.69, prices: { huevo: 240, arroz: 620 }, units: { huevo: 29, arroz: 11 } }
+    - { id: 2026-09-compra, label: Septiembre de 2026, rate: 730, cup: 5974, usd: 8.18, prices: { huevo: 240, arroz: 620 }, units: { huevo: 24, arroz: 9 } }
+    - { id: 2026-09-compra9, label: Septiembre de 2026, rate: 730, cup: 1594, usd: 2.18, prices: { huevo: 240, arroz: 620 }, units: { huevo: 6, arroz: 2 } }
+
+# --- Minijuegos (spec §5, §6, §7 y §4.3) -------------------------------------------
+minigames:
+
+  # Minijuego 1: "La maleta" (spec §5; `type: luggage`, NUEVO).
+  # Ordenar cada cosa antes de viajar. Sin cronómetro ni derrota.
+  la-maleta:
+    type: luggage
+    background: IMG-001
+    piles:
+      - { id: cambia, label: Se cambia }
+      - { id: pasa, label: Se pasa }
+      - { id: fortaleza, label: A la fortaleza }
+      - { id: conmigo, label: Conmigo }
+      - { id: queda, label: Se queda }
+    minimal: [pesos, fichas, lightning, chapa, papel_extra]
+    items:
+      - id: pesos
+        label: Los pesos de TuZona
+        icon: tuzona
+        pile: cambia
+        options:
+          - text: Los cambio por sats en Mostrón
+            correct: true
+          - text: Me los llevo en la cuenta
+            thought: Allá esos pesos no compran nada. Y la cuenta es de ellos.
+          - text: En efectivo, en la maleta
+            thought: Hay límite. Y fuera de aquí no los quiere nadie.
+      - id: sobra
+        label: Lo que sobre de los pesos
+        icon: billete
+        pile: queda
+        options:
+          - text: Se los presto a alguien hasta que vuelva
+            thought: ¿Pesos que esperan? Esos se derriten esperando.
+          - text: Para la abuela
+            correct: true
+      - id: billetes
+        label: Unos billetes
+        icon: cartera
+        pile: conmigo
+        options:
+          - text: Lo justo para el camino
+            correct: true
+          - text: Todos los que pueda
+            thought: Los cuentan en la puerta. Y lo que pasa del límite, se queda.
+      - id: fichas
+        label: Las fichas de La Esquina
+        icon: maranon
+        pile: pasa
+        options:
+          - text: Me las llevo así
+            thought: La mint es de Pedrito, y se queda aquí. Fichas, poco y por poco tiempo.
+          - text: Las paso a Naranjita
+            correct: true
+      - id: lightning
+        label: Los sats de Lightning
+        icon: naranjita
+        pile: fortaleza
+        options:
+          - text: Todo en el teléfono, que es más cómodo
+            thought: El teléfono se pierde, se rompe o te lo quitan. Ya me pasó.
+          - text: En el teléfono, solo lo del día. Lo demás, a la cajita
+            correct: true
+      - id: cajita
+        label: La cajita
+        icon: cajita
+        pile: later
+        options:
+          - text: La decido en el taller, con Pedrito
+            correct: true
+      - id: chapa
+        label: La chapa
+        icon: chapa
+        pile: queda
+        options:
+          - text: Conmigo, en el equipaje de mano
+            thought: Si me abren el bolso, ahí están las doce. En la cabeza no las ve nadie.
+          - text: Se queda, escondida en casa de alguien de confianza. Las palabras, en la cabeza
+            correct: true
+          - text: Facturada en la maleta
+            thought: ¿Y si la maleta no llega? ¿O llega abierta?
+          - text: Una foto, por si acaso
+            thought: Si se va el teléfono, se va la chapa con él.
+      - id: hoja_naranjita
+        label: La hoja de Naranjita
+        icon: hoja
+        pile: queda
+        options:
+          - text: En la funda del teléfono
+            thought: Si se llevan el teléfono, se llevan la hoja.
+          - text: Conmigo, en el bolso
+            thought: En el teléfono solo va lo del día. Mejor no viajar con palabras en papel.
+          - text: Se queda en Cuba, guardada en casa
+            correct: true
+      - id: papel_extra
+        label: El papel de la contraseña extra
+        icon: papel
+        pile: queda
+        options:
+          - text: Pegado a la chapa, para no perderlo
+            thought: Si alguien encuentra la chapa, se lleva también el papel.
+          - text: Una foto en el teléfono
+            thought: En el teléfono, no. Ni la chapa ni el papel.
+          - text: Se queda también, en otra casa, lejos de la chapa. La contraseña, en la cabeza
+            correct: true
+    done_think: Lo que pesa, en la maleta. Lo que vale, en la cabeza.
+    # Lista que aparece en Mis notas al terminar (sin palabras, sin saldos y sin nombrar la cajita ni la chapa).
+    checklist:
+      title: Antes de irme
+      items:
+        - { id: pesos, text: Cambiar los pesos }
+        - { id: abuela, text: El resto, a la abuela }
+        - { id: fichas, text: Pasar las fichas }
+        - { id: cadena, text: Lo grande, a la cadena }
+        - { id: copia, text: Comprobar la copia }
+        - { id: telefono, text: Dejar el teléfono con lo del día }
+    hints:
+      - "Piensa si esto se derrite, lo guarda otro o es tuyo."
+      - "En el teléfono, solo lo del día."
+      - "Las palabras, nunca en el teléfono."
+
+  # Ronda del anzuelo (E3): la estafa del cebo (spec §4.3; `type: hooks`, `kind: bait_seed`).
+  anzuelos-cebo:
+    type: hooks
+    kind: bait_seed
+    chat: { app: teveotodus, name: "00064218" }
+    labels: { intro: Marca los anzuelos., next: Seguir, choose: "¿Qué haces?" }
+    need: 2
+    innocent: Eso es normal. Un estafador también saluda.
+    messages:
+      - line: s3-cebo/a1
+        spans:
+          - { text: "Hola. " }
+          - { text: "Supe que te vas.", hook: knows_your_story, why: "Tía Marta lo puso en el grupo. Cualquiera se entera." }
+          - { text: " Felicidades." }
+      - line: s3-cebo/a2
+        spans:
+          - { text: "Tus pesos no salen. ", plain: true }
+          - { text: "Yo tengo una wallet con 20 000 sats ya dentro.", hook: promises_gift, why: "Nadie te vende una wallet ya llena." }
+      - line: s3-cebo/a3
+        spans:
+          - { text: "Te paso las 12 palabras", hook: doesnt_add_up, why: "Quien te da las 12 palabras también las tiene." }
+          - { text: " y me pagas 9 000 CUP por TuZona. ", hook: asks_payment }
+          - { text: "Más barato que en Mostrón.", hook: promises_gift }
+      - line: s3-cebo/a4
+        spans:
+          - { text: "Hoy nada más. Mañana se la vendo a otro.", hook: rush }
+    reached: Nadie vende una wallet llena. Quien me da las palabras se queda con ellas.
+    choices:
+      - text: Pagar
+        think: Ya no me quedan pesos. Y aunque me quedaran.
+        set: { cebo_tentado: 1 }
+      - text: Pedirle las palabras primero, para comprobar el saldo
+        think: ¿Y qué compruebo? Que hoy hay sats. Mañana, cuando él quiera, ya no. Él también tiene las palabras.
+        set: { cebo_tentado: 1 }
+      - text: Marcarlo con el anzuelo
+        correct: true
+    mark_agent: "00064218"
+    hints:
+      mark:
+        - "Busca lo que te mete prisa."
+        - "¿Por qué sabe que te vas?"
+        - "Si te da las 12 palabras, ¿quién más las tiene?"
+      choose: Si alguien te da las 12 palabras de una wallet, ¿de verdad es tuya?
+
+  # Minijuego 2: "La chapa entera" (spec §6; `type: hw_temporal`, entrada tocando las 12 y paso "De memoria").
+  la-chapa-entera:
+    type: hw_temporal
+    device: cajita
+    link: cable
+    palette: laton
+    guide: { id: pedrito, name: Pedrito, sign: kiko }
+    input: touch
+    by_hand: 12
+    minimal_by_hand: 4
+    intro_stored:
+      - { name: pedrito, text: "Sin guardar, como aquella noche. Así no tocas lo de dentro." }
+      - { name: pedrito, text: "Escríbele las doce, en orden. Yo no miro." }
+    intro_temporary:
+      - { name: pedrito, text: "Como siempre. Pero hoy, las doce." }
+      - { name: pedrito, text: "Escríbele las doce, en orden. Yo no miro." }
+    wrong_word_screen: "Esa no es la palabra de esa fila. Mira la chapa."
+    passphrase:
+      mismatch_naranjita: "Esta no es tu Cajita. 0 sats. ¿Escribiste bien la contraseña extra?"
+      mismatch_set: { extra_fallo: 1 }
+    ready_naranjita: "Es tu Cajita."
+    verified_aside:
+      - { name: pedrito, text: "Las doce y tu contraseña, bien. Ahora sí." }
+    # Paso "De memoria": la chapa y el papel boca abajo. 4 filas al azar + contraseña extra sin mirar.
+    memory_rounds: 4
+    minimal_memory_rounds: 2
+    memory_intro: { name: pedrito, text: "Ahora, sin mirar. Las vas a llevar en la cabeza." }
+    memory_prompt: "¿Cuál va en esta fila?"
+    memory_done: { name: pedrito, text: "Repásalas cada noche hasta que llegues. Y después, de vez en cuando." }
+    hints:
+      menu: "En la cajita, Opciones, Sin guardar."
+      word: "Escribe la palabra de la fila que toca y elígela en la lista."
+      passphrase: "Tu contraseña extra está en tu papel."
+      memory: "Si alguna no sale, se levanta un momento y la repites."
+
+  # Minijuego 3: "Las palabras viajan" (spec §7; `type: hw_restore`, de memoria, con el recuerdo).
+  # Dos ramas según `cajita_modo`: `stored` (activar contraseña extra, Recuperar, las 12, contraseña,
+  # Añadir por cable, PIN nuevo y servidor) y `temporary` (Sin guardar, las 12, contraseña, Añadir).
+  las-palabras-viajan:
+    type: hw_restore
+    background: IMG-005
+    device: cajita
+    link: cable
+    palette: laton
+    memory: true
+    input: touch
+    rows: 12
+    minimal_rows: 4
+    intro_think: Primero, de memoria. Como cada noche.
+    stored:
+      need_passphrase_think: Primero, lo de la contraseña extra. Restablecer se la quitó.
+      need_passphrase_hint: "Restablecer le quitó la contraseña extra. Opciones, Contraseña extra, Siempre."
+      new_wallet_wrong_think: "¿Nueva? No. La mía viene en mi cabeza."
+      ready_screen: "Abre tu app de wallet. Si hace falta, te pedirá conectar por el cable."
+      pin_think: "Uno nuevo. El de allá se quedó allá."
+      server_think: "Aquí contesta a la primera. Allá, aquella noche, ni contestó."
+    temporary:
+      server_think: "Sin servidor. Aquí y allá, igual."
+    passphrase:
+      mismatch_naranjita: "0 sats."
+      mismatch_think: "¿Cero? Las mismas 12… La contraseña."
+      mismatch_set: { extra_fallo: 1 }
+      decoy_naranjita: "720 sats."
+      decoy_think: "Setecientos veinte. Esa es la pequeña. La mía es la otra."
+    add_name: Cajita
+    hints:
+      passphrase_on: "Restablecer le quitó la contraseña extra. Opciones, Contraseña extra, Siempre."
+      recover: "Toca Recuperar wallet."
+      words: "Escribe las palabras que te aprendiste, en orden."
+      passphrase: "La contraseña de verdad, no la de la pequeña."
+      add: "En Naranjita, Ajustes, Hardware wallet, Añadir."
+
+scenes:
+
+  # === E0 y E1. La noticia (spec §4.1) ===============================================
+  # Lunes. Pantalla de bloqueo con PIN (`pin_set` heredado del cap. 7). Indicador en `<mes>-compra`.
+  - id: s1-noticia
+    kind: phone
+    app: lockscreen
+    hud: salary
+    clock: "8:10"
+    battery: 74
+    skippable: false
+    lines:
+      - id: m1
+        if: "salto == 0"
+        salary: 2026-03-compra
+      - id: m2
+        if: "salto == 1"
+        salary: 2026-06-compra
+      - id: m3
+        if: "salto == 2"
+        salary: 2026-09-compra
+
+      # E0: Desbloquear el teléfono con el PIN.
+      - id: pin1
+        await: unlock_pin
+        hint: Pon el PIN de tu teléfono para desbloquearlo.
+
+      # Banners de Tía Carmen (TeVeoTodus).
+      - id: tc1
+        speaker: system
+        notify: teveotodus
+        from: Tía Carmen
+        text:
+          m: "¡Mi niño!"
+          f: "¡Mi niña!"
+          n: "¡Mi cielo!"
+      - id: tc2
+        speaker: system
+        notify: teveotodus
+        from: Tía Carmen
+        text: "¡Salió la visa!"
+      - id: tc3
+        speaker: system
+        notify: teveotodus
+        from: Tía Carmen
+        text: Llámame cuando puedas.
+        await: notification
+        hint: Toca el aviso de Tía Carmen.
+
+      # Chat de Tía Carmen.
+      - id: tc4
+        speaker: system
+        from: Tía Carmen
+        text: Ya tienes el pasaje. Sales el jueves.
+      - id: tc5
+        speaker: system
+        from: Tía Carmen
+        text: Aquí te espero. Con café.
+      - id: tc6
+        speaker: system
+        from: Tía Carmen
+        text: Y no te traigas nada de peso, que allá no sirve.
+      - id: j1
+        speaker: player
+        from: Tía Carmen
+        text: ¿El jueves? ¿Este jueves?
+      - id: j2
+        speaker: player
+        from: Tía Carmen
+        text: No me lo creo.
+      - id: t1
+        speaker: player
+        thought: true
+        text: Tres días. ¿Y qué hago con lo que tengo?
+        objective: null
+
+      # Grupo del barrio (TeVeoTodus). Tía Marta vuelve a contarlo todo en el grupo.
+      - id: g1
+        speaker: system
+        notify: teveotodus
+        from: Grupo del barrio
+        sender: Tía Marta
+        text:
+          m: "¡Mi sobrino {nombre} se va! Con Carmen. ¡Qué alegría y qué tristeza!"
+          f: "¡Mi sobrina {nombre} se va! Con Carmen. ¡Qué alegría y qué tristeza!"
+          n: "¡{nombre} se va! Con Carmen. ¡Qué alegría y qué tristeza!"
+      - id: g2
+        speaker: system
+        notify: teveotodus
+        from: Grupo del barrio
+        sender: Mercy
+        text:
+          m: Se nos va otro.
+          f: Se nos va otra.
+          n: Otra despedida en el barrio.
+      - id: g3
+        speaker: system
+        notify: teveotodus
+        from: Grupo del barrio
+        sender: Yosvany
+        text: Llévame en la maleta.
+
+      # Rolando por privado (recuerdo de su hijo; sin norma inventada).
+      # REVISAR: comprobar el límite real de efectivo en la aduana y qué ocurre si se pasa sin declarar.
+      - id: r1
+        speaker: system
+        notify: teveotodus
+        from: Rolando
+        text: Felicidades, {nombre}. De verdad.
+      - id: r2
+        speaker: system
+        notify: teveotodus
+        from: Rolando
+        text: Pero oye, en la aduana hay límite de efectivo. A mi hijo, cuando se fue, le contaron hasta los billetes de la cartera. Lo que pasaba del límite, se quedó en la mesa.
+
+      - id: t2
+        speaker: player
+        thought: true
+        text: Tía Marta lo puso en el grupo. Otra vez.
+
+      # Susurro con Faro + P1 (spec §10).
+      - id: s1
+        await: { app: susurro }
+        hint: Abre Susurro y cuéntaselo a Faro.
+      - id: f1
+        speaker: player
+        text: Faro, hace tiempo que no te escribo. Me voy. Salió la visa. Vuelo el jueves.
+      - id: f2
+        speaker: player
+        text: En la aduana hay límite de efectivo. Y mis pesos, fuera, no valen nada.
+      - id: f3
+        speaker: player
+        text: No sé qué hacer con lo que tengo.
+      - id: f4
+        speaker: guide
+        text: Sí sabes.
+      - id: q1
+        speaker: guide
+        text: ¿Qué es lo tuyo que nadie te puede quitar en esa puerta?
+      - id: c1
+        choices:
+          - text: Los dólares en efectivo, en la cartera.
+            goto: p1b
+          - text: Los sats en la cadena, con las palabras en la cabeza.
+            goto: p1a
+          - text: Los sats de Lightning, en el teléfono.
+            goto: p1c
+      - id: p1a
+        speaker: player
+        text: Los sats en la cadena, con las palabras en la cabeza.
+        goto: p1ok
+      - id: p1b
+        speaker: player
+        text: Los dólares en efectivo, en la cartera.
+      - id: p1b2
+        speaker: guide
+        text: El efectivo es lo primero que cuentan.
+        goto: c1
+      - id: p1c
+        speaker: player
+        text: Los sats de Lightning, en el teléfono.
+      - id: p1c2
+        speaker: guide
+        text: El teléfono se pierde o te lo quitan. Lo que va en él, se va con él.
+        goto: c1
+      - id: p1ok
+        speaker: guide
+        text: Eso.
+      - id: f5
+        speaker: guide
+        text: Te pagaron con un dinero que ellos imprimen, que ellos derriten y que ellos cuentan en la puerta.
+      - id: f6
+        speaker: guide
+        text: Lo tuyo no lo cuentan. Ordénalo.
+      - id: f7
+        speaker: guide
+        text: Tienes hasta el jueves.
+        objective: Haz la maleta
+    next: s2-maleta-intro
+
+  # === E2. La maleta (spec §4.2 y §5) ================================================
+  - id: s2-maleta-intro
+    kind: comic
+    image: IMG-001
+    lines:
+      - id: l1
+        speaker: system
+        text: Una maleta para una vida.
+      - id: l2
+        speaker: player
+        thought: true
+        text: Primero, lo que no pesa.
+    next: s2-maleta
+
+  # Minijuego 1: "La maleta". Al terminar, aparece la lista "Antes de irme" en Mis notas.
+  - id: s2-maleta
+    kind: minigame
+    minigame: la-maleta
+    next: s3-ventana
+
+  # === E3. Los últimos pesos (spec §4.3) =============================================
+  # Miércoles, el último día. Viñeta IMG-007 a primera hora: ventana de reja abierta y cuarto vacío.
+  - id: s3-ventana
+    kind: comic
+    image: IMG-007
+    lines:
+      - id: l1
+        speaker: system
+        text: Miércoles, el último día. Temprano, una vuelta por el barrio.
+      - id: l2
+        speaker: player
+        thought: true
+        text: Aquí había gente que decía lo que pensaba.
+        objective: Cambia tus últimos pesos
+    next: s3-comprar
+
+  # Mostrón › Comprar BTC: 6 000 sats a manatí-bonachón (comisión 18 → 5 982 sats).
+  - id: s3-comprar
+    kind: phone
+    app: home
+    hud: salary
+    clock: "9:00"
+    battery: 82
+    skippable: false
+    lines:
+      - id: t1
+        speaker: player
+        thought: true
+        text: Los pesos no se pueden llevar. Pero se pueden cambiar.
+      - id: m1
+        await: { app: mostron }
+        hint: En Mostrón, Comprar BTC, elige una orden con calificaciones y toca Tomar orden.
+      - id: b1
+        await: { open_order: manati }
+        hint: Mira las estrellas, las calificaciones y el método de pago.
+      - id: b2
+        speaker: player
+        thought: true
+        text: Mi cubo tiene hueco para 7 647. Caben.
+      - id: b3
+        await: { take_order: manati }
+        hint: Toca Tomar orden.
+
+      # Factura en Naranjita por 5 982 sats (6 000 menos 18 de comisión).
+      - id: n1
+        await: { app: naranjita }
+        hint: Vuelve al inicio con Atrás y abre Naranjita.
+      - id: n2
+        await:
+          create_invoice:
+            suggest: { amount: 5982, note: Mostrón }
+            other_amount: Mostrón pide una factura de 5 982.
+        hint: En Naranjita, toca Recibir y Lightning, escribe 5 982 y copia la factura.
+      - id: n3
+        await: { app: mostron }
+        hint: Vuelve al inicio con Atrás y abre Mostrón.
+      - id: n4
+        await: submit_invoice
+        hint: Toca Pegar y después Enviar factura.
+
+      # El vendedor bloquea los sats y pasa la tarjeta por el chat.
+      - id: k1
+        trade: manati
+        counterpart_marks: lock
+      - id: c1
+        speaker: counterpart
+        trade: manati
+        notify: mostron
+        text: "Buenas. Mi tarjeta TuZona: 0000 0000 0000 6194"
+        await: notification
+        hint: Toca el aviso de Mostrón para abrir el chat.
+      - id: c2
+        speaker: counterpart
+        trade: manati
+        text: "Son {cup:manati} exactos."
+      - id: c3
+        await: { app: tuzona }
+        hint: Mantén pulsada la tarjeta para copiarla. Después, vuelve al inicio y abre TuZona.
+    next: s3-pagar
+
+  # TuZona: pagar la orden de Mostrón.
+  - id: s3-pagar
+    kind: phone
+    app: tuzona
+    hud: salary
+    clock: "9:08"
+    battery: 81
+    skippable: false
+    transfer:
+      order: manati
+      note: Pago
+      card: "0000 0000 0000 6194"
+      bank: Banco Unido
+      op: "TZ9104C3817"
+      card_error: Ese número no coincide. Cópialo otra vez del chat de Mostrón.
+    lines:
+      - id: l1
+        speaker: tuzona
+        text: "Saldo disponible: {salario}"
+        await: pay
+        hint:
+          home: Toca Transferir.
+          transfer: Elige "A una tarjeta".
+          friends: Vuelve con la flecha y elige "A una tarjeta".
+          card: Toca Pegar. La tarjeta de manatí-bonachón está en el chat de Mostrón.
+          form: "Pega la tarjeta de manatí-bonachón, escribe {cup:manati} y toca ACEPTAR."
+      - id: l2
+        speaker: tuzona
+        text: Transferencia realizada.
+      - id: s1
+        if: "salto == 0"
+        salary: 2026-03-compra9
+      - id: s2
+        if: "salto == 1"
+        salary: 2026-06-compra9
+      - id: s3
+        if: "salto == 2"
+        salary: 2026-09-compra9
+    next: s3-recibido
+
+  # Mostrón: Fiat enviado, recibe 5 982 sats y califica.
+  - id: s3-recibido
+    kind: phone
+    app: tuzona
+    hud: salary
+    clock: "9:11"
+    battery: 80
+    skippable: false
+    lines:
+      - id: l1
+        await: { app: mostron }
+        hint: Vuelve al inicio con Atrás y abre Mostrón.
+      - id: l2
+        await: fiat_sent
+        hint: Toca Fiat enviado.
+      - id: l3
+        speaker: player
+        trade: manati
+        text: Listo, ya envié los pesos y marqué "Fiat enviado".
+      - id: l4
+        speaker: counterpart
+        trade: manati
+        text: Me llegó. Libero.
+      - id: l5
+        trade: manati
+        counterpart_marks: release
+        receive_ln: 5982
+        speaker: system
+        notify: mostron
+        text: Recibidos 5 982 sats por Lightning.
+        checklist_done: pesos
+      - id: l6
+        speaker: player
+        trade: manati
+        text: Recibidos, gracias.
+      - id: l7
+        await: rate
+        hint: Califica la operación con estrellas.
+      - id: l8
+        speaker: player
+        thought: true
+        text: Lo que sobra, para la abuela.
+      - id: l9
+        await: { app: tuzona }
+        hint: En TuZona, Transferir, y en Recientes, la abuela.
+    next: s3-abuela
+
+  # TuZona: transferir todo lo que sobra a la abuela (Recientes, Banco Unánime …5086).
+  # Al llegar a 0 CUP, el indicador se apaga (`hud: none`).
+  - id: s3-abuela
+    kind: phone
+    app: tuzona
+    hud: salary
+    clock: "9:16"
+    battery: 79
+    skippable: false
+    transfer:
+      all: true                           # Todo el saldo restante en TuZona
+      note: Para la abuela
+      card: "0000 0000 0000 5086"         # La abuela (Banco Unánime, del cap. 6)
+      bank: Banco Unánime
+      op: "TZ9105E7420"
+      card_error: Esa no es la tarjeta de la abuela. Búscala en Recientes.
+    lines:
+      - id: l1
+        speaker: tuzona
+        text: "Saldo disponible: {salario}"
+        await: pay
+        hint:
+          home: Toca Transferir.
+          transfer: Toca la tarjeta de la abuela en Recientes (Banco Unánime 5086).
+          form: Escribe todo el saldo que te queda y toca ACEPTAR.
+      - id: l2
+        speaker: tuzona
+        text: Transferencia realizada.
+        checklist_done: abuela
+      - id: l3
+        speaker: tuzona
+        text: "Saldo disponible: 0,00 CUP"
+      - id: t2
+        speaker: player
+        thought: true
+        text: Lo último que me quedaba en sus pesos.
+      - id: h0
+        hud: none
+      - id: t3
+        speaker: player
+        thought: true
+        text: Ya no tengo nada que se derrita.
+
+      # Tía Marta en el grupo.
+      - id: g1
+        speaker: system
+        notify: teveotodus
+        from: Grupo del barrio
+        sender: Tía Marta
+        text: La abuela dice que gracias, mi amor. Que eres un sol.
+    next: s3-cebo
+
+  # El Agente del cebo: ofrece una wallet con 20 000 sats y sus 12 palabras por 9 000 CUP.
+  - id: s3-cebo
+    kind: phone
+    app: home
+    clock: "9:25"
+    battery: 78
+    skippable: false
+    lines:
+      - id: a1
+        speaker: agent
+        notify: teveotodus
+        from: "00064218"
+        text: Hola. Supe que te vas. Felicidades.
+        await: notification
+        hint: Toca el aviso de TeVeoTodus.
+      - id: a2
+        speaker: agent
+        from: "00064218"
+        text: Tus pesos no salen. Yo tengo una wallet con 20 000 sats ya dentro.
+      - id: a3
+        speaker: agent
+        from: "00064218"
+        text: Te paso las 12 palabras y me pagas 9 000 CUP por TuZona. Más barato que en Mostrón.
+      - id: a4
+        speaker: agent
+        from: "00064218"
+        text: Hoy nada más. Mañana se la vendo a otro.
+    next: s3-cebo-anzuelo
+
+  # Ronda del anzuelo (el cebo).
+  - id: s3-cebo-anzuelo
+    kind: minigame
+    minigame: anzuelos-cebo
+    next: s3-faro
+
+  # Susurro con Faro + P2 (spec §10).
+  - id: s3-faro
+    kind: phone
+    app: home
+    clock: "9:35"
+    battery: 77
+    skippable: false
+    lines:
+      - id: t0
+        speaker: player
+        thought: true
+        text: Una semilla que te dan nunca es tuya. Quien te la da, la tiene.
+      - id: s1
+        await: { app: susurro }
+        hint: Abre Susurro y cuéntale a Faro lo que pasó.
+      - id: j1
+        speaker: player
+        text: Cambié mis últimos pesos por sats, en Mostrón. Lo que sobró, a la abuela.
+      - id: j2
+        speaker: player
+        text: Y uno me quiso vender una wallet llena. Con sus 12 palabras.
+      - id: q2
+        speaker: guide
+        text: Si alguien te da las palabras de una wallet con sats, ¿de quién son esos sats?
+      - id: c2
+        choices:
+          - text: Míos, si le pago.
+            goto: p2b
+          - text: Míos, si cambio el PIN.
+            goto: p2c
+          - text: Del que me las dio. Él también las tiene, y se lleva lo que entre.
+            goto: p2a
+      - id: p2a
+        speaker: player
+        text: Del que me las dio. Él también las tiene, y se lleva lo que entre.
+        goto: p2ok
+      - id: p2b
+        speaker: player
+        text: Míos, si le pago.
+      - id: p2b2
+        speaker: guide
+        text: Pagar no le borra la memoria.
+        goto: c2
+      - id: p2c
+        speaker: player
+        text: Míos, si cambio el PIN.
+      - id: p2c2
+        speaker: guide
+        text: El PIN es del teléfono. Las palabras son la wallet.
+        goto: c2
+      - id: p2ok
+        speaker: guide
+        text: Exacto.
+      - id: f1
+        speaker: guide
+        text: Las palabras que te dan, ya las tiene otro.
+      - id: f2
+        speaker: guide
+        text: Las tuyas nacieron delante de ti. Esas sí.
+        objective: Pasa tus fichas a Naranjita
+    next: s4-fichas
+
+  # === E4. Las fichas (spec §4.4) ====================================================
+  # Pedrito avisa que La Esquina se queda en Cuba. El jugador pasa sus 500 fichas a Naranjita (498).
+  - id: s4-fichas
+    kind: phone
+    app: susurro
+    clock: "10:15"
+    battery: 74
+    skippable: false
+    lines:
+      - id: p1
+        speaker: system
+        notify: susurro
+        from: Pedrito
+        text: Me dijo Rolando que te vas. Felicidades.
+        await: notification
+        hint: Toca el aviso de Pedrito.
+      - id: p2
+        speaker: system
+        from: Pedrito
+        text: Si te quedan fichas de La Esquina, pásalas a tu wallet antes de irte. La Esquina se queda aquí, conmigo.
+      - id: p3
+        speaker: system
+        from: Pedrito
+        text: Y luego pásate por el taller, con la cajita.
+      - id: t1
+        speaker: player
+        thought: true
+        text: Fichas, poco y por poco tiempo. Y nunca para un viaje.
+
+      # Marañón › Enviar › Lightning → 500 (comisión 2 → factura de 498 en Naranjita).
+      - id: m1
+        await: { app: maranon }
+        hint: En Marañón, Enviar, Lightning. La factura, de Naranjita.
+      - id: m2
+        await: { melt_quote: { amount: 500, fee: 2 } }
+        hint: Toca Enviar, elige Lightning y escribe 500.
+      - id: m3
+        await: { app: naranjita }
+        hint: Vuelve al inicio con Atrás y abre Naranjita.
+      - id: m4
+        await:
+          create_invoice:
+            suggest: { amount: 498, note: De mis fichas }
+            other_amount: Lo que dijo Marañón son 498.
+        hint: En Naranjita, Recibir, Lightning, pon 498 y copia la factura.
+      - id: m5
+        await: { app: maranon }
+        hint: Vuelve al inicio con Atrás y abre Marañón.
+      - id: m6
+        await:
+          melt:
+            amount: 498
+            fee: 2
+            tokens: [256, 128, 64, 4, 32, 4, 8, 4]
+        hint: Toca Enviar, elige Lightning, Pegar factura y Pagar.
+      - id: m7
+        receive_ln: 498
+        speaker: system
+        notify: naranjita
+        text: Recibidos 498 sats por Lightning.
+        checklist_done: fichas
+        await: notification
+        hint: Toca el aviso de Naranjita, arriba.
+      - id: t2
+        speaker: player
+        thought: true
+        text: Marañón, vacía. Lo que me debía La Esquina, ya es mío.
+        objective: Guarda lo grande en la cajita
+    next: s5-fortaleza
+
+  # === E5. A la fortaleza (spec §4.5) ================================================
+  # Cola llena (`mempool: full`). 6 000 sats desde Lightning a la cajita con comisión Normal (4 sat/vB = 560).
+  # Dos ramas para abrir la cajita según `cajita_modo` (`stored` o `temporary`).
+  - id: s5-fortaleza
+    kind: phone
+    app: naranjita
+    device: cajita
+    link: cable
+    clock: "11:05"
+    battery: 70
+    skippable: false
+    lines:
+      - id: cfg0
+        mempool: full
+        cajita_server: up
+      - id: t1
+        speaker: player
+        thought: true
+        text: Lo grande, a la cajita. En el teléfono, solo lo del día.
+
+      # Rama `stored` (con PIN): cable, PIN, servidor (contesta) y contraseña extra.
+      - id: st1
+        if: "cajita_modo == stored"
+        await: hw_cable
+        hint: Conecta el cable, pon el PIN y tu contraseña extra.
+      - id: st2
+        if: "cajita_modo == stored"
+        await: hw_unlock
+        hint: Pon el PIN de la cajita.
+      - id: st3
+        if: "cajita_modo == stored"
+        await: { hw_passphrase: { role: real, mismatch_set: { extra_fallo: 1 } } }
+        hint: Escribe tu contraseña extra y confírmala. Está en tu papel.
+      - id: st4
+        if: "cajita_modo == stored"
+        speaker: player
+        thought: true
+        text: Hoy el servidor contesta.
+
+      # Rama `temporary` (sin guardar): "Dos botones" mínimo hasta abrir la cajita.
+      - id: tm1
+        if: "cajita_modo == temporary"
+        await: { hw_temporal: { minimal: true, mismatch_set: { extra_fallo: 1 } } }
+        hint: En la cajita, Opciones, Sin guardar. Escribe la primera palabra y tu contraseña extra.
+      - id: tm2
+        if: "cajita_modo == temporary"
+        speaker: player
+        thought: true
+        text: Sin servidor y sin PIN. Como siempre.
+
+      # Copiar dirección de la tarjeta Cajita.
+      - id: d1
+        await: { copy_address: cajita }
+        hint: En la tarjeta Cajita, toca Recibir y Copiar.
+
+      # Mirar La Cola (llena) antes de elegir comisión.
+      - id: t2
+        speaker: player
+        thought: true
+        text: Primero, la cola. La de ahora, no la de otro día.
+      - id: c1
+        await: { browser: lacola.kvola }
+        hint: Toca Ver la cola antes de elegir.
+      - id: t3
+        speaker: player
+        thought: true
+        text: Llena. Y mañana vuelo. Esta vez sí tengo prisa.
+
+      # Swap explícito Lightning → On-chain (6 000 + 560 comisión normal = 6 560).
+      # Lightning: 8 633 − 6 560 = 2 073 (hueco 7 727). On-chain: 1 000 + 6 560 = 7 560.
+      - id: sw1
+        speaker: player
+        thought: true
+        text: Paso 6 560 de Lightning a On-chain con Cambiar, los 6 000 y la comisión normal de hoy. Así además abro hueco en el cubo.
+      - id: sw2
+        await: { swap: { direction: ln_to_onchain, amount: 6560 } }
+        hint: Toca Cambiar en Naranjita y pasa 6 560 sats de Lightning a On-chain.
+
+      # Resumen: comprobar dirección en la cajita (`hw_receive_check`) y enviar 6 000 desde On-chain con Normal (560).
+      - id: h1
+        await: hw_receive_check
+        hint: En el Resumen, Ver en la cajita. Compara lo que pegaste con la pantallita.
+      - id: h2
+        await:
+          send_onchain:
+            to: cajita
+            amount: 6000
+            source: onchain
+            fee: normal
+        hint: Toca Enviar para mandar los 6 000 sats a tu cajita.
+
+      # Entra el bloque: Cajita sube a 11 440 (si aceleró) o 11 720 (si esperó).
+      - id: b1
+        block: 1
+        speaker: system
+        text: Un rato después.
+        checklist_done: cadena
+      - id: t4
+        speaker: player
+        thought: true
+        text: En la cajita. Lo de antes y lo de hoy.
+      - id: t5
+        speaker: player
+        thought: true
+        text: Lo del día, en el teléfono. Y el cubo, casi vacío. Allá, si me mandan, cabe.
+      - id: t6
+        speaker: player
+        thought: true
+        text: Y los 1 000 de la cadena, de momento, en el teléfono. Con la normal, moverlos me costaría más de la mitad.
+
+      # Desenchufar la cajita para que en E6 empiece cerrada en su inicio.
+      - id: u1
+        await: hw_unplug
+        hint: Desenchufa la cajita.
+
+      # Susurro con Faro + P3 (spec §10).
+      - id: s1
+        await: { app: susurro }
+        hint: Abre Susurro y cuéntale a Faro.
+      - id: j1
+        speaker: player
+        text: Mandé lo grande a la cajita. La cola estaba llena y pagué la normal, vuelo mañana.
+      - id: j2
+        speaker: player
+        text: En el teléfono dejé poco.
+      - id: q3
+        speaker: guide
+        text: ¿Y para qué te sirve el hueco que te quedó en el cubo?
+      - id: p3c
+        choices:
+          - text: Para nada, un cubo vacío no sirve.
+            goto: p3b
+          - text: Para mandar más por Lightning.
+            goto: p3d
+          - text: Para recibir por Lightning cuando llegue.
+            goto: p3a
+      - id: p3a
+        speaker: player
+        text: Para recibir por Lightning cuando llegue.
+        goto: p3ok
+      - id: p3b
+        speaker: player
+        text: Para nada, un cubo vacío no sirve.
+      - id: p3b2
+        speaker: guide
+        text: Lo vacío es lo que puedes recibir.
+        goto: p3c
+      - id: p3d
+        speaker: player
+        text: Para mandar más por Lightning.
+      - id: p3d2
+        speaker: guide
+        text: Para mandar, el agua. Para recibir, el hueco.
+        goto: p3c
+      - id: p3ok
+        speaker: guide
+        text: Eso.
+      - id: f1
+        speaker: guide
+        text: Allá también vas a cobrar.
+        objective: Ve al taller de Pedrito
+    next: s6-taller
+
+  # === E6. El taller (spec §4.6) =====================================================
+  # Reutiliza el fondo del taller del cap. 8, sin `props` de calendario.
+  # REVISAR: confirmar si `08-the-fortress/IMG-001` sirve con dos cajitas en el banco o hace falta variante.
+  - id: s6-taller
+    kind: comic
+    image: 08-the-fortress/IMG-001
+    skippable: false
+    lines:
+      - id: l1
+        speaker: system
+        text: El taller de Pedrito. Por última vez.
+      - id: l2
+        speaker: system
+        text: "Pedrito: Así que te vas."
+      - id: l3
+        speaker: system
+        text: "Pedrito: ¿Y la cajita?"
+      - id: l4
+        speaker: system
+        text: "Pedrito: Piénsalo. En un viaje te pueden robar la maleta, se te puede perder, o alguien te puede obligar a abrirla. Una cajita con algo dentro es un problema en cualquiera de las tres."
+
+      # Rama `stored`: decisión sobre qué hacer con la cajita.
+      - id: c1
+        if: "cajita_modo == stored"
+        choices:
+          - text: Llevármela tal cual, con su PIN.
+            goto: mal1
+          - text: Restablecerla y llevármela vacía. Con mis palabras y mi contraseña, la lleno allá.
+            goto: ok_st
+          - text: Dejársela a Pedrito, con todo dentro.
+            goto: mal2
+      - id: mal1
+        speaker: player
+        thought: true
+        text: El PIN para a un ladrón de guagua. Pero si se pierde, no sé en qué manos acaba; y si me obligan a abrirla, la abro.
+        goto: c1
+      - id: mal2
+        speaker: system
+        text: "Pedrito: ¿Y allá con qué firmas? La chapa sola no firma. Y esta cajita, sin ti, no le sirve a nadie."
+        goto: c1
+      - id: ok_st
+        speaker: system
+        text: "Pedrito: Eso. La cajita es una caja. La wallet son tus palabras y tu contraseña. Vacía, que la roben, que se pierda o que la abran, no hay nada."
+        goto: chapa1
+
+      # Rama `temporary`: ya va vacía, sin decisión.
+      - id: tmp1
+        if: "cajita_modo == temporary"
+        speaker: system
+        text: "—Va vacía. Desde aquella noche no guarda nada."
+      - id: tmp2
+        if: "cajita_modo == temporary"
+        speaker: system
+        text: "Pedrito: Eso. La cajita es una caja. La wallet son tus palabras y tu contraseña."
+
+      - id: chapa1
+        speaker: system
+        text: "Pedrito: Pero antes de viajar, la chapa entera y tu papel. Fila por fila. Si una letra está mal, después no hay arreglo."
+      - id: chapa2
+        speaker: system
+        text: "Pedrito: Yo, de espaldas. Como el primer día."
+    next: s6-chapa-entera
+
+  # Minijuego 2: "La chapa entera" (comprobar las 12 + contraseña extra y repaso "De memoria").
+  - id: s6-chapa-entera
+    kind: minigame
+    minigame: la-chapa-entera
+    next: s6-pequena
+
+  # La pequeña (contraseña de señuelo), Restablecer (si `stored`) y Quitar las dos tarjetas de Naranjita.
+  - id: s6-pequena
+    kind: phone
+    app: naranjita
+    device: cajita
+    link: cable
+    clock: "4:20"
+    battery: 63
+    skippable: false
+    lines:
+      - id: p1
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Ahora, lo que te dije el día de la cajita. Tu contraseña extra no es la única que abre algo."
+        checklist_done: copia
+        objective: Haz la pequeña
+      - id: p2
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Las mismas doce con otra contraseña abren otra wallet. Vamos a hacerte una pequeña, con unos sats dentro."
+      - id: p3
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Si un día alguien te obliga, le das las doce y esa. Si se la cree, se lleva la pequeña y se va. La tuya se queda en tu cabeza."
+      - id: p4
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Desenchufa y vuelve a enchufar. Lo de sin guardar se olvida."
+      - id: u1
+        await: hw_unplug
+        hint: Desenchufa y vuelve a enchufar el cable.
+      - id: u2
+        await: hw_cable
+        hint: Vuelve a enchufar el cable de la cajita.
+
+      # Abrir para poner la contraseña de señuelo (según `cajita_modo`).
+      - id: st1
+        if: "cajita_modo == stored"
+        await: hw_unlock
+        hint: Pon el PIN de la cajita.
+      - id: tm1
+        if: "cajita_modo == temporary"
+        await: { hw_temporal: { minimal: true, skip_passphrase: true } }
+        hint: En la cajita, Opciones, Sin guardar, y escribe la primera palabra.
+
+      - id: p5
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Inventa otra. Distinta de la tuya, y ninguna de las doce."
+      - id: d1
+        await:
+          hw_passphrase:
+            role: decoy
+            same_as_real_error: "Pedrito: Esa ya es la tuya. Otra."
+            in_seed_error: "Pedrito: Esa está en tus doce. Otra."
+            short_error: "Mínimo 8 letras."
+            ready_naranjita: "Esta no es tu Cajita. 0 sats."
+        set: { senuelo_set: 1 }
+        hint: Escribe otra contraseña extra, distinta de la tuya, y confírmala.
+      - id: p6
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Esa es. La pequeña. Ahora, que tu teléfono la vea."
+
+      # Añadir "Pequeña" en Naranjita y mandarle 720 sats (+ 280 de comisión baja = 1 000 de On-chain).
+      - id: a1
+        await: { hw_add: { id: pequena, name: Pequeña } }
+        hint: En Naranjita, Ajustes, Hardware wallet, Añadir. Ponle Pequeña.
+      - id: a2
+        await: { copy_address: pequena }
+        hint: En la tarjeta Pequeña, toca Recibir y Copiar.
+      - id: p7
+        speaker: system
+        aside: kiko
+        # REVISAR: en una wallet real hay botón de mandar todo ("Máximo"); aquí se dicta 720 para ver la cuenta.
+        text: "Pedrito: Los mil de la cadena. Pon 720. Con la comisión baja, son los mil justos."
+      - id: a3
+        await: hw_receive_check
+        hint: En el Resumen, toca Ver en la cajita y comprueba la dirección.
+      - id: a4
+        await:
+          send_onchain:
+            to: pequena
+            amount: 720
+            source: onchain
+            fee: low
+        hint: Toca Enviar para mandar los 720 sats a la pequeña.
+      - id: t1
+        speaker: player
+        thought: true
+        text: Los mil que tenía en la cadena, a la pequeña. Sin prisa.
+      - id: p8
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Ni mucho ni nada. Lo justo para que se la crean."
+      - id: p9
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Esa sí la puedes apuntar, bien guardada. Si te la piden, es la que das."
+        paper: decoy   # Dibuja el papelito de la contraseña de señuelo (FLAG_SECURE).
+        objective: Deja la cajita vacía y quítala
+
+      # Dejar la cajita vacía: con PIN, desenchufar, enchufar y Restablecer; sin guardar, desenchufar.
+      # REVISAR: confirmar si el programa real permite Restablecer también con sesión abierta.
+      - id: r1
+        if: "cajita_modo == stored"
+        await: hw_unplug
+        hint: Desenchufa y enchufa el cable.
+      - id: r2
+        if: "cajita_modo == stored"
+        await: hw_cable
+        hint: Enchufa el cable otra vez.
+      - id: r3
+        if: "cajita_modo == stored"
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Opciones, Dispositivo, Restablecer."
+      - id: r4
+        if: "cajita_modo == stored"
+        await: hw_reset
+        hint: En la cajita, Opciones, Dispositivo, Restablecer. Escribe el número que te enseña.
+      - id: r5
+        if: "cajita_modo == stored"
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Y acuérdate. Allá, antes de recuperarla, Opciones, Contraseña extra, Siempre. Restablecer se la quitó."
+      - id: r6
+        if: "cajita_modo == stored"
+        speaker: player
+        thought: true
+        text: Y mis sats siguen donde estaban. En la cadena.
+
+      - id: rt1
+        if: "cajita_modo == temporary"
+        await: hw_unplug
+        hint: Desenchufa el cable de la cajita.
+      - id: rt2
+        if: "cajita_modo == temporary"
+        speaker: player
+        thought: true
+        text: Se apaga. Y dentro, nada.
+
+      # Quitar las dos tarjetas de Naranjita (Cajita y Pequeña).
+      - id: q1
+        await: { hw_remove: cajita }
+        hint: En Naranjita, Ajustes, Hardware wallet, Cajita, Quitar.
+      - id: q2
+        await: { hw_remove: pequena }
+        hint: Haz lo mismo con Pequeña en Ajustes, Hardware wallet.
+      - id: t2
+        speaker: player
+        thought: true
+        text: El teléfono ya no enseña el saldo de ninguna.
+        checklist_done: telefono
+        objective: null
+    next: s6-cierre-taller
+
+  # Cierre en el taller: ¿cómo viajan tus palabras? y despedida de Pedrito.
+  - id: s6-cierre-taller
+    kind: comic
+    image: 08-the-fortress/IMG-001
+    skippable: false
+    lines:
+      - id: l0
+        speaker: system
+        text: "Pedrito: Y las palabras, ¿cómo viajan?"
+      - id: c1
+        choices:
+          - text: La chapa conmigo, en el equipaje de mano.
+            goto: mal1
+          - text: La chapa, facturada en la maleta.
+            goto: mal2
+          - text: En la cabeza. La chapa se queda aquí, escondida en casa de Rolando.
+            goto: ok
+          - text: Una foto de la chapa en el teléfono.
+            goto: mal3
+          - text: Se las mando a Tía Carmen por Susurro, para que me las guarde.
+            goto: mal4
+      - id: mal1
+        speaker: system
+        text: "Pedrito: ¿Y si te abren el bolso? Ahí están las doce, en metal. En la cabeza no las ve nadie."
+        goto: c1
+      - id: mal2
+        speaker: system
+        text: "Pedrito: ¿Y si la maleta no llega? ¿O llega abierta?"
+        goto: c1
+      - id: mal3
+        speaker: system
+        text: "Pedrito: ¿En el teléfono? Lo primero que se pierde o te quitan."
+        goto: c1
+      - id: mal4
+        speaker: system
+        text: "Pedrito: Entonces las tiene Tía Carmen. Y su teléfono. Las palabras no se mandan."
+        goto: c1
+      - id: ok
+        speaker: system
+        text: "Pedrito: Eso. Lo que va en la cabeza no te lo revisa nadie. Y si un día se te borra, la chapa está aquí."
+      - id: t1
+        speaker: player
+        thought: true
+        text: La contraseña de verdad, también en la cabeza. Y su papel, con la abuela, en otra casa, lejos de la chapa. Se lo dejo esta tarde, de camino.
+      - id: t2
+        speaker: player
+        thought: true
+        text: Y la hoja de Naranjita se queda guardada aquí también. En el teléfono solo va lo del día.
+      - id: p1
+        speaker: system
+        text: "Pedrito: Una cosa más. Si te preguntan qué es la cajita, es lo que es. Una plaquita para cacharrear. Hasta jueguitos le puedes poner."
+      - id: p2
+        speaker: system
+        text: "Pedrito: Y si un día alguien te obliga, las doce y la de la pequeña. Si se la cree, se lleva eso y se va."
+      - id: p3
+        speaker: system
+        text: "Pedrito: Pero si ves que la cosa se pone fea de verdad, lo das todo. Tu vida vale más que tus sats."
+      - id: p4
+        speaker: system
+        text: "Pedrito: Por eso la cajita va vacía. Lo que no llevas, no te lo pueden pedir."
+      - id: p5
+        speaker: system
+        text:
+          m: "Pedrito: Buen viaje, muchacho."
+          f: "Pedrito: Buen viaje, muchacha."
+          n: "Pedrito: Buen viaje, {nombre}."
+    next: s6b-paseo
+
+  # === E6b. El último paseo (spec §4.6b) =============================================
+  # Parquecito del barrio a la caída de la tarde. El busto y su tarja son tocables y opcionales.
+  - id: s6b-paseo
+    kind: comic
+    image: IMG-006
+    hotspots:
+      - quote: marti-moneda
+        rect: [0.28, 0.25, 0.28, 0.50]   # El busto y el pedestal; se ajusta con la imagen final
+        label: El busto y su tarja
+        thought: Tantos años pasando por delante. Hoy la leí entera.
+    lines:
+      - id: l1
+        speaker: system
+        text: De camino al portal, el parquecito, con la última luz.
+    next: s7-despedida
+
+  # === E7. La despedida (spec §4.7) ==================================================
+  # El portal de Rolando, de noche, sin corriente. La chapa se entrega aparte, antes de que lleguen los demás.
+  - id: s7-despedida
+    kind: comic
+    image: IMG-002
+    lines:
+      - id: l1
+        speaker: system
+        text: La última noche. Sin corriente, como siempre.
+      - id: l2
+        speaker: system
+        text: Llego antes que los demás.
+      - id: l3
+        speaker: system
+        text: Le doy la chapa a Rolando, envuelta en un trapo.
+      - id: l4
+        speaker: system
+        text: "Rolando: Va con la mía, bien escondida. Sin tu contraseña, no abre nada tuyo."
+      - id: l5
+        speaker: system
+        text: Después llegan los demás, con el termo.
+      - id: l6
+        speaker: system
+        text: "Mercy: El café va por la casa. Y el de mañana también, aunque no estés."
+      - id: l7
+        speaker: system
+        text: "Mayra: Allá también hay plaza. Cambia con gente que tenga calificaciones."
+      - id: l8
+        speaker: system
+        text: "Rolando: Dile a mi hijo, si lo ves, que ya tengo cajita."
+      - id: l9
+        speaker: system
+        text: "Rolando: Pedrito me la dejó como la suya, sin guardar nada. Tardo con los botones, pero abre."
+      - id: l10
+        speaker: system
+        text: "Rolando: Te pagan en pesos que ellos imprimen. Y después te dicen cuántos te puedes llevar."
+      - id: l11
+        speaker: system
+        text:
+          m: "Yosvany: ¿Y ahora a quién le pregunto yo, compadre?"
+          f: "Yosvany: ¿Y ahora a quién le pregunto yo, comadre?"
+          n: "Yosvany: ¿Y ahora a quién le pregunto yo?"
+      - id: l12
+        speaker: system
+        text: "Yosvany: Es broma. No me hace falta. Creo."
+      - id: l13
+        speaker: system
+        text: "Mayra: Aquí también se despierta, Yosvany. Ya verás."
+      - id: t1
+        speaker: player
+        thought: true
+        text: Me voy yo. Ellos se quedan. Y nadie aquí tiene la culpa de eso.
+    next: s8-faro
+
+  # === E8. Faro se despide (spec §4.8) ===============================================
+  # Susurro, noche antes del vuelo. Sin prueba final. Tras la despedida, silencio (`silent: true`).
+  - id: s8-faro
+    kind: phone
+    app: susurro
+    clock: "11:40"
+    battery: 28
+    skippable: false
+    lines:
+      - id: j1
+        speaker: player
+        text: Ya está todo. Los pesos, cambiados. Las fichas, pasadas. Lo grande, en la cadena.
+      - id: j2
+        speaker: player
+        text: La cajita, vacía. La chapa, con Rolando. Las palabras, en la cabeza.
+      - id: j3
+        speaker: player
+        text: Mañana me voy.
+
+      - id: f1
+        speaker: guide
+        text: ¿Lo ves? Ya no me necesitas.
+      - id: f2
+        speaker: guide
+        text: Sabes recibir, mandar, guardar, desconfiar y llevarte lo tuyo.
+      - id: f3
+        speaker: guide
+        text: Voy a estar en otras cosas.
+      - id: f4
+        speaker: guide
+        text: Lo que te enseñé no era mío. Era de todos. Está en el código, que cualquiera puede leer. Y ahora, en ti.
+      - id: f5
+        speaker: guide
+        text: No me busques. Y no me creas, compruébalo todo.
+      - id: f6
+        speaker: guide
+        text: Buen viaje, {nombre}.
+        silent: true
+
+      - id: c1
+        choices:
+          - text: Gracias, Faro.
+            goto: r1
+          - text: ¿Quién eres?
+            goto: r2
+          - text: ¿Te vuelvo a ver?
+            goto: r3
+      - id: r1
+        speaker: player
+        delivery: sent
+        text: Gracias, Faro.
+        goto: fin
+      - id: r2
+        speaker: player
+        delivery: sent
+        text: ¿Quién eres?
+        goto: fin
+      - id: r3
+        speaker: player
+        delivery: sent
+        text: ¿Te vuelvo a ver?
+      - id: fin
+        speaker: player
+        thought: true
+        text: No contesta.
+        objective: null
+    next: s9-aduana
+
+  # === E9. La aduana (spec §4.9 y §8) ================================================
+  # Sin nombres de aeropuerto ni instituciones. Al jugador no le piden el teléfono.
+  # REVISAR: comprobar la norma real sobre efectivo al salir (límite, declaración, retención/decomiso) con fuente y fecha.
+  - id: s9-aduana
+    kind: comic
+    image: IMG-003
+    lines:
+      - id: l1
+        speaker: system
+        text: El aeropuerto. La cola de la aduana.
+      - id: l2
+        speaker: system
+        text: Delante, una señora con un sobre.
+      - id: l3
+        speaker: system
+        text: "—Ábralo."
+      - id: l4
+        speaker: system
+        text: Le cuentan los billetes, uno a uno.
+      - id: l5
+        speaker: system
+        text: "—Lleva más de lo permitido. ¿Lo declaró?"
+      - id: l6
+        speaker: system
+        text: "Señora: ¿Declarar? Es lo que me mandó mi hijo. Para empezar allá."
+      - id: l7
+        speaker: system
+        text: "—Hágase a un lado."
+      - id: l8
+        speaker: system
+        text: El sobre se queda en la bandeja. A ella se la llevan a otra mesa.
+      - id: l9
+        speaker: system
+        text: "—¿Efectivo?"
+      - id: l10
+        speaker: system
+        text: Le enseño los billetes del camino.
+      - id: l11
+        speaker: system
+        text: "—Pase."
+      - id: t1
+        speaker: player
+        thought: true
+        text: Nadie me miró dos veces. Mejor así.
+      - id: t2
+        speaker: player
+        thought: true
+        text: La señora se quedó en la otra mesa, sin su sobre.
+      - id: t3
+        speaker: player
+        thought: true
+        text: Lo mío va en la cabeza. Es lo único que no te pueden quitar.
+    next: s10-faro
+
+  # === E10. El faro (spec §4.10) =====================================================
+  - id: s10-faro
+    kind: comic
+    image: IMG-004
+    lines:
+      - id: l1
+        speaker: system
+        text: Despegamos de noche.
+      - id: l2
+        speaker: system
+        text: Abajo, la costa. Y en la punta, un faro.
+      - id: t1
+        speaker: player
+        thought: true
+        text: Me llevo todo lo mío. Y nadie me lo pudo contar.
+    next: s11-llegada
+
+  # === E11. La llegada (spec §4.11) ==================================================
+  # Casa de Tía Carmen. Manos del jugador en tres variantes (-m/-f/-n) con la cajita vacía, sin chapa.
+  - id: s11-llegada
+    kind: comic
+    image: IMG-005
+    lines:
+      - id: l1
+        speaker: system
+        text: Casa de Tía Carmen. El primer café.
+      - id: l2
+        speaker: system
+        text:
+          m: "Tía Carmen: Ay, mi niño. Ya estás aquí."
+          f: "Tía Carmen: Ay, mi niña. Ya estás aquí."
+          n: "Tía Carmen: Ay, mi cielo. Ya estás aquí."
+      - id: l3
+        speaker: system
+        text: "Tía Carmen: ¿Y eso? ¿Un aparatico?"
+      - id: l4
+        speaker: system
+        text: "—Una caja vacía, tía. Los ahorros vienen en la cabeza."
+      - id: l5
+        speaker: system
+        text: "Tía Carmen: Voy a colar más café. Tú a lo tuyo."
+        objective: Recupera tu cajita
+    next: s11-recuperar
+
+  # Minijuego 3: "Las palabras viajan" (recuperar de memoria y conectar a Naranjita por cable).
+  - id: s11-recuperar
+    kind: minigame
+    minigame: las-palabras-viajan
+    next: s11-silencio
+
+  # Todo está ahí. Susurro a Faro (solo "Enviado", silencio). Vuelve Tía Carmen.
+  - id: s11-silencio
+    kind: phone
+    app: naranjita
+    clock: "10:30"
+    battery: 65
+    skippable: false
+    lines:
+      - id: t1
+        speaker: player
+        thought: true
+        text: Todo. Lo de antes y lo de ayer.
+        objective: null
+      - id: t2
+        speaker: player
+        thought: true
+        text: Nadie me lo pudo quitar. Ni en la puerta ni en el camino.
+      - id: s1
+        await: { app: susurro }
+        hint: Abre Susurro y escríbele a Faro.
+      - id: j1
+        speaker: player
+        delivery: sent
+        text: Llegué. Todo está aquí.
+      - id: j2
+        speaker: player
+        delivery: sent
+        text: Gracias.
+      - id: t3
+        speaker: player
+        thought: true
+        text: Faro no va a contestar. Ya lo sabía.
+      - id: tc1
+        speaker: system
+        aside: tia-carmen
+        text: "Tía Carmen: ¿Ya?"
+      - id: tc2
+        speaker: system
+        text: "—Ya."
+    next: s12-final
+
+  # === E12. El final (spec §4.12) ====================================================
+  # Unos días después. Contacto: Tía Marta (opción recomendada, pendiente de confirmar).
+  - id: s12-final
+    kind: phone
+    app: home
+    clock: "7:20"
+    battery: 58
+    skippable: false
+    lines:
+      - id: m1
+        speaker: system
+        notify: teveotodus
+        from: Tía Marta
+        text: Mi amor, el dólar otra vez por las nubes.
+        await: notification
+        hint: Toca el aviso de Tía Marta.
+      - id: m2
+        speaker: system
+        from: Tía Marta
+        text: Y lo que me mandas por la tarjeta tarda una semana.
+      - id: m3
+        speaker: system
+        from: Tía Marta
+        text: ¿Eso tuyo de los sats cómo es?
+      - id: t1
+        speaker: player
+        thought: true
+        text: Así empecé yo.
+      - id: t2
+        speaker: player
+        thought: true
+        text: Ahora me toca a mí.
+      - id: j1
+        speaker: player
+        from: Tía Marta
+        await: tap
+        text: Despierta, Tía Marta.
+        hint: Toca para enviar el mensaje.
+      - id: j2
+        speaker: player
+        from: Tía Marta
+        await: tap
+        text: Aquí no. Instala Susurro.
+        hint: Toca para enviar el mensaje.
+      - id: m4
+        speaker: system
+        from: Tía Marta
+        text: "¿Susurro? ¿Y eso qué es, mi amor? Ya la busco."
+    next: s12-ventana
+
+  # Eco del Prólogo: la calle a oscuras y la ventana naranja.
+  - id: s12-ventana
+    kind: comic
+    image: 00-prologue/IMG-008
+    lines:
+      - id: l1
+        speaker: system
+        text: En el barrio, en un apagón, alguien mira su teléfono.
+      - id: l2
+        speaker: system
+        text: Y al fondo de la calle, una ventana naranja.
+    next: s12-fin
+
+  - id: s12-fin
+    kind: comic
+    title_card: true
+    lines:
+      - id: l1
+        speaker: system
+        text: Fin
+    next: s12-tarjeta-final
+
+  # Tarjeta final fuera de la historia (spec §9.6; `kind: end_card`, NUEVO).
+  - id: s12-tarjeta-final
+    kind: end_card
+    title: Ahora te toca a ti despertar a alguien.
+    body:
+      - Los sats de este juego no valen nada. Lo que aprendiste, sí.
+      - Si das el paso a una wallet de verdad, empieza con poco, bájala de su web oficial y comprueba su sello. Palabras nuevas, nunca las del juego, y en papel o en metal.
+    buttons:
+      - { id: real_apps, label: Apps de verdad }
+      - { id: menu, label: Volver al menú }
+    credits: "Despierta · Cuba Bitcoin"
+    next: end

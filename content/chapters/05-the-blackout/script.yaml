@@ -985,6 +985,7 @@ scenes:
       # jugador las pasó a Naranjita, la historia espera aquí (esquema §6, `have_tokens`).
       - id: g7b
         await: { have_tokens: { mint: la-esquina, amount: 2500 } }
+        hint: Carga 2 500 sats en fichas de La Esquina antes de seguir.
       # Se van los datos (una sola línea `network`, antes de la decisión). El mensaje a Mercy se
       # queda con el reloj de "sin enviar" (esquema §2.7) y se envía solo en E4.
       - id: g8

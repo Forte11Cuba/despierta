@@ -15,7 +15,7 @@ List<String> addressGroups(String address) => [
 ];
 
 /// Dirección en grupos de 4, monoespaciada, con los [highlightedStart] primeros y [highlightedEnd] últimos grupos en
-/// [highlight] y negrita.
+/// [highlight] y negrita. Con [highlightMiddle] (Naranjita 1.5 y la cajita), destaca también un grupo del medio.
 class AddressText extends StatelessWidget {
   const AddressText(
     this.address, {
@@ -25,6 +25,8 @@ class AddressText extends StatelessWidget {
     this.fontSize = 17,
     this.textAlign = TextAlign.center,
     this.startGroups = highlightedStart,
+    this.highlightMiddle = false,
+    this.highlightBg,
   });
 
   final String address;
@@ -37,9 +39,18 @@ class AddressText extends StatelessWidget {
   final double fontSize;
   final TextAlign textAlign;
 
+  /// Destaca también un grupo del medio (principio, medio y final; spec 08 §4.3 y §8.2).
+  final bool highlightMiddle;
+
+  /// Fondo opcional detrás de los grupos destacados (la cajita usa `#1C1F22`).
+  final Color? highlightBg;
+
   @override
   Widget build(BuildContext context) {
     final groups = addressGroups(address);
+    final midIndex = highlightMiddle && groups.length >= 5 ? groups.length ~/ 2 : -1;
+    final startCount = highlightMiddle ? 1 : startGroups;
+    final endCount = highlightMiddle ? 1 : highlightedEnd;
     final base = TextStyle(
       color: color,
       fontSize: fontSize,
@@ -48,13 +59,16 @@ class AddressText extends StatelessWidget {
       fontFamilyFallback: const ['Courier', 'RobotoMono'],
       letterSpacing: 0.5,
     );
-    final strong = base.copyWith(color: highlight, fontWeight: FontWeight.w700);
+    final strong = base.copyWith(color: highlight, fontWeight: FontWeight.w700, backgroundColor: highlightBg);
     return Text.rich(
       TextSpan(
         children: [
           for (var i = 0; i < groups.length; i++) ...[
             if (i > 0) TextSpan(text: ' ', style: base),
-            TextSpan(text: groups[i], style: i < startGroups || i >= groups.length - highlightedEnd ? strong : base),
+            TextSpan(
+              text: groups[i],
+              style: (i < startCount || i == midIndex || i >= groups.length - endCount) ? strong : base,
+            ),
           ],
         ],
       ),

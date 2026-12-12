@@ -25,37 +25,46 @@ GText? gtextOf(Object? raw) {
   return GText.plain('$raw');
 }
 
-/// `if: "<variable> <op> <entero>"`.
+/// `if: "<variable> <op> <entero | enum>"`.
 class Condition {
-  const Condition(this.variable, this.op, this.value);
+  const Condition(this.variable, this.op, this.value, {this.strValue});
 
   final String variable;
   final String op;
-  final int value;
+  final int? value;
+  final String? strValue;
 
   static final _re = RegExp(r'^\s*([A-Za-z_]\w*)\s*(==|!=|<=|>=|<|>)\s*(-?\d+)\s*$');
+  static final _reEnum = RegExp(r'^\s*([A-Za-z_]\w*)\s*(==|!=)\s*([a-z][a-z0-9_]*)\s*$');
 
   static Condition? tryParse(String s) {
     final m = _re.firstMatch(s);
-    if (m == null) return null;
-    return Condition(m[1]!, m[2]!, int.parse(m[3]!));
+    if (m != null) return Condition(m[1]!, m[2]!, int.parse(m[3]!));
+    final e = _reEnum.firstMatch(s);
+    if (e != null) return Condition(e[1]!, e[2]!, null, strValue: e[3]!);
+    return null;
   }
 
-  bool eval(Map<String, int> vars) {
+  bool eval(Map<String, int> vars, [Map<String, String> strVars = const {}]) {
+    if (strValue != null) {
+      final v = strVars[variable];
+      return op == '==' ? v == strValue : v != strValue;
+    }
     final v = vars[variable] ?? 0;
+    final target = value!;
     switch (op) {
       case '==':
-        return v == value;
+        return v == target;
       case '!=':
-        return v != value;
+        return v != target;
       case '<':
-        return v < value;
+        return v < target;
       case '<=':
-        return v <= value;
+        return v <= target;
       case '>':
-        return v > value;
+        return v > target;
       case '>=':
-        return v >= value;
+        return v >= target;
     }
     return false;
   }
@@ -124,6 +133,26 @@ enum AwaitKind {
   settings,
   browser,
   browserBar,
+  // Capítulo 8 (specs/08-the-fortress.md §15): bloqueo con PIN, Buscar en Balsa, la cajita y
+  // envíos on-chain.
+  unlockPin,
+  browserSearch,
+  hwCable,
+  hwPassphraseOn,
+  hwAdd,
+  hwPin,
+  hwReceiveCheck,
+  hwUnlock,
+  hwReset,
+  hwUnplug,
+  sendOnchain,
+  accelerate,
+  sign,
+  swap,
+  // Capítulo 9 ("Faro", specs/09-the-lighthouse.md).
+  hwPassphrase,
+  hwTemporal,
+  hwRemove,
 }
 
 /// Nombre de cada acción en el guion (script.md §6).
@@ -158,7 +187,105 @@ const awaitNames = {
   AwaitKind.haveRoom: 'have_room',
   AwaitKind.hangUp: 'hang_up',
   AwaitKind.browserBar: 'browser_bar',
+  AwaitKind.unlockPin: 'unlock_pin',
+  AwaitKind.browserSearch: 'browser_search',
+  AwaitKind.hwCable: 'hw_cable',
+  AwaitKind.hwPassphraseOn: 'hw_passphrase_on',
+  AwaitKind.hwAdd: 'hw_add',
+  AwaitKind.hwPin: 'hw_pin',
+  AwaitKind.hwReceiveCheck: 'hw_receive_check',
+  AwaitKind.hwUnlock: 'hw_unlock',
+  AwaitKind.hwReset: 'hw_reset',
+  AwaitKind.hwUnplug: 'hw_unplug',
+  AwaitKind.sendOnchain: 'send_onchain',
+  AwaitKind.swap: 'swap',
+  AwaitKind.hwPassphrase: 'hw_passphrase',
+  AwaitKind.hwTemporal: 'hw_temporal',
+  AwaitKind.hwRemove: 'hw_remove',
 };
+
+/// `await: {send_onchain: {to, amount, source, fee, fee_wrong_set?}}` (capítulo 8).
+class SendOnchainAwait {
+  const SendOnchainAwait({
+    required this.to,
+    required this.amount,
+    required this.source,
+    required this.fee,
+    this.feeWrongSet = const {},
+  });
+
+  final String to;
+  final int amount;
+  final String source;
+  final String fee;
+  final Map<String, int> feeWrongSet;
+}
+
+/// `await: {accelerate: {fee, high_think?}}` (capítulo 8).
+class AccelerateAwait {
+  const AccelerateAwait({required this.fee, this.highThink});
+
+  final String fee;
+  final GText? highThink;
+}
+
+/// `await: {sign: {device}}` (capítulo 8).
+class SignAwait {
+  const SignAwait({required this.device});
+
+  final String device;
+}
+
+/// `await: {hw_passphrase: {role: real | decoy, ...}}` (capítulo 9).
+class SwapAwait {
+  const SwapAwait({this.direction = 'ln_to_onchain', required this.amount});
+
+  final String direction; // 'ln_to_onchain' | 'onchain_to_ln'
+  final int amount;
+}
+
+class HwPassphraseAwait {
+  const HwPassphraseAwait({
+    required this.role,
+    this.mismatchSet = const {},
+    this.sameAsRealError,
+    this.inSeedError,
+    this.shortError,
+    this.readyNaranjita,
+  });
+
+  final String role; // 'real' | 'decoy'
+  final Map<String, int> mismatchSet;
+  final String? sameAsRealError;
+  final String? inSeedError;
+  final String? shortError;
+  final String? readyNaranjita;
+}
+
+/// `await: {hw_temporal: {minimal, skip_passphrase?, mismatch_set?}}` (capítulo 9).
+class HwTemporalAwait {
+  const HwTemporalAwait({this.minimal = true, this.skipPassphrase = false, this.mismatchSet = const {}});
+
+  final bool minimal;
+  final bool skipPassphrase;
+  final Map<String, int> mismatchSet;
+}
+
+/// `await: {hw_add: {id, name}}` (capítulo 9).
+class HwAddAwait {
+  const HwAddAwait({required this.id, required this.name});
+
+  final String id;
+  final String name;
+}
+
+/// Botón de la tarjeta final (`kind: end_card`, capítulo 9).
+class EndCardButton {
+  const EndCardButton({required this.id, required this.label});
+
+  final String id;
+  final String label;
+}
 
 /// `await: {have_room: <sats | {lock: <orden>}>}`: la historia sigue cuando caben esos sats en
 /// Naranjita ("Puedes recibir"). Uno de los dos campos.
@@ -393,6 +520,7 @@ class Line {
     this.choices,
     this.awaitSpec,
     this.set = const {},
+    this.setStr = const {},
     this.condition,
     this.goto,
     this.salary,
@@ -438,7 +566,28 @@ class Line {
     this.callWith,
     this.screenshot,
     this.bluetooth,
+    this.mempool,
+    this.cajitaServer,
+    this.hud,
+    this.checklistDone,
+    this.paper,
+    this.silent = false,
+    this.delivery,
   });
+
+  /// Capítulo 9 (specs/09-the-lighthouse.md): apagar HUD (`hud: none`), tachar lista de Mis notas
+  /// (`checklist_done`), papelito de señuelo (`paper: decoy`), silencio de Faro (`silent`) y estado
+  /// de entrega (`delivery: sent`).
+  final String? hud;
+  final String? checklistDone;
+  final String? paper;
+  final bool silent;
+  final String? delivery;
+
+  /// Capítulo 8 (specs/08-the-fortress.md §15): estado de la cola (`calm` | `full`) y del servidor
+  /// de la cajita (`up` | `down`).
+  final String? mempool;
+  final String? cajitaServer;
 
   /// Capítulo 7 (script.md §7.4): el mensaje reenviado y quien lo escribió primero (`forwarded`),
   /// el enlace a una página de Balsa (`link`), la línea gris "se unió" de un grupo (`joined`), el
@@ -467,6 +616,7 @@ class Line {
   final List<Choice>? choices;
   final AwaitSpec? awaitSpec;
   final Map<String, int> set;
+  final Map<String, String> setStr;
   final Condition? condition;
   final String? goto;
   final String? salary;
@@ -594,11 +744,21 @@ class BluetoothSpec {
 
 /// Una página de Balsa (`phone.web.pages`, script.md §2.10).
 class WebPage {
-  const WebPage({required this.url, required this.title, required this.blocks});
+  const WebPage({
+    required this.url,
+    required this.title,
+    required this.blocks,
+    this.theme,
+    this.accent,
+    this.dark,
+  });
 
   final String url;
   final String title;
   final List<WebBlock> blocks;
+  final String? theme;
+  final String? accent;
+  final bool? dark;
 
   /// Tiene casillas (`fields`).
   WebBlock? get fields => blocks.where((b) => b.kind == WebBlockKind.fields).firstOrNull;
@@ -655,11 +815,72 @@ class WebCatalog {
   }
 }
 
-enum WebBlockKind { icon, heading, text, fields, button, link, seal, version }
+enum WebBlockKind {
+  icon,
+  heading,
+  text,
+  fields,
+  button,
+  link,
+  seal,
+  version,
+  // Capítulo 8 (specs/08-the-fortress.md §9.6, §9.7 y §15.8b).
+  product,
+  boards,
+  limits,
+  mempool,
+  recentBlocks,
+  yourTx,
+}
+
+/// Búsqueda declarada de Balsa (`phone.web.searches`, capítulo 8).
+class WebSearch {
+  const WebSearch({required this.id, required this.query, required this.results, this.summary});
+
+  final String id;
+  final String query;
+  final List<String> results;
+  final GText? summary;
+}
+
+/// Producto de tienda en Balsa (`product`, capítulo 8).
+class WebProduct {
+  const WebProduct({
+    required this.name,
+    required this.tagline,
+    required this.priceUsd,
+    required this.device,
+    this.shipsToCuba = false,
+  });
+
+  final GText name;
+  final GText tagline;
+  final int priceUsd;
+  final String device; // small | touch | metal
+  final bool shipsToCuba;
+}
+
+/// Placa compatible en la web del programa libre (`boards[]`, capítulo 8).
+class WebBoard {
+  const WebBoard({required this.device, required this.label, required this.priceUsd});
+
+  final String device; // small | large | camera
+  final GText label;
+  final int priceUsd;
+}
 
 /// Un bloque de una página: una sola clave (script.md §2.10).
 class WebBlock {
-  const WebBlock(this.kind, {this.value = '', this.text, this.count = 0, this.think = const [], this.to});
+  const WebBlock(
+    this.kind, {
+    this.value = '',
+    this.text,
+    this.count = 0,
+    this.think = const [],
+    this.to,
+    this.product,
+    this.boards = const [],
+  });
 
   final WebBlockKind kind;
 
@@ -667,7 +888,7 @@ class WebBlock {
   /// para el capítulo, script.md §2.10.1: "1.2").
   final String value;
 
-  /// `heading`, `text`, `button`, `link.text`, `seal.label`.
+  /// `heading`, `text`, `button`, `link.text`, `seal.label`, `limits`.
   final GText? text;
 
   /// `fields.count` y `fields.think`.
@@ -676,6 +897,12 @@ class WebBlock {
 
   /// `link.to`: otra url declarada. En `version`, el id de la app o la copia.
   final String? to;
+
+  /// `product` (capítulo 8).
+  final WebProduct? product;
+
+  /// `boards` (capítulo 8).
+  final List<WebBoard> boards;
 }
 
 class OverlayCard {
@@ -707,7 +934,11 @@ class TransferSpec {
     this.bank,
     this.op,
     this.mobile,
+    this.all = false,
   });
+
+  /// Capítulo 9: transferir todo el saldo restante en TuZona (`transfer.all: true`).
+  final bool all;
 
   /// Capítulo 6 (script.md §2.3.1): el importe sale de esta orden de Mostrón; el banco de la
   /// tarjeta de destino, el No.Operación y el móvil a confirmar (opcional).
@@ -754,6 +985,12 @@ class Scene {
     this.detour = false,
     this.props = const [],
     this.quoteSpots = const [],
+    this.device,
+    this.link,
+    this.title,
+    this.body = const [],
+    this.buttons = const [],
+    this.credits,
     this.lines = const [],
   }) : lineIndex = {for (var i = 0; i < lines.length; i++) lines[i].id: i};
 
@@ -788,6 +1025,17 @@ class Scene {
   /// `hotspots`: cuadritos con una cita que el jugador puede tocar si se fija (script.md §8.5): no
   /// paran la historia.
   final List<QuoteSpot> quoteSpots;
+
+  /// Capítulo 8: aparato secundario junto al teléfono (`device: cajita`, `link: cable`).
+  final String? device;
+  final String? link;
+
+  /// Capítulo 9 (`kind: end_card`): tarjeta final fuera de la historia.
+  final String? title;
+  final List<String> body;
+  final List<EndCardButton> buttons;
+  final String? credits;
+
   final List<Line> lines;
   final Map<String, int> lineIndex;
 }
@@ -992,7 +1240,36 @@ class NaranjitaSpec {
     this.fallbackLocal,
     this.hold,
     this.lnAddress,
+    this.onchainVsize,
+    this.onchainSwapNote,
+    this.hwName,
+    this.hwAllowMultiple = false,
+    this.hwRemoveNote,
+    this.thoughtFeeTooHigh,
+    this.thoughtWrongSource,
+    this.thoughtFeeTooLow,
+    this.thoughtDecoyWrongSource,
+    this.thoughtDecoyFeeTooHigh,
+    this.fallbackOnchain,
+    this.fallbackHwBalance = const {},
+    this.fallbackCajitaPassphraseOn = false,
   });
+
+  /// 1.5 (capítulos 8 y 9): tamaño fijo de pago on-chain (140 vB), nota del cambio atómico,
+  /// hardware wallet múltiple y pensamientos nuevos.
+  final int? onchainVsize;
+  final GText? onchainSwapNote;
+  final String? hwName;
+  final bool hwAllowMultiple;
+  final GText? hwRemoveNote;
+  final GText? thoughtFeeTooHigh;
+  final GText? thoughtWrongSource;
+  final GText? thoughtFeeTooLow;
+  final GText? thoughtDecoyWrongSource;
+  final GText? thoughtDecoyFeeTooHigh;
+  final int? fallbackOnchain;
+  final Map<String, int> fallbackHwBalance;
+  final bool fallbackCajitaPassphraseOn;
 
   /// `ln_address` (1.4): dominio y apodos de la dirección Lightning.
   final LnAddressSpec? lnAddress;
@@ -1078,6 +1355,7 @@ class PhoneSpec {
     this.contactCopies = const {},
     this.contactOrder = const [],
     this.web = const [],
+    this.webSearches = const [],
     this.websites = const {},
     this.previousVersions = const {},
   });
@@ -1091,7 +1369,11 @@ class PhoneSpec {
   /// Las páginas de Balsa (`phone.web.pages`, script.md §2.10). No se heredan.
   final List<WebPage> web;
 
+  /// Las búsquedas declaradas de Balsa (`phone.web.searches`, capítulo 8).
+  final List<WebSearch> webSearches;
+
   WebPage? page(String? url) => url == null ? null : web.where((p) => p.url == url).firstOrNull;
+  WebSearch? search(String? id) => id == null ? null : webSearches.where((s) => s.id == id).firstOrNull;
 
   /// El **Sitio web** de cada app o copia según el catálogo común (`app`/`copy` de
   /// `content/web/sites.yaml`, script.md §2.10.1), solo con las webs vigentes en el capítulo.
@@ -1118,6 +1400,7 @@ class Chapter {
     required this.id,
     required this.title,
     required this.initialState,
+    this.initialStrState = const {},
     this.phone = const PhoneSpec(),
     this.salary,
     required this.scenes,
@@ -1166,6 +1449,9 @@ class Chapter {
   /// Bloque `minigames` (script.md §12), ya leído: `BarterSpec` o `AuctionSpec`.
   final Map<String, Object> minigames;
   final Map<String, int> initialState;
+  final Map<String, String> initialStrState;
+
+  bool hasVar(String name) => initialState.containsKey(name) || initialStrState.containsKey(name);
   final PhoneSpec phone;
   final SalaryBlock? salary;
   final List<Scene> scenes;

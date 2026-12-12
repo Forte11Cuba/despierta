@@ -181,14 +181,80 @@ sites:
 
   # --- Capítulo 8 --------------------------------------------------------------------
 
-  # Programa libre de la cajita (spec 08 §9.7). Sin `app`: la cajita no es una app del teléfono.
-  # Cuando el guion del capítulo 8 añada bloques propios (`boards`, `limits`, sello del código),
-  # esa página sustituirá a esta en su capítulo o ampliará esta ficha.
+  # Tiendas ficticias de hardware wallets (capítulo 8, E1) con temas propios.
+  - url: llaverofrio.kvola
+    chapter: 8
+    theme: warm
+    title: Llavero Frío
+    blocks:
+      - heading: Llavero Frío
+      - text: Hardware wallets solo Bitcoin.
+      - product:
+          name: Llavero Frío Mini
+          tagline: Solo Bitcoin. Sencilla y compacta.
+          price_usd: 40
+          device: small
+          ships_to_cuba: false
+      - product:
+          name: Llavero Frío Pro
+          tagline: Solo Bitcoin, con pantalla más grande y chip físico.
+          price_usd: 85
+          device: touch
+          ships_to_cuba: false
+
+  - url: bovedaplus.kvola
+    chapter: 8
+    theme: crypto
+    title: Bóveda Plus
+    blocks:
+      - heading: Bóveda Plus
+      - text: Guarda miles de monedas digitales en un solo sitio.
+      - product:
+          name: Bóveda Plus Air
+          tagline: Más de 5 000 monedas digitales.
+          price_usd: 120
+          device: small
+          ships_to_cuba: false
+      - product:
+          name: Bóveda Plus Touch
+          tagline: Con chip de seguridad físico, pantalla táctil y miles de monedas.
+          price_usd: 180
+          device: touch
+          ships_to_cuba: false
+      - product:
+          name: Bóveda Plus VIP
+          tagline: Para 8 000 monedas distintas y promesas de rendimiento.
+          price_usd: 290
+          device: metal
+          ships_to_cuba: false
+
+  - url: titaniomax.kvola
+    chapter: 8
+    theme: dark
+    title: Titanio Max
+    blocks:
+      - heading: Titanio Max
+      - text: Hardware wallets solo Bitcoin, hechas para durar.
+      - product:
+          name: Titanio Max
+          tagline: Solo Bitcoin, cuerpo de metal y chip físico.
+          price_usd: 240
+          device: metal
+          ships_to_cuba: false
+      - product:
+          name: Titanio Max Acero
+          tagline: Solo Bitcoin, con cámara para firmar por QR.
+          price_usd: 320
+          device: metal
+          ships_to_cuba: false
+
+  # Firmware libre de la cajita (capítulo 8, E2). Sin `app`: la cajita no es una app del teléfono.
   - url: llavecita.kvola
     chapter: 8
+    theme: brass
     title: Llavecita
     blocks:
       - heading: Llavecita
-      - text: Programa libre para hardware wallets.
+      - text: Firmware libre para hardware wallets.
       - text: Funciona en placas baratas, desde unos 10 dólares, sin internet.
-      - text: Estas placas no traen un chip de seguridad. Guarda la tuya como guardas el dinero.
+      - text: Estas placas no traen chip de seguridad físico. Con PIN usa un Secure Element virtual con servidor ciego, y sin guardar no guarda nada dentro. Guarda tu placa como guardas el dinero.

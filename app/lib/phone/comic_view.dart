@@ -798,10 +798,17 @@ class _PropsOnImageState extends State<PropsOnImage> {
             widget.image,
             for (final (i, p) in widget.props.indexed)
               Positioned.fromRect(
-                rect: Rect.fromPoints(
-                  fit(Offset(p.rect[0], p.rect[1])),
-                  fit(Offset(p.rect[0] + p.rect[2], p.rect[1] + p.rect[3])),
-                ),
+                rect: () {
+                  final base = Rect.fromPoints(
+                    fit(Offset(p.rect[0], p.rect[1])),
+                    fit(Offset(p.rect[0] + p.rect[2], p.rect[1] + p.rect[3])),
+                  );
+                  if (p.calendar == null) return base;
+                  // Agranda la hoja de calendario un 35 % para que se lean bien mes y días.
+                  final w = base.width * 1.35;
+                  final h = base.height * 1.35;
+                  return Rect.fromCenter(center: base.center, width: w, height: h);
+                }(),
                 child: IgnorePointer(
                   child: LayoutBuilder(
                     builder: (context, c) => Image.asset(
@@ -911,11 +918,15 @@ class CalendarPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final pad = size.width * 0.08;
-    final head = size.height * 0.2;
+    // Margen interior para que mes y todas las filas (hasta 6 semanas) entren dentro de la hoja.
+    final padX = size.width * 0.13;
+    final topPad = size.height * 0.15;
+    final bottomPad = size.height * 0.16;
+    final innerH = math.max(1.0, size.height - topPad - bottomPad);
+    final head = innerH * 0.24;
     final rows = rowsFor(cal);
-    final cw = (size.width - 2 * pad) / 7;
-    final rh = (size.height - head - pad) / rows;
+    final cw = (size.width - 2 * padX) / 7;
+    final rh = (innerH - head) / rows;
     void write(String s, Offset center, double fontSize, {FontWeight w = FontWeight.w500}) {
       final tp = TextPainter(
         text: TextSpan(
@@ -927,12 +938,12 @@ class CalendarPainter extends CustomPainter {
       tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
     }
 
-    write(cal.month, Offset(size.width / 2, head * 0.55), head * 0.45, w: FontWeight.w700);
-    final fs = math.min(cw, rh) * 0.5;
+    write(cal.month, Offset(size.width / 2, topPad + head * 0.5), head * 0.56, w: FontWeight.w700);
+    final fs = math.min(cw * 0.56, rh * 0.62);
     for (var d = 1; d <= cal.days; d++) {
       final i = cal.firstColumn - 1 + d - 1;
       final col = i % 7, row = i ~/ 7;
-      write('$d', Offset(pad + cw * (col + 0.5), head + rh * (row + 0.5)), fs);
+      write('$d', Offset(padX + cw * (col + 0.5), topPad + head + rh * (row + 0.5)), fs);
     }
   }
 

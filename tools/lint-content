@@ -27,7 +27,7 @@ UI_STRINGS = ROOT / "app/lib/phone/ui_strings.dart"
 KIT_ID_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 SURFACES = {"hule", "mesa", "losa"}          # Superficie de las fotos (script.md §7.1)
 
-KINDS = {"phone", "comic", "minigame", "setup", "quiz"}
+KINDS = {"phone", "comic", "minigame", "setup", "quiz", "end_card"}
 APPS = {"lockscreen", "home", "apklisto", "settings", "messages", "teveotodus", "susurro", "tuzona", "map", "notes", "camera",
         "naranjita", "mostron", "cashu", "jade", "maranon", "browser"}   # naranjita sustituye a wallet (script.md §2)
 GENDER_KEYS = {"m", "f", "n"}
@@ -36,7 +36,7 @@ RESERVED_TARGETS = {"end", "lose"}         # Destinos especiales de goto/next (s
 LINE_ACTIONS = ("text", "quote", "choices", "await", "salary", "effect", "objective", "receive", "confirm", "block", "set",
                 "goto", "new_phone", "seed_word", "receive_ln", "receive_ln_fail", "network", "mint_down",
                 "counterpart_marks", "tuzona_income", "tuzona_outgoing", "receive_ln_address", "joined",
-                "mempool", "cajita_server")
+                "mempool", "cajita_server", "hud", "checklist_done", "paper")
 CLOCK_RE = re.compile(r"(1[0-2]|[1-9]):[0-5]\d")   # "H:MM", reloj de 12 horas (script.md §2.4)
 OBJECTIVE_MAX = 40                          # Aviso si el objetivo pasa de unos 40 caracteres (script.md §10)
 LINE_EFFECTS = {"glitch", "melt", "crack"}
@@ -56,7 +56,8 @@ AWAIT_KEYED = {"app", "install", "alias", "uninstall", "update", "barter", "open
                "add_mint", "mint_tokens", "melt_quote", "melt", "open_order", "take_order", "create_order",
                "create_ln_address", "choose_node", "have_tokens", "have_room",
                "block", "call", "bluetooth", "settings", "browser", "browser_bar",   # Capítulo 7 (script.md §6)
-               "browser_search", "copy_address", "send_onchain", "accelerate", "sign"}   # Capítulo 8
+               "browser_search", "copy_address", "send_onchain", "accelerate", "sign", "swap",   # Capítulo 8
+               "hw_passphrase", "hw_temporal", "hw_add", "hw_remove"}   # Capítulo 9
 AWAIT_NO_TEXT = {"copy_address", "paste", "send", "tx_details", "view_block", "find_tx",
                  "create_wallet", "wipe_wallet", "restore_wallet", *LN_ACTIONS, "try_pay", "paste_invoice",
                  "add_mint", "mint_tokens", "melt_quote", "melt",
@@ -66,7 +67,7 @@ AWAIT_NO_TEXT = {"copy_address", "paste", "send", "tx_details", "view_block", "f
                  "block", "call", "hang_up", "bluetooth", "settings", "browser", "browser_bar",
                  "unlock_pin", "browser_search", "hw_cable", "hw_passphrase_on", "hw_add", "hw_pin",
                  "hw_receive_check", "hw_unlock", "hw_reset", "hw_unplug", "send_onchain", "accelerate",
-                 "sign"}   # Sin `text` (script.md §6)
+                 "sign", "swap", "hw_passphrase", "hw_temporal", "hw_remove"}   # Sin `text` (script.md §6)
 # Mostrón (script.md §6, capítulo 6). `tuzona_movements` va aparte (en TuZona).
 MOSTRON_ACTIONS = ("open_order", "take_order", "create_order", "submit_invoice", "fiat_sent", "rate", "lock",
                    "release", "release_attempt")
@@ -78,7 +79,7 @@ INPUTS = {"name", "gender"}
 SETUP_ONLY = ("input", "title", "options")
 HINT_SCREENS = {"home", "transfer", "card", "friends", "form"}   # Pantallas de TuZona con pista (script.md §6.1)
 TRANSFER_KEYS = {"to", "amount", "note", "card", "card_error", "amount_error", "friends", "order", "bank", "op",
-                 "mobile"}
+                 "mobile", "all"}
 STORE_KEYS = {"app", "text", "publisher", "version", "copies", "website"}
 COPY_KEYS = {"id", "name", "icon", "publisher", "version", "text", "screen", "on_install", "on_uninstall", "on_open"}
 COPY_REQUIRED = ("id", "name", "publisher", "text", "screen")
@@ -87,7 +88,8 @@ IMAGE_RE = re.compile(r"(?:([^/\s]+)/)?IMG-\d{3}")   # IMG-NNN o <carpeta>/IMG-N
 MINIGAME_SCENE_FORBIDDEN = ("lines", "app", "clock", "battery", "hud", "overlays")
 MINIGAME_TYPES = {"barter", "auction", "ledger", "dice", "backup", "channel", "route", "blackout", "vouchers",
                   "escrow", "dispute", "hooks", "apk_check",
-                  "hw_setup", "plate", "sign", "mempool", "hw_temporal"}
+                  "hw_setup", "plate", "sign", "mempool", "hw_temporal",
+                  "luggage", "hw_restore"}
 # Marañón y `state` del guion en curso, para los minijuegos del capítulo 5 (los pone lint_script).
 MINIGAME_CTX = {"maranon": None, "state": set(), "mostron": {}}
 # Precio y tasas del capítulo, para los sats de las órdenes de pesos fijos (`fixed_cup`): {"usd_btc", "rates"}.
@@ -703,7 +705,8 @@ def lint_ln_address(where, addr, domain=None):
         err(where, f"el dominio '{dom}' no es el de naranjita.ln_address.domain ('{domain}')")
 NARANJITA_HOLD = ("pending", "paid", "canceled", "balance")   # Pagos retenidos (script.md §2.5, capítulo 6)
 LIGHTNING_KEYS = {"peer", "no_room", "fee_note"}
-NARANJITA_THOUGHTS = {"later", "restore_without_words", "create_while_restoring", "fee_too_high", "wrong_source"}
+NARANJITA_THOUGHTS = {"later", "restore_without_words", "create_while_restoring", "fee_too_high", "wrong_source",
+                      "fee_too_low", "decoy_wrong_source", "decoy_fee_too_high"}
 
 
 def lint_naranjita(rel, block, store_versions):
@@ -739,7 +742,8 @@ def lint_naranjita(rel, block, store_versions):
         if not isinstance(node, dict):
             err(fw, f"debe ser un mapa con '{inner}'")
             continue
-        unknown_keys(fw, node, {inner, "version", "verified", "channel", "local", "ln_address"}
+        unknown_keys(fw, node, {inner, "version", "verified", "channel", "local", "ln_address",
+                                "onchain", "hw_balance", "cajita_passphrase_on"}
                      if field == "fallback" else {inner})
         if field == "fallback" and "ln_address" in node:
             # La dirección del capítulo jugado suelto (capítulos 7 y siguientes, script.md §2.5).
@@ -766,8 +770,8 @@ def lint_naranjita(rel, block, store_versions):
             err(fw, f"falta '{inner}'")
         elif not is_pos_int(node[inner]):
             err(f"{fw}.{inner}", f"debe ser un entero positivo (tiene: {node[inner]!r})")
-        if field == "fallback" and "version" in node and node["version"] not in ("1.0", "1.1", "1.2", "1.3", "1.4"):
-            err(f"{fw}.version", f"debe ser \"1.0\", \"1.1\", \"1.2\", \"1.3\" o \"1.4\" "
+        if field == "fallback" and "version" in node and node["version"] not in ("1.0", "1.1", "1.2", "1.3", "1.4", "1.5"):
+            err(f"{fw}.version", f"debe ser \"1.0\", \"1.1\", \"1.2\", \"1.3\", \"1.4\" o \"1.5\" "
                                  f"(tiene: {node['version']!r})")
         if field == "fallback" and "verified" in node:
             if not isinstance(node["verified"], bool):
@@ -874,11 +878,13 @@ def lint_naranjita(rel, block, store_versions):
         if not isinstance(hw, dict):
             err(hw_w, "debe ser un mapa con name")
         else:
-            unknown_keys(hw_w, hw, {"name"})
+            unknown_keys(hw_w, hw, {"name", "allow_multiple", "remove_note"})
             if not isinstance(hw.get("name"), str) or not hw["name"].strip():
                 err(hw_w, "falta 'name' (texto simple)")
             else:
                 check_text(f"{hw_w}.name", hw["name"], gendered=False)
+            if "remove_note" in hw:
+                check_text(f"{hw_w}.remove_note", hw["remove_note"])
     return parsed, "fallback" in block
 
 
@@ -991,13 +997,440 @@ def lint_minigames(rel, block, contacts=(), chat_barters=None, ch_folder=None):
             lint_hooks(mw, game, mid)
         elif kind == "apk_check":
             lint_apk_check(mw, game)
-        elif kind in ("hw_setup", "plate", "sign", "mempool", "hw_temporal"):
-            pass
+        elif kind == "hw_setup":
+            lint_hw_setup(mw, game)
+        elif kind == "plate":
+            lint_plate(mw, game, ch_folder)
+        elif kind == "sign":
+            lint_sign(mw, game)
+        elif kind == "mempool":
+            lint_mempool(mw, game, ch_folder)
+        elif kind == "hw_temporal":
+            lint_hw_temporal(mw, game)
+        elif kind == "luggage":
+            lint_luggage(mw, game, ch_folder)
+        elif kind == "hw_restore":
+            lint_hw_restore(mw, game, ch_folder)
         elif kind == "press":
             err(mw, "type 'press' se retiró: usa auction (script.md §12.4)")
         else:
             err(mw, f"type '{kind}' no válido (usar: {', '.join(sorted(MINIGAME_TYPES))})")
     return set(block)
+
+
+def _lint_guide(w, guide):
+    """Guía de un minijuego (`{id, name, sign}`)."""
+    if not isinstance(guide, dict):
+        err(w, "debe ser {id, name, sign}")
+        return
+    unknown_keys(w, guide, {"id", "name", "sign"})
+    gid = guide.get("id")
+    if not isinstance(gid, str) or not KIT_ID_RE.fullmatch(gid) or gid == "tu":
+        err(f"{w}.id", "falta 'id' (minúsculas y guiones; no 'tu')")
+    if not isinstance(guide.get("name"), str) or not guide["name"].strip():
+        err(w, "falta 'name' (texto simple)")
+    else:
+        check_text(f"{w}.name", guide["name"], gendered=False)
+    if "sign" not in guide:
+        err(w, "falta 'sign'")
+    else:
+        lint_aside(f"{w}.sign", guide["sign"])
+
+
+def _lint_say_obj(w, obj):
+    """Globo de diálogo `{name, text}`."""
+    if not isinstance(obj, dict) or "name" not in obj or "text" not in obj:
+        err(w, "debe ser {name, text}")
+        return
+    unknown_keys(w, obj, {"name", "text"})
+    if not isinstance(obj["name"], str) or not obj["name"].strip():
+        err(f"{w}.name", "debe ser un id de personaje")
+    check_text(f"{w}.text", obj["text"])
+
+
+def _lint_hints_map(w, hints):
+    if not isinstance(hints, dict) or not hints:
+        err(w, "debe ser un mapa no vacío de pistas")
+        return
+    for k, v in hints.items():
+        check_text(f"{w}.{k}", v)
+
+
+def lint_hw_setup(w, game):
+    """`type: hw_setup` ("La cajita", spec 08 §5 y §15.7)."""
+    unknown_keys(w, game, {
+        "type", "phase", "device", "link", "palette", "guide",
+        "words_per_screen", "verify_rounds", "verify_options", "passphrase", "steps", "hints",
+    })
+    phase = game.get("phase")
+    if phase not in ("create", "verify"):
+        err(f"{w}.phase", f"'{phase}' no válido (usar: create, verify)")
+    if game.get("device") != "cajita":
+        err(f"{w}.device", "debe ser 'cajita'")
+    if game.get("link") != "cable":
+        err(f"{w}.link", "debe ser 'cable'")
+    if game.get("palette") != "laton":
+        err(f"{w}.palette", "debe ser 'laton'")
+    _lint_guide(f"{w}.guide", game.get("guide"))
+    if phase == "create":
+        if not is_pos_int(game.get("words_per_screen")):
+            err(f"{w}.words_per_screen", "debe ser un entero positivo")
+    elif phase == "verify":
+        if not is_pos_int(game.get("verify_rounds")):
+            err(f"{w}.verify_rounds", "debe ser un entero positivo")
+        if not is_pos_int(game.get("verify_options")):
+            err(f"{w}.verify_options", "debe ser un entero positivo")
+    if "passphrase" in game:
+        pp = game["passphrase"]
+        pw = f"{w}.passphrase"
+        if not isinstance(pp, dict):
+            err(pw, "debe ser un mapa de reglas de contraseña extra")
+        else:
+            unknown_keys(pw, pp, {"min", "max", "lowercase_only", "not_in_seed", "short_error", "in_seed_error", "error_set"})
+            if not is_pos_int(pp.get("min")) or not is_pos_int(pp.get("max")) or pp["min"] > pp["max"]:
+                err(pw, "min y max deben ser enteros positivos con min <= max")
+            for k in ("short_error", "in_seed_error"):
+                if k in pp:
+                    check_text(f"{pw}.{k}", pp[k])
+            if "error_set" in pp:
+                lint_set_map(f"{pw}.error_set", pp["error_set"])
+    steps = game.get("steps")
+    if not isinstance(steps, list) or not steps:
+        err(f"{w}.steps", "debe ser una lista no vacía de pasos")
+    else:
+        for i, st in enumerate(steps):
+            sw = f"{w}.steps[{i}]"
+            if not isinstance(st, dict) or len(st) != 1:
+                err(sw, "cada paso debe ser un mapa de una clave")
+                continue
+            k, v = next(iter(st.items()))
+            if k == "say":
+                _lint_say_obj(f"{sw}.say", v)
+            elif k == "think":
+                check_text(f"{sw}.think", v)
+            elif k == "await":
+                if not isinstance(v, str) or v not in AWAIT_SIMPLE:
+                    err(f"{sw}.await", f"acción '{v}' no válida")
+            elif k in ("configure", "notice", "words", "verify", "passphrase_entry", "ready"):
+                if not isinstance(v, dict):
+                    err(f"{sw}.{k}", "debe ser un mapa")
+                    continue
+                for sk, sv in v.items():
+                    skw = f"{sw}.{k}.{sk}"
+                    if sk.endswith("_set"):
+                        lint_set_map(skw, sv)
+                    elif isinstance(sv, dict) and "name" in sv and "text" in sv:
+                        _lint_say_obj(skw, sv)
+                    elif isinstance(sv, list):
+                        for j, item in enumerate(sv):
+                            _lint_say_obj(f"{skw}[{j}]", item)
+                    else:
+                        check_text(skw, sv)
+            else:
+                err(sw, f"paso desconocido '{k}'")
+    if "hints" in game:
+        _lint_hints_map(f"{w}.hints", game["hints"])
+
+
+def lint_plate(w, game, ch_folder=None):
+    """`type: plate` ("La chapa", spec 08 §6 y §15.7)."""
+    unknown_keys(w, game, {
+        "type", "background", "guide", "letters", "full_words", "rows", "minimal_rows",
+        "intro", "wrong_letter", "three_letter_word", "on_row", "done", "hints",
+    })
+    if "background" in game:
+        lint_image(f"{w}.background", game["background"], type("C", (), {"folder": ch_folder})())
+    _lint_guide(f"{w}.guide", game.get("guide"))
+    if "full_words" in game and not isinstance(game["full_words"], bool):
+        err(f"{w}.full_words", "debe ser true o false")
+    if "letters" in game or not game.get("full_words"):
+        if not is_pos_int(game.get("letters")):
+            err(f"{w}.letters", "debe ser un entero positivo")
+    for k in ("rows", "minimal_rows"):
+        if not is_pos_int(game.get(k)):
+            err(f"{w}.{k}", "debe ser un entero positivo")
+    for k in ("intro", "done"):
+        if k in game:
+            if not isinstance(game[k], list) or not game[k]:
+                err(f"{w}.{k}", "debe ser una lista no vacía de diálogos")
+            else:
+                for i, item in enumerate(game[k]):
+                    _lint_say_obj(f"{w}.{k}[{i}]", item)
+    if "wrong_letter" in game and isinstance(game["wrong_letter"], dict):
+        wl = game["wrong_letter"]
+        unknown_keys(f"{w}.wrong_letter", wl, {"think", "set"})
+        if "think" in wl:
+            check_text(f"{w}.wrong_letter.think", wl["think"])
+        if "set" in wl:
+            lint_set_map(f"{w}.wrong_letter.set", wl["set"])
+    if "three_letter_word" in game and isinstance(game["three_letter_word"], dict):
+        if "think" in game["three_letter_word"]:
+            check_text(f"{w}.three_letter_word.think", game["three_letter_word"]["think"])
+    if "on_row" in game and isinstance(game["on_row"], dict):
+        for rk, rv in game["on_row"].items():
+            if not is_pos_int(rk):
+                err(f"{w}.on_row.{rk}", "la fila debe ser un entero positivo")
+            _lint_say_obj(f"{w}.on_row.{rk}", rv)
+    if "hints" in game:
+        _lint_hints_map(f"{w}.hints", game["hints"])
+
+
+def lint_sign(w, game):
+    """`type: sign` ("La firma", spec 08 §7 y §15.7)."""
+    unknown_keys(w, game, {"type", "device", "link", "palette", "guide", "trap", "tx", "hints"})
+    if game.get("device") != "cajita":
+        err(f"{w}.device", "debe ser 'cajita'")
+    if game.get("link") != "cable":
+        err(f"{w}.link", "debe ser 'cable'")
+    if game.get("palette") != "laton":
+        err(f"{w}.palette", "debe ser 'laton'")
+    _lint_guide(f"{w}.guide", game.get("guide"))
+    if "trap" in game:
+        tr = game["trap"]
+        tw = f"{w}.trap"
+        if not isinstance(tr, dict):
+            err(tw, "debe ser un mapa")
+        else:
+            unknown_keys(tw, tr, {"from", "amount", "differ", "intro", "ask", "sign_wrong", "sign_wrong_set", "after_reject"})
+            if not is_pos_int(tr.get("amount")):
+                err(f"{tw}.amount", "debe ser un entero positivo")
+            if tr.get("differ") not in ("head", "middle", "tail"):
+                err(f"{tw}.differ", "debe ser head, middle o tail")
+            for k in ("intro", "after_reject"):
+                if isinstance(tr.get(k), list):
+                    for i, item in enumerate(tr[k]):
+                        _lint_say_obj(f"{tw}.{k}[{i}]", item)
+            for k in ("ask", "sign_wrong"):
+                if k in tr:
+                    _lint_say_obj(f"{tw}.{k}", tr[k])
+            if "sign_wrong_set" in tr:
+                lint_set_map(f"{tw}.sign_wrong_set", tr["sign_wrong_set"])
+    tx = game.get("tx")
+    if not isinstance(tx, dict):
+        err(f"{w}.tx", "falta bloque 'tx'")
+    else:
+        txw = f"{w}.tx"
+        unknown_keys(txw, tx, {
+            "to", "amount", "fee", "fee_prompt", "fee_too_high",
+            "auto_lock_aside", "check_address_aside", "change_aside", "done_aside",
+        })
+        if tx.get("to") not in ("naranjita", "cajita"):
+            err(f"{txw}.to", "debe ser naranjita o cajita")
+        if not is_pos_int(tx.get("amount")):
+            err(f"{txw}.amount", "debe ser un entero positivo")
+        if tx.get("fee") not in ("low", "normal", "high"):
+            err(f"{txw}.fee", "debe ser low, normal o high")
+        for k in ("fee_prompt", "fee_too_high", "auto_lock_aside", "check_address_aside", "change_aside", "done_aside"):
+            if k in tx:
+                _lint_say_obj(f"{txw}.{k}", tx[k])
+    if "hints" in game:
+        _lint_hints_map(f"{w}.hints", game["hints"])
+
+
+def lint_mempool(w, game, ch_folder=None):
+    """`type: mempool` ("La subasta de la mempool", spec 08 §14 y §15.7)."""
+    unknown_keys(w, game, {
+        "type", "background", "guide", "lines", "goal", "left_out",
+        "round1_intro", "slips", "yosvany_trap", "round1_done",
+        "round2", "round3", "closing", "hints",
+    })
+    if "background" in game:
+        lint_image(f"{w}.background", game["background"], type("C", (), {"folder": ch_folder})())
+    _lint_guide(f"{w}.guide", game.get("guide"))
+    cap = game.get("lines")
+    goal = game.get("goal")
+    if not is_pos_int(cap):
+        err(f"{w}.lines", "debe ser un entero positivo")
+    if not is_pos_int(goal):
+        err(f"{w}.goal", "debe ser un entero positivo")
+    left_out = game.get("left_out")
+    if not isinstance(left_out, str) or not left_out.strip():
+        err(f"{w}.left_out", "debe ser el nombre de quien se queda fuera")
+    for k in ("round1_intro", "closing"):
+        if isinstance(game.get(k), list):
+            for i, item in enumerate(game[k]):
+                _lint_say_obj(f"{w}.{k}[{i}]", item)
+    for k in ("yosvany_trap", "round1_done"):
+        if k in game:
+            _lint_say_obj(f"{w}.{k}", game[k])
+    slips = game.get("slips")
+    if not isinstance(slips, list) or not slips:
+        err(f"{w}.slips", "debe ser una lista no vacía de papelitos")
+    else:
+        valid_slips = []
+        seen_ids = set()
+        for i, sl in enumerate(slips):
+            sw = f"{w}.slips[{i}]"
+            if not isinstance(sl, dict):
+                err(sw, "debe ser {id, who, amount, lines, offer}")
+                continue
+            unknown_keys(sw, sl, {"id", "who", "amount", "lines", "offer"})
+            sid = sl.get("id")
+            if not isinstance(sid, str) or not sid.strip():
+                err(f"{sw}.id", "debe ser un id no vacío")
+            elif sid in seen_ids:
+                err(f"{sw}.id", f"id repetido '{sid}'")
+            else:
+                seen_ids.add(sid)
+            if not isinstance(sl.get("who"), str) or not sl["who"].strip():
+                err(f"{sw}.who", "falta nombre")
+            else:
+                check_text(f"{sw}.who", sl["who"], gendered=False)
+            for k in ("amount", "lines", "offer"):
+                if not is_pos_int(sl.get(k)):
+                    err(f"{sw}.{k}", "debe ser un entero positivo")
+            if is_pos_int(sl.get("lines")) and is_pos_int(sl.get("offer")):
+                valid_slips.append(sl)
+        # Comprobación exacta de la mochila (spec 08 §14 y §15.7): `goal` es el máximo y deja fuera a `left_out`.
+        if is_pos_int(cap) and is_pos_int(goal) and valid_slips:
+            n = len(valid_slips)
+            best = 0
+            best_sets = []
+            for mask in range(1 << n):
+                used = 0
+                val = 0
+                for bit in range(n):
+                    if mask & (1 << bit):
+                        used += valid_slips[bit]["lines"]
+                        if used > cap:
+                            break
+                        val += valid_slips[bit]["offer"]
+                else:
+                    if val > best:
+                        best = val
+                        best_sets = [mask]
+                    elif val == best:
+                        best_sets.append(mask)
+            if best != goal:
+                err(f"{w}.goal", f"goal es {goal}, pero el máximo de la mochila en {cap} líneas es {best}")
+            elif isinstance(left_out, str) and left_out.strip():
+                for mask in best_sets:
+                    chosen_who = {valid_slips[b]["who"] for b in range(n) if mask & (1 << b)}
+                    if left_out in chosen_who:
+                        err(f"{w}.left_out", f"'{left_out}' entra en una solución óptima de premio {best}")
+                        break
+    r2 = game.get("round2")
+    if isinstance(r2, dict):
+        unknown_keys(f"{w}.round2", r2, {"prompt", "your_offer_options"})
+        if "prompt" in r2:
+            _lint_say_obj(f"{w}.round2.prompt", r2["prompt"])
+        for i, opt in enumerate(r2.get("your_offer_options") or []):
+            ow = f"{w}.round2.your_offer_options[{i}]"
+            if not isinstance(opt, dict):
+                err(ow, "debe ser {offer, result, reply?}")
+                continue
+            unknown_keys(ow, opt, {"offer", "result", "reply"})
+            if not is_pos_int(opt.get("offer")):
+                err(f"{ow}.offer", "debe ser un entero positivo")
+            if opt.get("result") not in ("retry", "ok", "overpay"):
+                err(f"{ow}.result", "debe ser retry, ok o overpay")
+            if "reply" in opt:
+                _lint_say_obj(f"{ow}.reply", opt["reply"])
+    r3 = game.get("round3")
+    if isinstance(r3, dict):
+        unknown_keys(f"{w}.round3", r3, {"start_offer", "bump_to", "after_bump", "zero_question", "zero_answer"})
+        if not is_pos_int(r3.get("start_offer")) or not is_pos_int(r3.get("bump_to")) or r3["bump_to"] <= r3["start_offer"]:
+            err(f"{w}.round3", "bump_to debe ser mayor que start_offer")
+        for k in ("after_bump", "zero_question", "zero_answer"):
+            if k in r3:
+                _lint_say_obj(f"{w}.round3.{k}", r3[k])
+    if "hints" in game:
+        _lint_hints_map(f"{w}.hints", game["hints"])
+
+
+def lint_hw_temporal(w, game):
+    """`type: hw_temporal` ("Dos botones", spec 08 §7.2; "La chapa entera", spec 09 §6)."""
+    unknown_keys(w, game, {
+        "type", "device", "link", "palette", "buttons_only", "by_hand", "minimal_by_hand",
+        "ellipsis", "number_option_think", "wrong_word_screen", "after_word_1_think",
+        "passphrase", "ready_naranjita", "done_think", "hints",
+        "guide", "input", "intro_stored", "intro_temporary", "verified_aside",
+        "memory_rounds", "minimal_memory_rounds", "memory_intro", "memory_prompt", "memory_done",
+    })
+    if game.get("device") != "cajita":
+        err(f"{w}.device", "debe ser 'cajita'")
+    if game.get("link") != "cable":
+        err(f"{w}.link", "debe ser 'cable'")
+    if game.get("palette") != "laton":
+        err(f"{w}.palette", "debe ser 'laton'")
+    if "guide" in game:
+        _lint_guide(f"{w}.guide", game["guide"])
+    bh = game.get("by_hand")
+    if not (is_int(bh) and 1 <= bh <= 12):
+        err(f"{w}.by_hand", f"debe ser un entero entre 1 y 12 (tiene: {bh!r})")
+    elif bh < 12 and not (isinstance(game.get("ellipsis"), str) and game["ellipsis"].strip()):
+        err(f"{w}.ellipsis", "obligatorio cuando by_hand < 12")
+    mbh = game.get("minimal_by_hand")
+    if mbh is not None and not (is_int(mbh) and 0 <= mbh <= 12):
+        err(f"{w}.minimal_by_hand", f"debe ser un entero entre 0 y 12 (tiene: {mbh!r})")
+    for k in ("ellipsis", "number_option_think", "wrong_word_screen", "after_word_1_think", "ready_naranjita",
+              "done_think", "memory_prompt"):
+        if k in game:
+            check_text(f"{w}.{k}", game[k])
+    for k in ("intro_stored", "intro_temporary", "verified_aside"):
+        if k in game and isinstance(game[k], list):
+            for idx, item in enumerate(game[k]):
+                if isinstance(item, dict) and "text" in item:
+                    check_text(f"{w}.{k}[{idx}].text", item["text"])
+    for k in ("memory_intro", "memory_done"):
+        if k in game and isinstance(game[k], dict) and "text" in game[k]:
+            check_text(f"{w}.{k}.text", game[k]["text"])
+    if "passphrase" in game and isinstance(game["passphrase"], dict):
+        pp = game["passphrase"]
+        pw = f"{w}.passphrase"
+        unknown_keys(pw, pp, {"mismatch_naranjita", "mismatch_think", "mismatch_set", "paper_think"})
+        for k in ("mismatch_naranjita", "mismatch_think", "paper_think"):
+            if k in pp:
+                check_text(f"{pw}.{k}", pp[k])
+        if "mismatch_set" in pp:
+            lint_set_map(f"{pw}.mismatch_set", pp["mismatch_set"])
+    if "hints" in game:
+        _lint_hints_map(f"{w}.hints", game["hints"])
+
+
+def lint_luggage(w, game, ch_folder=None):
+    """`type: luggage` ("La maleta", spec 09 §5)."""
+    unknown_keys(w, game, {"type", "background", "piles", "minimal", "items", "done_think", "checklist", "hints"})
+    if "done_think" in game:
+        check_text(f"{w}.done_think", game["done_think"])
+    for idx, it in enumerate(game.get("items") or []):
+        if isinstance(it, dict):
+            if "label" in it:
+                check_text(f"{w}.items[{idx}].label", it["label"], gendered=False)
+            for j, opt in enumerate(it.get("options") or []):
+                if isinstance(opt, dict):
+                    if "text" in opt:
+                        check_text(f"{w}.items[{idx}].options[{j}].text", opt["text"])
+                    if "thought" in opt:
+                        check_text(f"{w}.items[{idx}].options[{j}].thought", opt["thought"])
+    cl = game.get("checklist")
+    if isinstance(cl, dict):
+        if "title" in cl:
+            check_text(f"{w}.checklist.title", cl["title"], gendered=False)
+        for idx, ci in enumerate(cl.get("items") or []):
+            if isinstance(ci, dict) and "text" in ci:
+                check_text(f"{w}.checklist.items[{idx}].text", ci["text"], gendered=False)
+
+
+def lint_hw_restore(w, game, ch_folder=None):
+    """`type: hw_restore` ("Las palabras viajan", spec 09 §7)."""
+    unknown_keys(w, game, {
+        "type", "background", "device", "link", "palette", "memory", "input", "rows", "minimal_rows",
+        "intro_think", "stored", "temporary", "passphrase", "add_name", "hints",
+    })
+    if "intro_think" in game:
+        check_text(f"{w}.intro_think", game["intro_think"])
+    if "add_name" in game:
+        check_text(f"{w}.add_name", game["add_name"], gendered=False)
+    if isinstance(game.get("passphrase"), dict):
+        pp = game["passphrase"]
+        for k in ("mismatch_naranjita", "mismatch_think", "decoy_naranjita", "decoy_think"):
+            if k in pp:
+                check_text(f"{w}.passphrase.{k}", pp[k])
+        if "mismatch_set" in pp:
+            lint_set_map(f"{w}.passphrase.mismatch_set", pp["mismatch_set"])
+    if "hints" in game:
+        _lint_hints_map(f"{w}.hints", game["hints"])
 
 
 def lint_barter(w, game, contacts=(), ch_folder=None):
@@ -3339,11 +3772,12 @@ def lint_order(ow, o, mine, months, month_rates, usd_btc, state):
             else:
                 for i, r in enumerate(refuse):
                     rw = f"{ow}.refuse[{i}]"
-                    if not isinstance(r, dict) or "aside" not in r or "text" not in r:
-                        err(rw, "cada línea es {aside: <seña>, text}")
+                    if not isinstance(r, dict) or "text" not in r or ("aside" not in r and not r.get("thought")):
+                        err(rw, "cada línea es {aside: <seña>, text} o {thought: true, text}")
                         continue
-                    unknown_keys(rw, r, {"aside", "text"})
-                    lint_aside(f"{rw}.aside", r["aside"])
+                    unknown_keys(rw, r, {"aside", "thought", "text"})
+                    if "aside" in r:
+                        lint_aside(f"{rw}.aside", r["aside"])
                     check_text(f"{rw}.text", r["text"])
         if "card" in o:
             lint_card(f"{ow}.card", o["card"])
@@ -4574,7 +5008,10 @@ def ln_end_state(doc):
     my = {o.get("id"): o for o in ms.get("my_orders") or [] if isinstance(o, dict)}
     op = doc_order_price(doc)
     games = doc.get("minigames") if isinstance(doc.get("minigames"), dict) else {}
-    held, taken = {}, None
+    held, taken, mempool = {}, None, "calm"
+    vsize = (nj.get("onchain") or {}).get("vsize") if isinstance(nj.get("onchain"), dict) else 140
+    if not is_pos_int(vsize):
+        vsize = 140
     for sc in doc.get("scenes") or []:
         game = games.get(sc.get("minigame")) if isinstance(sc, dict) and sc.get("kind") == "minigame" else None
         if isinstance(game, dict) and game.get("type") == "dispute":
@@ -4584,6 +5021,8 @@ def ln_end_state(doc):
         for l in (sc.get("lines") or []) if isinstance(sc, dict) else []:
             if not isinstance(l, dict):
                 continue
+            if l.get("mempool") in ("calm", "full"):
+                mempool = l["mempool"]
             if l.get("counterpart_marks") == "take":
                 taken = l.get("trade")
             k0, _ = parse_await(l.get("await"))
@@ -4607,6 +5046,20 @@ def ln_end_state(doc):
                     bill = sug["amount"] + (a.get("fee") or 0)
             elif k == "pay_invoice" and local is not None and bill:
                 local -= bill
+            elif k == "swap" and isinstance(a, dict) and local is not None:
+                amt = a.get("amount")
+                direction = a.get("direction", "ln_to_onchain")
+                if is_pos_int(amt):
+                    if direction == "ln_to_onchain":
+                        local = max(0, local - amt)
+                    elif direction == "onchain_to_ln" and cap is not None:
+                        local = min(cap, local + amt)
+            elif k == "send_onchain" and isinstance(a, dict) and a.get("source") == "lightning" and local is not None:
+                amt = a.get("amount")
+                if is_pos_int(amt):
+                    full = mempool == "full"
+                    rate = {"low": 2 if full else 1, "normal": 4 if full else 2, "high": 8 if full else 4}.get(a.get("fee"), 1)
+                    local = max(0, local - amt - rate * vsize)
             if is_pos_int(l.get("receive_ln")) and local is not None:
                 local += l["receive_ln"]
             # Naranjita 1.4: un cobro a la dirección Lightning (entero o lo bloqueado en una orden).
@@ -5006,7 +5459,7 @@ def lint_copies(sw, copies_block, state, scene_ids, detours, copies, on_open):
 MESSENGERS = {"teveotodus", "susurro", "messages"}   # Mensajerías: chats con globos (Mensajes, solo lectura)
 WEB_BLOCKS = ("icon", "heading", "text", "fields", "button", "link", "seal", "version",
               "product", "boards", "limits", "mempool", "recent_blocks", "your_tx")
-WEB_PAGE_KEYS = {"url", "title", "blocks"}
+WEB_PAGE_KEYS = {"url", "title", "blocks", "theme", "accent", "dark"}
 # Dominio inventado que acaba en .kvola, sin esquema, con ruta opcional (script.md §2.10).
 WEB_URL_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*\.kvola(?:/[a-z0-9]+(?:[-_.][a-z0-9]+)*)*")
 SEAL_RE = re.compile(r"[A-P]{8}")                  # Sello: 8 símbolos de la paleta A–P (script.md §2.13)
@@ -5152,8 +5605,8 @@ def lint_web(where, web, others=None, catalog=False):
                 text_field(kw, val, "tagline")
                 if not is_pos_int(val.get("price_usd")):
                     err(f"{kw}.price_usd", f"debe ser un entero positivo (tiene: {val.get('price_usd')!r})")
-                if not isinstance(val.get("device"), str) or not val["device"].strip():
-                    err(f"{kw}.device", "debe ser un identificador de dispositivo")
+                if val.get("device") not in ("small", "touch", "metal"):
+                    err(f"{kw}.device", f"'{val.get('device')}' no válido (usar: small, touch, metal)")
                 if "ships_to_cuba" in val and not isinstance(val["ships_to_cuba"], bool):
                     err(f"{kw}.ships_to_cuba", "debe ser true o false")
             elif key == "boards":
@@ -5166,8 +5619,8 @@ def lint_web(where, web, others=None, catalog=False):
                         err(bdw, "cada placa es un mapa {device, label, price_usd}")
                         continue
                     unknown_keys(bdw, bd, {"device", "label", "price_usd"})
-                    if not isinstance(bd.get("device"), str) or not bd["device"].strip():
-                        err(f"{bdw}.device", "debe ser un identificador de dispositivo")
+                    if bd.get("device") not in ("small", "large", "camera"):
+                        err(f"{bdw}.device", f"'{bd.get('device')}' no válido (usar: small, large, camera)")
                     text_field(bdw, bd, "label")
                     if not is_pos_int(bd.get("price_usd")):
                         err(f"{bdw}.price_usd", f"debe ser un entero positivo (tiene: {bd.get('price_usd')!r})")
@@ -5188,7 +5641,7 @@ def lint_web(where, web, others=None, catalog=False):
                 if not isinstance(s, dict):
                     err(siw, "cada búsqueda es un mapa {id, query, results}")
                     continue
-                unknown_keys(siw, s, {"id", "query", "results"})
+                unknown_keys(siw, s, {"id", "query", "results", "summary"})
                 sid = s.get("id")
                 if not isinstance(sid, str) or not sid.strip():
                     err(f"{siw}.id", "debe ser un texto no vacío")
@@ -5200,6 +5653,8 @@ def lint_web(where, web, others=None, catalog=False):
                     err(f"{siw}.query", "debe ser un texto simple")
                 else:
                     check_text(f"{siw}.query", s["query"], gendered=False)
+                if "summary" in s:
+                    check_text(f"{siw}.summary", s["summary"])
                 res = s.get("results")
                 if not isinstance(res, list) or not res:
                     err(f"{siw}.results", "debe ser una lista no vacía de urls")
@@ -5549,20 +6004,49 @@ def lint_ch7_await(where, kind_a, arg, line, screen_apps, ch):
         if arg not in SCRIPT_CTX.get("web_searches", set()):
             err(f"{where}.await.browser_search", f"'{arg}' no es un id de phone.web.searches")
     elif kind_a in ("unlock_pin", "hw_cable", "hw_passphrase_on", "hw_add", "hw_pin", "hw_receive_check",
-                    "hw_unlock", "hw_reset", "hw_unplug"):
+                    "hw_unlock", "hw_reset", "hw_unplug", "hw_passphrase", "hw_temporal", "hw_remove"):
         pass
+    elif kind_a == "swap":
+        if not isinstance(arg, dict):
+            err(f"{where}.await.swap", "debe ser un mapa con amount (y direction opcional)")
+        else:
+            unknown_keys(f"{where}.await.swap", arg, {"direction", "amount"})
+            direction = arg.get("direction", "ln_to_onchain")
+            if direction not in ("ln_to_onchain", "onchain_to_ln"):
+                err(f"{where}.await.swap.direction", f"'{direction}' no válido (usar: ln_to_onchain, onchain_to_ln)")
+            if not is_pos_int(arg.get("amount")):
+                err(f"{where}.await.swap.amount", f"debe ser un entero positivo (tiene: {arg.get('amount')!r})")
+            elif ch.ln_capacity is not None:
+                if direction == "ln_to_onchain":
+                    ch.ln_local = max(0, ch.ln_local - arg["amount"])
+                elif direction == "onchain_to_ln":
+                    ch.ln_local = min(ch.ln_capacity, ch.ln_local + arg["amount"])
     elif kind_a == "send_onchain":
         if not isinstance(arg, dict):
             err(f"{where}.await.send_onchain", "debe ser un mapa con to, amount, source, fee")
         else:
             unknown_keys(f"{where}.await.send_onchain", arg, {"to", "amount", "source", "fee", "fee_wrong_set"})
+            if arg.get("to") not in ("cajita", "naranjita", "pequena"):
+                err(f"{where}.await.send_onchain.to", f"'{arg.get('to')}' no válido (usar: cajita, naranjita, pequena)")
+            if not is_pos_int(arg.get("amount")):
+                err(f"{where}.await.send_onchain.amount", f"debe ser un entero positivo (tiene: {arg.get('amount')!r})")
+            if arg.get("source") not in ("lightning", "onchain"):
+                err(f"{where}.await.send_onchain.source", f"'{arg.get('source')}' no válido (usar: lightning, onchain)")
+            if arg.get("fee") not in ("low", "normal", "high"):
+                err(f"{where}.await.send_onchain.fee", f"'{arg.get('fee')}' no válido (usar: low, normal, high)")
             if "fee_wrong_set" in arg:
                 lint_set_map(f"{where}.await.send_onchain.fee_wrong_set", arg["fee_wrong_set"])
+            if arg.get("source") == "lightning" and is_pos_int(arg.get("amount")) and ch.ln_capacity is not None:
+                full = getattr(ch, "mempool_state", "calm") == "full"
+                rate = {"low": 2 if full else 1, "normal": 4 if full else 2, "high": 8 if full else 4}.get(arg.get("fee"), 1)
+                ch.ln_local = max(0, ch.ln_local - arg["amount"] - rate * 140)
     elif kind_a == "accelerate":
         if not isinstance(arg, dict):
             err(f"{where}.await.accelerate", "debe ser un mapa con fee (y high_think opcional)")
         else:
             unknown_keys(f"{where}.await.accelerate", arg, {"fee", "high_think"})
+            if arg.get("fee") not in ("low", "normal", "high"):
+                err(f"{where}.await.accelerate.fee", f"'{arg.get('fee')}' no válido (usar: low, normal, high)")
             if "high_think" in arg:
                 check_text(f"{where}.await.accelerate.high_think", arg["high_think"])
     elif kind_a == "sign":
@@ -5570,13 +6054,15 @@ def lint_ch7_await(where, kind_a, arg, line, screen_apps, ch):
             err(f"{where}.await.sign", "debe ser un mapa con device")
         else:
             unknown_keys(f"{where}.await.sign", arg, {"device"})
+            if arg.get("device") != "cajita":
+                err(f"{where}.await.sign.device", f"'{arg.get('device')}' no válido (usar: cajita)")
     else:
         return False
     return True
 
 
 # `type: hooks` ("Los anzuelos", script.md §12.14).
-HOOKS_KEYS = {"type", "chat", "labels", "need", "innocent", "messages", "reached", "compare", "choices",
+HOOKS_KEYS = {"type", "kind", "chat", "labels", "need", "innocent", "messages", "reached", "compare", "choices",
               "mark_agent", "hints"}
 HOOK_TAGS = {"rush", "impersonates", "asks_payment", "asks_words", "link_or_file", "promises_gift", "blocks_check",
              "knows_your_story", "doesnt_add_up"}
@@ -6361,11 +6847,12 @@ SCRIPT_KEYS = {"chapter", "id", "title", "status", "state", "inherit", "salary",
                "naranjita", "maranon", "mostron", "tuzona", "hint_sign"}
 SCENE_KEYS = {"id", "kind", "app", "image", "minigame", "quiz", "next", "on_skip", "skippable", "hud", "effect",
               "overlays", "transfer", "clock", "battery", "title_card", "detour", "props", "hotspots", "lines",
-              "device", "link"}
+              "device", "link", "title", "body", "buttons", "credits"}
 LINE_KEYS = set(LINE_ACTIONS) | {"id", "speaker", "if", "hint", "hint_sign", "input", "options", "notify", "from",
                                  "sender", "thought", "aside", "photo", "surface", "title", "receipt", "invoice",
                                  "mint_link", "voucher", "trade", "seed",
-                                 "forwarded", "link", "call", "screenshot", "bluetooth"}   # Capítulo 7 (§7.4, §2.12)
+                                 "forwarded", "link", "call", "screenshot", "bluetooth",   # Capítulo 7 (§7.4, §2.12)
+                                 "silent", "delivery"}   # Capítulo 9
 CHOICE_KEYS = {"text", "goto"}
 OVERLAY_KEYS = {"zone", "cards"}
 
@@ -6715,6 +7202,10 @@ def lint_transfer(where_s, scene, ch):
                 err(wt, f"falta '{field}' (obligatorio con 'order')")
         if order is not None and "card" in order and "card" in t and order["card"] != t["card"]:
             err(f"{wt}.card", f"no es la tarjeta de la orden '{t['order']}' ({order['card']})")
+    elif t.get("all") is True:
+        for field in ("card", "bank", "op", "note"):
+            if field not in t:
+                err(wt, f"falta '{field}' (obligatorio con 'all: true')")
     else:
         for field in ("to", "amount", "note"):
             if field not in t:
