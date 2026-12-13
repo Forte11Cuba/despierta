@@ -200,6 +200,30 @@ class _HwSetupViewState extends State<HwSetupView> {
                         const SizedBox(height: 8),
                         if (widget.spec.paperThink != null)
                           FortressSpeechBanner(text: widget.text(widget.spec.paperThink!), thought: true),
+                        if (!widget.cajita.pinSet) ...[
+                          const SizedBox(height: 8),
+                          Container(
+                            key: const ValueKey('cajita-no-unplug-notice'),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: CajitaColors.bg,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: CajitaColors.focus),
+                            ),
+                            child: const Row(
+                              children: [
+                                Icon(Icons.usb, color: CajitaColors.focus, size: 18),
+                                SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    UiStrings.cjNoUnplugBeforePin,
+                                    style: TextStyle(color: CajitaColors.text, fontSize: 12.5, height: 1.3),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 10),
                       ],
                       if (_isCreate && !widget.cajita.connected) ...[

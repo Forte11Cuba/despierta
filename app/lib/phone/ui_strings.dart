@@ -1016,6 +1016,10 @@ abstract final class UiStrings {
   static const njHwMatchWrong = 'Esta no es tu Cajita. 0 sats. ¿Escribiste bien la contraseña extra?'; // §9.4
   static const njHwVerified = 'Dirección comprobada en la cajita.'; // §4.3
   static const njHwNoMoves = 'Sin movimientos todavía.';
+  static const njHwDiyTitle = 'Placa casera';
+  static const njHwDiyBody =
+      'Esta cajita no trae sello de fábrica. Solo sigue si tú o alguien de confianza instaló su programa.';
+  static const njHwDiyContinue = 'Seguir como placa casera';
 
   // La cajita: pantallas, menús y botones (specs/08-the-fortress.md §8.1 y §8.2).
   static const cjBrand = 'Llavecita'; // §8.1 (solo al encender)
@@ -1081,6 +1085,9 @@ abstract final class UiStrings {
   static const cjByNumber = 'Número'; // §8.2
   static const cjCheckAddress = 'Comprueba la dirección'; // §8.2
   static String cjSendingTo(int sats) => 'Envías ${groupThousands(sats)} sats a'; // §8.2
+  static const cjSignOutputCount = 'Salida 1/1';
+  static const cjNoUnplugBeforePin =
+      'Todavía no está guardada. No quites el cable hasta poner el PIN en Naranjita.';
   static const cjSignPayment = 'Firmar el pago'; // §8.2
   static String cjFeeSats(int sats) => 'Comisión ${groupThousands(sats)} sats'; // §8.2
   static const cjResetWarn = '¿Borrar el PIN y la wallet de esta cajita? No se puede deshacer.'; // §8.2
@@ -1093,6 +1100,39 @@ abstract final class UiStrings {
   static const signTrapAddress = 'Dirección en la cajita de pruebas'; // §7.1
   static const signVerb = 'Firmar'; // §7.1
   static const signLookAtPaper = 'Miro el papel'; // §7.2
+
+  // Chuleta rápida de la cajita en Mis notas (disponible desde el capítulo 8).
+  static const notesCajitaGuideTitle = 'Guía rápida de la cajita';
+  static const notesCajitaGuideSubtitle = '6 pasos para usar almacenamiento en frío';
+  static const notesCajitaGuideIntro =
+      'La idea de la cajita es muy sencilla: que tus 12 palabras nazcan dentro y nunca toquen internet. Así tus bitcoin están seguros. A eso se le llama almacenamiento en frío.';
+  static const notesCajitaGuideFlow = 'App (prepara y envía)  ← cable →  Cajita (verifica y firma)';
+  static const notesCajitaGuideSteps = <(String, String)>[
+    (
+      '1. Encender y crear',
+      'Conecta la cajita por cable USB-C a tu teléfono o computadora. Anota tus 12 palabras de 4 en 4 en papel o metal. No quites el cable ni toques el botón de reiniciar hasta poner el PIN.',
+    ),
+    (
+      '2. Conectar y poner PIN',
+      'Abre tu app y conecta por cable. Si avisa que es una placa casera, sigue solo si tú comprobaste su programa. Crea un PIN de 6 cifras. Tres fallos borran lo guardado, pero no rompen la cajita.',
+    ),
+    (
+      '3. Recibir',
+      'Pide una dirección nueva cada vez y compruébala en la pantalla de la cajita antes de compartirla.',
+    ),
+    (
+      '4. Enviar',
+      'Revisa cada salida (por ejemplo, Salida 1/1), la dirección, el importe y la comisión en la pantalla de la cajita antes de aprobar. Nunca firmes sin mirar su pantalla.',
+    ),
+    (
+      '5. Solo mirar',
+      'Sin el cable puedes ver tu saldo y crear direcciones para recibir, pero nunca gastar.',
+    ),
+    (
+      '6. Sin internet o al recuperar',
+      'Si no hay conexión para el PIN, entra en Sin guardar con tus 12 palabras y tu contraseña extra. Al desenchufar, lo olvida todo.',
+    ),
+  ];
   static const tempRetryPassphrase = 'Volver a escribirla'; // §7.2
   static String mempoolLines(int used, int total) => 'Líneas $used de $total'; // §14
   static String mempoolReward(int got, int goal) => 'Premio $got / $goal'; // §14

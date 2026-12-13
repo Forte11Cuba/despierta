@@ -1143,17 +1143,25 @@ class HwAddScreen extends StatefulWidget {
 
 class _HwAddScreenState extends State<HwAddScreen> {
   late final TextEditingController _name = TextEditingController(text: widget.a.hwName);
+  late bool _diyConfirmed = widget.a.cajita.pinSet;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => widget.a.onHwAddStart());
+    if (_diyConfirmed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => widget.a.onHwAddStart());
+    }
   }
 
   @override
   void dispose() {
     _name.dispose();
     super.dispose();
+  }
+
+  void _confirmDiy() {
+    setState(() => _diyConfirmed = true);
+    widget.a.onHwAddStart();
   }
 
   @override
@@ -1167,68 +1175,122 @@ class _HwAddScreenState extends State<HwAddScreen> {
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
-            children: [
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(color: NjColors.card, borderRadius: BorderRadius.circular(12)),
-                child: Row(
-                  children: [
-                    Icon(
-                      c.connected ? Icons.usb : Icons.usb_off,
-                      color: c.connected ? const Color(0xFFE0C070) : NjColors.muted,
+            children: !_diyConfirmed
+                ? [
+                    Container(
+                      key: const ValueKey('nj-hw-diy-card'),
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: NjColors.card,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFE0C070)),
+                      ),
+                      child: const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.info_outline, color: Color(0xFFE0C070), size: 20),
+                              SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  UiStrings.njHwDiyTitle,
+                                  style: TextStyle(color: NjColors.text, fontSize: 16, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 10),
+                          Text(
+                            UiStrings.njHwDiyBody,
+                            style: TextStyle(color: NjColors.text, fontSize: 14.5, height: 1.35),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        UiStrings.njHwConnectCable,
-                        style: const TextStyle(color: NjColors.text, fontSize: 14.5),
+                    const SizedBox(height: 18),
+                    GuideRing(
+                      color: NjColors.bandText,
+                      active: widget.a.guideHwAdd,
+                      shape: BoxShape.rectangle,
+                      radius: 28,
+                      child: FilledButton(
+                        key: const ValueKey('nj-hw-diy-continue'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: DColors.orange,
+                          foregroundColor: Colors.black,
+                          minimumSize: const Size.fromHeight(48),
+                        ),
+                        onPressed: _confirmDiy,
+                        child: const Text(
+                          UiStrings.njHwDiyContinue,
+                          style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ),
+                  ]
+                : [
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(color: NjColors.card, borderRadius: BorderRadius.circular(12)),
+                      child: Row(
+                        children: [
+                          Icon(
+                            c.connected ? Icons.usb : Icons.usb_off,
+                            color: c.connected ? const Color(0xFFE0C070) : NjColors.muted,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              UiStrings.njHwConnectCable,
+                              style: const TextStyle(color: NjColors.text, fontSize: 14.5),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (widget.a.serverStatus != null) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        widget.a.serverStatus!,
+                        key: const ValueKey('nj-hw-add-server'),
+                        style: const TextStyle(color: NjColors.bandText, fontSize: 13.5),
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    TextField(
+                      key: const ValueKey('nj-hw-name-field'),
+                      controller: _name,
+                      style: const TextStyle(color: NjColors.text, fontSize: 16),
+                      decoration: const InputDecoration(
+                        labelText: UiStrings.njHwNameAsk,
+                        labelStyle: TextStyle(color: NjColors.muted),
+                        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: NjColors.muted)),
+                        focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: DColors.orange, width: 2)),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    GuideRing(
+                      color: NjColors.bandText,
+                      active: widget.a.guideHwAdd,
+                      shape: BoxShape.rectangle,
+                      radius: 28,
+                      child: FilledButton(
+                        key: const ValueKey('nj-hw-save'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: DColors.orange,
+                          foregroundColor: Colors.black,
+                          minimumSize: const Size.fromHeight(48),
+                        ),
+                        onPressed: () {
+                          final n = _name.text.trim().isEmpty ? widget.a.hwName : _name.text.trim();
+                          widget.a.onHwAddSave(n);
+                          widget.onSaved();
+                        },
+                        child: const Text(UiStrings.njHwSave, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                       ),
                     ),
                   ],
-                ),
-              ),
-              if (widget.a.serverStatus != null) ...[
-                const SizedBox(height: 10),
-                Text(
-                  widget.a.serverStatus!,
-                  key: const ValueKey('nj-hw-add-server'),
-                  style: const TextStyle(color: NjColors.bandText, fontSize: 13.5),
-                ),
-              ],
-              const SizedBox(height: 16),
-              TextField(
-                key: const ValueKey('nj-hw-name-field'),
-                controller: _name,
-                style: const TextStyle(color: NjColors.text, fontSize: 16),
-                decoration: const InputDecoration(
-                  labelText: UiStrings.njHwNameAsk,
-                  labelStyle: TextStyle(color: NjColors.muted),
-                  enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: NjColors.muted)),
-                  focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: DColors.orange, width: 2)),
-                ),
-              ),
-              const SizedBox(height: 20),
-              GuideRing(
-                color: NjColors.bandText,
-                active: widget.a.guideHwAdd,
-                shape: BoxShape.rectangle,
-                radius: 28,
-                child: FilledButton(
-                  key: const ValueKey('nj-hw-save'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: DColors.orange,
-                    foregroundColor: Colors.black,
-                    minimumSize: const Size.fromHeight(48),
-                  ),
-                  onPressed: () {
-                    final n = _name.text.trim().isEmpty ? widget.a.hwName : _name.text.trim();
-                    widget.a.onHwAddSave(n);
-                    widget.onSaved();
-                  },
-                  child: const Text(UiStrings.njHwSave, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                ),
-              ),
-            ],
           ),
         ),
       ],

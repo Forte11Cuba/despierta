@@ -1073,9 +1073,20 @@ class _SignOutputScreen extends StatelessWidget {
       key: const ValueKey('cajita-sign-output'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          req == null ? '' : UiStrings.cjSendingTo(req.amountSats),
-          style: const TextStyle(color: CajitaColors.secondary, fontSize: 11),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                req == null ? '' : UiStrings.cjSendingTo(req.amountSats),
+                style: const TextStyle(color: CajitaColors.secondary, fontSize: 11),
+              ),
+            ),
+            const Text(
+              UiStrings.cjSignOutputCount,
+              key: ValueKey('cajita-sign-output-count'),
+              style: TextStyle(color: CajitaColors.secondary, fontSize: 10.5, fontFamily: 'monospace'),
+            ),
+          ],
         ),
         const SizedBox(height: 4),
         Expanded(

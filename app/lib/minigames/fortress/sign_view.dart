@@ -220,9 +220,19 @@ class _SignViewState extends State<SignView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                UiStrings.cjSendingTo(widget.spec.trapAmount),
-                style: const TextStyle(color: CajitaColors.secondary, fontSize: 11.5),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      UiStrings.cjSendingTo(widget.spec.trapAmount),
+                      style: const TextStyle(color: CajitaColors.secondary, fontSize: 11.5),
+                    ),
+                  ),
+                  const Text(
+                    UiStrings.cjSignOutputCount,
+                    style: TextStyle(color: CajitaColors.secondary, fontSize: 11, fontFamily: 'monospace'),
+                  ),
+                ],
               ),
               const SizedBox(height: 6),
               AddressText(
