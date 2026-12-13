@@ -873,6 +873,11 @@ extension NotebookPages on GameController {
 
   /// Fichas del diccionario "Palabras" ya aprendidas: las de capítulos anteriores y, en este, las
   /// de las escenas vistas y la actual.
+  /// Título de cada capítulo por número, para la ficha de Palabras ("La aprendiste en", T-097).
+  Map<int, String> get chapterTitles => {
+    for (final ch in chapters) ch.number: UiStrings.chapterTitle(ch.number, ch.title),
+  };
+
   List<GlossaryEntry> get learnedWords =>
       glossary.learned(engine.chapter.number, {...engine.state.seen, engine.state.sceneId});
 }

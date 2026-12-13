@@ -96,6 +96,7 @@ class GlossaryEntry {
     this.more = const [],
     this.picture,
     this.imageIdea,
+    this.related,
   });
 
   final String term;
@@ -107,8 +108,48 @@ class GlossaryEntry {
   final GlossaryPicture? picture;
   final String? imageIdea;
 
+  /// `related` del glosario: las relacionadas, a mano. Null: se buscan en el texto ([relatedWords]).
+  final List<String>? related;
+
   /// Clave para ordenar y buscar: minúsculas y sin tildes (la ñ, después de la n).
   String get sortKey => foldForSearch(term);
+}
+
+/// Las relacionadas de la ficha (T-097), solo entre [words] (las aprendidas): las de `related` en su
+/// orden o, si no hay, las otras palabras que salen en el texto de [w] (definición y `more`, con o
+/// sin plural), en el orden de [words].
+List<GlossaryEntry> relatedWords(GlossaryEntry w, List<GlossaryEntry> words) {
+  final manual = w.related;
+  if (manual != null) {
+    return [for (final t in manual) ?words.where((o) => o.term.toLowerCase() == t.toLowerCase()).firstOrNull];
+  }
+  final text = foldForSearch([w.definition, ...w.more.map((m) => m.text)].join(' '));
+  return [
+    for (final o in words)
+      if (o.term != w.term && _mentions(text, o.sortKey)) o,
+  ];
+}
+
+bool _mentions(String text, String key) =>
+    RegExp('(^|[^a-z0-9~])${RegExp.escape(key)}(e?s)?(?![a-z0-9~])').hasMatch(text);
+
+/// Cuántas fichas de Palabras se apilan como mucho (las más viejas se olvidan).
+const wordStackMax = 8;
+
+/// Pila de fichas de Palabras (T-097): [term] se abre encima; si ya estaba en la pila, se vuelve a
+/// ella quitando las de encima (no se duplica). Con null, se quita la última (Atrás).
+void pushWordStack(List<String> stack, String? term) {
+  if (term == null) {
+    if (stack.isNotEmpty) stack.removeLast();
+    return;
+  }
+  final i = stack.indexOf(term);
+  if (i >= 0) {
+    stack.removeRange(i + 1, stack.length);
+    return;
+  }
+  stack.add(term);
+  if (stack.length > wordStackMax) stack.removeAt(0);
 }
 
 /// Minúsculas sin tildes ni diéresis; la ñ pasa a "n~" para que vaya después de la n.
@@ -154,6 +195,12 @@ class Glossary {
           ],
           picture: GlossaryPicture.resolve(idea, assets: assets),
           imageIdea: idea,
+          related: t['related'] is List
+              ? [
+                  for (final r in t['related'] as List)
+                    if (r is String) r,
+                ]
+              : null,
         ),
       );
     }
@@ -175,6 +222,7 @@ class Glossary {
           ],
           picture: e.picture,
           imageIdea: e.imageIdea,
+          related: e.related,
         ),
   ];
 }

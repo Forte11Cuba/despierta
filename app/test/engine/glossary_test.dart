@@ -96,4 +96,40 @@ void main() {
       }
     }
   });
+
+  test('T-097: relacionadas y autocustodiar dentro de autocustodia', () {
+    // Sin ficha propia: el verbo va como `more` de autocustodia (capítulo 5).
+    expect(terms(g.entries), isNot(contains('autocustodiar')));
+    expect(entry('autocustodia').more.map((m) => m.text).join(), contains('autocustodiar'));
+    expect(entry('autocustodia').more.single.at.chapter, 5);
+    final all = g.entries;
+    // Solas, desde el texto (con o sin plural)...
+    expect(terms(relatedWords(entry('ruta'), all)), ['canal', 'Lightning']);
+    // ...o a mano con `related`, cuando el texto engaña ("vale menos", "el libro de todos").
+    expect(terms(relatedWords(entry('inflación'), all)), ['Bitcoin']);
+    expect(terms(relatedWords(entry('bloque'), all)), ['cadena de bloques', 'huella', 'confirmación', 'minar']);
+    // Solo entre las aprendidas.
+    final ch2 = g.learned(2, {'s5-faro'});
+    expect(terms(relatedWords(entry('bloque'), ch2)), isNot(contains('confirmación')));
+  });
+
+  test('T-097: pila de fichas: apila, no duplica (recorta), Atrás quita la última y tiene tope', () {
+    final s = <String>[];
+    pushWordStack(s, 'bloque');
+    pushWordStack(s, 'huella');
+    pushWordStack(s, 'cadena de bloques');
+    expect(s, ['bloque', 'huella', 'cadena de bloques']);
+    pushWordStack(s, 'huella');
+    expect(s, ['bloque', 'huella']);
+    pushWordStack(s, null);
+    expect(s, ['bloque']);
+    pushWordStack(s, null);
+    pushWordStack(s, null);
+    expect(s, isEmpty);
+    for (var i = 0; i < wordStackMax + 3; i++) {
+      pushWordStack(s, 'p$i');
+    }
+    expect(s.length, wordStackMax);
+    expect(s.last, 'p${wordStackMax + 2}');
+  });
 }

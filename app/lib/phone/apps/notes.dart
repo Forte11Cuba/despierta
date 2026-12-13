@@ -29,7 +29,14 @@ class _NotesAppState extends State<NotesApp> {
     final e = c.engine;
     final words = c.learnedWords;
     if (e.notesWords && words.isNotEmpty) {
-      return WordsPage(words: words, gender: e.gender, onBack: () => e.showNotesWords(false));
+      return WordsPage(
+        words: words,
+        gender: e.gender,
+        onBack: () => e.showNotesWords(false),
+        openTerm: e.notesWord,
+        onOpen: e.openNotesWord,
+        chapterTitles: c.chapterTitles,
+      );
     }
     final hasCajitaGuide =
         e.chapter.id.startsWith('08-') || e.chapter.id.startsWith('09-') || e.state.cajita?.mnemonic != null;

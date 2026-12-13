@@ -29,6 +29,7 @@ import '../minigames/barter/barter_game.dart';
 import 'card.dart';
 import 'cajita_state.dart';
 import 'game_state.dart';
+import 'glossary.dart' show pushWordStack;
 import 'model.dart';
 import 'phone_state.dart';
 
@@ -172,6 +173,22 @@ class StoryEngine {
   void showNotesWords(bool open) {
     if (screenApp != 'notes' || notesWords == open) return;
     notesWords = open;
+    notesWordStack.clear();
+    _changed();
+  }
+
+  /// Mis notas › Palabras: las fichas abiertas, la última encima (vacía: la lista). Tocar una
+  /// palabra relacionada apila su ficha; Atrás vuelve a la anterior (T-097). Solo en memoria.
+  final List<String> notesWordStack = [];
+
+  /// La ficha de Palabras que se ve (null: la lista).
+  String? get notesWord => notesWordStack.lastOrNull;
+
+  /// Abre una ficha de Palabras encima de la abierta o, con null, vuelve a la anterior (o a la lista).
+  void openNotesWord(String? term) {
+    if (!notesWords || (term != null && notesWord == term)) return;
+    if (term == null && notesWordStack.isEmpty) return;
+    pushWordStack(notesWordStack, term);
     _changed();
   }
 
@@ -891,6 +908,11 @@ class StoryEngine {
       return;
     }
     if (screenApp == 'mostron' && mostronBack()) {
+      _changed();
+      return;
+    }
+    if (screenApp == 'notes' && notesWords && notesWordStack.isNotEmpty) {
+      notesWordStack.removeLast();
       _changed();
       return;
     }
@@ -3575,7 +3597,9 @@ class StoryEngine {
       if (c != null && l.awaitSpec == null && _notifyChatOnScreen) return;
       banner = NotificationBanner(
         app: app,
-        sender: l.from ?? (l.speaker == 'system' ? (UiStrings.appNames[app] ?? speakerName(l.speaker!)) : speakerName(l.speaker!)),
+        sender:
+            l.from ??
+            (l.speaker == 'system' ? (UiStrings.appNames[app] ?? speakerName(l.speaker!)) : speakerName(l.speaker!)),
         text: l.sender == null ? text(l.text!) : '${l.sender}: ${text(l.text!)}',
         opensApp: l.awaitSpec?.kind == AwaitKind.notification,
         chatKey: c?.key ?? (l.trade != null ? 'trade:${l.trade}' : null),

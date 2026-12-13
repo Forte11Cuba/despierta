@@ -8,6 +8,8 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:despierta/engine/glossary.dart';
+import 'package:despierta/engine/model.dart';
 import 'package:despierta/phone/apps/words.dart';
 import 'package:despierta/phone/game_controller.dart';
 import 'package:flutter/material.dart';
@@ -75,6 +77,120 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
+  testWidgets('T-097: la lista es un índice; tocar abre la ficha y Atrás vuelve a la lista como estaba', (
+    tester,
+  ) async {
+    final c = await bootAt(tester, '02-everyones-ledger/s6-naranjita');
+    await wait(tester);
+    final e = c.engine;
+    await openNotes(tester, c);
+    await tapKey(tester, 'notes-words');
+    // Letras de separación y solo la palabra, sin explicación.
+    expect(find.byKey(const ValueKey('words-letter-B')), findsOneWidget);
+    expect(find.textContaining('Una página del libro de todos'), findsNothing);
+    await settle(tester, '10-indice');
+
+    await tester.enterText(find.byKey(const ValueKey('words-search')), 'blo');
+    await tester.pump();
+    await tapKey(tester, 'word-bloque');
+    expect(e.notesWord, 'bloque');
+    expect(find.byKey(const ValueKey('word-detail-bloque')), findsOneWidget);
+    expect(find.byKey(const ValueKey('word-learned-in')), findsOneWidget);
+    expect(find.textContaining('Capítulo 2'), findsOneWidget);
+    // Relacionadas: solo las ya aprendidas, y se pueden tocar.
+    expect(find.byKey(const ValueKey('word-related-huella')), findsOneWidget);
+    await settle(tester, '11-ficha-bloque');
+    await tapKey(tester, 'word-related-huella');
+    expect(find.byKey(const ValueKey('word-detail-huella')), findsOneWidget);
+    expect(e.notesWordStack, ['bloque', 'huella']);
+
+    // Atrás del teléfono: primero a la ficha anterior.
+    await tapKey(tester, 'nav-back');
+    expect(e.notesWord, 'bloque');
+    expect(find.byKey(const ValueKey('word-detail-bloque')), findsOneWidget);
+    expect(find.byKey(const ValueKey('word-detail-huella')), findsNothing);
+
+    // Una relacionada que ya está en la pila no se duplica: se vuelve a ella.
+    await tapKey(tester, 'word-related-huella');
+    await tapKey(tester, 'word-related-bloque');
+    expect(e.notesWordStack, ['bloque']);
+    expect(find.byKey(const ValueKey('word-detail-bloque')), findsOneWidget);
+
+    // Y luego a la lista, con la búsqueda puesta.
+    await tapKey(tester, 'nav-back');
+    expect(e.notesWord, isNull);
+    expect(find.byKey(const ValueKey('words-page')), findsOneWidget);
+    expect(find.byKey(const ValueKey('word-detail-huella')), findsNothing);
+    expect(find.text('blo'), findsOneWidget);
+    // La flecha de la ficha, también.
+    await tapKey(tester, 'word-bloque');
+    tester.widget<IconButton>(find.byKey(const ValueKey('word-detail-back'))).onPressed!();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('word-detail-bloque')), findsNothing);
+    expect(find.byKey(const ValueKey('words-page')), findsOneWidget);
+    // Un segundo Atrás sí vuelve a Mis notas.
+    await tapKey(tester, 'nav-back');
+    expect(find.byKey(const ValueKey('notes-app')), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('T-097: en el menú, Atrás de Android deshace la pila de fichas y luego sale', (tester) async {
+    final assets = {
+      for (final f in Directory('assets/images').listSync(recursive: true))
+        if (f is File) f.path.replaceAll(r'\', '/'),
+    };
+    final words = Glossary.parse(File('assets/content/canon/glossary.yaml').readAsStringSync(), assets: assets).entries;
+    var left = false;
+    tester.view.physicalSize = const Size(420, 876) * 2;
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      RepaintBoundary(
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                key: const ValueKey('go'),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => Scaffold(
+                      body: WordsPage(words: words, gender: Gender.n, dark: true, onBack: () => left = true),
+                    ),
+                  ),
+                ),
+                child: const Text('go'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('go')));
+    await tester.pumpAndSettle();
+    await settle(tester, '20-menu-oscuro');
+    await tester.enterText(find.byKey(const ValueKey('words-search')), 'blo');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('word-bloque')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('word-related-huella')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('word-detail-huella')), findsOneWidget);
+    // Atrás de Android: a bloque, a la lista (con la búsqueda) y, por fin, fuera de Palabras.
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('word-detail-bloque')), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('word-detail-bloque')), findsNothing);
+    expect(find.text('blo'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('words-page')), findsNothing);
+    expect(left, isFalse); // la flecha no se ha tocado
+  });
+
   testWidgets('capítulo 2: Palabras abre el diccionario, busca y Atrás vuelve a las notas', (tester) async {
     final c = await bootAt(tester, '02-everyones-ledger/s6-naranjita');
     await wait(tester);
@@ -126,10 +242,14 @@ void main() {
     await tapKey(tester, 'notes-words');
     await settle(tester, '04-palabras-cap5');
     expect(find.byType(WordPicture), findsWidgets);
-    // El nodo ya trae lo que se aprendió en el capítulo 4.
+    // El nodo ya trae lo que se aprendió en el capítulo 4 (en su ficha; la lista solo da la palabra).
     await tester.enterText(find.byKey(const ValueKey('words-search')), 'nodo');
     await settle(tester, '05-buscar-nodo');
+    expect(find.textContaining('En Lightning, un nodo es también'), findsNothing);
+    await tapKey(tester, 'word-nodo');
+    await settle(tester, '05b-ficha-nodo');
     expect(find.textContaining('En Lightning, un nodo es también'), findsOneWidget);
+    await tapKey(tester, 'nav-back');
     await tester.enterText(find.byKey(const ValueKey('words-search')), 'cubo');
     await settle(tester, '06-buscar-cubo');
     await tester.enterText(find.byKey(const ValueKey('words-search')), 'canal');

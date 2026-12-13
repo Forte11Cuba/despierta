@@ -8554,7 +8554,7 @@ def lint_other(path):
 
 # --- Glosario (diccionario "Palabras" de Mis notas) ----------------------------
 
-GLOSSARY_KEYS = {"term", "avoid", "notes", "definition", "learned_in", "more", "image_idea"}
+GLOSSARY_KEYS = {"term", "avoid", "notes", "definition", "learned_in", "more", "image_idea", "related"}
 LEARNED_SCENE_KEYS = {"chapter", "scene"}
 LEARNED_SPEC_KEYS = {"chapter", "spec", "draft"}   # Capítulo aún sin guion (comentario de glossary.yaml)
 MORE_KEYS = {"learned_in", "text"}
@@ -8648,7 +8648,7 @@ def lint_glossary(path=CANON / "glossary.yaml"):
             if "learned_in" not in t:
                 err(where, "un término con 'definition' necesita 'learned_in' (dónde se desbloquea)")
         else:
-            for key in ("learned_in", "more", "image_idea"):
+            for key in ("learned_in", "more", "image_idea", "related"):
                 if key in t:
                     err(where, f"'{key}' sin 'definition': el término no entra en el diccionario")
         first = learned(f"{where}.learned_in", t["learned_in"]) if "learned_in" in t else None
@@ -8674,6 +8674,24 @@ def lint_glossary(path=CANON / "glossary.yaml"):
                 err(wm, "se aprende antes que el término (o a la vez): tiene que ir después de su learned_in")
     for d in duplicates(seen_terms):
         err(rel, f"término repetido '{d}'")
+    # `related` (T-097): otros términos del diccionario, sin repetir y sin el propio.
+    dictionary = {t["term"].lower() for t in doc["terms"]
+                  if isinstance(t, dict) and isinstance(t.get("term"), str) and "definition" in t}
+    for t in doc["terms"]:
+        if not isinstance(t, dict) or "related" not in t:
+            continue
+        where = f"{rel} [{t.get('term')}].related"
+        r = t["related"]
+        if not isinstance(r, list) or not all(isinstance(x, str) and x.strip() for x in r):
+            err(where, "debe ser una lista de términos del diccionario")
+            continue
+        for x in r:
+            if x.lower() not in dictionary:
+                err(where, f"'{x}' no es un término del diccionario (con 'definition')")
+            elif isinstance(t.get("term"), str) and x.lower() == t["term"].lower():
+                err(where, "no puede incluir el propio término")
+        for d in duplicates([x.lower() for x in r]):
+            err(where, f"'{d}' repetido")
 
 
 def main():

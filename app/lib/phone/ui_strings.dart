@@ -502,6 +502,8 @@ abstract final class UiStrings {
   static String wordsCount(int n) => n == 1 ? '1 palabra' : '$n palabras';
   static const wordsSearch = 'Buscar una palabra';
   static String wordsNone(String q) => 'Ninguna palabra con "$q".';
+  static const wordLearnedIn = 'La aprendiste en'; // T-097: ficha de una palabra
+  static const wordRelated = 'Palabras relacionadas'; // T-097
 
   // Aviso y créditos FUERA del teléfono simulado (decisión de la persona, 9 dic 2026): para quien
   // recibe el APK de mano en mano. Nunca dentro de las apps (regla de inmersión).

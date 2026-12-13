@@ -440,6 +440,7 @@ class MenuWordsPage extends StatelessWidget {
         words: c.menuWords,
         gender: c.gender,
         emptyText: UiStrings.wordsEmpty,
+        chapterTitles: c.chapterTitles,
         // Con el estilo oscuro del menú (fuera del teléfono); dentro, el papel de Mis notas.
         dark: true,
         onBack: () => Navigator.pop(context),

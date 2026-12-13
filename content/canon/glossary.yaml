@@ -21,6 +21,11 @@
 #               "Motor" = lo dibuja la app, no hace falta encargo.
 #   more        Amplía la ficha cuando se aprende otra parte del término más adelante:
 #               lista de { learned_in: {…}, text: <1 frase> }. Mismas reglas que `definition`.
+#   related     Palabras relacionadas de la ficha (T-097), en orden: lista de otros términos con
+#               `definition`. Si falta, la app enlaza sola los términos que salen en el texto
+#               (definición y `more`); ponlo cuando eso falle (palabras con otro sentido, como
+#               "vale" o "libro") o falte una relación que no se nombra. Solo relaciones directas que
+#               ayuden a entender la ficha, como mucho 4–5.
 
 terms:
   # --- Capítulo 1: Lo que no alcanza -------------------------------------------
@@ -30,6 +35,7 @@ terms:
     notes: 'Se dice cuando el jugador ya lo vio en el indicador. "El dinero que se derrite" es la imagen; "inflación", el nombre.'
     definition: Cuando los precios suben porque cada peso vale menos. Pasa, sobre todo, cuando se imprime dinero de más.
     learned_in: { chapter: 1, scene: s4-respuesta }
+    related: [Bitcoin]
     image_idea: 'kit/imprenta (o kit/imprenta-palanca): la imprenta que no para. Alternativa: un billete que se derrite como un helado.'
 
   - term: Bitcoin
@@ -37,6 +43,7 @@ terms:
     notes: 'Con mayúscula, el sistema y la red ("Bitcoin funciona sin bancos"). Con minúscula, la moneda ("medio bitcoin"). Decidido el 8 de diciembre de 2026. La moneda no lleva plural: "50 bitcoin", "los bitcoin nuevos", nunca "bitcoins"; para cantidades pequeñas, "sats".'
     definition: Dinero digital que no emite ningún banco ni ningún gobierno. Sus reglas dicen cuántos habrá, y nadie puede cambiarlas por su cuenta.
     learned_in: { chapter: 1, scene: s5-bitcoin }
+    related: [sats, halving, Satoshi Nakamoto]
     image_idea: 'kit/moneda-naranja: una moneda naranja lisa, sin símbolo ni letras.'
 
   - term: sats
@@ -65,6 +72,7 @@ terms:
     notes: 'Estado de un pago en la cadena que aún no está en un bloque. Con mayúscula cuando es la etiqueta de la app.'
     definition: Un pago que ya salió, pero todavía no está apuntado en el libro de todos. Cuando se apunta, queda confirmado.
     learned_in: { chapter: 1, scene: s6-naranjita }
+    related: [cadena de bloques, confirmación, bloque, comisión]
     image_idea: 'kit/reloj-arena: un reloj de arena pequeño, con la arena a medio caer.'
 
   # --- Capítulo 2: El libro de todos ------------------------------------------
@@ -74,6 +82,7 @@ terms:
     notes: 'En la historia, "el libro de todos" y "la cadena". "Blockchain" solo en el manual, como traducción.'
     definition: El libro de todos. Cada página es un bloque, y cada bloque guarda el sello del anterior, así que nadie puede cambiar una página vieja sin que se note.
     learned_in: { chapter: 2, scene: s5-faro }
+    related: [bloque, huella, nodo, minar]
     image_idea: 'Motor: la fila de páginas con sus sellos del minijuego de los dados. Alternativa: kit/cuaderno-abierto o 02-everyones-ledger/IMG-003.'
 
   - term: bloque
@@ -81,6 +90,7 @@ terms:
     notes: 'Equivale a "la página" del minijuego de los dados. Sale uno cada diez minutos, más o menos.'
     definition: Una página del libro de todos, con muchos pagos dentro. Sale uno cada diez minutos, más o menos.
     learned_in: { chapter: 2, scene: s5-faro }
+    related: [cadena de bloques, huella, confirmación, minar]
     image_idea: kit/pagina (una hoja suelta, como las del portal).
 
   - term: huella
@@ -88,6 +98,7 @@ terms:
     notes: 'En inglés, hash. En la historia del capítulo 2 se llama "el sello" (cuatro símbolos de colores que dibuja el motor); "huella" y "hash" van en el manual. La entrada del diccionario es "huella" (decidido por la persona, 9 dic 2026).'
     definition: 'Un código corto que sale de todo lo escrito en una página. Si cambias una sola letra, cambia entero. En el portal de Rolando se le llamó "el sello"; en inglés, hash.'
     learned_in: { chapter: 2, scene: s4-dados }
+    related: [bloque, cadena de bloques]
     image_idea: 'Motor: el sello de cuatro círculos de colores del minijuego. Alternativa: una huella dactilar estilizada.'
 
   - term: minar
@@ -144,6 +155,7 @@ terms:
     notes: '"Las 12 palabras" también vale, y es lo que más se dice en la historia.'
     definition: Las 12 palabras de las que salen todas tus claves y direcciones. Con ellas, cualquiera abre tu wallet; no se le dan a nadie, ni una.
     learned_in: { chapter: 3, scene: s3-telefono }
+    related: [clave privada, copia de seguridad, wallet, dirección, contraseña extra]
     image_idea: kit/hoja-doblada (la hoja de Mayra, doblada, sin palabras visibles).
 
   - term: clave privada
@@ -165,14 +177,15 @@ terms:
     notes: 'Su contrario es "custodia" (capítulo 4).'
     definition: Guardar tú la llave de tus sats, en tus 12 palabras. Nadie te los puede congelar, y si pierdes las palabras, nadie te los devuelve.
     learned_in: { chapter: 3, scene: s3-telefono }
+    more:
+      - learned_in: { chapter: 5, scene: s6-faro }
+        text: Hacerlo se dice autocustodiar, y tú ya lo haces con tus 12 palabras. Al principio cuesta un poco más, pero lo tuyo es tuyo de verdad.
+    related: [custodia, semilla, clave privada, copia de seguridad]
     image_idea: 'kit/hands-jugador-*-sujeta: la mano del jugador que lo tiene agarrado (alternativa: kit/hoja-doblada). Mientras tanto: Dos manos del jugador sujetando kit/hoja-doblada (kit/hands-jugador-*-sujeta, según el género).'
 
   - term: autocustodiar
     avoid: [auto-custodiar, autocustodear]
-    notes: 'El verbo de "autocustodia". Sale en el lema de Happy Pay ("No autocustodies, es muy complicado", capítulo 5) y en la respuesta de Faro. Su contrario es dejar tus sats o tu dinero en una plataforma: un exchange de custodia (en la historia, "una app de cambio por internet"; "exchange de custodia" solo en el manual).'
-    definition: Guardar tú lo tuyo, con tus 12 palabras, en vez de dejárselo a una plataforma. Al principio cuesta un poco, pero nadie te lo puede congelar.
-    learned_in: { chapter: 5, scene: s6-faro }
-    image_idea: 'kit/hands-jugador-*-sujeta: la mano del jugador que lo tiene agarrado (alternativa: kit/hoja-doblada). Mientras tanto: Dos manos del jugador sujetando kit/hoja-doblada (kit/hands-jugador-*-sujeta, según el género).'
+    notes: 'El verbo de "autocustodia". En Palabras va dentro de la ficha de "autocustodia" (un `more` del capítulo 5), no como ficha propia (T-097). Sale en el lema de Happy Pay ("No autocustodies, es muy complicado", capítulo 5) y en la respuesta de Faro. Su contrario es dejar tus sats o tu dinero en una plataforma: un exchange de custodia (en la historia, "una app de cambio por internet"; "exchange de custodia" solo en el manual).'
 
   # --- Capítulo 4: Rayo -----------------------------------------------------------
 
@@ -180,6 +193,7 @@ terms:
     notes: 'Con guion. Es la etiqueta de Naranjita 1.3 (decidido el 9 de diciembre de 2026): el saldo del inicio ("On-chain", antes "En la cadena") y la opción de Recibir y Enviar, frente a "Lightning". En los diálogos se sigue diciendo "por la cadena" y "en la cadena"; "on-chain" es la palabra de la pantalla y del manual, que la explica como "en la cadena". Sin variantes que evitar: "en la cadena" es igual de válido. No confundir con `layer: onchain` de apps.yaml, que es un identificador.'
     definition: 'En la cadena. Es lo que se apunta en un bloque, a la vista de todos. Tarda al menos un bloque. Los pagos dentro de un canal de Lightning, en cambio, no van en ningún bloque.'
     learned_in: { chapter: 4, scene: s4-abrir }
+    related: [cadena de bloques, bloque, Lightning, canal]
     image_idea: 'Motor: la fila de páginas con sus sellos (como en cadena de bloques). Alternativa: kit/cuaderno-abierto.'
 
   - term: comisión
@@ -239,6 +253,7 @@ terms:
         text: Con una dirección Lightning no tienes que hacer ni mandar la factura. Cada pago trae su propia factura nueva.
       - learned_in: { chapter: 6, scene: s4-tarde }
         text: Una factura retenida se paga, pero los sats quedan apartados en tu wallet hasta que se liberan o se cancela.
+    related: [Lightning, dirección Lightning, garantía, wallet]
     image_idea: 'kit/tirita-recibo: una tirita de papel de recibo en blanco con un cuadradito de puntos.'
 
   - term: custodia
@@ -246,6 +261,7 @@ terms:
     notes: 'Su contrario es autocustodia. Ejemplos de la historia: Mercy con LaChispa (capítulo 4), la mint de Pedrito y Happy Pay, un exchange de custodia que congela los retiros de Rolando (capítulo 5). "Exchange de custodia" solo en el manual; en la historia, "una app de cambio por internet".'
     definition: Cuando otro guarda tus sats por ti. Es más fácil, pero si quien los guarda cierra o te bloquea, tus sats se quedan dentro.
     learned_in: { chapter: 4, scene: s5-faro }
+    related: [autocustodia, mint, moneda estable]
     image_idea: 'kit/candado: una caja fuerte cerrada con candado, o una ventanilla con reja.'
 
   # --- Capítulo 5: Apagón (guion en borrador) ---------------------------------
@@ -277,7 +293,7 @@ terms:
     notes: 'Cómo firma la mint las fichas. En la historia, Faro y el minijuego "El sobre" (capítulo 5, E4): un secreto en un papelito, dentro de un sobre forrado de papel carbón; el banquero de la caseta lo sella por fuera sin abrirlo y el carbón pasa el sello al papelito. Al cobrar, el banquero verifica que el sello es suyo y de ese valor, y mira su cuaderno de fichas ya cobradas. "El banquero" no tiene cara ni nombre. El manual da "firma ciega" una vez, como nombre técnico, y cita a Chaum (la votación secreta) y a Wagner. En Cashu: NUT-00.'
     definition: La forma en que la mint firma tus fichas sin verlas, como quien sella por fuera un sobre cerrado forrado de papel carbón. Por eso, cuando otro las cobra, no sabe que eran tuyas.
     learned_in: { chapter: 5, scene: s4-faro2 }
-    image_idea: 'kit/sobre con kit/sello-estrella (cuando llegue la lámina del sobre, el sobre sellado).'
+    image_idea: 'kit/sobre-carbon: el sobre forrado de papel carbón. Alternativa: kit/sobre con kit/sello-estrella.'
 
   # Cargar y pasar a tu wallet: añadidos el 9 de diciembre de 2026 (decisión de la persona, spec 05
   # §16.26). Son las palabras de la historia y del manual; en pantalla, Marañón usa Recibir y Enviar.
@@ -302,6 +318,7 @@ terms:
     notes: 'En la historia no se dice: sale el HappyT, el "dólar" inventado de Happy Pay ("un HappyT, un dólar"). En el manual se explica qué es ("dólares digitales" vale como explicación) sin nombrar ninguna real (decidido el 9 de diciembre de 2026). No se presenta como inversión.'
     definition: Una moneda que una empresa promete cambiar siempre por lo mismo, casi siempre por un dólar. No es un dólar en tu mano; vale lo que valga esa promesa, y quien la emite puede dejar de cumplirla.
     learned_in: { chapter: 5, scene: s6-faro }
+    related: [custodia, fichas]
     image_idea: Un billete del kit (kit/billete) desvaído, como impreso en papel fino.
 
   # --- Capítulo 6: Timbiriche -------------------------------------------------------
@@ -311,6 +328,7 @@ terms:
     notes: 'En la historia, "entre personas". "P2P" en el manual y como entrada del diccionario.'
     definition: Comprar y vender directamente entre personas, sin un banco ni una casa de cambio en medio. El problema de siempre es quién paga primero.
     learned_in: { chapter: 6, scene: s2-portal }
+    related: [orden, garantía, reputación]
     image_idea: 'kit/billete-moneda: un billete gris doblado con una moneda naranja encima. Mientras tanto: Dos manos que se pasan a la vez un billete y una moneda naranja lisa (kit/hands-* con kit/billete).'
 
   - term: garantía
@@ -354,6 +372,7 @@ terms:
     notes: 'Sale en "Agregar nodo propio" de Elige tu nodo (s3-comprar): un nodo de Mostrón se identifica por su clave pública. Se explica como "una dirección": se puede compartir. Lo contrario de la clave privada (capítulo 3), que nunca se da.'
     definition: La parte de una clave que se puede dar, como una dirección. Sirve para encontrar o comprobar a alguien; la privada, nunca se da.
     learned_in: { chapter: 6, scene: s3-comprar }
+    related: [clave privada, nodo]
     image_idea: 'kit/sobre junto a kit/llave: el sobre se enseña, la llave se guarda.'
 
   - term: calificación
@@ -361,6 +380,7 @@ terms:
     notes: 'Cada parte califica a la otra de 1 a 5 estrellas al terminar una operación completada. En la tarjeta del libro se cuentan las calificaciones, no las operaciones.'
     definition: Las estrellas, de 1 a 5, que cada parte le da a la otra al terminar un trato (operación). La primera cuenta la mitad, para que nadie parezca perfecto con un solo voto.
     learned_in: { chapter: 6, scene: s3-comprar }
+    related: [reputación]
     image_idea: 'kit/sello-estrella: un sello de goma y la estrella que estampa.'
 
   - term: alias
@@ -371,6 +391,7 @@ terms:
     more:
       - learned_in: { chapter: 6, scene: s3-comprar }
         text: En una app de compraventa, la app le pone uno a cada uno y cambia en cada trato (operación). Así que el nombre no vale nada; lo que pesa es la reputación.
+    related: [reputación, calificación]
     image_idea: 'kit/careta: una careta de cartón de un animal (cambia en cada trato).'
 
   - term: disputa
@@ -415,7 +436,7 @@ terms:
     notes: 'El programa que corre dentro de un aparato (como una hardware wallet). Lo explica Pedrito en el capítulo 8, s2-taller.'
     definition: El programa que corre dentro de un aparato, como una hardware wallet. Si es libre, cualquiera puede leer su código y comprobar su sello antes de instalarlo.
     learned_in: { chapter: 8, scene: s2-taller }
-    image_idea: 'kit/placa: una placa electrónica sencilla con un detalle dorado.'
+    image_idea: 'kit/cajita-espalda: la placa de la cajita por detrás.'
 
   - term: contraseña extra
     avoid: [palabra extra, frase de paso]

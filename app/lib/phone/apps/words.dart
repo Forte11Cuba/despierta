@@ -20,6 +20,7 @@ class _Palette {
     required this.field,
     required this.card,
     required this.body,
+    required this.divider,
   });
 
   final Color page;
@@ -30,6 +31,9 @@ class _Palette {
   final Color card;
   final Color body;
 
+  /// Raya fina entre filas del índice.
+  final Color divider;
+
   static const paper = _Palette(
     page: Color(0xFFF7F5EF),
     ink: _ink,
@@ -38,6 +42,7 @@ class _Palette {
     field: Colors.white,
     card: Colors.white,
     body: Color(0xFF333333),
+    divider: Color(0xFFE6E2DA),
   );
 
   static const dark = _Palette(
@@ -48,15 +53,21 @@ class _Palette {
     field: Color(0xFF272C31),
     card: Color(0xFF1E2226),
     body: Color(0xFFE6E8EA),
+    divider: Color(0xFF30363B),
   );
 }
 
 const _tile = Color(0xFFECE8E0);
-const _placeholder = Color(0xFFDADADA);
 
-/// "Palabras", dentro de Mis notas (T-050): las palabras que el jugador ya ha aprendido, en orden
-/// alfabético, con su definición, lo que se ha ido añadiendo (`more`) y un dibujito. La búsqueda
-/// filtra por la palabra y por la definición, sin tildes.
+/// Marcador de las fichas sin imagen en el menú oscuro: apagado, que no destaque.
+const _placeholderDark = Color(0xFF2C3136);
+
+/// "Palabras", dentro de Mis notas (T-050) y en el menú: las palabras que el jugador ya ha
+/// aprendido, como un índice (T-097): en orden alfabético con letras de separación, cada una solo
+/// con su dibujito y la palabra. Al tocar una se abre su ficha (lámina grande,
+/// definición entera con lo que se ha ido añadiendo, dónde se aprendió y palabras relacionadas).
+/// Volver de la ficha deja la lista como estaba (scroll y búsqueda). La búsqueda filtra por la
+/// palabra y por la definición, sin tildes.
 class WordsPage extends StatefulWidget {
   const WordsPage({
     super.key,
@@ -65,6 +76,9 @@ class WordsPage extends StatefulWidget {
     required this.onBack,
     this.emptyText,
     this.dark = false,
+    this.openTerm,
+    this.onOpen,
+    this.chapterTitles = const {},
   });
 
   /// Con el estilo oscuro de las pantallas del menú (fuera del teléfono).
@@ -77,6 +91,16 @@ class WordsPage extends StatefulWidget {
   final Gender gender;
   final VoidCallback onBack;
 
+  /// La ficha abierta la lleva otro (en el teléfono, el motor, para que su Atrás funcione).
+  /// `onOpen(término)` abre una ficha encima de la abierta; `onOpen(null)` es Atrás: vuelve a la
+  /// ficha anterior o, si no hay, a la lista. Con [onOpen] null, la página lleva sola esa pila corta
+  /// de fichas y Atrás de Android la va deshaciendo.
+  final String? openTerm;
+  final ValueChanged<String?>? onOpen;
+
+  /// Título de cada capítulo por número, para "La aprendiste en" (vacío: no sale).
+  final Map<int, String> chapterTitles;
+
   @override
   State<WordsPage> createState() => _WordsPageState();
 }
@@ -84,12 +108,73 @@ class WordsPage extends StatefulWidget {
 class _WordsPageState extends State<WordsPage> {
   String _query = '';
 
+  /// Fichas abiertas en el menú (la última, encima). Vacía: la lista.
+  final List<String> _localStack = [];
+
+  String? get _open => widget.onOpen != null ? widget.openTerm : _localStack.lastOrNull;
+
+  /// Abre [term] encima de la ficha abierta o, con null, vuelve a la anterior (o a la lista).
+  void _setOpen(String? term) {
+    final cb = widget.onOpen;
+    if (cb != null) {
+      cb(term);
+    } else {
+      setState(() => pushWordStack(_localStack, term));
+    }
+  }
+
   bool _inText(GlossaryEntry w, String q) =>
       foldForSearch(w.definition).contains(q) || w.more.any((m) => foldForSearch(m.text).contains(q));
+
+  /// Letra de separación: A–Z, Ñ o # (si empieza por un número).
+  static String _letter(GlossaryEntry w) {
+    final k = w.sortKey;
+    if (k.startsWith('n~')) return 'Ñ';
+    final c = k.isEmpty ? '' : k[0];
+    return RegExp('[a-z]').hasMatch(c) ? c.toUpperCase() : '#';
+  }
 
   @override
   Widget build(BuildContext context) {
     final pal = widget.dark ? _Palette.dark : _Palette.paper;
+    final open = _open;
+    final entry = open == null ? null : widget.words.where((w) => w.term == open).firstOrNull;
+    final page = Material(
+      key: const ValueKey('words-page'),
+      color: pal.page,
+      child: Stack(
+        children: [
+          // La lista sigue viva debajo de la ficha: al volver, mismo scroll y misma búsqueda.
+          Offstage(
+            offstage: entry != null,
+            child: TickerMode(enabled: entry == null, child: _list(pal)),
+          ),
+          if (entry != null)
+            _WordDetail(
+              key: ValueKey('word-detail-${entry.term}'),
+              w: entry,
+              related: relatedWords(entry, widget.words),
+              chapterTitle: widget.chapterTitles[entry.learnedAt.chapter],
+              gender: widget.gender,
+              pal: pal,
+              onBack: () => _setOpen(null),
+              onOpen: _setOpen,
+            ),
+        ],
+      ),
+    );
+    if (widget.onOpen != null) return page;
+    // En el menú, Atrás de Android deshace la pila de fichas antes de salir de Palabras.
+    return PopScope(
+      canPop: entry == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _setOpen(null);
+      },
+      child: page,
+    );
+  }
+
+  Widget _list(_Palette pal) {
     final q = foldForSearch(_query.trim());
     // Primero las palabras que coinciden; después, las que lo dicen en su definición.
     final shown = q.isEmpty
@@ -100,111 +185,171 @@ class _WordsPageState extends State<WordsPage> {
             for (final w in widget.words)
               if (!w.sortKey.contains(q) && _inText(w, q)) w,
           ];
-    return Material(
-      key: const ValueKey('words-page'),
-      color: pal.page,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 8, 16, 0),
-            child: Row(
-              children: [
-                IconButton(
-                  key: const ValueKey('words-back'),
-                  tooltip: UiStrings.back,
-                  icon: Icon(Icons.arrow_back, color: pal.ink),
-                  onPressed: widget.onBack,
-                ),
-                Expanded(
-                  child: Text(
-                    UiStrings.words,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: pal.title),
-                  ),
-                ),
-                Text(UiStrings.wordsCount(widget.words.length), style: TextStyle(fontSize: 14, color: pal.muted)),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: TextField(
-              key: const ValueKey('words-search'),
-              onChanged: (v) => setState(() => _query = v),
-              textInputAction: TextInputAction.search,
-              style: TextStyle(fontSize: 16, color: pal.ink),
-              decoration: InputDecoration(
-                hintText: UiStrings.wordsSearch,
-                hintStyle: TextStyle(color: pal.muted),
-                prefixIcon: Icon(Icons.search, color: pal.muted),
-                isDense: true,
-                filled: true,
-                fillColor: pal.field,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+    // Sin búsqueda, con letras de separación; las palabras de cada letra (o todos los resultados de
+    // la búsqueda) van juntas en un bloque redondeado, con rayas finas entre filas.
+    final items = <Object>[];
+    String? last;
+    for (var i = 0; i < shown.length; i++) {
+      final w = shown[i];
+      final l = q.isEmpty ? _letter(w) : '';
+      final first = i == 0 || l != last;
+      if (q.isEmpty && first) items.add(l);
+      last = l;
+      final lastInGroup = i == shown.length - 1 || (q.isEmpty && _letter(shown[i + 1]) != l);
+      items.add((w: w, first: first, last: lastInGroup));
+    }
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 8, 16, 0),
+          child: Row(
+            children: [
+              IconButton(
+                key: const ValueKey('words-back'),
+                tooltip: UiStrings.back,
+                icon: Icon(Icons.arrow_back, color: pal.ink),
+                onPressed: widget.onBack,
               ),
+              Expanded(
+                child: Text(
+                  UiStrings.words,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: pal.title),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                UiStrings.wordsCount(widget.words.length),
+                key: const ValueKey('words-count'),
+                maxLines: 1,
+                softWrap: false,
+                style: TextStyle(fontSize: 14, color: pal.muted),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          child: TextField(
+            key: const ValueKey('words-search'),
+            onChanged: (v) => setState(() => _query = v),
+            textInputAction: TextInputAction.search,
+            style: TextStyle(fontSize: 16, color: pal.ink),
+            decoration: InputDecoration(
+              hintText: UiStrings.wordsSearch,
+              hintStyle: TextStyle(color: pal.muted),
+              prefixIcon: Icon(Icons.search, color: pal.muted),
+              isDense: true,
+              filled: true,
+              fillColor: pal.field,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
             ),
           ),
-          Expanded(
-            child: shown.isEmpty
-                ? Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      widget.words.isEmpty && widget.emptyText != null
-                          ? widget.emptyText!
-                          : UiStrings.wordsNone(_query.trim()),
-                      key: const ValueKey('words-none'),
-                      style: TextStyle(fontSize: 16, color: pal.muted),
-                    ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                    itemCount: shown.length,
-                    itemBuilder: (_, i) => _WordCard(shown[i], gender: widget.gender, pal: pal),
+        ),
+        Expanded(
+          child: shown.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    widget.words.isEmpty && widget.emptyText != null
+                        ? widget.emptyText!
+                        : UiStrings.wordsNone(_query.trim()),
+                    key: const ValueKey('words-none'),
+                    style: TextStyle(fontSize: 16, color: pal.muted),
                   ),
-          ),
-        ],
-      ),
+                )
+              : ListView.builder(
+                  key: const PageStorageKey('words-list'),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  itemCount: items.length,
+                  itemBuilder: (_, i) => switch (items[i]) {
+                    (w: final GlossaryEntry w, first: final bool first, last: final bool lastRow) => _WordRow(
+                      w,
+                      gender: widget.gender,
+                      pal: pal,
+                      dark: widget.dark,
+                      first: first,
+                      last: lastRow,
+                      onTap: () => _setOpen(w.term),
+                    ),
+                    final Object l => Padding(
+                      key: ValueKey('words-letter-$l'),
+                      padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
+                      child: Text(
+                        '$l',
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: pal.muted),
+                      ),
+                    ),
+                  },
+                ),
+        ),
+      ],
     );
   }
 }
 
-class _WordCard extends StatelessWidget {
-  const _WordCard(this.w, {required this.gender, required this.pal});
+/// Una fila del índice: dibujito y palabra, nada más (la explicación, en la ficha). Las filas de una
+/// letra forman un bloque: la primera y la última llevan las esquinas redondeadas y, entre filas, una
+/// raya fina que empieza donde empieza el texto.
+class _WordRow extends StatelessWidget {
+  const _WordRow(
+    this.w, {
+    required this.gender,
+    required this.pal,
+    required this.dark,
+    required this.first,
+    required this.last,
+    required this.onTap,
+  });
 
   final _Palette pal;
-
   final GlossaryEntry w;
   final Gender gender;
+  final bool dark;
+  final bool first;
+  final bool last;
+  final VoidCallback onTap;
+
+  static const _radius = Radius.circular(12);
+  static const _picture = 40.0;
+  static const _padH = 12.0;
+  static const _gap = 12.0;
 
   @override
   Widget build(BuildContext context) {
-    final body = TextStyle(fontSize: 15, height: 1.35, color: pal.body);
-    return Card(
+    return Material(
       key: ValueKey('word-${w.term}'),
       color: pal.card,
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: 10),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      borderRadius: BorderRadius.vertical(top: first ? _radius : Radius.zero, bottom: last ? _radius : Radius.zero),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Stack(
           children: [
-            WordPicture(w.picture, gender: gender),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            Container(
+              constraints: const BoxConstraints(minHeight: 56),
+              padding: const EdgeInsets.symmetric(horizontal: _padH, vertical: 8),
+              child: Row(
                 children: [
-                  Text(
-                    w.term,
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: pal.ink),
+                  WordPicture(w.picture, gender: gender, size: _picture, dark: dark),
+                  const SizedBox(width: _gap),
+                  Expanded(
+                    child: Text(
+                      w.term,
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: pal.ink),
+                    ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(w.definition, style: body),
-                  for (final m in w.more) ...[const SizedBox(height: 6), Text(m.text, style: body)],
+                  Icon(Icons.chevron_right, color: pal.muted),
                 ],
               ),
             ),
+            if (!first)
+              PositionedDirectional(
+                top: 0,
+                start: _padH + _picture + _gap,
+                end: 0,
+                child: ColoredBox(color: pal.divider, child: const SizedBox(height: 0.5)),
+              ),
           ],
         ),
       ),
@@ -212,20 +357,131 @@ class _WordCard extends StatelessWidget {
   }
 }
 
+/// La ficha de una palabra: lámina grande, definición entera, dónde se aprendió y relacionadas.
+class _WordDetail extends StatelessWidget {
+  const _WordDetail({
+    super.key,
+    required this.w,
+    required this.related,
+    required this.chapterTitle,
+    required this.gender,
+    required this.pal,
+    required this.onBack,
+    required this.onOpen,
+  });
+
+  final GlossaryEntry w;
+  final List<GlossaryEntry> related;
+  final String? chapterTitle;
+  final Gender gender;
+  final _Palette pal;
+  final VoidCallback onBack;
+  final ValueChanged<String> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = TextStyle(fontSize: 17, height: 1.4, color: pal.body);
+    final label = TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: pal.muted, letterSpacing: 0.3);
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 8, 16, 0),
+          child: Row(
+            children: [
+              IconButton(
+                key: const ValueKey('word-detail-back'),
+                tooltip: UiStrings.back,
+                icon: Icon(Icons.arrow_back, color: pal.ink),
+                onPressed: onBack,
+              ),
+              Expanded(
+                child: Text(
+                  UiStrings.words,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: pal.muted),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            children: [
+              Center(
+                child: WordPicture(w.picture, gender: gender, size: 160, dark: pal == _Palette.dark),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                w.term,
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: pal.ink),
+              ),
+              const SizedBox(height: 10),
+              Text(w.definition, style: body),
+              for (final m in w.more) ...[const SizedBox(height: 10), Text(m.text, style: body)],
+              if (chapterTitle != null) ...[
+                const SizedBox(height: 24),
+                Text(UiStrings.wordLearnedIn, style: label),
+                const SizedBox(height: 4),
+                Text(
+                  chapterTitle!,
+                  key: const ValueKey('word-learned-in'),
+                  style: TextStyle(fontSize: 16, color: pal.body),
+                ),
+              ],
+              if (related.isNotEmpty) ...[
+                const SizedBox(height: 24),
+                Text(UiStrings.wordRelated, style: label),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final r in related)
+                      Material(
+                        key: ValueKey('word-related-${r.term}'),
+                        color: pal.field,
+                        shape: const StadiumBorder(),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () => onOpen(r.term),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                            child: Text(
+                              r.term,
+                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: pal.ink),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// El dibujito de una ficha: una imagen del APK, una pieza que dibuja la app o, si aún no hay, un
-/// cuadrado gris liso (habrá una lámina de iconos encargada).
+/// cuadrado liso del tono del fondo de los dibujitos (apagado en el menú oscuro).
 class WordPicture extends StatelessWidget {
-  const WordPicture(this.picture, {super.key, required this.gender, this.size = 64});
+  const WordPicture(this.picture, {super.key, required this.gender, this.size = 64, this.dark = false});
 
   final GlossaryPicture? picture;
   final Gender gender;
   final double size;
 
-  static Widget _empty(double size) => Container(
+  /// En el menú oscuro (solo cambia el marcador de las fichas sin imagen).
+  final bool dark;
+
+  Widget _empty(double size) => Container(
     key: const ValueKey('word-picture-empty'),
     width: size,
     height: size,
-    decoration: BoxDecoration(color: _placeholder, borderRadius: BorderRadius.circular(10)),
+    decoration: BoxDecoration(color: dark ? _placeholderDark : _tile, borderRadius: BorderRadius.circular(10)),
   );
 
   @override
@@ -261,7 +517,12 @@ class WordPicture extends StatelessWidget {
         errorBuilder: (_, _, _) => _empty(inner),
       ),
       MotorPicture(drawing: MotorDrawing.naranjitaIcon) => AppIcon('naranjita', size: inner),
-      MotorPicture(drawing: MotorDrawing.seal) => const SealView([0, 5, 10, 15], size: 11),
+      // El sello no cabe entero en el dibujito pequeño del índice: se encoge (nunca se agranda).
+      MotorPicture(drawing: MotorDrawing.seal) => SizedBox(
+        width: inner,
+        height: inner,
+        child: const FittedBox(fit: BoxFit.scaleDown, child: SealView([0, 5, 10, 15], size: 11)),
+      ),
       MotorPicture(drawing: MotorDrawing.bucket) => SatsBucket(
         capacity: 2,
         fill: 1,
