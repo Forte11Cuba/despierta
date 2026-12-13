@@ -183,7 +183,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('Apps de verdad: filtradas por el capítulo alcanzado, con los enlaces enteros', (tester) async {
+  testWidgets('Apps de verdad: índice en bloques, fichas de detalle y enlaces enteros', (tester) async {
     final store = MemorySaveStore();
     final c = await _open(tester, store);
     expect(c.realApps, isNotNull);
@@ -193,20 +193,32 @@ void main() {
     c.links = links;
     await tester.tap(_key('menu-real-apps'));
     await tester.pumpAndSettle();
+
+    // Índice del Prólogo: aviso, fila de consejos y un solo bloque sin cabeceras de grupo.
+    expect(find.text(UiStrings.realAppsDisclaimer), findsOneWidget);
+    expect(_key('real-apps-tips-row'), findsOneWidget);
+    expect(find.text(UiStrings.realAppsGroupBitcoin), findsNothing);
+    expect(find.text(UiStrings.realAppsGroupOther), findsNothing);
+
+    // Ficha de consejos: abrir y volver con la flecha.
+    await tester.tap(_key('real-apps-tips-row'));
+    await tester.pump();
+    expect(_key('real-apps-tips-detail'), findsOneWidget);
     expect(find.text(c.realApps!.intro), findsOneWidget);
-    // El índice salta a la app; el enlace, entero, se abre al tocarlo.
-    final last = c.menuRealApps.last;
-    await tester.ensureVisible(_key('real-index-${last.id}'));
-    await tester.pumpAndSettle();
-    await tester.tap(_key('real-index-${last.id}'));
-    await tester.pumpAndSettle();
-    expect(tester.getTopLeft(_key('real-app-${last.id}')).dy, lessThan(640));
+    await tester.tap(_key('real-apps-detail-back'));
+    await tester.pump();
+    expect(_key('real-apps-tips-detail'), findsNothing);
+    expect(_key('real-apps-tips-row'), findsOneWidget);
+
+    // Ficha de una app con enlace: en el índice no salen los nombres reales; en la ficha sí, con el enlace entero.
     final withLink = c.menuRealApps.firstWhere((a) => a.realLife.any((r) => r.links.isNotEmpty));
+    final realName = withLink.realLife.first.name;
+    expect(find.textContaining(realName), findsNothing);
     final url = withLink.realLife.firstWhere((r) => r.links.isNotEmpty).links.first.url;
-    await tester.ensureVisible(_key('real-index-${withLink.id}'));
-    await tester.pumpAndSettle();
-    await tester.tap(_key('real-index-${withLink.id}'));
-    await tester.pumpAndSettle();
+    await tester.tap(_key('real-app-${withLink.id}'));
+    await tester.pump();
+    expect(_key('real-app-detail-${withLink.id}'), findsOneWidget);
+    expect(find.text(realName), findsOneWidget);
     await tester.ensureVisible(_key('real-link-$url'));
     await tester.pumpAndSettle();
     expect(find.text(url), findsOneWidget);
@@ -216,12 +228,30 @@ void main() {
     expect(LinkOpener.allowed('javascript:alert(1)'), isFalse);
     expect(LinkOpener.allowed('http://example.com'), isFalse);
 
+    // Atrás de Android vuelve al índice, y un segundo Atrás vuelve al menú.
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(_key('real-app-detail-${withLink.id}'), findsNothing);
+    expect(_key('real-apps-tips-row'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(_key('menu-screen'), findsOneWidget);
+
+    // En el capítulo 1 ya hay apps de Bitcoin: aparecen las cabeceras Bitcoin y El teléfono.
     final store2 = MemorySaveStore();
     await store2.write('save', await _oldSave(tester, '01-melting-money/s4-imprenta'));
-    final c2 = (await tester.runAsync(() => GameController.open(store: store2)))!;
+    final c2 = await _open(tester, store2);
     final ids = c2.menuRealApps.map((a) => a.id);
     expect(ids, containsAll(['naranjita', 'teveotodus']));
     expect(ids, isNot(contains('maranon')));
+    await tester.tap(_key('menu-real-apps'));
+    await tester.pumpAndSettle();
+    expect(find.text(UiStrings.realAppsGroupBitcoin), findsOneWidget);
+    expect(find.text(UiStrings.realAppsGroupOther), findsOneWidget);
+    expect(
+      tester.getTopLeft(_key('real-app-naranjita')).dy,
+      lessThan(tester.getTopLeft(_key('real-app-teveotodus')).dy),
+    );
   });
 
   testWidgets('el botón de menú se ve en la pantalla de bloqueo, estrecha y ancha', (tester) async {

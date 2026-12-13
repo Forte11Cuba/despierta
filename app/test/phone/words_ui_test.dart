@@ -241,15 +241,22 @@ void main() {
     await openNotes(tester, c);
     await tapKey(tester, 'notes-words');
     await settle(tester, '04-palabras-cap5');
-    expect(find.byType(WordPicture), findsWidgets);
+    // El índice no lleva miniaturas: solo la palabra.
+    expect(find.byType(WordPicture), findsNothing);
+    expect(find.byKey(const ValueKey('words-search-clear')), findsNothing);
     // El nodo ya trae lo que se aprendió en el capítulo 4 (en su ficha; la lista solo da la palabra).
     await tester.enterText(find.byKey(const ValueKey('words-search')), 'nodo');
     await settle(tester, '05-buscar-nodo');
+    expect(find.byKey(const ValueKey('words-search-clear')), findsOneWidget);
     expect(find.textContaining('En Lightning, un nodo es también'), findsNothing);
     await tapKey(tester, 'word-nodo');
     await settle(tester, '05b-ficha-nodo');
     expect(find.textContaining('En Lightning, un nodo es también'), findsOneWidget);
     await tapKey(tester, 'nav-back');
+    // Limpiar la búsqueda con el botón ✕.
+    await tapKey(tester, 'words-search-clear');
+    expect(find.byKey(const ValueKey('words-search-clear')), findsNothing);
+    expect(find.byKey(const ValueKey('words-letter-B')), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('words-search')), 'cubo');
     await settle(tester, '06-buscar-cubo');
     await tester.enterText(find.byKey(const ValueKey('words-search')), 'canal');
@@ -271,5 +278,54 @@ void main() {
       scrollable: find.descendant(of: find.byKey(const ValueKey('words-page')), matching: find.byType(Scrollable)).last,
     );
     await settle(tester, '10-palabras-semilla');
+  });
+
+  testWidgets('Palabras: la ficha sin imagen omite WordPicture y el botón limpiar borra la búsqueda', (tester) async {
+    const withPic = GlossaryEntry(
+      term: 'cubo',
+      definition: 'Un canal.',
+      learnedAt: LearnedAt(4, 's1'),
+      picture: MotorPicture(MotorDrawing.bucket),
+    );
+    const noPic = GlossaryEntry(
+      term: 'alias',
+      definition: 'Un apodo.',
+      learnedAt: LearnedAt(0, 's1'),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: WordsPage(words: const [noPic, withPic], gender: Gender.n, dark: true, onBack: () {}),
+        ),
+      ),
+    );
+    // Índice sin miniaturas y sin botón limpiar cuando el campo está vacío.
+    expect(find.byType(WordPicture), findsNothing);
+    expect(find.byKey(const ValueKey('words-search-clear')), findsNothing);
+
+    // Buscar y limpiar con el botón ✕.
+    await tester.enterText(find.byKey(const ValueKey('words-search')), 'ali');
+    await tester.pump();
+    expect(find.byKey(const ValueKey('word-cubo')), findsNothing);
+    expect(find.byKey(const ValueKey('words-search-clear')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('words-search-clear')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('words-search-clear')), findsNothing);
+    expect(find.byKey(const ValueKey('word-cubo')), findsOneWidget);
+
+    // Ficha sin imagen: no pinta cuadro vacío.
+    await tester.tap(find.byKey(const ValueKey('word-alias')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('word-detail-alias')), findsOneWidget);
+    expect(find.byType(WordPicture), findsNothing);
+    expect(find.byKey(const ValueKey('word-picture-empty')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('word-detail-back')));
+    await tester.pump();
+
+    // Ficha con imagen: sí pinta WordPicture.
+    await tester.tap(find.byKey(const ValueKey('word-cubo')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('word-detail-cubo')), findsOneWidget);
+    expect(find.byType(WordPicture), findsOneWidget);
   });
 }

@@ -501,6 +501,7 @@ abstract final class UiStrings {
   static const words = 'Palabras';
   static String wordsCount(int n) => n == 1 ? '1 palabra' : '$n palabras';
   static const wordsSearch = 'Buscar una palabra';
+  static const wordsClearSearch = 'Limpiar búsqueda';
   static String wordsNone(String q) => 'Ninguna palabra con "$q".';
   static const wordLearnedIn = 'La aprendiste en'; // T-097: ficha de una palabra
   static const wordRelated = 'Palabras relacionadas'; // T-097
@@ -528,7 +529,7 @@ abstract final class UiStrings {
   static const menuContinue = 'Continuar';
   static const menuNewGame = 'Nueva partida';
   static const menuStories = 'Historias';
-  static const menuRealApps = 'Apps de verdad';
+  static const menuRealApps = 'Apps';
   static const menuButton = 'Menú'; // Nombre accesible del botón de tres rayas de la barra de estado
   static const newGameTitle = '¿Empezar de nuevo?';
   static const newGameBody =
@@ -552,6 +553,13 @@ abstract final class UiStrings {
 
   // Etiquetas de Apps de verdad (specs/menu.md §3.8). Términos del glosario: autocustodia,
   // custodia, on-chain, Lightning, ecash.
+  static const realAppsDisclaimer =
+      'Apps del juego y sus equivalentes reales. No son recomendaciones. Investiga y empieza con poco.';
+  static const realAppsTipsTitle = 'Antes de instalar';
+  static String realAppsTipsSub(int n) => n == 1 ? '1 consejo de seguridad' : '$n consejos de seguridad';
+  static const realAppsGroupBitcoin = 'Bitcoin';
+  static const realAppsGroupOther = 'El teléfono';
+  static const realAppsInRealLife = 'En la vida real';
   static String realParodies(String app) => 'Parodia de $app';
   static const realLinkFailed = 'No se pudo abrir el enlace.'; // REVISAR: pendiente de aprobación
   static String realInspiredBy(String app) => 'Inspirada en $app';

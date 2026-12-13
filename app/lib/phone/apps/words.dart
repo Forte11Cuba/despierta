@@ -63,8 +63,8 @@ const _tile = Color(0xFFECE8E0);
 const _placeholderDark = Color(0xFF2C3136);
 
 /// "Palabras", dentro de Mis notas (T-050) y en el menú: las palabras que el jugador ya ha
-/// aprendido, como un índice (T-097): en orden alfabético con letras de separación, cada una solo
-/// con su dibujito y la palabra. Al tocar una se abre su ficha (lámina grande,
+/// aprendido, como un índice (T-097): en orden alfabético con letras de separación, cada fila solo
+/// con la palabra. Al tocar una se abre su ficha (lámina grande si tiene imagen,
 /// definición entera con lo que se ha ido añadiendo, dónde se aprendió y palabras relacionadas).
 /// Volver de la ficha deja la lista como estaba (scroll y búsqueda). La búsqueda filtra por la
 /// palabra y por la definición, sin tildes.
@@ -106,10 +106,17 @@ class WordsPage extends StatefulWidget {
 }
 
 class _WordsPageState extends State<WordsPage> {
+  final _searchCtrl = TextEditingController();
   String _query = '';
 
   /// Fichas abiertas en el menú (la última, encima). Vacía: la lista.
   final List<String> _localStack = [];
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   String? get _open => widget.onOpen != null ? widget.openTerm : _localStack.lastOrNull;
 
@@ -232,6 +239,7 @@ class _WordsPageState extends State<WordsPage> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
           child: TextField(
             key: const ValueKey('words-search'),
+            controller: _searchCtrl,
             onChanged: (v) => setState(() => _query = v),
             textInputAction: TextInputAction.search,
             style: TextStyle(fontSize: 16, color: pal.ink),
@@ -239,6 +247,17 @@ class _WordsPageState extends State<WordsPage> {
               hintText: UiStrings.wordsSearch,
               hintStyle: TextStyle(color: pal.muted),
               prefixIcon: Icon(Icons.search, color: pal.muted),
+              suffixIcon: _query.isEmpty
+                  ? null
+                  : IconButton(
+                      key: const ValueKey('words-search-clear'),
+                      icon: Icon(Icons.close, color: pal.muted),
+                      tooltip: UiStrings.wordsClearSearch,
+                      onPressed: () {
+                        _searchCtrl.clear();
+                        setState(() => _query = '');
+                      },
+                    ),
               isDense: true,
               filled: true,
               fillColor: pal.field,
@@ -265,16 +284,14 @@ class _WordsPageState extends State<WordsPage> {
                   itemBuilder: (_, i) => switch (items[i]) {
                     (w: final GlossaryEntry w, first: final bool first, last: final bool lastRow) => _WordRow(
                       w,
-                      gender: widget.gender,
                       pal: pal,
-                      dark: widget.dark,
                       first: first,
                       last: lastRow,
                       onTap: () => _setOpen(w.term),
                     ),
                     final Object l => Padding(
                       key: ValueKey('words-letter-$l'),
-                      padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
+                      padding: const EdgeInsets.fromLTRB(8, 14, 4, 6),
                       child: Text(
                         '$l',
                         style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: pal.muted),
@@ -288,15 +305,13 @@ class _WordsPageState extends State<WordsPage> {
   }
 }
 
-/// Una fila del índice: dibujito y palabra, nada más (la explicación, en la ficha). Las filas de una
+/// Una fila del índice: solo la palabra (la explicación y la imagen, en la ficha). Las filas de una
 /// letra forman un bloque: la primera y la última llevan las esquinas redondeadas y, entre filas, una
-/// raya fina que empieza donde empieza el texto.
+/// raya fina alineada al texto.
 class _WordRow extends StatelessWidget {
   const _WordRow(
     this.w, {
-    required this.gender,
     required this.pal,
-    required this.dark,
     required this.first,
     required this.last,
     required this.onTap,
@@ -304,16 +319,12 @@ class _WordRow extends StatelessWidget {
 
   final _Palette pal;
   final GlossaryEntry w;
-  final Gender gender;
-  final bool dark;
   final bool first;
   final bool last;
   final VoidCallback onTap;
 
   static const _radius = Radius.circular(12);
-  static const _picture = 40.0;
-  static const _padH = 12.0;
-  static const _gap = 12.0;
+  static const _padH = 16.0;
 
   @override
   Widget build(BuildContext context) {
@@ -327,16 +338,14 @@ class _WordRow extends StatelessWidget {
         child: Stack(
           children: [
             Container(
-              constraints: const BoxConstraints(minHeight: 56),
-              padding: const EdgeInsets.symmetric(horizontal: _padH, vertical: 8),
+              constraints: const BoxConstraints(minHeight: 50),
+              padding: const EdgeInsets.symmetric(horizontal: _padH, vertical: 12),
               child: Row(
                 children: [
-                  WordPicture(w.picture, gender: gender, size: _picture, dark: dark),
-                  const SizedBox(width: _gap),
                   Expanded(
                     child: Text(
                       w.term,
-                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: pal.ink),
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: pal.ink),
                     ),
                   ),
                   Icon(Icons.chevron_right, color: pal.muted),
@@ -346,7 +355,7 @@ class _WordRow extends StatelessWidget {
             if (!first)
               PositionedDirectional(
                 top: 0,
-                start: _padH + _picture + _gap,
+                start: _padH,
                 end: 0,
                 child: ColoredBox(color: pal.divider, child: const SizedBox(height: 0.5)),
               ),
@@ -408,10 +417,12 @@ class _WordDetail extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
-              Center(
-                child: WordPicture(w.picture, gender: gender, size: 160, dark: pal == _Palette.dark),
-              ),
-              const SizedBox(height: 16),
+              if (w.picture != null) ...[
+                Center(
+                  child: WordPicture(w.picture, gender: gender, size: 160, dark: pal == _Palette.dark),
+                ),
+                const SizedBox(height: 16),
+              ],
               Text(
                 w.term,
                 style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: pal.ink),
@@ -419,8 +430,12 @@ class _WordDetail extends StatelessWidget {
               const SizedBox(height: 10),
               Text(w.definition, style: body),
               for (final m in w.more) ...[const SizedBox(height: 10), Text(m.text, style: body)],
+              if (chapterTitle != null || related.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                ColoredBox(color: pal.divider, child: const SizedBox(height: 0.5)),
+              ],
               if (chapterTitle != null) ...[
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
                 Text(UiStrings.wordLearnedIn, style: label),
                 const SizedBox(height: 4),
                 Text(
@@ -430,7 +445,7 @@ class _WordDetail extends StatelessWidget {
                 ),
               ],
               if (related.isNotEmpty) ...[
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
                 Text(UiStrings.wordRelated, style: label),
                 const SizedBox(height: 8),
                 Wrap(
@@ -441,7 +456,7 @@ class _WordDetail extends StatelessWidget {
                       Material(
                         key: ValueKey('word-related-${r.term}'),
                         color: pal.field,
-                        shape: const StadiumBorder(),
+                        shape: StadiumBorder(side: BorderSide(color: pal.divider)),
                         clipBehavior: Clip.antiAlias,
                         child: InkWell(
                           onTap: () => onOpen(r.term),
@@ -477,11 +492,13 @@ class WordPicture extends StatelessWidget {
   /// En el menú oscuro (solo cambia el marcador de las fichas sin imagen).
   final bool dark;
 
+  double get _radius => size >= 100 ? 16.0 : 10.0;
+
   Widget _empty(double size) => Container(
     key: const ValueKey('word-picture-empty'),
     width: size,
     height: size,
-    decoration: BoxDecoration(color: dark ? _placeholderDark : _tile, borderRadius: BorderRadius.circular(10)),
+    decoration: BoxDecoration(color: dark ? _placeholderDark : _tile, borderRadius: BorderRadius.circular(_radius)),
   );
 
   @override
@@ -493,7 +510,7 @@ class WordPicture extends StatelessWidget {
     if (p is AssetPicture && p.isScene) {
       return ClipRRect(
         key: const ValueKey('word-picture'),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(_radius),
         child: Image.asset(
           p.pathFor(gender),
           width: size,
@@ -536,12 +553,17 @@ class WordPicture extends StatelessWidget {
         painter: const BucketPairPainter(leftFraction: 0.6),
       ),
     };
+    final bg = !dark
+        ? _tile
+        : p is MotorPicture
+        ? const Color(0xFF272C31)
+        : const Color(0xFFD8D3C8);
     return Container(
       key: const ValueKey('word-picture'),
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: _tile, borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(_radius)),
       child: child,
     );
   }
