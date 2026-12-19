@@ -581,11 +581,12 @@ class PhoneShell extends StatelessWidget {
           return EndCardView(
             key: ValueKey('end-card-${e.scene.id}'),
             scene: e.scene,
+            showCreditsRoll: true,
             onButton: (id) {
               if (id == 'real_apps') {
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RealAppsPage(c: c)));
               } else if (id == 'menu') {
-                _MenuScope.of(context)?.call();
+                c.openMenu();
               }
             },
           );
@@ -1015,8 +1016,7 @@ class PhoneShell extends StatelessWidget {
                     guideHwAdd: e.awaits(AwaitKind.hwAdd),
                     guideHwCard:
                         (e.awaits(AwaitKind.copyAddress) && e.pendingAwait?.value == 'cajita') ||
-                        e.awaits(AwaitKind.accelerate) ||
-                        (e.awaits(AwaitKind.browser) && e.pendingAwait?.value == 'lacola.kvola'),
+                        e.awaits(AwaitKind.accelerate),
                     guideDecoyCard: e.awaits(AwaitKind.copyAddress) && e.pendingAwait?.value == 'pequena',
                     guideHwReceive:
                         e.awaits(AwaitKind.copyAddress) &&

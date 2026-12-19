@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import '../../bitcoin_apps/cajita/cajita_colors.dart';
 import '../../bitcoin_apps/cajita/cajita_controller.dart';
 import '../../bitcoin_apps/cajita/cajita_device.dart';
+import '../../bitcoin_apps/cajita/cajita_wallet.dart';
 import '../../bitcoin_apps/naranjita/address_view.dart';
 import '../../bitcoin_apps/naranjita/naranjita_app.dart' show NjColors;
 import '../../bitcoin_apps/naranjita/onchain/onchain_screens.dart';
@@ -57,8 +58,10 @@ class _SignViewState extends State<SignView> {
   final Map<String, int> _vars = {};
   late final String _tampered = tamperAddressTail(widget.naranjitaAddress);
   CajitaController? _ctrl;
+  CajitaSignRequest? _signReq;
   String _speech = '';
   bool _showPaper = false;
+  bool _wrongPassphrase = false;
   bool _signed = false;
   bool _done = false;
 
@@ -128,15 +131,38 @@ class _SignViewState extends State<SignView> {
       });
       return;
     }
+    // Si una partida guardada traía la huella vieja (sin contraseña extra), la sincronizamos
+    // con la contraseña extra real para que el desbloqueo en "La firma" no falle en falso.
+    final mnemonic = widget.cajita.mnemonic;
+    final pass = widget.cajita.passphrase ?? '';
+    if (mnemonic != null && pass.isNotEmpty) {
+      final acct = deriveCajitaAccount(mnemonic, passphrase: pass, addressIndex: widget.cajita.addressIndex);
+      widget.cajita
+        ..watchFingerprint = acct.fingerprint
+        ..address = acct.address;
+    }
     // Se cerró sola al rato sin usarla: pide PIN y contraseña extra antes de firmar.
     widget.cajita
       ..connected = true
       ..pinSet = true
       ..unlocked = false;
+    final req = CajitaSignRequest(
+      amountSats: widget.spec.txAmount,
+      toAddress: widget.naranjitaAddress,
+      feeSats: fee.sats,
+    );
     final ctrl = CajitaController(
       state: widget.cajita,
       serverUp: true,
       autoTimers: widget.autoTimers,
+      onUnlocked: (matches) {
+        if (!matches) {
+          setState(() {
+            _wrongPassphrase = true;
+            _speech = UiStrings.signWrongPassphrase;
+          });
+        }
+      },
       onSignResult: (ok) {
         if (ok) {
           setState(() {
@@ -147,20 +173,30 @@ class _SignViewState extends State<SignView> {
       },
     );
     ctrl.addListener(_onCajitaChanged);
-    ctrl.requestSign(
-      CajitaSignRequest(
-        amountSats: widget.spec.txAmount,
-        toAddress: widget.naranjitaAddress,
-        feeSats: fee.sats,
-      ),
-    );
+    ctrl.requestSign(req);
     setState(() {
       _ctrl = ctrl;
+      _signReq = req;
+      _wrongPassphrase = false;
       _stage = _SignStage.signDevice;
       if (widget.spec.autoLockAside != null) {
         _speech = widget.text(widget.spec.autoLockAside!);
       }
     });
+  }
+
+  void _retryUnlock() {
+    final ctrl = _ctrl;
+    final req = _signReq;
+    if (ctrl == null || req == null) return;
+    widget.cajita.unlocked = false;
+    setState(() {
+      _wrongPassphrase = false;
+      if (widget.spec.autoLockAside != null) {
+        _speech = widget.text(widget.spec.autoLockAside!);
+      }
+    });
+    ctrl.requestSign(req);
   }
 
   void _sendSigned() {
@@ -370,7 +406,20 @@ class _SignViewState extends State<SignView> {
         _AddressBox(title: UiStrings.signYourAddress, address: widget.naranjitaAddress),
         const SizedBox(height: 10),
         Center(child: CajitaDevice(controller: ctrl, showCableControl: false, compact: true)),
-        if (ctrl.screen == CajitaScreen.passphraseEntry && pass.isNotEmpty) ...[
+        if (_wrongPassphrase) ...[
+          const SizedBox(height: 10),
+          FilledButton(
+            key: const ValueKey('sign-retry-unlock'),
+            style: FilledButton.styleFrom(
+              backgroundColor: CajitaColors.focus,
+              foregroundColor: CajitaColors.focusInk,
+              minimumSize: const Size.fromHeight(44),
+            ),
+            onPressed: _retryUnlock,
+            child: const Text(UiStrings.signRetryUnlock, style: TextStyle(fontWeight: FontWeight.w700)),
+          ),
+        ],
+        if ((ctrl.screen == CajitaScreen.passphraseEntry || _wrongPassphrase) && pass.isNotEmpty) ...[
           const SizedBox(height: 8),
           Center(
             child: TextButton(

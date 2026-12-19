@@ -331,6 +331,74 @@ void main() {
       await tester.pump();
       expect(result?['trampa_tentado'], 1);
     });
+
+    testWidgets('sincroniza huella vieja y permite reintentar si se escribe mal la contraseña extra', (tester) async {
+      final spec = ch8.minigames['la-firma'] as SignSpec;
+      final m = generateCajitaMnemonic(random: Random(9));
+      final staleAcct = deriveCajitaAccount(m, passphrase: '');
+      final st = CajitaState(
+        connected: true,
+        pinSet: true,
+        passphraseOn: true,
+        mnemonic: m,
+        passphrase: 'guayabera',
+        watchFingerprint: staleAcct.fingerprint,
+        address: staleAcct.address,
+        balanceSats: 7000,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SignView(
+            spec: spec,
+            cajita: st,
+            naranjitaAddress: 'bcrt1q7m3kx9fd2wq80hjslte4nv6yp5rcw2kd9qfea8u2',
+            text: _plain,
+            autoTimers: false,
+            onComplete: (_) {},
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('sign-trap-reject')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('sign-after-trap')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('sign-fee-low')));
+      await tester.pump();
+
+      // PIN (6 toques) + contraseña equivocada → avisa y muestra botón de reintentar.
+      for (var i = 0; i < 6; i++) {
+        await tester.tap(find.byKey(const ValueKey('cajita-pin-tap')));
+        await tester.pump();
+      }
+      for (final ch in 'otraclave'.split('')) {
+        await tester.tap(find.byKey(ValueKey('cajita-pk-$ch')));
+        await tester.pump();
+      }
+      await tester.tap(find.byKey(const ValueKey('cajita-passphrase-ok')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('cajita-opt-yes')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('sign-retry-unlock')), findsOneWidget);
+
+      // Reintentar con la contraseña correcta lleva directo a firmar (sin atasco).
+      await tester.tap(find.byKey(const ValueKey('sign-retry-unlock')));
+      await tester.pump();
+      for (var i = 0; i < 6; i++) {
+        await tester.tap(find.byKey(const ValueKey('cajita-pin-tap')));
+        await tester.pump();
+      }
+      for (final ch in 'guayabera'.split('')) {
+        await tester.tap(find.byKey(ValueKey('cajita-pk-$ch')));
+        await tester.pump();
+      }
+      await tester.tap(find.byKey(const ValueKey('cajita-passphrase-ok')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('cajita-opt-yes')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('cajita-opt-accept')), findsOneWidget);
+    });
   });
 
   group('HwTemporalView (Minijuego 5: Dos botones)', () {

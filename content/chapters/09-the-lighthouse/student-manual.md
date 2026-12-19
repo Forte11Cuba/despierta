@@ -6,13 +6,13 @@ Lee esto después de jugar el capítulo 9. Aquí no hay historia. Hablamos del j
 
 ## Qué aprendiste
 
-1. Bitcoin viaja contigo porque no está en un bolsillo, un banco ni un teléfono. Está en la cadena, y la llave son tus palabras y tu contraseña extra, que pueden viajar en tu cabeza.
+1. Bitcoin viaja contigo porque no está en un bolsillo, un banco ni un teléfono. Está en la cadena, y la llave son tus 12 palabras y tu contraseña extra.
 2. Antes de un viaje o una mudanza, se ordena todo con tiempo. Lo que se derrite se cambia, lo que guarda otro se saca, lo grande va a la fortaleza y en el teléfono queda solo lo del día.
 3. Una semilla que te dan nunca es tuya. Quien te la da también la tiene y puede llevarse lo que haya o lo que entre.
 4. Antes de dejar tu copia o vaciar una hardware wallet, se comprueba entera, fila por fila, junto con la contraseña extra.
-5. Las palabras y la contraseña de verdad pueden viajar en la cabeza, mientras la chapa y el papel se quedan escondidos en dos casas de confianza, lejos uno del otro.
+5. **No se recomienda memorizar 12 palabras al azar:** con el cansancio o los nervios se olvidan. Es más seguro viajar con una copia física discreta de las 12 palabras protegida por tu contraseña extra (que sí es una frase corta) y dejar la chapa y el papel de la contraseña de respaldo en dos casas de confianza distintas.
 6. Una contraseña de señuelo abre una wallet pequeña con las mismas 12 palabras. Sirve solo si se la creen, y siempre con una regla por encima de todo: **la vida primero**.
-7. Una hardware wallet vacía no guarda nada. Al llegar, recuperas tus palabras de memoria y el teléfono vuelve a ver tu saldo con la llave pública.
+7. Una hardware wallet vacía no guarda nada. Al llegar, recuperas tu wallet con tus 12 palabras y tu contraseña extra, y el teléfono vuelve a ver tu saldo con la llave pública.
 8. Para dar el paso a Bitcoin de verdad, se empieza con poco, desde la web oficial, con palabras nuevas y nunca las del juego.
 
 ## 1. Por qué Bitcoin viaja contigo
@@ -21,8 +21,8 @@ Un billete se cuenta en una mesa. Una cuenta bancaria depende de un banco que de
 
 Por eso Bitcoin ayuda frente a dos muros distintos:
 
-- **Los bloqueos de fuera:** servicios que no dejan pasar a tu país (como el servidor de la cajita aquella noche del capítulo 8). La chapa, la memoria y el modo sin guardar funcionan en los dos lados.
-- **Los controles de dentro:** límites de efectivo y monedas que fuera no valen nada. Lo que va en tu cabeza nadie te lo puede contar en una puerta.
+- **Los bloqueos de fuera:** servicios que no dejan pasar a tu país (como el servidor de la cajita aquella noche del capítulo 8). La chapa, la copia en papel y el modo sin guardar funcionan en los dos lados.
+- **Los controles de dentro:** límites de efectivo y monedas que fuera no valen nada. Lo que está en la cadena nadie te lo puede contar en una puerta.
 
 Es lo único que no te pueden quitar.
 
@@ -47,11 +47,12 @@ Antes de un cambio grande, ordena tus cosas con días de adelanto, nunca en la p
 - Si la usabas **sin guardar**, al desenchufarla ya va vacía.
 - Si alguien te pregunta qué es, es lo que es: una placa electrónica para cacharrear (en esas placas también se ponen juegos).
 
-**Las palabras, en la cabeza; las copias, separadas en casa.** Lo que va en la cabeza no lo revisa nadie, no se pierde con una maleta y no sale en ninguna foto. Pero la memoria falla con el cansancio, el miedo o los años. Por eso:
+**Copia discreta en papel contigo + contraseña extra aparte (y respaldo en casa).** Memorizar 12 palabras aleatorias **no es recomendable**: con el cansancio, el miedo o el paso del tiempo la memoria falla y puedes perder tus fondos. Un método mucho más seguro y realista:
 
-- Apréndetelas días antes y repásalas cada noche.
-- **Nunca sea tu única copia.** La chapa de acero y el papel de la contraseña extra de verdad se quedan en Cuba, escondidos en **dos casas de confianza**, lejos uno del otro. Quien guarda la chapa no tiene la contraseña, y quien guarda el papel no tiene las palabras. La hoja de tu wallet del teléfono (donde solo va lo del día) también se queda guardada en casa.
-- Si un día te falla la memoria, alguien de confianza te lleva la copia en persona. **Nunca** te la manda en una foto ni por un chat.
+- Llevas las **12 palabras en un papel discreto** (nunca juntas con la contraseña extra ni etiquetadas como "Bitcoin"). Si alguien las encuentra, **sin tu contraseña extra** solo abren una cuenta vacía o la cuenta señuelo (*Pequeña*).
+- Lo que sí puedes llevar en la cabeza —porque es una frase corta y personal— es tu **contraseña extra** (y aun así dejas su copia en papel en otra casa de confianza).
+- **Nunca viajes sin respaldo en casa.** La chapa de acero y el papel de la contraseña extra de verdad se quedan escondidos en **dos casas de confianza**, lejos uno del otro. Quien guarda la chapa no tiene la contraseña, y quien guarda el papel no tiene las palabras. La hoja de tu wallet del teléfono (donde solo va lo del día) también se queda guardada en casa.
+- Si un día pierdes el papel del viaje, alguien de confianza te lleva la copia en persona. **Nunca** te la manda en una foto ni por un chat.
 - **Nunca** lleves las palabras en el teléfono, en la nube ni facturadas en la maleta.
 
 **Comprobar la copia entera antes de vaciarla.** Entrar en modo sin guardar con tu chapa y tu contraseña extra y comprobar que la app reconoce tu wallet (la misma llave pública o la misma huella) es una forma real de verificar que no hay ninguna letra mal. Con mucho dinero, la prueba más fuerte es borrar y recuperar con poco primero.
@@ -116,7 +117,7 @@ Los sats de *Despierta* no valen nada. Lo que aprendiste, sí. Cuando decidas us
 
 - Una visa en tres días y la cola de la cadena llena justo el último día.
 - En "La chapa entera" y al llegar escribiste las 12 palabras tocando la pantalla. En una placa con dos botones lleva bastante más tiempo.
-- "De memoria" y el recuerdo pálido al llegar son una ayuda del juego, porque la app no puede saber si memorizaste doce palabras de verdad. Si viajas con palabras en la cabeza, pruébate sin mirar días antes.
+- El paso de comprobación rápida y el recordatorio al llegar son ayudas del juego para practicar sin perder ritmo. En la vida real, **no confíes tus ahorros a memorizar 12 palabras**: usa siempre copia física separada de la contraseña extra.
 - El motor recuerda tu semilla de la cajita aunque la restablezcas, para que puedas recuperarla al llegar.
 - En la aduana solo te preguntaron por el efectivo y nadie miró la cajita ni pidió el teléfono. En la vida real cualquier aparato electrónico puede llamar la atención y pedir explicación.
 - La wallet señuelo recibió sats directamente desde tu teléfono, así que en la cadena quedan relacionadas. Con cantidades grandes conviene evitar ese enlace directo.
@@ -124,7 +125,7 @@ Los sats de *Despierta* no valen nada. Lo que aprendiste, sí. Cuando decidas us
 
 ## Compruébalo tú
 
-1. **Prueba tu memoria de verdad.** Elige 12 palabras de prueba (sin dinero real) y trata de recordarlas al día siguiente y a la semana siguiente. Verás por qué la memoria sola nunca basta sin una copia guardada aparte.
+1. **Comprueba por qué la memoria falla.** Elige 12 palabras de prueba (sin dinero real) y trata de recordarlas al día siguiente y a la semana siguiente. Verás por qué no se recomienda depender de memorizar las 12 palabras y por qué la copia física + contraseña extra aparte es mucho más segura.
 2. **Revisa tu propia lista.** Si mañana tuvieras que cambiar de teléfono o viajar, ¿qué apps tienen tu dinero en custodia, qué tienes en autocustodia y dónde están tus copias?
 3. **Despierta a alguien.** Explícale a un familiar o amigo, con sus palabras y sin tecnicismos, por qué el dinero se derrite y por qué nadie puede imprimir más de 21 millones de bitcoin.
 
@@ -153,7 +154,7 @@ Los sats de *Despierta* no valen nada. Lo que aprendiste, sí. Cuando decidas us
 2. ¿Por qué conviene viajar con la hardware wallet vacía aunque nadie te revise en la aduana?
 3. Llegas a tu destino, recuperas tus 12 palabras en la hardware wallet vacía, pero al conectarla al teléfono ves 720 sats en vez de tus ahorros grandes. ¿Qué pasó?
 4. ¿Cuándo sirve una wallet señuelo y cuál es su límite principal?
-5. Si dejas la chapa en casa de alguien de confianza y te llevas las palabras en la cabeza, ¿por qué el papel de la contraseña extra va en otra casa distinta?
+5. Si dejas la chapa en casa de alguien de confianza y viajas con una copia discreta de las 12 palabras, ¿por qué el papel de la contraseña extra se guarda en otra casa distinta y nunca junto a las palabras?
 
 ### Respuestas orientativas
 

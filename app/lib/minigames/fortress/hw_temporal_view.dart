@@ -13,7 +13,6 @@ import 'package:flutter/material.dart';
 import '../../bitcoin_apps/cajita/cajita_colors.dart';
 import '../../bitcoin_apps/cajita/cajita_controller.dart';
 import '../../bitcoin_apps/cajita/cajita_device.dart';
-import '../../bitcoin_apps/cajita/cajita_wallet.dart';
 import '../../engine/cajita_state.dart';
 import '../../engine/model.dart' show GText;
 import '../../phone/secure_screen.dart';
@@ -243,7 +242,9 @@ class _HwTemporalViewState extends State<HwTemporalView> {
                 Expanded(
                   child: SingleChildScrollView(
                     child: switch (_phase) {
-                      _TempPhase.touchWords => _buildTouchWords(stamped),
+                      _TempPhase.touchWords => stamped.length == 12
+                          ? SteelPlateCard(stamped: stamped, activeRow: _touchWordIdx, compact: true)
+                          : const SizedBox.shrink(),
                       _TempPhase.ellipsis => _buildEllipsis(),
                       _TempPhase.mismatch => _buildMismatch(),
                       _TempPhase.memory => _buildMemory(),
@@ -255,15 +256,27 @@ class _HwTemporalViewState extends State<HwTemporalView> {
                             const SizedBox(height: 8),
                           ],
                           Center(child: CajitaDevice(controller: _ctrl, showCableControl: false, compact: true)),
-                          if (_phase == _TempPhase.passphrase && _showPaper && pass.isNotEmpty) ...[
-                            const SizedBox(height: 8),
-                            PassphrasePaperCard(passphrase: pass),
+                          if (_phase == _TempPhase.passphrase && pass.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            PassphrasePaperPill(
+                              key: const ValueKey('temp-toggle-paper'),
+                              shown: _showPaper,
+                              onTap: () => setState(() => _showPaper = !_showPaper),
+                            ),
+                            if (_showPaper) ...[
+                              const SizedBox(height: 8),
+                              PassphrasePaperCard(passphrase: pass),
+                            ],
                           ],
                         ],
                       ),
                     },
                   ),
                 ),
+                if (_phase == _TempPhase.touchWords) ...[
+                  const SizedBox(height: 6),
+                  _buildTouchWords(),
+                ],
               ],
             ),
           ),
@@ -272,51 +285,23 @@ class _HwTemporalViewState extends State<HwTemporalView> {
     );
   }
 
-  Widget _buildTouchWords(List<String> stamped) {
-    final prefix = _touchInput.text.trim().toLowerCase();
-    final cands = prefix.isEmpty ? const <String>[] : bip39Candidates(prefix).take(8).toList();
+  Widget _buildTouchWords() {
     return Column(
       key: ValueKey('temp-touch-word-$_touchWordIdx'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        if (stamped.length == 12) ...[
-          SteelPlateCard(stamped: stamped, activeRow: _touchWordIdx, compact: true),
-          const SizedBox(height: 8),
-        ],
         Text(
           UiStrings.restoreWordProgress(_touchWordIdx + 1, widget.spec.byHand),
           style: const TextStyle(color: CajitaColors.focus, fontSize: 13.5, fontWeight: FontWeight.w700),
         ),
-        const SizedBox(height: 6),
-        TextField(
-          key: const ValueKey('temp-touch-field'),
+        const SizedBox(height: 4),
+        Bip39WordInput(
+          fieldKey: const ValueKey('temp-touch-field'),
           controller: _touchInput,
-          autocorrect: false,
-          enableSuggestions: false,
-          style: const TextStyle(color: CajitaColors.text, fontFamily: 'monospace', fontSize: 15),
-          decoration: InputDecoration(
-            hintText: UiStrings.cjWriteWord(_touchWordIdx + 1),
-            hintStyle: const TextStyle(color: CajitaColors.secondary),
-            filled: true,
-            fillColor: CajitaColors.button,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
-          ),
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final w in cands)
-              ActionChip(
-                key: ValueKey('temp-touch-cand-$w'),
-                backgroundColor: CajitaColors.button,
-                side: const BorderSide(color: CajitaColors.focus),
-                label: Text(w, style: const TextStyle(color: CajitaColors.text, fontFamily: 'monospace')),
-                onPressed: () => _pickTouchWord(w),
-              ),
-          ],
+          placeholder: UiStrings.cjWriteWord(_touchWordIdx + 1),
+          candidateKeyPrefix: 'temp-touch-cand-',
+          onPick: _pickTouchWord,
         ),
       ],
     );
@@ -325,8 +310,6 @@ class _HwTemporalViewState extends State<HwTemporalView> {
   Widget _buildMemory() {
     final targetIdx = _memoryTargets[_memoryStep];
     final expected = _ctrl.seedWords[targetIdx];
-    final prefix = _touchInput.text.trim().toLowerCase();
-    final cands = prefix.isEmpty ? const <String>[] : bip39Candidates(prefix).take(8).toList();
     return Column(
       key: ValueKey('temp-memory-$_memoryStep'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -336,35 +319,12 @@ class _HwTemporalViewState extends State<HwTemporalView> {
           style: const TextStyle(color: CajitaColors.focus, fontSize: 14.5, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
-        TextField(
-          key: const ValueKey('temp-memory-field'),
+        Bip39WordInput(
+          fieldKey: const ValueKey('temp-memory-field'),
           controller: _touchInput,
-          autocorrect: false,
-          enableSuggestions: false,
-          style: const TextStyle(color: CajitaColors.text, fontFamily: 'monospace', fontSize: 15),
-          decoration: InputDecoration(
-            hintText: UiStrings.cjWriteWord(targetIdx + 1),
-            hintStyle: const TextStyle(color: CajitaColors.secondary),
-            filled: true,
-            fillColor: CajitaColors.button,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
-          ),
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final w in cands)
-              ActionChip(
-                key: ValueKey('temp-memory-cand-$w'),
-                backgroundColor: CajitaColors.button,
-                side: const BorderSide(color: CajitaColors.focus),
-                label: Text(w, style: const TextStyle(color: CajitaColors.text, fontFamily: 'monospace')),
-                onPressed: () => _pickMemoryWord(w),
-              ),
-          ],
+          placeholder: UiStrings.cjWriteWord(targetIdx + 1),
+          candidateKeyPrefix: 'temp-memory-cand-',
+          onPick: _pickMemoryWord,
         ),
         const SizedBox(height: 10),
         Align(

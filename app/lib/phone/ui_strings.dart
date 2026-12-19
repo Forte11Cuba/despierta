@@ -1010,7 +1010,7 @@ abstract final class UiStrings {
   static const njHwSection = 'Hardware wallet'; // §9.5
   static const njHwAdd = 'Añadir'; // §9.4
   static const njHwRemove = 'Quitar'; // §9.5
-  static const njHwWatchOnly = 'solo mirar'; // §9.4
+  static const njHwWatchOnly = 'firma externa'; // §9.4
   static String njHwPendingCount(int n) => n == 1 ? '1 pago pendiente' : '$n pagos pendientes'; // §9.4
   static const njHwConnectCable = 'Conecta tu hardware wallet con el cable.'; // §9.4
   static const njHwNameAsk = '¿Cómo la llamas?'; // §9.4
@@ -1110,6 +1110,12 @@ abstract final class UiStrings {
   static const signTrapAddress = 'Dirección en la cajita de pruebas'; // §7.1
   static const signVerb = 'Firmar'; // §7.1
   static const signLookAtPaper = 'Miro el papel'; // §7.2
+  static String cjPlateWordRef(int n) => 'Tu chapa · palabra $n';
+  static const cjPaperRef = 'Tu papel';
+  static const cjTouchWordHint = 'Escribe las primeras letras y elige la palabra.';
+  static const signWrongPassphrase =
+      'Esa contraseña abre otra cuenta (otra huella). Mira tu papel e inténtalo de nuevo.';
+  static const signRetryUnlock = 'Intentar de nuevo';
 
   // Chuleta rápida de la cajita en Mis notas (disponible desde el capítulo 8).
   static const notesCajitaGuideTitle = 'Guía rápida de la cajita';

@@ -339,8 +339,8 @@ minigames:
         pile: queda
         options:
           - text: Conmigo, en el equipaje de mano
-            thought: Si me abren el bolso, ahí están las doce. En la cabeza no las ve nadie.
-          - text: Se queda, escondida en casa de alguien de confianza. Las palabras, en la cabeza
+            thought: Una placa de metal llama la atención en el escáner. Mejor dejar la chapa de respaldo en casa y llevar un papel discreto, protegido por mi contraseña extra.
+          - text: Se queda de respaldo con alguien de confianza. Llevo un papel discreto, protegido por mi contraseña extra
             correct: true
           - text: Facturada en la maleta
             thought: ¿Y si la maleta no llega? ¿O llega abierta?
@@ -354,7 +354,7 @@ minigames:
           - text: En la funda del teléfono
             thought: Si se llevan el teléfono, se llevan la hoja.
           - text: Conmigo, en el bolso
-            thought: En el teléfono solo va lo del día. Mejor no viajar con palabras en papel.
+            thought: En el teléfono solo va lo del día. No hace falta viajar con esa hoja.
           - text: Se queda en Cuba, guardada en casa
             correct: true
       - id: papel_extra
@@ -366,9 +366,9 @@ minigames:
             thought: Si alguien encuentra la chapa, se lleva también el papel.
           - text: Una foto en el teléfono
             thought: En el teléfono, no. Ni la chapa ni el papel.
-          - text: Se queda también, en otra casa, lejos de la chapa. La contraseña, en la cabeza
+          - text: "Se queda en otra casa, lejos de la chapa. La contraseña es corta: esa sí la llevo en la cabeza"
             correct: true
-    done_think: Lo que pesa, en la maleta. Lo que vale, en la cabeza.
+    done_think: Lo que pesa, en la maleta. Las palabras, en papel discreto; la llave de verdad, en mi contraseña extra.
     # Lista que aparece en Mis notas al terminar (sin palabras, sin saldos y sin nombrar la cajita ni la chapa).
     checklist:
       title: Antes de irme
@@ -454,9 +454,9 @@ minigames:
     # Paso "De memoria": la chapa y el papel boca abajo. 4 filas al azar + contraseña extra sin mirar.
     memory_rounds: 4
     minimal_memory_rounds: 2
-    memory_intro: { name: pedrito, text: "Ahora, sin mirar. Las vas a llevar en la cabeza." }
+    memory_intro: { name: pedrito, text: "Ahora comprueba 4 filas sin mirar, para saber que las copias bien. Nunca dependas solo de memorizar doce palabras: llévalas en papel discreto y deja la chapa aquí de respaldo." }
     memory_prompt: "¿Cuál va en esta fila?"
-    memory_done: { name: pedrito, text: "Repásalas cada noche hasta que llegues. Y después, de vez en cuando." }
+    memory_done: { name: pedrito, text: "Bien. Las doce van en tu copia en papel, sin la contraseña extra escrita encima. Sin ella, nadie abre tus ahorros." }
     hints:
       menu: "En la cajita, Opciones, Sin guardar."
       word: "Escribe la palabra de la fila que toca y elígela en la lista."
@@ -476,11 +476,11 @@ minigames:
     input: touch
     rows: 12
     minimal_rows: 4
-    intro_think: Primero, de memoria. Como cada noche.
+    intro_think: Saco mi papel discreto con las doce palabras. La contraseña extra es la que sé de memoria.
     stored:
       need_passphrase_think: Primero, lo de la contraseña extra. Restablecer se la quitó.
       need_passphrase_hint: "Restablecer le quitó la contraseña extra. Opciones, Contraseña extra, Siempre."
-      new_wallet_wrong_think: "¿Nueva? No. La mía viene en mi cabeza."
+      new_wallet_wrong_think: "¿Nueva? No. Recupero la mía con mis doce palabras y mi contraseña extra."
       ready_screen: "Abre tu app de wallet. Si hace falta, te pedirá conectar por el cable."
       pin_think: "Uno nuevo. El de allá se quedó allá."
       server_think: "Aquí contesta a la primera. Allá, aquella noche, ni contestó."
@@ -561,7 +561,7 @@ scenes:
       - id: tc6
         speaker: system
         from: Tía Carmen
-        text: Y no te traigas nada de peso, que allá no sirve.
+        text: Y no te traigas pesos cubanos, que aquí no sirven.
       - id: j1
         speaker: player
         from: Tía Carmen
@@ -643,13 +643,13 @@ scenes:
         choices:
           - text: Los dólares en efectivo, en la cartera.
             goto: p1b
-          - text: Los sats en la cadena, con las palabras en la cabeza.
+          - text: Los sats en la cadena, protegidos por mi contraseña extra.
             goto: p1a
           - text: Los sats de Lightning, en el teléfono.
             goto: p1c
       - id: p1a
         speaker: player
-        text: Los sats en la cadena, con las palabras en la cabeza.
+        text: Los sats en la cadena, protegidos por mi contraseña extra.
         goto: p1ok
       - id: p1b
         speaker: player
@@ -698,17 +698,27 @@ scenes:
   - id: s2-maleta
     kind: minigame
     minigame: la-maleta
-    next: s3-ventana
+    next: s3-ventana-intro
 
   # === E3. Los últimos pesos (spec §4.3) =============================================
-  # Miércoles, el último día. Viñeta IMG-007 a primera hora: ventana de reja abierta y cuarto vacío.
+  # Miércoles, el último día. Primero texto de calle; al doblar la esquina aparece IMG-007
+  # (ventana de reja abierta y cuarto vacío).
+  - id: s3-ventana-intro
+    kind: comic
+    title_card: true
+    lines:
+      - id: l1
+        speaker: system
+        text: Miércoles, el último día. Temprano, una vuelta por el barrio.
+    next: s3-ventana
+
   - id: s3-ventana
     kind: comic
     image: IMG-007
     lines:
       - id: l1
         speaker: system
-        text: Miércoles, el último día. Temprano, una vuelta por el barrio.
+        text: Al doblar la esquina, una ventana de reja abierta. Adentro, el cuarto vacío.
       - id: l2
         speaker: player
         thought: true
@@ -864,10 +874,10 @@ scenes:
         text: Lo que sobra, para la abuela.
       - id: l9
         await: { app: tuzona }
-        hint: En TuZona, Transferir, y en Recientes, la abuela.
+        hint: En TuZona, Transferir › A un amigo › La abuela (o en Recientes).
     next: s3-abuela
 
-  # TuZona: transferir todo lo que sobra a la abuela (Recientes, Banco Unánime …5086).
+  # TuZona: transferir todo lo que sobra a la abuela (A un amigo › La abuela, o Recientes …5086).
   # Al llegar a 0 CUP, el indicador se apaga (`hud: none`).
   - id: s3-abuela
     kind: phone
@@ -877,12 +887,14 @@ scenes:
     battery: 79
     skippable: false
     transfer:
+      to: La abuela
       all: true                           # Todo el saldo restante en TuZona
       note: Para la abuela
       card: "0000 0000 0000 5086"         # La abuela (Banco Unánime, del cap. 6)
       bank: Banco Unánime
       op: "TZ9105E7420"
-      card_error: Esa no es la tarjeta de la abuela. Búscala en Recientes.
+      friends: [La abuela]
+      card_error: Esa no es la tarjeta de la abuela (0000 0000 0000 5086). Búscala en A un amigo o Recientes.
     lines:
       - id: l1
         speaker: tuzona
@@ -890,7 +902,9 @@ scenes:
         await: pay
         hint:
           home: Toca Transferir.
-          transfer: Toca la tarjeta de la abuela en Recientes (Banco Unánime 5086).
+          transfer: 'Elige "A un amigo" (La abuela) o tócala en Recientes (Banco Unánime 5086).'
+          friends: Toca a La abuela.
+          card: 'La tarjeta de la abuela es 0000 0000 0000 5086. También puedes volver y elegir "A un amigo" › La abuela.'
           form: Escribe todo el saldo que te queda y toca ACEPTAR.
       - id: l2
         speaker: tuzona
@@ -1281,15 +1295,18 @@ scenes:
           - text: Dejársela a Pedrito, con todo dentro.
             goto: mal2
       - id: mal1
+        if: "cajita_modo == stored"
         speaker: player
         thought: true
         text: El PIN para a un ladrón de guagua. Pero si se pierde, no sé en qué manos acaba; y si me obligan a abrirla, la abro.
         goto: c1
       - id: mal2
+        if: "cajita_modo == stored"
         speaker: system
         text: "Pedrito: ¿Y allá con qué firmas? La chapa sola no firma. Y esta cajita, sin ti, no le sirve a nadie."
         goto: c1
       - id: ok_st
+        if: "cajita_modo == stored"
         speaker: system
         text: "Pedrito: Eso. La cajita es una caja. La wallet son tus palabras y tu contraseña. Vacía, que la roben, que se pierda o que la abran, no hay nada."
         goto: chapa1
@@ -1341,32 +1358,11 @@ scenes:
       - id: p3
         speaker: system
         aside: kiko
-        text: "Pedrito: Si un día alguien te obliga, le das las doce y esa. Si se la cree, se lleva la pequeña y se va. La tuya se queda en tu cabeza."
-      - id: p4
-        speaker: system
-        aside: kiko
-        text: "Pedrito: Desenchufa y vuelve a enchufar. Lo de sin guardar se olvida."
-      - id: u1
-        await: hw_unplug
-        hint: Desenchufa y vuelve a enchufar el cable.
-      - id: u2
-        await: hw_cable
-        hint: Vuelve a enchufar el cable de la cajita.
-
-      # Abrir para poner la contraseña de señuelo (según `cajita_modo`).
-      - id: st1
-        if: "cajita_modo == stored"
-        await: hw_unlock
-        hint: Pon el PIN de la cajita.
-      - id: tm1
-        if: "cajita_modo == temporary"
-        await: { hw_temporal: { minimal: true, skip_passphrase: true } }
-        hint: En la cajita, Opciones, Sin guardar, y escribe la primera palabra.
-
+        text: "Pedrito: Si un día alguien te obliga, le das las doce y esa. Si se la cree, se lleva la pequeña y se va. La tuya se queda a salvo."
       - id: p5
         speaker: system
         aside: kiko
-        text: "Pedrito: Inventa otra. Distinta de la tuya, y ninguna de las doce."
+        text: "Pedrito: Inventa otra contraseña extra aquí mismo. Distinta de la tuya, y ninguna de las doce."
       - id: d1
         await:
           hw_passphrase:
@@ -1376,11 +1372,11 @@ scenes:
             short_error: "Mínimo 8 letras."
             ready_naranjita: "Esta no es tu Cajita. 0 sats."
         set: { senuelo_set: 1 }
-        hint: Escribe otra contraseña extra, distinta de la tuya, y confírmala.
+        hint: Escribe en la cajita otra contraseña extra, distinta de la tuya, y confírmala.
       - id: p6
         speaker: system
         aside: kiko
-        text: "Pedrito: Esa es. La pequeña. Ahora, que tu teléfono la vea."
+        text: "Pedrito: Mira la huella en la esquina. Cambió. Mismas doce palabras, otra cuenta: 0 sats. Esa es la pequeña. Ahora, que tu teléfono la vea."
 
       # Añadir "Pequeña" en Naranjita y mandarle 720 sats (+ 280 de comisión baja = 1 000 de On-chain).
       - id: a1
@@ -1413,6 +1409,32 @@ scenes:
         speaker: system
         aside: kiko
         text: "Pedrito: Ni mucho ni nada. Lo justo para que se la crean."
+      - id: pr1
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Hagamos la prueba. Alguien te obliga a abrir la cajita en una puerta. ¿Qué contraseña le das?"
+      - id: prc1
+        choices:
+          - text: La de la pequeña (720 sats).
+            goto: prok
+          - text: La mía de verdad.
+            goto: prmal1
+          - text: Ninguna, digo que no tengo contraseña extra.
+            goto: prmal2
+      - id: prmal1
+        speaker: system
+        aside: kiko
+        text: "Pedrito: No. Para eso hicimos la pequeña. Si das la tuya, se lleva todo."
+        goto: prc1
+      - id: prmal2
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Si abre vacía con 0 sats, no se la cree y sigue buscando. Con 720 sats ve algo real y te deja seguir."
+        goto: prc1
+      - id: prok
+        speaker: system
+        aside: kiko
+        text: "Pedrito: Eso. Ve dinero de verdad, se la cree y te deja seguir. La grande ni existe para él."
       - id: p9
         speaker: system
         aside: kiko
@@ -1490,7 +1512,7 @@ scenes:
             goto: mal1
           - text: La chapa, facturada en la maleta.
             goto: mal2
-          - text: En la cabeza. La chapa se queda aquí, escondida en casa de Rolando.
+          - text: En un papel discreto conmigo, protegidas por mi contraseña extra. La chapa se queda en casa de Rolando.
             goto: ok
           - text: Una foto de la chapa en el teléfono.
             goto: mal3
@@ -1498,7 +1520,7 @@ scenes:
             goto: mal4
       - id: mal1
         speaker: system
-        text: "Pedrito: ¿Y si te abren el bolso? Ahí están las doce, en metal. En la cabeza no las ve nadie."
+        text: "Pedrito: Una placa de metal llama la atención en el escáner. Mejor dejar la chapa de respaldo aquí."
         goto: c1
       - id: mal2
         speaker: system
@@ -1514,11 +1536,11 @@ scenes:
         goto: c1
       - id: ok
         speaker: system
-        text: "Pedrito: Eso. Lo que va en la cabeza no te lo revisa nadie. Y si un día se te borra, la chapa está aquí."
+        text: "Pedrito: Eso. Nunca te fíes solo de memorizar doce palabras: con los nervios se olvidan. Llevas las doce en un papel discreto, la chapa queda aquí de respaldo, y sin tu contraseña extra nadie abre tus ahorros."
       - id: t1
         speaker: player
         thought: true
-        text: La contraseña de verdad, también en la cabeza. Y su papel, con la abuela, en otra casa, lejos de la chapa. Se lo dejo esta tarde, de camino.
+        text: "La contraseña extra es corta: esa sí la llevo en la cabeza, y su papel se queda con la abuela, lejos de la chapa. Se lo dejo esta tarde, de camino."
       - id: t2
         speaker: player
         thought: true
@@ -1627,7 +1649,7 @@ scenes:
         text: Ya está todo. Los pesos, cambiados. Las fichas, pasadas. Lo grande, en la cadena.
       - id: j2
         speaker: player
-        text: La cajita, vacía. La chapa, con Rolando. Las palabras, en la cabeza.
+        text: La cajita, vacía. La chapa, con Rolando. Las palabras en un papel discreto, y la contraseña extra conmigo.
       - id: j3
         speaker: player
         text: Mañana me voy.
@@ -1732,7 +1754,7 @@ scenes:
       - id: t3
         speaker: player
         thought: true
-        text: Lo mío va en la cabeza. Es lo único que no te pueden quitar.
+        text: Lo mío está en la cadena, protegido por mi contraseña extra. Nadie me lo pudo contar.
     next: s10-faro
 
   # === E10. El faro (spec §4.10) =====================================================
@@ -1772,7 +1794,7 @@ scenes:
         text: "Tía Carmen: ¿Y eso? ¿Un aparatico?"
       - id: l4
         speaker: system
-        text: "—Una caja vacía, tía. Los ahorros vienen en la cabeza."
+        text: "—Una caja vacía, tía. Los ahorros están en la cadena, y la llave viene conmigo."
       - id: l5
         speaker: system
         text: "Tía Carmen: Voy a colar más café. Tú a lo tuyo."

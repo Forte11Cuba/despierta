@@ -291,6 +291,7 @@ class _NaranjitaAppState extends State<NaranjitaApp> {
           : null,
       pendingIncoming: pendingIncoming,
       onOpenMempool: v15?.onOpenMempool,
+      guideMempool: v15?.guideViewQueue ?? false,
       onSwap: v15?.onSwap == null ? null : () => _go(NjPage.swap),
       guideSwap: v15?.guideSwap ?? false,
       onReceive: () => _go(NjPage.receiveChoice),

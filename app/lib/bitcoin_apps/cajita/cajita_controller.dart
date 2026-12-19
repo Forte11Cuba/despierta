@@ -843,7 +843,7 @@ class CajitaController extends ChangeNotifier {
         if (acct != null) {
           state
             ..activeFingerprint = acct.fingerprint
-            ..watchFingerprint ??= acct.fingerprint
+            ..watchFingerprint = acct.fingerprint
             ..address = acct.address;
         }
         onPassphraseSet?.call(pass);

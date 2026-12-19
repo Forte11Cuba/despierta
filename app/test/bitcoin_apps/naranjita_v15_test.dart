@@ -114,9 +114,9 @@ void main() {
       ),
     );
 
-    // La tarjeta Cajita · solo mirar sale en el inicio.
+    // La tarjeta Cajita · firma externa sale en el inicio.
     expect(find.byKey(const ValueKey('nj-hw-card')), findsOneWidget);
-    expect(find.text('Cajita · solo mirar'), findsOneWidget);
+    expect(find.text('Cajita · firma externa'), findsOneWidget);
 
     // Enviar › On-chain ya está activo con "Por la cadena, a una dirección.".
     await tester.tap(find.byKey(const ValueKey('nj-send')));

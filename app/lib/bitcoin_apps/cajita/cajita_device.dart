@@ -42,6 +42,7 @@ class CajitaDevice extends StatefulWidget {
 
 class _CajitaDeviceState extends State<CajitaDevice> {
   Timer? _repeatTimer;
+  bool _showPaperRef = false;
 
   @override
   void dispose() {
@@ -68,6 +69,13 @@ class _CajitaDeviceState extends State<CajitaDevice> {
         final c = widget.controller;
         final board = _buildBoard(context, c);
         final wrapped = c.isSensitive ? SecureScreen(child: board) : board;
+        final plateWord = _plateWord(c);
+        final paperPass =
+            widget.showCableControl &&
+                c.screen == CajitaScreen.passphraseEntry &&
+                (c.state.passphrase ?? '').isNotEmpty
+            ? c.state.passphrase!
+            : null;
         return Material(
           type: MaterialType.transparency,
           child: DefaultTextStyle(
@@ -75,6 +83,23 @@ class _CajitaDeviceState extends State<CajitaDevice> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (plateWord != null) ...[
+                  _RefPill(
+                    key: const ValueKey('cajita-plate-ref'),
+                    icon: Icons.grid_view_outlined,
+                    text: '${UiStrings.cjPlateWordRef(c.wordNumber)}: $plateWord',
+                  ),
+                  const SizedBox(height: 6),
+                ],
+                if (paperPass != null) ...[
+                  _RefPill(
+                    key: const ValueKey('cajita-paper-ref'),
+                    icon: Icons.description_outlined,
+                    text: _showPaperRef ? '${UiStrings.cjPaperRef}: $paperPass' : UiStrings.signLookAtPaper,
+                    onTap: () => setState(() => _showPaperRef = !_showPaperRef),
+                  ),
+                  const SizedBox(height: 6),
+                ],
                 wrapped,
                 if (widget.showCableControl) ...[
                   const SizedBox(height: 6),
@@ -90,6 +115,15 @@ class _CajitaDeviceState extends State<CajitaDevice> {
         );
       },
     );
+  }
+
+  String? _plateWord(CajitaController c) {
+    if (!widget.showCableControl) return null;
+    if (c.screen != CajitaScreen.wordKeyboard && c.screen != CajitaScreen.wordPickList) return null;
+    final words = c.state.mnemonic?.trim().split(RegExp(r'\s+')) ?? const <String>[];
+    final idx = c.wordNumber - 1;
+    if (idx < 0 || idx >= words.length) return null;
+    return words[idx];
   }
 
   Widget _buildBoard(BuildContext context, CajitaController c) {
@@ -1300,5 +1334,44 @@ class _OptionPill extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Referencia compacta (chapa o papel) sobre la cajita en el cajón inferior para no dejar al jugador a ciegas.
+class _RefPill extends StatelessWidget {
+  const _RefPill({super.key, required this.icon, required this.text, this.onTap});
+
+  final IconData icon;
+  final String text;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final child = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: const Color(0xFF23201B),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: CajitaColors.contacts.withValues(alpha: 0.7)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: CajitaColors.focus),
+          const SizedBox(width: 6),
+          Text(
+            text,
+            style: const TextStyle(
+              color: CajitaColors.focus,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              fontFamily: 'monospace',
+            ),
+          ),
+        ],
+      ),
+    );
+    if (onTap == null) return child;
+    return GestureDetector(onTap: onTap, child: child);
   }
 }

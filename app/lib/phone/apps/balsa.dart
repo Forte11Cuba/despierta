@@ -498,7 +498,7 @@ class _BalsaFrameState extends State<BalsaFrame> {
       case WebBlockKind.limits:
         return BalsaLimitsBlock(body: t());
       case WebBlockKind.mempool:
-        return BalsaMempoolBlock(mempoolState: w.mempoolState);
+        return BalsaMempoolBlock(mempoolState: w.mempoolState, chainTip: w.chainTip);
       case WebBlockKind.recentBlocks:
         return BalsaRecentBlocksBlock(chainTip: w.chainTip, lastTx: w.lastTx);
       case WebBlockKind.yourTx:
@@ -742,7 +742,9 @@ class _WebPalette {
   }
 
   static _WebPalette of(WebPage p) {
-    final base = switch (p.theme) {
+    final effectiveTheme =
+        p.theme ?? (p.blocks.any((b) => b.kind == WebBlockKind.mempool) && p.dark == null ? 'crypto' : null);
+    final base = switch (effectiveTheme) {
       'dark' => const _WebPalette(
         bg: Color(0xFF15181C),
         ink: Color(0xFFE6E9ED),

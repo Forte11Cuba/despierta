@@ -34,7 +34,7 @@ void main() {
     final ch = _loadChapter('09-the-lighthouse');
     expect(ch.number, 9);
     expect(ch.id, 'faro');
-    expect(ch.scenes.length, 29);
+    expect(ch.scenes.length, 30);
 
     // Minijuegos del capítulo 9.
     expect(ch.minigames['la-maleta'], isA<LuggageSpec>());
@@ -155,7 +155,7 @@ void main() {
     e2.completeLuggage(e2.minigame as LuggageSpec);
     expect(e2.state.checklistTitle, 'Antes de irme');
     expect(e2.state.checklistItems.length, 6);
-    expect(e2.scene.id, 's3-ventana');
+    expect(e2.scene.id, 's3-ventana-intro');
 
     // Probar s12-tarjeta-final: queda en Phase.story mostrando end_card.
     final stEnd = debugStateAt(chapters, ch9, 's12-tarjeta-final')!;

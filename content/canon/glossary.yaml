@@ -83,7 +83,7 @@ terms:
     definition: El libro de todos. Cada página es un bloque, y cada bloque guarda el sello del anterior, así que nadie puede cambiar una página vieja sin que se note.
     learned_in: { chapter: 2, scene: s5-faro }
     related: [bloque, huella, nodo, minar]
-    image_idea: 'Motor: la fila de páginas con sus sellos del minijuego de los dados. Alternativa: kit/cuaderno-abierto o 02-everyones-ledger/IMG-003.'
+    image_idea: 'kit/paginas-fila: tres hojitas arrancadas en fila horizontal enganchadas con clips.'
 
   - term: bloque
     avoid: []
@@ -170,7 +170,7 @@ terms:
     notes: 'La de las 12 palabras, en papel. En la calle, en Cuba, se dice "salva" (Dayana, s2-taller); Naranjita y Faro dicen "copia de seguridad". Se comprueba en el minijuego de la hoja.'
     definition: Tus 12 palabras escritas en papel, comprobadas y guardadas lejos del teléfono. Con ella recuperas tu wallet en otro teléfono; sin ella, si lo pierdes, lo pierdes todo.
     learned_in: { chapter: 3, scene: s4-hoja }
-    image_idea: kit/hoja-doblada (la hoja de Mayra, doblada, sin palabras visibles).
+    image_idea: 'kit/pomo-hoja: un pomo de cristal con la hoja doblada dentro.'
 
   - term: autocustodia
     avoid: [auto-custodia, autocustodio]
@@ -365,7 +365,7 @@ terms:
     notes: 'El porcentaje de una orden de Mostrón sobre el precio de mercado (+1,0 %, −6,0 %). La explica Mayra en s3-comprar (b0b). Una orden con monto fijo no lleva prima.'
     definition: Lo que una orden pide por encima o por debajo del precio de mercado, en tanto por ciento. Con +1 % pagas más; con −6 %, menos, y eso también es para desconfiar.
     learned_in: { chapter: 6, scene: s3-comprar }
-    image_idea: 'kit/tarjeta-anuncio con una flechita naranja hacia arriba y otra gris hacia abajo, sin números.'
+    image_idea: 'kit/etiqueta-precio: etiqueta de cartón con flechas arriba y abajo.'
 
   - term: clave pública
     avoid: [llave pública, public key, pubkey]
@@ -373,7 +373,7 @@ terms:
     definition: La parte de una clave que se puede dar, como una dirección. Sirve para encontrar o comprobar a alguien; la privada, nunca se da.
     learned_in: { chapter: 6, scene: s3-comprar }
     related: [clave privada, nodo]
-    image_idea: 'kit/sobre junto a kit/llave: el sobre se enseña, la llave se guarda.'
+    image_idea: 'kit/tarjeta-llave: tarjetita de visita con una llave estampada en gris.'
 
   - term: calificación
     avoid: []
@@ -413,7 +413,7 @@ terms:
     notes: 'La clave de lectura del chat de una operación, la misma para las dos partes. Se comparte con el árbitro de la disputa con el botón de la cabecera del chat de la disputa (paso `share_key`, esquema §12.13); solo deja leer ese chat, no escribir, y no se puede deshacer. En el juego es obligatoria; en Mostro, opcional. Siempre "clave del chat", nunca "llave": la llave del capítulo 6 es la del nodo (la de la lata). "llave" sola no va en avoid porque daría avisos falsos con esa llave. No es la clave privada de la wallet ni las 12 palabras (decisión de la persona, 10 dic 2026).'
     definition: La que deja al árbitro de tu disputa leer el chat de esa operación, y nada más. Se da con el botón de la disputa, dentro de la app, y no es la clave privada de tu wallet ni tus 12 palabras.
     learned_in: { chapter: 6, scene: s5-pruebas }
-    image_idea: 'Motor: el icono de la llave del botón de la disputa sobre un globo de chat.'
+    image_idea: 'kit/globo-llave: globo de diálogo con una llavecita colgada de una esquina.'
 
   - term: Timbiriche
     avoid: []
@@ -427,7 +427,7 @@ terms:
     notes: 'Un nombre como un correo (`nombre@dominio`) para cobrar por Lightning. Sirve siempre; la factura, una vez. No confundir con `dirección` (la de la cadena, capítulo 1): en los diálogos, siempre "dirección Lightning" completo. *Lightning Address* no va en avoid: el manual lo da una vez como el nombre en inglés que se ve en las apps reales. LNURL y LNURL-pay solo en el manual. Se aprende en el capítulo 6, E6b (decisión de la persona, 10 dic 2026; antes en el capítulo 7): Tía Carmen repone los sats a la dirección del jugador, en Naranjita 1.4 (`…@naranjita.kvola`, con su nombre o un apodo: fruta y dos cifras). Lo de antes de la @ lo elige cada uno; lo de después es el servidor. Pagar a una dirección, más adelante. Toda dirección del juego acaba en `.kvola` (tone.md). Escena del guion: s6-direccion (10 dic 2026).'
     definition: Un nombre como un correo para que te paguen por Lightning. Sirve siempre, porque el servidor que va después de la @ entrega una factura nueva cada vez. Quien la tenga puede pagarte, y ese servidor ve tus cobros.
     learned_in: { chapter: 6, scene: s6-direccion }
-    image_idea: 'Motor: la dirección con la parte de después de la @ resaltada. Alternativa: kit/sobre con un rayito naranja.'
+    image_idea: 'kit/sobre-rayo: sobre abierto con un rayito naranja encima.'
 
   # --- Capítulo 8: Fortaleza (spec en borrador) ---------------------------------------
 
@@ -450,7 +450,7 @@ terms:
     notes: 'Borrar todo lo que guarda la cajita (el PIN, la wallet y sus ajustes, también el de la contraseña extra): Opciones › Dispositivo › Restablecer, con un número de seis cifras para confirmar. No borra los sats, que siguen en la cadena: con la chapa y la contraseña extra se vuelve a llenar. Después hay que volver a activar la contraseña extra (Opciones › Contraseña extra › Siempre). Capítulo 8, E7 (si el jugador elige "sin guardar"), y capítulo 9, E6 (con PIN, antes de viajar). Se desbloquea en el capítulo 9, E6, porque al llegar ahí todo el mundo lo ha hecho, en una rama o en la otra (revisión del 10 dic 2026); si el motor llega a desbloquear por rama, puede adelantarse al capítulo 8, E7, con "sin guardar". "Factory reset" solo en el manual, en la fila Jade de "Proyectos reales". Decidido por la persona el 10 dic 2026.'
     definition: Borrar todo lo que guarda una hardware wallet y dejarla como nueva. Tus sats no se borran, siguen en la cadena, y con tus palabras y tu contraseña extra la vuelves a llenar.
     learned_in: { chapter: 9, scene: s6-pequena }
-    image_idea: 'Motor: la pantallita de la cajita con el aviso en coral y su triángulo, sin letras legibles.'
+    image_idea: 'kit/cajita-reinicio: la cajita de frente rodeada por una flecha circular de reinicio.'
 
   # --- Capítulo 9: Faro (spec en borrador) -----------------------------------------
 
@@ -459,7 +459,7 @@ terms:
     notes: 'Una segunda contraseña extra, distinta de la de verdad y de las 12 palabras, que con la misma semilla abre una wallet pequeña con unos sats (la pequeña). Decisión de la persona, 10 dic 2026 (tone.md): se enseña en el capítulo 9, E6, en el taller de Pedrito; en el capítulo 8 solo se anuncia. Si alguien te obliga, das las 12 y esta; sirve si se la cree. Se puede apuntar, pero bien guardada, nunca en la cartera ni a la vista. Siempre con la vida primero: ante un peligro físico real, se da todo. "Wallet señuelo" vale para hablar de la pequeña. "Decoy" solo en el manual, si hace falta.'
     definition: Otra contraseña extra que, con tus mismas 12 palabras, abre una wallet pequeña con unos sats. Si alguien te obliga, es la que das; y si la cosa se pone fea de verdad, la vida primero.
     learned_in: { chapter: 9, scene: s6-pequena }
-    image_idea: 'Motor: el papelito de la de señuelo, doblado, sin letras legibles.'
+    image_idea: 'kit/monedero-senuelo: monedero entreabierto con dos moneditas naranjas y un papelito doblado.'
 
   # --- Fuera del diccionario --------------------------------------------------------
 

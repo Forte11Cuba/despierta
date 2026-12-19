@@ -12,7 +12,6 @@ import 'package:flutter/material.dart';
 import '../../bitcoin_apps/cajita/cajita_colors.dart';
 import '../../bitcoin_apps/cajita/cajita_controller.dart';
 import '../../bitcoin_apps/cajita/cajita_device.dart';
-import '../../bitcoin_apps/cajita/cajita_wallet.dart';
 import '../../engine/cajita_state.dart';
 import '../../engine/model.dart' show GText;
 import '../../phone/secure_screen.dart';
@@ -212,8 +211,6 @@ class _HwRestoreViewState extends State<HwRestoreView> {
   }
 
   Widget _buildMemoryWords() {
-    final prefix = _wordInput.text.trim().toLowerCase();
-    final cands = prefix.isEmpty ? const <String>[] : bip39Candidates(prefix).take(8).toList();
     final expected = _wordIdx < _seedWords.length ? _seedWords[_wordIdx] : '';
 
     return Column(
@@ -225,35 +222,12 @@ class _HwRestoreViewState extends State<HwRestoreView> {
           style: const TextStyle(color: CajitaColors.focus, fontSize: 14, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
-        TextField(
-          key: const ValueKey('restore-word-field'),
+        Bip39WordInput(
+          fieldKey: const ValueKey('restore-word-field'),
           controller: _wordInput,
-          autocorrect: false,
-          enableSuggestions: false,
-          style: const TextStyle(color: CajitaColors.text, fontFamily: 'monospace', fontSize: 16),
-          decoration: InputDecoration(
-            hintText: UiStrings.cjWriteWord(_wordIdx + 1),
-            hintStyle: const TextStyle(color: CajitaColors.secondary),
-            filled: true,
-            fillColor: CajitaColors.button,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
-          ),
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final w in cands)
-              ActionChip(
-                key: ValueKey('restore-cand-$w'),
-                backgroundColor: CajitaColors.button,
-                side: const BorderSide(color: CajitaColors.focus),
-                label: Text(w, style: const TextStyle(color: CajitaColors.text, fontFamily: 'monospace')),
-                onPressed: () => _pickCandidate(w),
-              ),
-          ],
+          placeholder: UiStrings.cjWriteWord(_wordIdx + 1),
+          candidateKeyPrefix: 'restore-cand-',
+          onPick: _pickCandidate,
         ),
         const SizedBox(height: 12),
         Align(

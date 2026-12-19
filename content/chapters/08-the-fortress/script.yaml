@@ -1519,6 +1519,9 @@ scenes:
     image: IMG-002
     skippable: false
     lines:
+      - id: l0
+        speaker: system
+        text: Por la noche, en casa de Rolando. Tiene una hoja y un bolígrafo delante.
       - id: l1
         speaker: system
         text: "Rolando: Le voy a dejar una carta, cerrada."

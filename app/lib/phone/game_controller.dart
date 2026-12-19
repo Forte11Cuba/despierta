@@ -12,6 +12,7 @@ import '../engine/loader.dart';
 import '../engine/model.dart';
 import '../engine/storage/save_store.dart';
 import '../bitcoin_apps/cajita/cajita_controller.dart';
+import '../bitcoin_apps/cajita/cajita_wallet.dart';
 import '../bitcoin_apps/naranjita/wallet/naranjita_wallet.dart';
 import '../engine/story_engine.dart';
 import '../engine/quotes.dart';
@@ -129,6 +130,7 @@ class GameController extends ChangeNotifier {
     final existing = _cajita;
     if (existing != null && identical(existing.state, c)) {
       existing.serverUp = e.cajitaServer == 'up';
+      _syncCajitaForAwait(existing);
       return existing;
     }
     existing?.dispose();
@@ -158,13 +160,53 @@ class GameController extends ChangeNotifier {
       },
       onUnlocked: (matches) {
         if (e.awaits(AwaitKind.hwPassphrase)) {
-          final pass = _cajita?.passphraseDraft ?? '';
+          final pass = (_cajita?.passphraseDraft ?? '').trim();
+          final spec = e.pendingAwait?.data is HwPassphraseAwait ? e.pendingAwait!.data as HwPassphraseAwait : null;
+          if (spec?.role == 'decoy') {
+            final real = (c.passphrase ?? '').trim();
+            final seedWords = (c.mnemonic ?? '').split(RegExp(r'\s+')).toSet();
+            if (pass.length < 8 || pass == real || seedWords.contains(pass.toLowerCase())) {
+              _cajita?.startPassphraseForUnlock();
+              notifyListeners();
+              return;
+            }
+          }
           e.hwSubmitPassphrase(pass);
         } else if (e.awaits(AwaitKind.hwTemporal)) {
-          e.hwCompleteTemporal();
+          if (matches) {
+            cajitaServerStatus = null;
+            e.hwCompleteTemporal();
+          } else {
+            cajitaServerStatus = UiStrings.njHwMatchWrong;
+            _cajita?.startPassphraseForUnlock();
+          }
         } else {
           cajitaServerStatus = matches ? UiStrings.njHwMatchOk : UiStrings.njHwMatchWrong;
           e.hwUnlock();
+        }
+        notifyListeners();
+      },
+      onTempWordPicked: (picked) {
+        final words = c.mnemonic?.trim().split(RegExp(r'\s+')) ?? const <String>[];
+        if (words.isNotEmpty && picked != words.first) {
+          _cajita?.startWordKeyboard(1);
+          notifyListeners();
+          return;
+        }
+        // Sincronizar huella por si la partida guardada traía la huella vieja sin contraseña extra.
+        final pass = c.passphrase ?? '';
+        if (c.mnemonic != null && pass.isNotEmpty) {
+          final acct = deriveCajitaAccount(c.mnemonic!, passphrase: pass, addressIndex: c.addressIndex);
+          c
+            ..watchFingerprint = acct.fingerprint
+            ..address = acct.address;
+        }
+        final spec = e.pendingAwait?.data is HwTemporalAwait ? e.pendingAwait!.data as HwTemporalAwait : null;
+        if (spec?.skipPassphrase == true || !c.passphraseOn) {
+          e.hwCompleteTemporal();
+          _cajita?.finishBoot();
+        } else {
+          _cajita?.startPassphraseForUnlock();
         }
         notifyListeners();
       },
@@ -189,6 +231,19 @@ class GameController extends ChangeNotifier {
         notifyListeners();
       },
     );
+  }
+
+  /// En `hw_passphrase` de señuelo (`s6-senuelo`), abre directo la entrada de contraseña extra
+  /// sin obligar a desenchufar ni reescribir palabras.
+  void _syncCajitaForAwait(CajitaController ctrl) {
+    final e = engine;
+    if (!e.awaits(AwaitKind.hwPassphrase)) return;
+    final spec = e.pendingAwait?.data is HwPassphraseAwait ? e.pendingAwait!.data as HwPassphraseAwait : null;
+    if (spec?.role != 'decoy') return;
+    if (ctrl.screen == CajitaScreen.home || ctrl.screen == CajitaScreen.off) {
+      ctrl.state.connected = true;
+      ctrl.startPassphraseForUnlock();
+    }
   }
 
   /// ¿Debe mostrarse la cajita junto al teléfono en la escena actual?
@@ -707,6 +762,7 @@ class GameController extends ChangeNotifier {
     _watchLoading();
     _watchInstall();
     _watchCrack();
+    if (_cajita != null) _syncCajitaForAwait(_cajita!);
     notifyListeners();
   }
 

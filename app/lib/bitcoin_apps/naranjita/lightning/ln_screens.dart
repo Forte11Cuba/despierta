@@ -389,6 +389,7 @@ class LnHome extends StatelessWidget {
     this.hwCard,
     this.pendingIncoming,
     this.onOpenMempool,
+    this.guideMempool = false,
     this.onSwap,
     this.guideSwap = false,
   });
@@ -416,6 +417,7 @@ class LnHome extends StatelessWidget {
 
   /// Naranjita 1.5: acceso discreto a La Cola (`lacola.kvola`) desde el inicio.
   final VoidCallback? onOpenMempool;
+  final bool guideMempool;
 
   /// Naranjita 1.5: botón **Cambiar** (swap explícito Lightning ↔ On-chain).
   final VoidCallback? onSwap;
@@ -527,15 +529,21 @@ class LnHome extends StatelessWidget {
                           ),
                         ),
                       if (onOpenMempool != null)
-                        TextButton.icon(
-                          key: const ValueKey('nj-home-mempool'),
-                          style: TextButton.styleFrom(
-                            foregroundColor: NjColors.muted,
-                            visualDensity: VisualDensity.compact,
+                        GuideRing(
+                          color: NjColors.bandText,
+                          active: guideMempool,
+                          shape: BoxShape.rectangle,
+                          radius: 20,
+                          child: TextButton.icon(
+                            key: const ValueKey('nj-home-mempool'),
+                            style: TextButton.styleFrom(
+                              foregroundColor: guideMempool ? NjColors.text : NjColors.muted,
+                              visualDensity: VisualDensity.compact,
+                            ),
+                            onPressed: onOpenMempool,
+                            icon: const Icon(Icons.layers_outlined, size: 16),
+                            label: const Text(UiStrings.njViewMempool, style: TextStyle(fontSize: 13)),
                           ),
-                          onPressed: onOpenMempool,
-                          icon: const Icon(Icons.layers_outlined, size: 16),
-                          label: const Text(UiStrings.njViewMempool, style: TextStyle(fontSize: 13)),
                         ),
                     ],
                   ),

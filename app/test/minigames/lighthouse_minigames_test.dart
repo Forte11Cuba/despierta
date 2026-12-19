@@ -117,11 +117,13 @@ void main() {
         ),
       );
 
-      // Escribir las 12 palabras en el campo táctil y elegir la candidata.
+      // Escribir las 12 palabras en el teclado táctil BIP-39 y elegir la candidata.
       for (var i = 0; i < 12; i++) {
         final target = words[i];
-        await tester.enterText(find.byKey(const ValueKey('temp-touch-field')), target);
-        await tester.pump();
+        for (final ch in target.split('')) {
+          await tester.tap(find.byKey(ValueKey('bip39-key-$ch')));
+          await tester.pump();
+        }
         await tester.tap(find.byKey(ValueKey('temp-touch-cand-$target')));
         await tester.pump();
       }
@@ -143,8 +145,10 @@ void main() {
         final match = RegExp(r'palabra\s+(\d+)', caseSensitive: false).firstMatch(texts);
         final wordIdx = (int.tryParse(match?.group(1) ?? '1') ?? 1) - 1;
         final target = words[wordIdx];
-        await tester.enterText(find.byKey(const ValueKey('temp-memory-field')), target);
-        await tester.pump();
+        for (final ch in target.split('')) {
+          await tester.tap(find.byKey(ValueKey('bip39-key-$ch')));
+          await tester.pump();
+        }
         await tester.tap(find.byKey(ValueKey('temp-memory-cand-$target')));
         await tester.pump();
       }
@@ -188,11 +192,13 @@ void main() {
         ),
       );
 
-      // Escribir las 12 palabras de memoria.
+      // Escribir las 12 palabras de memoria en el teclado táctil BIP-39.
       for (var i = 0; i < 12; i++) {
         final target = words[i];
-        await tester.enterText(find.byKey(const ValueKey('restore-word-field')), target);
-        await tester.pump();
+        for (final ch in target.split('')) {
+          await tester.tap(find.byKey(ValueKey('bip39-key-$ch')));
+          await tester.pump();
+        }
         await tester.tap(find.byKey(ValueKey('restore-cand-$target')));
         await tester.pump();
       }

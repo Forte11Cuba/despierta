@@ -241,16 +241,23 @@ class BalsaLimitsBlock extends StatelessWidget {
   }
 }
 
-/// Bloque `mempool`: estado de La Cola (pila de franjas por sat/vB y raya del próximo bloque).
+/// Bloque `mempool`: estado de La Cola (cubos 3D estilo mempool.space + franjas por sat/vB).
 class BalsaMempoolBlock extends StatelessWidget {
-  const BalsaMempoolBlock({super.key, required this.mempoolState});
+  const BalsaMempoolBlock({super.key, required this.mempoolState, this.chainTip});
 
   final String mempoolState;
+  final int? chainTip;
+
+  static const _bg = Color(0xFF1B222C);
+  static const _line = Color(0xFF2D3744);
+  static const _text = Color(0xFFE6EDF3);
+  static const _sub = Color(0xFF9BA8B7);
 
   @override
   Widget build(BuildContext context) {
     final full = mempoolState == 'full';
     final floor = full ? 4 : 1;
+    final tip = chainTip;
     final bands = full
         ? const [(8, 0.95, true), (5, 0.78, true), (4, 0.65, true), (2, 0.45, false), (1, 0.30, false)]
         : const [(4, 0.55, true), (2, 0.40, true), (1, 0.32, true)];
@@ -259,64 +266,76 @@ class BalsaMempoolBlock extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: _cardBg,
+        color: _bg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: _border),
+        border: Border.all(color: _line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            UiStrings.webMempoolTitle,
-            style: TextStyle(color: _ink, fontSize: 15, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 6),
           Text(
             UiStrings.webMempoolNextBlock(floor),
             key: const ValueKey('balsa-mempool-floor'),
-            style: const TextStyle(color: _ink, fontSize: 14, fontWeight: FontWeight.w600),
+            style: const TextStyle(color: _text, fontSize: 14, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 2),
           Text(
             full ? UiStrings.webMempoolWaitingMany : UiStrings.webMempoolWaitingFew,
-            style: const TextStyle(color: _muted, fontSize: 13),
+            style: const TextStyle(color: _sub, fontSize: 12.5),
           ),
-          const SizedBox(height: 10),
-          // Tira visual de bloques (pendientes en ámbar a la izquierda | Próximo bloque | minados en azul a la derecha).
+          const SizedBox(height: 12),
+          // Tira visual de cubos 3D (pendientes en ámbar a la izquierda | Próximo bloque | minados en azul a la derecha).
           SingleChildScrollView(
             key: const ValueKey('balsa-mempool-cubes'),
             scrollDirection: Axis.horizontal,
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                if (full) _mempoolCube(label: '+3', fee: '1–2', pending: true),
-                if (full) const SizedBox(width: 6),
-                if (full) _mempoolCube(label: '+2', fee: '2–4', pending: true),
-                if (full) const SizedBox(width: 6),
-                _mempoolCube(label: '+1', fee: full ? '4–8' : '1–4', pending: true, highlight: true),
+                if (full) _mempoolCube(title: '+3', fee: '1–2 sat/vB', sub: '~30 min', pending: true),
+                if (full) const SizedBox(width: 8),
+                if (full) _mempoolCube(title: '+2', fee: '2–4 sat/vB', sub: '~20 min', pending: true),
+                if (full) const SizedBox(width: 8),
+                _mempoolCube(
+                  title: '+1',
+                  fee: full ? '4–8 sat/vB' : '1–4 sat/vB',
+                  sub: '~10 min',
+                  pending: true,
+                  highlight: true,
+                ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(width: 2, height: 14, color: _orange),
+                      Container(width: 2, height: 18, color: _orange),
                       const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 2),
+                        padding: EdgeInsets.symmetric(vertical: 3),
                         child: Text(
-                          UiStrings.webMempoolNextBlockLabel,
+                          UiStrings.webMempoolCutoff,
                           style: TextStyle(color: _orange, fontSize: 10, fontWeight: FontWeight.w700),
                         ),
                       ),
-                      Container(width: 2, height: 14, color: _orange),
+                      Container(width: 2, height: 18, color: _orange),
                     ],
                   ),
                 ),
-                _mempoolCube(label: 'Minado', fee: full ? '4+' : '1+', pending: false),
-                const SizedBox(width: 6),
-                _mempoolCube(label: 'Anterior', fee: '1+', pending: false),
+                _mempoolCube(
+                  title: tip != null ? UiStrings.groupThousands(tip) : 'Minado',
+                  fee: full ? '4+ sat/vB' : '1+ sat/vB',
+                  sub: 'Confirmado',
+                  pending: false,
+                ),
+                const SizedBox(width: 8),
+                _mempoolCube(
+                  title: tip != null && tip > 1 ? UiStrings.groupThousands(tip - 1) : 'Anterior',
+                  fee: '1+ sat/vB',
+                  sub: 'Confirmado',
+                  pending: false,
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           for (var i = 0; i < bands.length; i++) ...[
             if (full && i == 3)
               const Padding(
@@ -344,7 +363,7 @@ class BalsaMempoolBlock extends StatelessWidget {
                     child: Text(
                       '${bands[i].$1} sat/vB',
                       style: TextStyle(
-                        color: bands[i].$3 ? _ink : _muted,
+                        color: bands[i].$3 ? _text : _sub,
                         fontSize: 12.5,
                         fontWeight: bands[i].$3 ? FontWeight.w600 : FontWeight.w400,
                       ),
@@ -357,7 +376,7 @@ class BalsaMempoolBlock extends StatelessWidget {
                       child: Container(
                         height: 14,
                         decoration: BoxDecoration(
-                          color: bands[i].$3 ? const Color(0xFF4B6478) : const Color(0xFFB7C2CC),
+                          color: bands[i].$3 ? const Color(0xFFD97706) : const Color(0xFF3E4B5B),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -389,35 +408,103 @@ class BalsaMempoolBlock extends StatelessWidget {
     );
   }
 
-  Widget _mempoolCube({required String label, required String fee, required bool pending, bool highlight = false}) {
-    final bg = pending ? (highlight ? const Color(0xFFD97706) : const Color(0xFFB45309)) : const Color(0xFF3B556E);
-    return Container(
-      width: 64,
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: highlight ? const Color(0xFFFFD166) : Colors.black26,
-          width: highlight ? 1.6 : 1,
+  Widget _mempoolCube({
+    required String title,
+    required String fee,
+    required String sub,
+    required bool pending,
+    bool highlight = false,
+  }) {
+    final face = pending ? (highlight ? const Color(0xFF9E5A0C) : const Color(0xFF6B4212)) : const Color(0xFF2F4569);
+    final edge = pending ? (highlight ? const Color(0xFFF7931A) : const Color(0xFFB3742A)) : const Color(0xFF5372A3);
+    return SizedBox(
+      width: 96,
+      height: 88,
+      child: CustomPaint(
+        painter: _MempoolCubePainter(face: face, edge: edge, wide: highlight),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 13, 13, 6),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.topLeft,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    color: highlight ? const Color(0xFFFFD166) : Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  fee,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: const TextStyle(color: Color(0xFFE6EDF3), fontSize: 11, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  sub,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: const TextStyle(color: Color(0xB8E6EDF3), fontSize: 10),
+                ),
+              ],
+            ),
+          ),
         ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '$fee sat/vB',
-            style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 10),
-          ),
-        ],
       ),
     );
   }
+}
+
+class _MempoolCubePainter extends CustomPainter {
+  const _MempoolCubePainter({required this.face, required this.edge, this.wide = false});
+
+  final Color face;
+  final Color edge;
+  final bool wide;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const d = 7.0;
+    final front = Rect.fromLTWH(0, d, size.width - d, size.height - d);
+    canvas.drawPath(
+      Path()
+        ..moveTo(front.left, front.top)
+        ..lineTo(front.left + d, 0)
+        ..lineTo(size.width, 0)
+        ..lineTo(front.right, front.top)
+        ..close(),
+      Paint()..color = Color.lerp(face, Colors.white, 0.14)!,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(front.right, front.top)
+        ..lineTo(size.width, 0)
+        ..lineTo(size.width, size.height - d)
+        ..lineTo(front.right, front.bottom)
+        ..close(),
+      Paint()..color = Color.lerp(face, Colors.black, 0.35)!,
+    );
+    canvas.drawRect(front, Paint()..color = face);
+    canvas.drawRect(
+      front,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = wide ? 2.0 : 1.3
+        ..color = edge,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_MempoolCubePainter old) => old.face != face || old.edge != edge || old.wide != wide;
 }
 
 /// Bloque `recent_blocks`: los últimos bloques de la cadena simulada.
@@ -426,6 +513,12 @@ class BalsaRecentBlocksBlock extends StatelessWidget {
 
   final int? chainTip;
   final PendingOnchainTx? lastTx;
+
+  static const _bg = Color(0xFF1B222C);
+  static const _rowBg = Color(0xFF131921);
+  static const _line = Color(0xFF2D3744);
+  static const _text = Color(0xFFE6EDF3);
+  static const _sub = Color(0xFF9BA8B7);
 
   @override
   Widget build(BuildContext context) {
@@ -436,16 +529,16 @@ class BalsaRecentBlocksBlock extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: _cardBg,
+        color: _bg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: _border),
+        border: Border.all(color: _line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(
             UiStrings.webRecentBlocksTitle,
-            style: TextStyle(color: _ink, fontSize: 15, fontWeight: FontWeight.w700),
+            style: TextStyle(color: _text, fontSize: 15, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           for (var i = 0; i < heights.length; i++) ...[
@@ -463,25 +556,25 @@ class BalsaRecentBlocksBlock extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _rowBg,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: hasTx ? _orange : _border),
+        border: Border.all(color: hasTx ? _orange : _line),
       ),
       child: Row(
         children: [
-          Icon(Icons.view_in_ar_outlined, size: 18, color: hasTx ? _orange : _muted),
+          Icon(Icons.view_in_ar_outlined, size: 18, color: hasTx ? _orange : _sub),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               UiStrings.webBlockNumber(height),
-              style: const TextStyle(color: _ink, fontSize: 14, fontWeight: FontWeight.w600),
+              style: const TextStyle(color: _text, fontSize: 14, fontWeight: FontWeight.w600),
             ),
           ),
           if (showStatus)
             Text(
               hasTx ? UiStrings.webBlockWithTx : UiStrings.webBlockWithoutTx,
               style: TextStyle(
-                color: hasTx ? _orange : _muted,
+                color: hasTx ? _orange : _sub,
                 fontSize: 12.5,
                 fontWeight: hasTx ? FontWeight.w700 : FontWeight.w400,
               ),
@@ -500,6 +593,9 @@ class BalsaYourTxBlock extends StatelessWidget {
   final int mempoolFloor;
   final int? chainTip;
 
+  static const _bg = Color(0xFF1B222C);
+  static const _text = Color(0xFFE6EDF3);
+
   @override
   Widget build(BuildContext context) {
     final tx = lastTx;
@@ -513,19 +609,19 @@ class BalsaYourTxBlock extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _bg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: tx.confirmed ? const Color(0xFF3F7F5C) : _orange, width: 1.5),
+        border: Border.all(color: tx.confirmed ? const Color(0xFF4CAF7D) : _orange, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
             UiStrings.webYourTxTitle,
-            style: TextStyle(color: _ink, fontSize: 15, fontWeight: FontWeight.w700),
+            style: TextStyle(color: _text, fontSize: 15, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
-          Text(summary, style: const TextStyle(color: _ink, fontSize: 14, height: 1.35)),
+          Text(summary, style: const TextStyle(color: _text, fontSize: 14, height: 1.35)),
         ],
       ),
     );
